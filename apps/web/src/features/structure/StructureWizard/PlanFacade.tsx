@@ -1,8 +1,6 @@
 import { cn } from "@/lib/utils";
 import { GROUND_FLOOR, type PlanTower } from "./buildPlan";
-
-const BLOCK =
-	"grid h-[34px] min-w-0 place-items-center overflow-hidden rounded-lg px-1 md:h-[22px] md:rounded-[4px] md:px-0.5";
+import { AreaCell, UnitCell } from "./PlanCells";
 
 export function PlanFacade({ tower }: { tower: PlanTower }) {
 	if (tower.state !== "valid") {
@@ -39,30 +37,20 @@ export function PlanFacade({ tower }: { tower: PlanTower }) {
 							{floor.label}
 						</span>
 						{floor.units.map((unit) => (
-							<span
-								key={unit.name}
-								title={unit.typology ?? "Sem tipologia"}
-								className={cn(
-									BLOCK,
-									"border font-mono text-[13px] font-medium md:text-[10px] md:font-normal",
-									floor.added ? "border-dashed border-primary" : "border-input",
-								)}
-							>
-								{unit.name}
-							</span>
+							<UnitCell key={unit.name} unit={unit} added={floor.added} />
 						))}
 						{floor.units.length > 0 ? (
 							<span className="col-start-[calc(var(--units)+2)] grid min-w-0 gap-1 md:gap-[3px]">
 								{floor.areas.map((area) => (
-									<AreaTag key={area.key}>{area.name}</AreaTag>
+									<AreaCell key={area.key}>{area.name}</AreaCell>
 								))}
 							</span>
 						) : (
 							<span className="col-[2/-1] flex min-w-0 gap-1 md:gap-[3px]">
 								{floor.areas.map((area) => (
-									<AreaTag key={area.key} grow>
+									<AreaCell key={area.key} grow>
 										{area.name}
-									</AreaTag>
+									</AreaCell>
 								))}
 							</span>
 						)}
@@ -70,20 +58,5 @@ export function PlanFacade({ tower }: { tower: PlanTower }) {
 				))}
 			</ul>
 		</div>
-	);
-}
-
-function AreaTag({ children, grow }: { children: string; grow?: boolean }) {
-	return (
-		<span
-			title={children}
-			className={cn(
-				BLOCK,
-				"truncate bg-muted text-xs text-muted-foreground md:text-[10px]",
-				grow && "flex-1",
-			)}
-		>
-			{children}
-		</span>
 	);
 }
