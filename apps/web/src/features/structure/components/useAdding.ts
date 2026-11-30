@@ -12,11 +12,13 @@ export type AddOpener = "row" | "menu";
 export interface Adding {
 	is: (kind: AddKind) => boolean;
 	openedFrom: AddOpener;
+	field: RefObject<HTMLInputElement | null>;
 	open: (kind: AddKind, from?: AddOpener) => void;
 	close: () => void;
 }
 
 export function useAdding(): Adding {
+	const field = useRef<HTMLInputElement>(null);
 	const [current, setCurrent] = useState<{
 		kind: AddKind;
 		from: AddOpener;
@@ -25,6 +27,7 @@ export function useAdding(): Adding {
 		() => ({
 			is: (kind) => kind === current?.kind,
 			openedFrom: current?.from ?? "row",
+			field,
 			open: (kind, from = "row") => setCurrent({ kind, from }),
 			close: () => setCurrent(null),
 		}),
