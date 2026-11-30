@@ -308,6 +308,8 @@ describe("typologies in the wizard", () => {
 					locationType: "unit" as const,
 				})),
 				rules: [],
+				disciplines: [],
+				adjustments: [],
 			},
 		});
 		const { handler } = wizardApi();

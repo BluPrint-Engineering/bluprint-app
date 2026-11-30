@@ -52,6 +52,8 @@ export function initialDraft(): WizardDraft {
 		floorAreas: [],
 		typologies: [typology],
 		rules: [wholeTowerRule(towerKey, typology.key)],
+		disciplines: [],
+		adjustments: [],
 	};
 }
 
@@ -147,5 +149,7 @@ export function extendedDraft(
 		floorAreas: [],
 		typologies,
 		rules,
+		disciplines: [],
+		adjustments: [],
 	};
 }

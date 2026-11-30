@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
+	type AdjustmentDraft,
 	type AreaDraft,
+	type DisciplineDraft,
 	type ExtendDraft,
 	type FloorAreaDraft,
 	initialDraft,
@@ -33,6 +35,8 @@ const fields = {
 		floorAreas: true,
 		typologies: true,
 		rules: true,
+		disciplines: true,
+		adjustments: true,
 	} satisfies Record<keyof WizardDraft, true>,
 	tower: {
 		key: true,
@@ -58,6 +62,7 @@ const fields = {
 		typology: true,
 	} satisfies Record<keyof FloorAreaDraft, true>,
 	area: {
+		key: true,
 		name: true,
 		typology: true,
 	} satisfies Record<keyof AreaDraft, true>,
@@ -78,6 +83,18 @@ const fields = {
 	extend: {
 		towerId: true,
 	} satisfies Record<keyof ExtendDraft, true>,
+	discipline: {
+		id: true,
+		name: true,
+		appliesEverywhere: true,
+	} satisfies Record<keyof DisciplineDraft, true>,
+	adjustment: {
+		key: true,
+		target: true,
+		addresses: true,
+		on: true,
+		off: true,
+	} satisfies Record<keyof AdjustmentDraft, true>,
 };
 
 beforeEach(() => localStorage.clear());
@@ -126,8 +143,10 @@ describe("structure draft storage", () => {
 					hallTypology: "server-hall",
 				},
 			],
-			projectAreas: [{ name: "Salão de festas", typology: "type-hall" }],
-			towerAreas: [{ name: "Garagem", typology: null }],
+			projectAreas: [
+				{ key: "area-1", name: "Salão de festas", typology: "type-hall" },
+			],
+			towerAreas: [{ key: "area-2", name: "Garagem", typology: null }],
 			floorAreas: [
 				{
 					key: "area-1",

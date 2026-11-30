@@ -26,6 +26,7 @@ import {
 	type WizardDraft,
 	withNewTypology,
 } from "./wizardDraft";
+import { nextAreaKey } from "./wizardDraftKeys";
 
 type Edit = (update: (draft: WizardDraft) => WizardDraft) => boolean;
 
@@ -203,7 +204,7 @@ function AreaTags({
 		<ul className="flex flex-wrap gap-(--space-2)">
 			{areas.map((area, index) => (
 				<li
-					key={area.name}
+					key={area.key}
 					className="inline-flex min-h-8 items-center gap-1 rounded-full bg-muted pl-3 text-sm"
 				>
 					<span className="[overflow-wrap:anywhere]">
@@ -295,7 +296,7 @@ export function CommonAreasStep({
 								...current,
 								projectAreas: [
 									...current.projectAreas,
-									{ name, typology: chosen(projectType) },
+									{ key: nextAreaKey(), name, typology: chosen(projectType) },
 								],
 							}))
 						}
@@ -336,7 +337,7 @@ export function CommonAreasStep({
 								...current,
 								towerAreas: [
 									...current.towerAreas,
-									{ name, typology: chosen(towerType) },
+									{ key: nextAreaKey(), name, typology: chosen(towerType) },
 								],
 							}))
 						}
