@@ -306,6 +306,30 @@ describe("cleanRules", () => {
 		expect(cleaned[0]?.finals).toEqual([1, 3]);
 	});
 
+	test("keep the stacks and floor bounds of a rule left without a tower", () => {
+		const cleaned = cleanRules(
+			[rule({ towers: [], finals: [3, 4], fromFloor: 4, toFloor: 5 })],
+			[shape("A", [1, 2], [1, 2])],
+		);
+		expect(cleaned).toEqual([
+			rule({ towers: [], finals: [3, 4], fromFloor: 4, toFloor: 5 }),
+		]);
+	});
+
+	test("keep the stacks and floor bounds of a rule whose only tower was removed, and block it", () => {
+		const cleaned = cleanRules(
+			[rule({ towers: ["B"], finals: [3], fromFloor: 2, toFloor: 2 })],
+			[towerA],
+		);
+		expect(cleaned).toEqual([
+			rule({ towers: [], finals: [3], fromFloor: 2, toFloor: 2 }),
+		]);
+		expect(assignUnits(unitsOf([towerA]), cleaned).reach.r1).toBe(0);
+		expect(blockedRules(cleaned, unitsOf([towerA]))).toEqual([
+			{ ruleKey: "r1", reason: "no-tower" },
+		]);
+	});
+
 	test("leave the rules as they are when the draft still has everything", () => {
 		const rules = [
 			rule({ towers: ["A", "B"], finals: [1, 2], fromFloor: 1, toFloor: 2 }),

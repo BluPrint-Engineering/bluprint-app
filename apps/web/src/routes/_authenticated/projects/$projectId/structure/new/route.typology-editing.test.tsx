@@ -219,10 +219,10 @@ describe("structure wizard", () => {
 			);
 
 			expect(
-				within(ruleGroup(1)).getByRole("combobox", {
-					name: "Torre da regra 1",
+				within(ruleGroup(1)).getByRole("button", {
+					name: "Torres da regra 1",
 				}),
-			).toHaveDisplayValue("Torre A");
+			).toHaveTextContent("Torre A");
 			expect(screen.queryByRole("group", { name: "Regra 2" })).toBeNull();
 			expect(within(ruleGroup(1)).getByText("4 unidades")).toBeInTheDocument();
 			expect(
