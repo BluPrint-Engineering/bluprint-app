@@ -4,6 +4,7 @@ import {
 	type Typology,
 } from "@bluprint/shared";
 import type { Numbering, RangeDraft } from "./floorRanges";
+import { FLOOR_HALL } from "./planAreas";
 import { describeTower } from "./towerNow";
 import type {
 	RuleDraft,
@@ -14,7 +15,6 @@ import { nextRangeKey, nextTowerKey, nextTypologyKey } from "./wizardDraftKeys";
 import { wholeTowerRule } from "./wizardDraftRules";
 
 export const SINGLE_TOWER_NAME = "Torre A";
-export const FLOOR_HALL = "Hall";
 
 export const newRange = (first = "", finals = ""): RangeDraft => ({
 	key: nextRangeKey(),
@@ -52,6 +52,8 @@ export function initialDraft(): WizardDraft {
 		floorAreas: [],
 		typologies: [typology],
 		rules: [wholeTowerRule(towerKey, typology.key)],
+		disciplines: [],
+		adjustments: [],
 	};
 }
 
@@ -147,5 +149,7 @@ export function extendedDraft(
 		floorAreas: [],
 		typologies,
 		rules,
+		disciplines: [],
+		adjustments: [],
 	};
 }

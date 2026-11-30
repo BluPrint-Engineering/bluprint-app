@@ -23,7 +23,7 @@ export interface DraftTowerShape {
 
 export type UnitOutcome =
 	| { kind: "none" }
-	| { kind: "typology"; typology: string }
+	| { kind: "typology"; typology: string; rule: string }
 	| { kind: "conflict"; ruleKeys: string[] };
 
 export interface UnitAssignment {
@@ -71,7 +71,8 @@ export function ruleReaches(rule: AssignmentRule, unit: DraftUnit): boolean {
 function outcomeFor(reaching: AssignmentRule[]): UnitOutcome {
 	const [only, ...others] = reaching;
 	if (only === undefined) return { kind: "none" };
-	if (others.length === 0) return { kind: "typology", typology: only.typology };
+	if (others.length === 0)
+		return { kind: "typology", typology: only.typology, rule: only.key };
 	return {
 		kind: "conflict",
 		ruleKeys: reaching.map((rule) => rule.key).sort(),

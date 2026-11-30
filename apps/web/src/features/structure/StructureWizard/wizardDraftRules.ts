@@ -1,5 +1,7 @@
 import { cleanRules, type DraftTowerShape } from "./assignmentRules";
+import { disciplineLocations } from "./disciplineLocations";
 import { towerFloors } from "./floorRanges";
+import { withCleanAdjustments } from "./wizardDraftDisciplines";
 import type { RuleDraft, WizardDraft } from "./wizardDraftFormat";
 import { nextRuleKey } from "./wizardDraftKeys";
 
@@ -63,7 +65,7 @@ export function withCleanRules(draft: WizardDraft): WizardDraft {
 				},
 		),
 	);
-	return {
+	return withCleanAdjustments({
 		...draft,
 		rules: draft.rules.map((rule, at) =>
 			rule.towers.some((key) => unreadable.has(key))
@@ -75,7 +77,7 @@ export function withCleanRules(draft: WizardDraft): WizardDraft {
 					}
 				: (cleaned[at] ?? rule),
 		),
-	};
+	});
 }
 
 const shapeKey = (draft: WizardDraft) =>
@@ -83,6 +85,7 @@ const shapeKey = (draft: WizardDraft) =>
 		draft.towers.map(({ key }) => key),
 		draft.rules.map(({ towers }) => towers),
 		towerShapes(draft),
+		disciplineLocations(draft).map(({ address }) => address),
 	]);
 
 export function withEditedRules(

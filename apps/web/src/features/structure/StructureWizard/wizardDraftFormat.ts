@@ -5,6 +5,12 @@ import {
 import { z } from "zod";
 import type { AssignmentRule } from "./assignmentRules";
 import type { Numbering, RangeDraft } from "./floorRanges";
+import {
+	type AdjustmentDraft,
+	adjustmentSchema,
+	type DisciplineDraft,
+	disciplineSchema,
+} from "./wizardDraftDisciplines";
 import { reserveStoredKeys } from "./wizardDraftKeys";
 import { withCleanRules } from "./wizardDraftRules";
 
@@ -28,6 +34,7 @@ export interface TowerDraft {
 }
 
 export interface AreaDraft {
+	key: string;
 	name: string;
 	typology: string | null;
 }
@@ -53,9 +60,11 @@ export interface WizardDraft {
 	floorAreas: FloorAreaDraft[];
 	typologies: TypologyDraft[];
 	rules: RuleDraft[];
+	disciplines: DisciplineDraft[];
+	adjustments: AdjustmentDraft[];
 }
 
-export const STRUCTURE_DRAFT_VERSION = 4;
+export const STRUCTURE_DRAFT_VERSION = 5;
 
 const typologyKeySchema = z.string().nullable();
 const rangeSchema = z.strictObject({
@@ -75,6 +84,7 @@ const towerSchema = z.strictObject({
 	hallTypology: typologyKeySchema,
 });
 const areaSchema = z.strictObject({
+	key: z.string(),
 	name: z.string(),
 	typology: typologyKeySchema,
 });
@@ -107,6 +117,8 @@ export const storedWizardDraftSchema = z.strictObject({
 	floorAreas: z.array(floorAreaSchema),
 	typologies: z.array(typologySchema),
 	rules: z.array(ruleSchema),
+	disciplines: z.array(disciplineSchema),
+	adjustments: z.array(adjustmentSchema),
 });
 export type StoredWizardDraft = z.infer<typeof storedWizardDraftSchema>;
 
@@ -122,6 +134,8 @@ export function storeWizardDraft(draft: WizardDraft): StoredWizardDraft {
 		floorAreas: draft.floorAreas,
 		typologies: draft.typologies,
 		rules: draft.rules,
+		disciplines: draft.disciplines,
+		adjustments: draft.adjustments,
 	};
 }
 
@@ -135,7 +149,13 @@ export function restoreWizardDraft(
 				name: start.towers[0]?.name ?? "",
 			}))
 		: stored.towers;
-	reserveStoredKeys(towers, stored.typologies, stored.rules);
+	reserveStoredKeys(
+		towers,
+		stored.typologies,
+		stored.rules,
+		[...stored.projectAreas, ...stored.towerAreas],
+		stored.adjustments,
+	);
 	return withCleanRules({
 		...stored,
 		towers,

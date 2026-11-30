@@ -104,8 +104,10 @@ describe("a stored draft", () => {
 				entranceTypology: "type-hall",
 				hallTypology: "server-hall",
 			}),
-			projectAreas: [{ name: "Salão de festas", typology: "type-hall" }],
-			towerAreas: [{ name: "Garagem", typology: null }],
+			projectAreas: [
+				{ key: "area-1", name: "Salão de festas", typology: "type-hall" },
+			],
+			towerAreas: [{ key: "area-2", name: "Garagem", typology: null }],
 			floorAreas: [
 				{
 					key: "area-1",
