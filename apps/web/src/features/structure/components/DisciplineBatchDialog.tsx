@@ -11,7 +11,6 @@ import { Check } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Field, FieldLabel } from "@/components/ui/field";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ApiError } from "@/lib/api";
 import { isProjectDelivered } from "../../projects/api";
@@ -30,7 +29,7 @@ import {
 	NO_FLOORS,
 	NO_TOWER,
 } from "../disciplinesText";
-import { SELECT } from "../StructureWizard/fieldStyles";
+import { BatchPlaceSelects } from "./BatchPlaceSelects";
 import { CheckRow } from "./CheckRow";
 import { DisciplineChecklist } from "./DisciplineChecklist";
 import { FormDialog } from "./FormDialog";
@@ -224,44 +223,6 @@ export function DisciplineBatchDialog({
 		}
 	}
 
-	const towerSelect = towers.length > 1 && (
-		<Field>
-			<FieldLabel htmlFor={`${formId}-tower`}>Torre</FieldLabel>
-			<select
-				id={`${formId}-tower`}
-				className={SELECT}
-				value={tower?.id}
-				disabled={pending}
-				onChange={(event) => chooseTower(event.target.value)}
-			>
-				{towers.map(({ id, name }) => (
-					<option key={id} value={id}>
-						{name}
-					</option>
-				))}
-			</select>
-		</Field>
-	);
-
-	const floorSelect = tower && tower.floors.length > 0 && (
-		<Field>
-			<FieldLabel htmlFor={`${formId}-floor`}>Andar</FieldLabel>
-			<select
-				id={`${formId}-floor`}
-				className={SELECT}
-				value={floor?.id}
-				disabled={pending}
-				onChange={(event) => chooseFloor(event.target.value)}
-			>
-				{tower.floors.map(({ id, name }) => (
-					<option key={id} value={id}>
-						{name}
-					</option>
-				))}
-			</select>
-		</Field>
-	);
-
 	return (
 		<>
 			<FormDialog
@@ -304,8 +265,16 @@ export function DisciplineBatchDialog({
 							</ToggleGroupItem>
 						))}
 					</ToggleGroup>
-					{towerSelect}
-					{mode !== "tower" && floorSelect}
+					<BatchPlaceSelects
+						formId={formId}
+						towers={towers}
+						tower={tower}
+						floor={floor}
+						showFloor={mode !== "tower"}
+						disabled={pending}
+						onTower={chooseTower}
+						onFloor={chooseFloor}
+					/>
 					{towers.length === 0 && mode !== "locations" && (
 						<p className="text-sm text-pretty text-muted-foreground">
 							{NO_TOWER}
