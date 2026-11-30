@@ -1,11 +1,9 @@
 import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import {
-	readStructureDraft,
-	structureDraftKey,
-	writeStructureDraft,
-} from "@/features/structure";
+import { structureDraftKey } from "@/features/structure";
+import { withRange } from "@/features/structure/StructureWizard/wizardDraft";
+import { nth } from "@/test/nth";
 import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
 import { structureOf, tower } from "@/test/structureApi";
 import {
@@ -13,6 +11,7 @@ import {
 	describeTower,
 	OBRA,
 	open,
+	seedDraft,
 	typeInto,
 	user,
 	WIZARD_PATH,
@@ -81,12 +80,11 @@ describe("structure wizard", () => {
 			const { handler } = wizardApi();
 			open(handler);
 			await typeInto("Primeiro andar", "1");
-			const key = structureDraftKey(signedIn.user.id, OBRA.id);
-			const stored = readStructureDraft(key);
-			const range = stored?.draft.towers[0]?.ranges[0];
-			if (!stored || !range) throw new Error("missing saved range");
-			range.first = "7";
-			writeStructureDraft(key, stored);
+			const key = seedDraft((draft) =>
+				withRange(draft, 0, nth(nth(draft.towers, 0).ranges, 0).key, {
+					first: "7",
+				}),
+			);
 			act(() =>
 				window.dispatchEvent(
 					new StorageEvent("storage", {
@@ -182,12 +180,11 @@ describe("structure wizard", () => {
 			const { handler } = wizardApi();
 			const { router } = open(handler);
 			await typeInto("Primeiro andar", "1");
-			const key = structureDraftKey(signedIn.user.id, OBRA.id);
-			const stored = readStructureDraft(key);
-			const range = stored?.draft.towers[0]?.ranges[0];
-			if (!stored || !range) throw new Error("missing saved range");
-			range.first = "7";
-			writeStructureDraft(key, stored);
+			const key = seedDraft((draft) =>
+				withRange(draft, 0, nth(nth(draft.towers, 0).ranges, 0).key, {
+					first: "7",
+				}),
+			);
 			const newer = localStorage.getItem(key);
 			act(() =>
 				window.dispatchEvent(

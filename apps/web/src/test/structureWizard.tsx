@@ -366,13 +366,8 @@ export async function toStepOnPhone(title: string) {
 
 export function seedDraft(
 	change: (draft: WizardDraft) => WizardDraft = (draft) => draft,
-	options: { projectId?: string; towerId?: string } = {},
 ) {
-	const key = structureDraftKey(
-		signedIn.user.id,
-		options.projectId ?? OBRA.id,
-		options.towerId,
-	);
+	const key = structureDraftKey(signedIn.user.id, OBRA.id);
 	writeStructureDraft(key, {
 		version: STRUCTURE_DRAFT_VERSION,
 		draft: storeWizardDraft(change(initialDraft())),
