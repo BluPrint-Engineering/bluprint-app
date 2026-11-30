@@ -10,7 +10,8 @@ import type {
 	FloorAreaDraft,
 	TowerDraft,
 } from "./wizardDraftFormat";
-import { FLOOR_HALL } from "./wizardDraftStart";
+
+export const FLOOR_HALL = "Hall";
 
 export function floorAreas(
 	tower: TowerDraft,

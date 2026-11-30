@@ -3,14 +3,11 @@ import { type Numbering, towerFloors } from "./floorRanges";
 import {
 	entranceHallAddress,
 	floorAddress,
-	floorAreaAddress,
-	floorHallAddress,
 	groundAddress,
-	projectAreaAddress,
 	towerAddress,
-	towerAreaAddress,
 	unitAddress,
 } from "./planAddresses";
+import { floorAreas, projectCommonAreas, towerCommonAreas } from "./planAreas";
 import type { WizardDraft } from "./wizardDraftFormat";
 
 export function disciplineLocations(
@@ -44,15 +41,9 @@ export function disciplineLocations(
 					floor: floorAt,
 				});
 			}
-			const areas = [
-				...(tower.hall ? [floorHallAddress(tower.key, number)] : []),
-				...draft.floorAreas
-					.filter(
-						(area) =>
-							area.tower === towerIndex && Number(area.floor) === number,
-					)
-					.map((area) => floorAreaAddress(tower.key, number, area.key)),
-			];
+			const areas = floorAreas(tower, towerIndex, number, draft.floorAreas).map(
+				({ key }) => key,
+			);
 			for (const address of areas) {
 				locations.push({
 					address,
@@ -64,9 +55,9 @@ export function disciplineLocations(
 		}
 
 		if (several) {
-			for (const area of draft.towerAreas) {
+			for (const area of towerCommonAreas(tower.key, draft.towerAreas)) {
 				locations.push({
-					address: towerAreaAddress(tower.key, area.key),
+					address: area.key,
 					type: "common_area",
 					tower: towerAt,
 					floor: null,
@@ -75,9 +66,9 @@ export function disciplineLocations(
 		}
 	});
 
-	for (const area of draft.projectAreas) {
+	for (const area of projectCommonAreas(draft.projectAreas)) {
 		locations.push({
-			address: projectAreaAddress(area.key),
+			address: area.key,
 			type: "common_area",
 			tower: null,
 			floor: null,

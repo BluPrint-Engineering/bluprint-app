@@ -14,9 +14,9 @@ import {
 	readRange,
 	towerFloors,
 } from "./floorRanges";
+import { FLOOR_HALL } from "./planAreas";
 import type { ExtendFacts } from "./towerNow";
 import type { RuleDraft, WizardDraft } from "./wizardDraftFormat";
-import { FLOOR_HALL } from "./wizardDraftStart";
 
 export type TowerField = "name";
 
