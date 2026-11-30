@@ -8,8 +8,8 @@ export default async function structureDraft({ page, context, shot, expect, quer
 			await shot(`${name}-end`, { screenOnly: true });
 		}
 	};
-	const preview = async () => {
-		if (phone) for (const step of ["Áreas comuns", "Tipologias", "Prévia"]) await page.getByRole("button", { name: `Continuar · ${step}` }).click();
+	const preview = async (steps = ["Áreas comuns", "Tipologias", "Prévia"]) => {
+		if (phone) for (const step of steps) await page.getByRole("button", { name: `Continuar · ${step}` }).click();
 	};
 	const hold = async (pattern) => {
 		let release;
@@ -29,6 +29,7 @@ export default async function structureDraft({ page, context, shot, expect, quer
 	await page.getByLabel("Último andar", { exact: true }).fill("2");
 	await page.getByLabel("Finais", { exact: true }).fill("01, 02");
 	await preview();
+	await page.evaluate(() => document.fonts.ready);
 	const request = await hold(`**/api/projects/${id}/structure`);
 	await page.getByRole("button", { name: "Criar estrutura" }).click();
 	await request.reached;
@@ -66,7 +67,10 @@ export default async function structureDraft({ page, context, shot, expect, quer
 		await page.getByRole("menuitem", { name: "Adicionar andares" }).click();
 	} else await page.getByRole("link", { name: "Adicionar andares" }).click();
 	await page.getByLabel("Último andar", { exact: true }).fill("11");
-	await preview();
+	await page.getByLabel("Finais", { exact: true }).fill("01");
+	if (phone) await preview(["Tipologias"]);
+	await page.getByRole("button", { name: "Tirar a regra 2" }).click();
+	if (phone) await preview(["Prévia"]);
 	const add = await hold(`**/api/projects/${jardins}/structure`);
 	await page.getByRole("button", { name: /Adicionar 1 andar/ }).click();
 	await add.reached;
