@@ -54,6 +54,13 @@ export const batchApplyLabel = (count: number) =>
 		? "Aplicar"
 		: `Aplicar a ${count} ${count === 1 ? "local" : "locais"}`;
 
+export const batchMarkedLabel = (count: number) => `Marcados (${count})`;
+
+export const batchMarkedNote = (count: number) =>
+	count === 1
+		? "O local marcado na prévia."
+		: `Os ${count} locais marcados na prévia.`;
+
 export const batchAppliedText = (count: number) =>
 	`Disciplinas aplicadas a ${count} ${count === 1 ? "local" : "locais"}.`;
 
