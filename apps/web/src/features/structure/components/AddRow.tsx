@@ -74,7 +74,7 @@ function AddForm({
 	const id = useRef(uuidV7());
 	const [name, setName] = useState(restored ?? suggestion);
 	const [problem, setProblem] = useState<string>();
-	const field = useRef<HTMLInputElement>(null);
+	const field = adding.field;
 	const saving = create.isPending;
 	const mono = type === "unit";
 	const hintId = `add-${id.current}-note`;
@@ -82,7 +82,7 @@ function AddForm({
 	useEffect(() => {
 		const timer = setTimeout(() => field.current?.focus(), 0);
 		return () => clearTimeout(timer);
-	}, []);
+	}, [field]);
 
 	const taken = namesTakenOf(create.error);
 	const left = availableUnitsOf(create.error);

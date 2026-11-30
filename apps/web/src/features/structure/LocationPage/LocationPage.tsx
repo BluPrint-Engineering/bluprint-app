@@ -161,7 +161,9 @@ function LocationView({
 				afterRemoval: leaveRemoved,
 			}}
 			onCloseAutoFocus={(event) => {
-				if (adding.is("tower-area")) event.preventDefault();
+				if (!adding.is("tower-area")) return;
+				event.preventDefault();
+				adding.field.current?.focus();
 			}}
 			target={{
 				id: location.id,
