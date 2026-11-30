@@ -11,6 +11,7 @@ import { plural } from "../plural";
 import { ruleOptions } from "./assignmentRules";
 import { SELECT } from "./fieldStyles";
 import { stackLabel } from "./floorRanges";
+import { RuleTowersMenu } from "./RuleTowersMenu";
 import type { CatalogTypology } from "./typologyCatalog";
 import {
 	type RuleDraft,
@@ -257,28 +258,17 @@ export function RuleCard({
 			{showTower && (
 				<Field data-invalid={errorId("towers") !== undefined}>
 					<FieldLabel htmlFor={ruleFieldId(rule.key, "towers")}>
-						Torre
+						Torres
 					</FieldLabel>
-					<select
-						id={ruleFieldId(rule.key, "towers")}
-						aria-label={`Torre da regra ${number}`}
-						aria-invalid={errorId("towers") !== undefined}
-						aria-describedby={errorId("towers")}
-						className={SELECT}
-						value={rule.towers[0] ?? ""}
-						onChange={(event) => set({ towers: [event.target.value] })}
-					>
-						{rule.towers.length === 0 && (
-							<option value="" disabled>
-								Escolha a torre
-							</option>
-						)}
-						{draft.towers.map((tower) => (
-							<option key={tower.key} value={tower.key}>
-								{tower.name}
-							</option>
-						))}
-					</select>
+					<RuleTowersMenu
+						ruleKey={rule.key}
+						number={number}
+						towers={draft.towers}
+						chosen={rule.towers}
+						invalid={errorId("towers") !== undefined}
+						describedBy={errorId("towers")}
+						onChange={(towers) => set({ towers })}
+					/>
 				</Field>
 			)}
 			<Field data-invalid={errorId("finals") !== undefined}>
