@@ -41,10 +41,10 @@ export default async function structureReserve({ page, shot, expect, query }) {
 	await page.getByRole("link", { name: "Adicionar andares" }).click();
 	await expect(page.getByRole("heading", { level: 1, name: "Adicionar andares" })).toBeVisible();
 	await page.getByRole("textbox", { name: "Último andar" }).fill("4");
-	await expect(page.getByRole("textbox", { name: "Finais", exact: true })).toHaveValue("01, 02");
+	await expect(page.getByRole("textbox", { name: "Finais", exact: true })).toHaveValue("");
+	await page.getByRole("textbox", { name: "Finais", exact: true }).fill("01, 02");
 	const phone = page.viewportSize().width < 768;
 	if (phone) {
-		await page.getByRole("button", { name: "Continuar · Áreas comuns" }).click();
 		await page.getByRole("button", { name: "Continuar · Tipologias" }).click();
 		await page.getByRole("button", { name: "Continuar · Prévia" }).click();
 	}
