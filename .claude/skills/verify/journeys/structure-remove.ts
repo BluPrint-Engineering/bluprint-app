@@ -92,7 +92,7 @@ export default async function structureRemove({ page, shot, expect, query }) {
 	expect(await query("SELECT t.name AS typology, (SELECT count(*)::int FROM room r WHERE r.location_id = l.id AND r.typology_room_id IS NOT NULL) AS rooms FROM location l JOIN typology t ON t.id = l.typology_id WHERE l.id = $1", [hall])).toEqual([{ typology: "Hall padrão", rooms: 3 }]);
 
 	await menu("Ações do andar").click();
-	await items(["Renomear andar", "Mover para cima", "Mover para baixo", "Duplicar andar", "Remover andar"]);
+	await items(["Renomear andar", "Disciplinas em lote", "Mover para cima", "Mover para baixo", "Duplicar andar", "Remover andar"]);
 	await page.getByRole("menuitem", { name: "Mover para cima" }).click();
 	await expect.poll(async () => { const names = await floorsOf("Torre A"); return names.indexOf("9º andar") > names.indexOf("10º andar"); }).toBe(true);
 	await menu("Ações do andar").click();
@@ -120,7 +120,7 @@ export default async function structureRemove({ page, shot, expect, query }) {
 	await shot("r2-floor-deleted");
 
 	await menu("Ações da torre").click();
-	await items(["Renomear torre", "Adicionar andares", "Adicionar área comum", "Duplicar torre", "Remover torre"]);
+	await items(["Renomear torre", "Adicionar andares", "Adicionar área comum", "Disciplinas em lote", "Duplicar torre", "Remover torre"]);
 	await settle();
 	await shot("t2-tower-menu-remove");
 	await page.getByRole("menuitem", { name: "Remover torre" }).click();

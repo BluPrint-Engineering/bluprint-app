@@ -32,7 +32,7 @@ export default async function structureDuplicate({ page, shot, expect, query }) 
 	await turn("Hidráulica", false, tenthB);
 	const tenthBUnits = await exceptionsByName(tenthB);
 	await pageMenu("Ações do andar").click();
-	await expect(page.getByRole("menuitem")).toHaveText(["Renomear andar", "Mover para cima", "Mover para baixo", "Duplicar andar", "Remover andar"]);
+	await expect(page.getByRole("menuitem")).toHaveText(["Renomear andar", "Disciplinas em lote", "Mover para cima", "Mover para baixo", "Duplicar andar", "Remover andar"]);
 	await settle();
 	await shot("floor-menu");
 	await page.keyboard.press("Escape");
@@ -102,7 +102,7 @@ export default async function structureDuplicate({ page, shot, expect, query }) 
 	await expect(page.getByText("Unidade 905 criada.")).toBeHidden({ timeout: 10000 });
 	await page.getByRole("link", { name: "Torre A", exact: true }).click();
 	await pageMenu("Ações da torre").click();
-	await expect(page.getByRole("menuitem")).toHaveText(["Renomear torre", "Adicionar andares", "Adicionar área comum", "Duplicar torre", "Remover torre"]);
+	await expect(page.getByRole("menuitem")).toHaveText(["Renomear torre", "Adicionar andares", "Adicionar área comum", "Disciplinas em lote", "Duplicar torre", "Remover torre"]);
 	await settle();
 	await shot("t2-tower-menu");
 	await page.keyboard.press("Escape");

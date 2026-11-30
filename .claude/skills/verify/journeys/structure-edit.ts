@@ -95,7 +95,7 @@ export default async function structureEdit({ page, shot, expect, query }) {
 	await expect(page.getByRole("heading", { level: 1, name: "Torre A" })).toBeVisible();
 	await shot("t1-tower-page-menu");
 	await pageMenu("Ações da torre").click();
-	await expect(page.getByRole("menuitem")).toHaveText(["Renomear torre", "Adicionar andares", "Adicionar área comum", "Duplicar torre", "Remover torre"]);
+	await expect(page.getByRole("menuitem")).toHaveText(["Renomear torre", "Adicionar andares", "Adicionar área comum", "Disciplinas em lote", "Duplicar torre", "Remover torre"]);
 	await settle();
 	await shot("t2-tower-menu");
 	await page.keyboard.press("Escape");
