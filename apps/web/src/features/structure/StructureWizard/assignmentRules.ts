@@ -166,6 +166,7 @@ export function cleanRules(
 		const towers = rule.towers.filter((key) =>
 			draft.some((tower) => tower.key === key),
 		);
+		if (towers.length === 0) return { ...rule, towers };
 		const options = ruleOptions(towers, draft);
 		const keepFloor = (floor: number | null) =>
 			floor !== null && options.floors.includes(floor) ? floor : null;

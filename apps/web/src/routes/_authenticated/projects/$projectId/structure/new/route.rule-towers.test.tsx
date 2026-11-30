@@ -274,6 +274,27 @@ describe("structure wizard", () => {
 			).toHaveDisplayValue("Primeiro");
 		});
 
+		test("keeps the finals and floor of a rule switched to another tower by unticking first", async () => {
+			const { handler } = wizardApi();
+			open(handler);
+			await describeTower("5", "01, 04");
+			await addTower();
+			await chooseFinals(1, "03", "04");
+			await user.selectOptions(
+				screen.getByRole("combobox", { name: "Do andar da regra 1" }),
+				"4º",
+			);
+
+			await toggleTowers(1, "Torre A");
+			await toggleTowers(1, "Torre B");
+
+			expect(towersButton(1)).toHaveTextContent("Torre B");
+			expect(finalsButton(1)).toHaveTextContent("03 e 04");
+			expect(
+				screen.getByRole("combobox", { name: "Do andar da regra 1" }),
+			).toHaveDisplayValue("4º");
+		});
+
 		test("shows no towers, the error and blocks creating when the last tower is unticked (W5d)", async () => {
 			const { handler, sent } = wizardApi();
 			open(handler);
