@@ -34,6 +34,8 @@ import {
 	typologyServer,
 	writableApi,
 } from "./structureApi";
+import { toStepOnPhone } from "./structureWizard";
+import { setViewport } from "./viewport";
 
 const user = userEvent.setup({ delay: null });
 
@@ -65,6 +67,7 @@ interface Entry {
 
 interface Page {
 	path: string;
+	phone?: true;
 	ready: () => Promise<unknown>;
 	inline: string[];
 	entries: Record<string, Entry>;
@@ -126,6 +129,11 @@ function textField(
 	};
 }
 
+function start(page: Page) {
+	if (page.phone) setViewport("phone");
+	renderAt(page.path);
+}
+
 async function expireOnSave(page: Page, entry: Entry) {
 	await entry.open();
 	await entry.fill();
@@ -139,7 +147,7 @@ async function expireOnSave(page: Page, entry: Entry) {
 
 async function reload(page: Page) {
 	cleanup();
-	renderAt(page.path);
+	start(page);
 	await page.ready();
 }
 
@@ -167,7 +175,7 @@ function entryOf(page: Page, key: string): Entry {
 }
 
 async function restoreThenCancel(page: Page, entry: Entry) {
-	renderAt(page.path);
+	start(page);
 	await page.ready();
 
 	await expireOnSave(page, entry);
@@ -176,11 +184,11 @@ async function restoreThenCancel(page: Page, entry: Entry) {
 	expect(page.server.writes).toEqual([entry.request]);
 
 	await entry.cancel();
-	await entry.afterCancel?.();
 	const { focusAfterCancel } = entry;
 	if (focusAfterCancel) {
 		await waitFor(async () => expect(await focusAfterCancel()).toHaveFocus());
 	}
+	await entry.afterCancel?.();
 	await entry.exit?.();
 	await entry.reenter?.();
 	await expectNothingOpen(page);
@@ -230,7 +238,7 @@ async function runStaleRestore(page: Page, key: string) {
 	const entry = entryOf(page, key);
 	const { staleRestore } = entry;
 	if (!staleRestore) throw new Error(`no stale restore ${key}`);
-	renderAt(page.path);
+	start(page);
 	await page.ready();
 	await entry.open();
 	await entry.fill();
@@ -252,7 +260,7 @@ async function runStaleRestore(page: Page, key: string) {
 
 async function runOtherAccount(page: Page, key: string) {
 	const entry = entryOf(page, key);
-	renderAt(page.path);
+	start(page);
 	await page.ready();
 	await entry.open();
 	await entry.fill();
@@ -283,7 +291,7 @@ async function runPlainFocus(page: Page, key: string) {
 	const focusAfterCancel =
 		entry.focusAfterPlainCancel ?? entry.focusAfterCancel;
 	if (!focusAfterCancel || !focusAfterSave) throw new Error(`no focus ${key}`);
-	renderAt(page.path);
+	start(page);
 	await page.ready();
 	await entry.open();
 	await entry.cancel();
@@ -1346,6 +1354,10 @@ function wizardPage(adding: boolean, remaining: number): Page {
 			}
 		},
 	};
+	const onPreview = async () =>
+		(await screen.findAllByRole("heading", { level: 2, hidden: true })).some(
+			(heading) => heading.textContent === "Prévia",
+		);
 	const entries: Record<string, Entry> = {};
 	if (remaining > 20) {
 		entries.create = {
@@ -1370,7 +1382,10 @@ function wizardPage(adding: boolean, remaining: number): Page {
 	} else {
 		entries.reservation = {
 			open: async () => {
-				await overReserve();
+				if (!(await onPreview())) {
+					await overReserve();
+					await toStepOnPhone("Prévia");
+				}
 				await user.click(
 					await screen.findByRole("button", { name: "Alterar reserva" }),
 				);
@@ -1385,6 +1400,7 @@ function wizardPage(adding: boolean, remaining: number): Page {
 				expect(
 					await screen.findByRole("textbox", { name: "Unidades reservadas" }),
 				).toHaveValue("160");
+				expect(await onPreview()).toBe(true);
 			},
 			submit: SAVE,
 			cancel: CANCEL,
@@ -1398,16 +1414,22 @@ function wizardPage(adding: boolean, remaining: number): Page {
 					towerB.floors.push(floor("3º andar", ["301", "302"], [], 2));
 				},
 				afterCancel: async () => {
-					expect(
-						await screen.findByText("A obra já tem o 3º andar."),
-					).toBeInTheDocument();
+					const taken = "A obra já tem o 3º andar.";
+					for (let taps = 0; taps < 6 && !screen.queryByText(taken); taps++) {
+						await user.click(
+							await screen.findByRole("button", { name: "Voltar" }),
+						);
+					}
+					expect(await screen.findByText(taken)).toBeInTheDocument();
 					towerB.floors.pop();
 				},
+				reenter: leaveAndReturn.reenter,
 			}),
 		};
 	}
 	return {
 		path,
+		...(remaining <= 20 && { phone: true as const }),
 		ready: () => screen.findByRole("heading", { level: 1, hidden: true }),
 		inline: [],
 		entries,
