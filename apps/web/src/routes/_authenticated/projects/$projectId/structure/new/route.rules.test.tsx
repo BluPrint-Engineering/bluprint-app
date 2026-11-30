@@ -25,6 +25,25 @@ describe("structure wizard", () => {
 	});
 
 	describe("the rules of a typology", () => {
+		async function switchRuleTower(from: string, to: string) {
+			await user.click(
+				screen.getByRole("button", { name: "Torres da regra 1" }),
+			);
+			const menu = await screen.findByRole("menu", {
+				name: "Torres da regra 1",
+			});
+			await user.click(
+				within(menu).getByRole("menuitemcheckbox", { name: to }),
+			);
+			await user.click(
+				within(menu).getByRole("menuitemcheckbox", { name: from }),
+			);
+			await user.keyboard("{Escape}");
+			await waitFor(() =>
+				expect(screen.queryByRole("menu")).not.toBeInTheDocument(),
+			);
+		}
+
 		const optionsOf = (name: string) =>
 			within(screen.getByRole("combobox", { name }))
 				.getAllByRole("option")
@@ -252,10 +271,7 @@ describe("structure wizard", () => {
 			);
 			expect(finalsButton(1)).toHaveTextContent("03 e 04");
 
-			await user.selectOptions(
-				screen.getByRole("combobox", { name: "Torre da regra 1" }),
-				"Torre B",
-			);
+			await switchRuleTower("Torre A", "Torre B");
 
 			expect(finalsButton(1)).toHaveTextContent("Nenhum final");
 			expect(
@@ -286,10 +302,7 @@ describe("structure wizard", () => {
 			await user.click(
 				await screen.findByRole("button", { name: "Uma torre a mais" }),
 			);
-			await user.selectOptions(
-				screen.getByRole("combobox", { name: "Torre da regra 1" }),
-				"Torre B",
-			);
+			await switchRuleTower("Torre A", "Torre B");
 			expect(within(ruleGroup(1)).getByText("4 unidades")).toBeInTheDocument();
 
 			await user.click(
@@ -305,8 +318,8 @@ describe("structure wizard", () => {
 
 			await waitFor(() =>
 				expect(
-					within(ruleGroup(1)).getByRole("combobox", {
-						name: "Torre da regra 1",
+					within(ruleGroup(1)).getByRole("button", {
+						name: "Torres da regra 1",
 					}),
 				).toHaveFocus(),
 			);
