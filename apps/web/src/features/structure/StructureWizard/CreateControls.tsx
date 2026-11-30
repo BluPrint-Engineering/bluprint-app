@@ -1,0 +1,134 @@
+import { MAX_LOCATIONS_PER_REQUEST } from "@bluprint/shared";
+import { Check, CircleAlert } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { plural } from "../plural";
+import { missingReserveText, missingReserveTitle } from "../reserveText";
+import { ruleCardId } from "./RuleCard";
+import type { GoToField } from "./useGoToField";
+import type { PlanState } from "./usePlanPreview";
+
+const BLOCKER_ID = "wizard-blocker";
+const LINK_BUTTON =
+	"relative underline underline-offset-3 after:absolute after:-inset-y-3 after:inset-x-0 hover:text-foreground";
+
+export function BlockerAlert({
+	plan,
+	admin,
+	reservationButton,
+	goToField,
+	onChangeReservation,
+}: {
+	plan: PlanState;
+	admin: boolean;
+	reservationButton: React.RefObject<HTMLButtonElement | null>;
+	goToField: GoToField;
+	onChangeReservation: () => void;
+}) {
+	const { blocked, conflicting, over, remaining, used, mode, preview } = plan;
+	if (!blocked) return null;
+
+	function showRules() {
+		const first = preview.conflicts[0]?.ruleKeys[0];
+		goToField("types", first !== undefined ? ruleCardId(first) : undefined);
+	}
+
+	return (
+		<Alert variant="destructive" id={BLOCKER_ID}>
+			{conflicting ? (
+				<>
+					<CircleAlert aria-hidden="true" />
+					<AlertTitle>Regras em conflito</AlertTitle>
+					<AlertDescription>
+						Duas regras dão tipologia às mesmas unidades.{" "}
+						<button type="button" className={LINK_BUTTON} onClick={showRules}>
+							Ver regras
+						</button>
+					</AlertDescription>
+				</>
+			) : over && remaining !== undefined ? (
+				<>
+					<CircleAlert aria-hidden="true" />
+					<AlertTitle>
+						{missingReserveTitle(used - Math.max(remaining, 0))}
+					</AlertTitle>
+					<AlertDescription>
+						{missingReserveText(used, remaining, mode)}{" "}
+						{admin ? (
+							<button
+								ref={reservationButton}
+								type="button"
+								className={LINK_BUTTON}
+								onClick={onChangeReservation}
+							>
+								Alterar reserva
+							</button>
+						) : (
+							"Peça mais ao admin da construtora."
+						)}
+					</AlertDescription>
+				</>
+			) : (
+				<AlertDescription>
+					{`Esta estrutura tem ${preview.locations.length.toLocaleString("pt-BR")} locais e o limite é ${MAX_LOCATIONS_PER_REQUEST.toLocaleString("pt-BR")} por vez. Reduza andares, unidades ou áreas comuns.`}
+				</AlertDescription>
+			)}
+		</Alert>
+	);
+}
+
+export function CreateButton({
+	plan,
+	extending,
+	locked,
+	pending,
+	buttonRef,
+	onClick,
+}: {
+	plan: PlanState;
+	extending: boolean;
+	locked: boolean;
+	pending: boolean;
+	buttonRef: React.RefObject<HTMLButtonElement | null>;
+	onClick: () => void;
+}) {
+	const { blocked, preview } = plan;
+	const wasBlocked = useRef(blocked);
+	useEffect(() => {
+		const unblocked = wasBlocked.current && !blocked;
+		wasBlocked.current = blocked;
+		if (unblocked && document.activeElement === document.body) {
+			buttonRef.current?.focus();
+		}
+	}, [blocked, buttonRef]);
+
+	const label = extending
+		? preview.counts.floors > 0
+			? `Adicionar ${plural(preview.counts.floors, "andar", "andares")}`
+			: "Adicionar andares"
+		: "Criar estrutura";
+	const pendingLabel = extending
+		? "Adicionando andares…"
+		: "Criando estrutura…";
+
+	return (
+		<Button
+			ref={buttonRef}
+			type="button"
+			size="lg"
+			className="w-full"
+			disabled={locked || blocked}
+			aria-describedby={blocked ? BLOCKER_ID : undefined}
+			onClick={onClick}
+		>
+			{pending ? (
+				<Spinner aria-hidden />
+			) : (
+				<Check className="size-5" aria-hidden="true" />
+			)}
+			{pending ? pendingLabel : label}
+		</Button>
+	);
+}
