@@ -119,20 +119,25 @@ export function disciplineExceptions(
 	);
 }
 
-export function tidyAdjustments(
-	adjustments: readonly DisciplineAdjustment[],
+export function tidyAdjustments<T extends DisciplineAdjustment>(
+	adjustments: readonly T[],
 	locations: readonly DisciplineLocation[],
-	disciplines: readonly DisciplineDefaults[],
-): DisciplineAdjustment[] {
+	disciplines?: readonly DisciplineDefaults[],
+	unreadTowers: readonly string[] = [],
+): T[] {
 	const existing = new Set(locations.map(({ address }) => address));
-	const kept = new Set(disciplines.map(({ id }) => id));
+	const unread = unreadTowers.map((tower) => `${tower}:`);
+	const stays = (address: string) =>
+		existing.has(address) || unread.some((under) => address.startsWith(under));
+	const kept = disciplines && new Set(disciplines.map(({ id }) => id));
+	const keptIds = (ids: T["on"]) =>
+		kept ? ids.filter((id) => kept.has(id)) : ids;
 	return adjustments
 		.map((adjustment) => ({
-			addresses: adjustment.addresses.filter((address) =>
-				existing.has(address),
-			),
-			on: adjustment.on.filter((id) => kept.has(id)),
-			off: adjustment.off.filter((id) => kept.has(id)),
+			...adjustment,
+			addresses: adjustment.addresses.filter(stays),
+			on: keptIds(adjustment.on),
+			off: keptIds(adjustment.off),
 		}))
 		.filter(({ addresses }) => addresses.length > 0);
 }

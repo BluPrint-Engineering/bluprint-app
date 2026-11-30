@@ -4,7 +4,7 @@ import {
 	tidyLocationName,
 } from "@bluprint/shared";
 import type { ReserveParts } from "../reserveText";
-import { assignUnits, type DraftUnit, ruleReaches } from "./assignmentRules";
+import { assignUnits, type DraftUnit } from "./assignmentRules";
 import {
 	type DisciplineDefaults,
 	disciplineExceptions,
@@ -15,26 +15,15 @@ import { isBlankRange, towerFloors } from "./floorRanges";
 import {
 	entranceHallAddress,
 	floorAddress,
-	floorAreaAddress,
-	floorHallAddress,
 	groundAddress,
-	projectAreaAddress,
 	towerAddress,
-	towerAreaAddress,
 	unitAddress,
 } from "./planAddresses";
+import { floorAreas, projectCommonAreas, towerCommonAreas } from "./planAreas";
 import { rangeKeysByFloor } from "./planRanges";
-import type {
-	Plan,
-	PlanArea,
-	PlanAreaKind,
-	PlanCommonArea,
-	PlanFloor,
-	PlanTower,
-	PlanUnit,
-} from "./planTypes";
+import type { Plan, PlanFloor, PlanTower, PlanUnit } from "./planTypes";
 import type { ExtendFacts } from "./towerNow";
-import { FLOOR_HALL, SINGLE_TOWER_NAME, type WizardDraft } from "./wizardDraft";
+import { SINGLE_TOWER_NAME, type WizardDraft } from "./wizardDraft";
 import { combinedDisciplines } from "./wizardDraftDisciplines";
 
 export type {
@@ -230,13 +219,6 @@ export function buildPlan(
 					JSON.stringify([tower.key, number, stack.position]),
 				);
 				const ruled = outcome?.kind === "typology" ? outcome.typology : null;
-				const reaching = draft.rules.filter((rule) =>
-					ruleReaches(rule, {
-						tower: tower.key,
-						floor: number,
-						final: stack.position,
-					}),
-				);
 				const unitKey = unitAddress(tower.key, number, stack.position);
 				const typeKey =
 					ruled !== null && typologyNames.has(ruled) ? ruled : null;
@@ -246,7 +228,7 @@ export function buildPlan(
 					key: unitKey,
 					name,
 					range: rangeKeys.get(number) ?? "",
-					rule: reaching.length === 1 ? (reaching[0]?.key ?? null) : null,
+					rule: outcome?.kind === "typology" ? outcome.rule : null,
 				};
 				if (outcome?.kind === "conflict") {
 					return { ...unit, typology: null, typologyKey: null, conflict: true };
@@ -263,47 +245,18 @@ export function buildPlan(
 			});
 			towerUnits += units.length;
 
-			const namedAreas: {
-				key: string;
-				kind: PlanAreaKind;
-				name: string;
-				typology: string | null;
-			}[] = [];
-			if (tower.hall) {
-				namedAreas.push({
-					key: floorHallAddress(tower.key, number),
-					kind: "floorHall",
-					name: FLOOR_HALL,
-					typology: tower.hallTypology,
-				});
-				spend.floorHalls++;
-			}
-			for (const area of draft.floorAreas) {
-				if (area.tower === towerIndex && Number(area.floor) === number) {
-					namedAreas.push({
-						key: floorAreaAddress(tower.key, number, area.key),
-						kind: "floorArea",
-						name: area.name.trim(),
-						typology: area.typology,
-					});
-					spend.otherAreas++;
-				}
-			}
-			const areas: PlanArea[] = namedAreas.map((area, at) => {
+			const areas = floorAreas(tower, towerIndex, number, draft.floorAreas);
+			areas.forEach((area, at) => {
 				add(
 					area.key,
 					floorId,
 					"common_area",
 					area.name,
 					stacks.length + at,
-					resolvedId(area.typology, "common_area"),
+					resolvedId(area.typologyKey, "common_area"),
 				);
-				return {
-					key: area.key,
-					kind: area.kind,
-					name: area.name,
-					typologyKey: area.typology,
-				};
+				if (area.kind === "floorHall") spend.floorHalls++;
+				else spend.otherAreas++;
 			});
 
 			floors.push({
@@ -316,26 +269,20 @@ export function buildPlan(
 		}
 		spend.units += towerUnits;
 
-		const towerAreas: PlanCommonArea[] = [];
-		if (several) {
-			draft.towerAreas.forEach((area, at) => {
-				const areaKey = towerAreaAddress(tower.key, area.key);
-				towerAreas.push({
-					key: areaKey,
-					name: area.name.trim(),
-					typologyKey: area.typology,
-				});
-				add(
-					areaKey,
-					towerId,
-					"common_area",
-					area.name.trim(),
-					position + at,
-					resolvedId(area.typology, "common_area"),
-				);
-				spend.otherAreas++;
-			});
-		}
+		const towerAreas = several
+			? towerCommonAreas(tower.key, draft.towerAreas)
+			: [];
+		towerAreas.forEach((area, at) => {
+			add(
+				area.key,
+				towerId,
+				"common_area",
+				area.name,
+				position + at,
+				resolvedId(area.typologyKey, "common_area"),
+			);
+			spend.otherAreas++;
+		});
 
 		towers.push({
 			key: tower.key,
@@ -349,21 +296,15 @@ export function buildPlan(
 		});
 	});
 
-	const projectAreas: PlanCommonArea[] = [];
-	draft.projectAreas.forEach((area, at) => {
-		const areaKey = projectAreaAddress(area.key);
-		projectAreas.push({
-			key: areaKey,
-			name: area.name.trim(),
-			typologyKey: area.typology,
-		});
+	const projectAreas = projectCommonAreas(draft.projectAreas);
+	projectAreas.forEach((area, at) => {
 		add(
-			areaKey,
+			area.key,
 			null,
 			"common_area",
-			area.name.trim(),
+			area.name,
 			draft.towers.length + at,
-			resolvedId(area.typology, "common_area"),
+			resolvedId(area.typologyKey, "common_area"),
 		);
 		spend.otherAreas++;
 	});

@@ -1,7 +1,10 @@
 import { MAX_EXTRA_DISCIPLINES } from "@bluprint/shared";
 import { z } from "zod";
 import { uuidV7 } from "@/lib/uuidV7";
-import type { DisciplineDefaults } from "./disciplineAdjustments";
+import {
+	type DisciplineDefaults,
+	tidyAdjustments,
+} from "./disciplineAdjustments";
 import { disciplineLocations } from "./disciplineLocations";
 import { towerFloors } from "./floorRanges";
 import { towerAddress } from "./planAddresses";
@@ -96,23 +99,17 @@ export function withoutAdjustment(
 
 export function withCleanAdjustments(draft: WizardDraft): WizardDraft {
 	if (draft.adjustments.length === 0) return draft;
-	const existing = new Set(
-		disciplineLocations(draft).map(({ address }) => address),
-	);
-	const unreadable = draft.towers
+	const unreadTowers = draft.towers
 		.filter((tower) => !towerFloors(tower.ranges, draft.numbering))
-		.map((tower) => `${towerAddress(tower.key)}:`);
-	const stays = (address: string) =>
-		existing.has(address) ||
-		unreadable.some((prefix) => address.startsWith(prefix));
+		.map((tower) => towerAddress(tower.key));
 	return {
 		...draft,
-		adjustments: draft.adjustments
-			.map((adjustment) => ({
-				...adjustment,
-				addresses: adjustment.addresses.filter(stays),
-			}))
-			.filter(({ addresses }) => addresses.length > 0),
+		adjustments: tidyAdjustments(
+			draft.adjustments,
+			disciplineLocations(draft),
+			undefined,
+			unreadTowers,
+		),
 	};
 }
 
