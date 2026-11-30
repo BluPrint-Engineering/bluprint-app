@@ -5,17 +5,11 @@ import type {
 } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useSessionDraft } from "@/features/auth";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { reservationDraft } from "../../projects/api";
 import { ChangeReservationDialog } from "../../projects/components/ChangeReservationDialog";
 import { typologiesQueryOptions, useRoomNames } from "../api";
-import {
-	CheckingStatus,
-	StaleDraftAlert,
-	UncertainAlert,
-} from "./AttemptAlerts";
 import type { FloorAreaInput } from "./CommonAreasStep";
 import { BlockerAlert, CreateButton } from "./CreateControls";
 import { DesktopLayout } from "./DesktopLayout";
@@ -29,6 +23,7 @@ import { usePlanPreview } from "./usePlanPreview";
 import { useStructureSubmit } from "./useStructureSubmit";
 import { useWizardDraft } from "./useWizardDraft";
 import { useScrollToStepTop, useWizardStep } from "./useWizardStep";
+import { WizardAlerts } from "./WizardAlerts";
 import type { WizardDraft } from "./wizardDraft";
 import { type StepContext, wizardSteps } from "./wizardSteps";
 
@@ -156,44 +151,15 @@ export function StructureWizard({
 
 	return (
 		<div className="grid gap-(--space-5)">
-			{form.restored && !stale && (
-				<Alert>
-					<AlertTitle>Rascunho restaurado</AlertTitle>
-					<AlertDescription>
-						O que você montou continua aqui até{" "}
-						{extending ? "adicionar os andares" : "criar a estrutura"} ou
-						descartar.{" "}
-						<button
-							type="button"
-							className="underline"
-							onClick={guard.askToDiscard}
-						>
-							Descartar rascunho
-						</button>
-					</AlertDescription>
-				</Alert>
-			)}
-			{stale && (
-				<StaleDraftAlert
-					waiting={submission === "sending" || submission === "checking"}
-					onLoad={onReopen}
-				/>
-			)}
-			{!stale && submit.openingCheck && submission === "checking" && (
-				<CheckingStatus extending={extending} />
-			)}
-			{!stale &&
-				(submission === "uncertain" ||
-					(submission === "checking" && !submit.openingCheck)) && (
-					<UncertainAlert
-						checking={
-							submission === "checking" ? submit.checkAction : undefined
-						}
-						noConnection={submit.connectionMessage}
-						onRetry={() => void submit.checkAttempt("retry")}
-						onEdit={() => void submit.checkAttempt("edit")}
-					/>
-				)}
+			<WizardAlerts
+				restored={form.restored}
+				stale={stale}
+				extending={extending}
+				submission={submission}
+				submit={submit}
+				onDiscard={guard.askToDiscard}
+				onReopen={onReopen}
+			/>
 			{!submit.openingCheck && (
 				<fieldset disabled={locked} className="min-w-0">
 					{desktop ? (
