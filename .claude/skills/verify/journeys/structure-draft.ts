@@ -29,6 +29,7 @@ export default async function structureDraft({ page, context, shot, expect, quer
 	await page.getByLabel("Último andar", { exact: true }).fill("2");
 	await page.getByLabel("Finais", { exact: true }).fill("01, 02");
 	await preview();
+	await page.evaluate(() => document.fonts.ready);
 	const request = await hold(`**/api/projects/${id}/structure`);
 	await page.getByRole("button", { name: "Criar estrutura" }).click();
 	await request.reached;
