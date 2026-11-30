@@ -271,6 +271,26 @@ describe("tidyAdjustments", () => {
 			tidyAdjustments(adjustments, [unit101], [plumbing, painting, pool]),
 		).toEqual([{ addresses: ["101"], on: ["pool"], off: ["painting"] }]);
 	});
+
+	test("keeps an address under a tower whose floors cannot be read yet, and the adjustment's own fields", () => {
+		const adjustments = [
+			{
+				key: "adjustment-1",
+				addresses: ["b:301", "a:gone", "101"],
+				on: ["pool", "unknown"],
+				off: [],
+			},
+			{ key: "adjustment-2", addresses: ["a:gone"], on: [], off: ["pool"] },
+		];
+		expect(tidyAdjustments(adjustments, [unit101], undefined, ["b"])).toEqual([
+			{
+				key: "adjustment-1",
+				addresses: ["b:301", "101"],
+				on: ["pool", "unknown"],
+				off: [],
+			},
+		]);
+	});
 });
 
 describe("a hostile sequence of changes", () => {

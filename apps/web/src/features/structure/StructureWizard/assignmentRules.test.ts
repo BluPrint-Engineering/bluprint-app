@@ -69,7 +69,7 @@ describe("what one unit receives", () => {
 		[
 			"one rule reaches it",
 			[rule({ key: "r1", typology: "studio" })],
-			{ kind: "typology", typology: "studio" },
+			{ kind: "typology", typology: "studio", rule: "r1" },
 		],
 		[
 			"two rules with different typologies reach it",

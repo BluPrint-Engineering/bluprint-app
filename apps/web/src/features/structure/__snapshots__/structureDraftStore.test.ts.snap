@@ -1,11 +1,24 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`structure draft storage > records the persisted schema shape for version 4 1`] = `
+exports[`structure draft storage > records the persisted schema shape for version 5 1`] = `
 {
   "fields": {
+    "adjustment": {
+      "addresses": true,
+      "key": true,
+      "off": true,
+      "on": true,
+      "target": true,
+    },
     "area": {
+      "key": true,
       "name": true,
       "typology": true,
+    },
+    "discipline": {
+      "appliesEverywhere": true,
+      "id": true,
+      "name": true,
     },
     "extend": {
       "towerId": true,
@@ -48,6 +61,8 @@ exports[`structure draft storage > records the persisted schema shape for versio
       "rooms": true,
     },
     "wizard": {
+      "adjustments": true,
+      "disciplines": true,
       "extend": true,
       "floorAreas": true,
       "numbering": true,
@@ -59,6 +74,8 @@ exports[`structure draft storage > records the persisted schema shape for versio
     },
   },
   "initial": {
+    "adjustments": [],
+    "disciplines": [],
     "floorAreas": [],
     "numbering": "string",
     "projectAreas": [],
@@ -136,6 +153,117 @@ exports[`structure draft storage > records the persisted schema shape for versio
       "draft": {
         "additionalProperties": false,
         "properties": {
+          "adjustments": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "addresses": {
+                  "items": {
+                    "type": "string",
+                  },
+                  "type": "array",
+                },
+                "key": {
+                  "type": "string",
+                },
+                "off": {
+                  "items": {
+                    "type": "string",
+                  },
+                  "type": "array",
+                },
+                "on": {
+                  "items": {
+                    "type": "string",
+                  },
+                  "type": "array",
+                },
+                "target": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "floor": {
+                          "type": "string",
+                        },
+                        "kind": {
+                          "const": "floor",
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "kind",
+                        "floor",
+                      ],
+                      "type": "object",
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "const": "tower",
+                          "type": "string",
+                        },
+                        "tower": {
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "kind",
+                        "tower",
+                      ],
+                      "type": "object",
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "const": "marked",
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "kind",
+                      ],
+                      "type": "object",
+                    },
+                  ],
+                },
+              },
+              "required": [
+                "key",
+                "target",
+                "addresses",
+                "on",
+                "off",
+              ],
+              "type": "object",
+            },
+            "type": "array",
+          },
+          "disciplines": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "appliesEverywhere": {
+                  "type": "boolean",
+                },
+                "id": {
+                  "type": "string",
+                },
+                "name": {
+                  "type": "string",
+                },
+              },
+              "required": [
+                "id",
+                "name",
+                "appliesEverywhere",
+              ],
+              "type": "object",
+            },
+            "type": "array",
+          },
           "floorAreas": {
             "items": {
               "additionalProperties": false,
@@ -183,6 +311,9 @@ exports[`structure draft storage > records the persisted schema shape for versio
             "items": {
               "additionalProperties": false,
               "properties": {
+                "key": {
+                  "type": "string",
+                },
                 "name": {
                   "type": "string",
                 },
@@ -194,6 +325,7 @@ exports[`structure draft storage > records the persisted schema shape for versio
                 },
               },
               "required": [
+                "key",
                 "name",
                 "typology",
               ],
@@ -274,6 +406,9 @@ exports[`structure draft storage > records the persisted schema shape for versio
             "items": {
               "additionalProperties": false,
               "properties": {
+                "key": {
+                  "type": "string",
+                },
                 "name": {
                   "type": "string",
                 },
@@ -285,6 +420,7 @@ exports[`structure draft storage > records the persisted schema shape for versio
                 },
               },
               "required": [
+                "key",
                 "name",
                 "typology",
               ],
@@ -410,11 +546,13 @@ exports[`structure draft storage > records the persisted schema shape for versio
           "floorAreas",
           "typologies",
           "rules",
+          "disciplines",
+          "adjustments",
         ],
         "type": "object",
       },
       "version": {
-        "const": 4,
+        "const": 5,
         "type": "number",
       },
     },

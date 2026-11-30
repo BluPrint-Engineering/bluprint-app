@@ -146,8 +146,10 @@ describe("buildPlan", () => {
 	test("adds the areas of the project, of each tower and of one floor", () => {
 		const plan = buildPlan(
 			draftOf([{ last: "2" }, { last: "2" }], {
-				projectAreas: [{ name: "Guarita", typology: null }],
-				towerAreas: [{ name: "Salão de festas", typology: null }],
+				projectAreas: [{ key: "area-1", name: "Guarita", typology: null }],
+				towerAreas: [
+					{ key: "area-2", name: "Salão de festas", typology: null },
+				],
 				floorAreas: [
 					{ key: "a", tower: 1, floor: "2", name: "Terraço", typology: null },
 				],
@@ -180,7 +182,9 @@ describe("buildPlan", () => {
 	test("drops the areas of each tower when there is a single tower", () => {
 		const plan = buildPlan(
 			draftOf([{}], {
-				towerAreas: [{ name: "Salão de festas", typology: null }],
+				towerAreas: [
+					{ key: "area-3", name: "Salão de festas", typology: null },
+				],
 			}),
 			identity,
 		);
@@ -205,7 +209,7 @@ describe("buildPlan", () => {
 	test("lists a parent before its children and keeps positions per parent", () => {
 		const plan = buildPlan(
 			draftOf([{ ground: true, hall: true }], {
-				projectAreas: [{ name: "Guarita", typology: null }],
+				projectAreas: [{ key: "area-4", name: "Guarita", typology: null }],
 			}),
 			identity,
 		);
@@ -244,8 +248,10 @@ describe("buildPlan", () => {
 					{ ground: true, hall: true },
 				],
 				{
-					projectAreas: [{ name: "Guarita", typology: null }],
-					towerAreas: [{ name: "Salão de festas", typology: null }],
+					projectAreas: [{ key: "area-5", name: "Guarita", typology: null }],
+					towerAreas: [
+						{ key: "area-6", name: "Salão de festas", typology: null },
+					],
 				},
 			),
 			identity,
@@ -587,7 +593,7 @@ describe("buildPlan typologies", () => {
 						typeOf("a", "Tipologia A"),
 						typeOf("hall", "Hall padrão", ["Circulação"], "common_area"),
 					],
-					projectAreas: [{ name: "Guarita", typology: "hall" }],
+					projectAreas: [{ key: "area-7", name: "Guarita", typology: "hall" }],
 					rules: [ruleOf("a")],
 				},
 			),
@@ -776,7 +782,9 @@ describe("buildPlan from floor ranges", () => {
 		(_name, ranges) => {
 			const plan = buildPlan(
 				draftOf([{ ranges }, { first: "1", last: "1", finals: "01" }], {
-					towerAreas: [{ name: "Salão de festas", typology: null }],
+					towerAreas: [
+						{ key: "area-8", name: "Salão de festas", typology: null },
+					],
 				}),
 				identity,
 			);
@@ -847,8 +855,10 @@ describe("buildPlan from floor ranges", () => {
 					{ ground: true, first: "2", last: "10", finals: "01, 04" },
 				],
 				{
-					projectAreas: [{ name: "Guarita", typology: null }],
-					towerAreas: [{ name: "Salão de festas", typology: null }],
+					projectAreas: [{ key: "area-9", name: "Guarita", typology: null }],
+					towerAreas: [
+						{ key: "area-10", name: "Salão de festas", typology: null },
+					],
 					floorAreas: [
 						{
 							key: "a",
