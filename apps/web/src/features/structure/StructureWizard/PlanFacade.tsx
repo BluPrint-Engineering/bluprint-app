@@ -1,6 +1,31 @@
 import { cn } from "@/lib/utils";
 import { GROUND_FLOOR, type PlanTower } from "./buildPlan";
 import { AreaCell, UnitCell } from "./PlanCells";
+import type { PlanCommonArea } from "./planTypes";
+
+export function CommonAreasRow({
+	label,
+	areas,
+}: {
+	label: string;
+	areas: PlanCommonArea[];
+}) {
+	if (areas.length === 0) return null;
+	return (
+		<li className="flex min-w-0 items-start gap-1 md:gap-[3px]">
+			<span className="sticky left-0 z-10 flex min-h-[34px] w-11 shrink-0 items-center bg-background text-[13px] leading-tight text-muted-foreground md:static md:min-h-[22px] md:w-10 md:bg-transparent md:text-[10px]">
+				{label}
+			</span>
+			<span className="flex min-w-0 flex-1 gap-1 md:gap-[3px]">
+				{areas.map((area) => (
+					<AreaCell key={area.key} grow>
+						{area.name}
+					</AreaCell>
+				))}
+			</span>
+		</li>
+	);
+}
 
 export function PlanFacade({ tower }: { tower: PlanTower }) {
 	if (tower.state !== "valid") {
@@ -26,7 +51,7 @@ export function PlanFacade({ tower }: { tower: PlanTower }) {
 				{floors.map((floor) => (
 					<li
 						key={floor.label}
-						className="grid grid-cols-[44px_repeat(var(--units),minmax(48px,1fr))_72px] items-start gap-1 md:grid-cols-[40px_repeat(var(--units),minmax(0,1fr))_48px] md:gap-[3px]"
+						className="grid grid-cols-[44px_repeat(var(--units),minmax(48px,1fr))_72px] items-start gap-1 [content-visibility:auto] [contain-intrinsic-block-size:auto_34px] md:grid-cols-[40px_repeat(var(--units),minmax(0,1fr))_48px] md:gap-[3px] md:[contain-intrinsic-block-size:auto_22px]"
 					>
 						<span
 							className={cn(
@@ -56,6 +81,7 @@ export function PlanFacade({ tower }: { tower: PlanTower }) {
 						)}
 					</li>
 				))}
+				<CommonAreasRow label="Da torre" areas={tower.areas} />
 			</ul>
 		</div>
 	);
