@@ -14,17 +14,34 @@ import {
 
 interface WizardSearch {
 	tower?: string;
+	step?: number | undefined;
+}
+
+function towerParam(value: unknown): Pick<WizardSearch, "tower"> {
+	return typeof value === "string" &&
+		locationParamsSchema.shape.locationId.safeParse(value).success
+		? { tower: value }
+		: {};
+}
+
+function stepParam(value: unknown): Pick<WizardSearch, "step"> {
+	return {
+		step:
+			typeof value === "number" && Number.isInteger(value) && value >= 1
+				? value
+				: undefined,
+	};
 }
 
 export const Route = createFileRoute(
 	"/_authenticated/projects/$projectId/structure/new",
 )({
-	validateSearch: ({ tower }: Record<string, unknown>): WizardSearch =>
-		typeof tower === "string" &&
-		locationParamsSchema.shape.locationId.safeParse(tower).success
-			? { tower }
-			: {},
-	beforeLoad: async ({ context, params, search }) => {
+	validateSearch: ({ tower, step }: Record<string, unknown>): WizardSearch => ({
+		...towerParam(tower),
+		...stepParam(step),
+	}),
+	loaderDeps: ({ search: { tower } }) => ({ tower }),
+	beforeLoad: async ({ context, params, search, cause }) => {
 		if (!isProjectId(params.projectId)) return;
 		const key = structureDraftKey(
 			context.session.user.id,
@@ -35,7 +52,7 @@ export const Route = createFileRoute(
 		const structure = await context.queryClient
 			.query({
 				...structureQueryOptions(params.projectId),
-				staleTime: draft ? 0 : Infinity,
+				staleTime: draft && cause === "enter" ? 0 : Infinity,
 				retry: false,
 			})
 			.catch(() => null);

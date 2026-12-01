@@ -7,11 +7,18 @@ const BLOCK =
 export function UnitCell({ unit, added }: { unit: PlanUnit; added: boolean }) {
 	return (
 		<span
-			title={unit.typology ?? "Sem tipologia"}
+			title={
+				unit.conflict
+					? "Regras em conflito"
+					: (unit.typology ?? "Sem tipologia")
+			}
+			role="img"
+			aria-label={`${unit.name}, ${unit.conflict ? "regras em conflito" : (unit.typology ?? "sem tipologia")}`}
 			className={cn(
 				BLOCK,
 				"border font-mono text-[13px] font-medium md:text-[10px] md:font-normal",
 				added ? "border-dashed border-primary" : "border-input",
+				unit.conflict && "border-destructive",
 			)}
 		>
 			{unit.name}
