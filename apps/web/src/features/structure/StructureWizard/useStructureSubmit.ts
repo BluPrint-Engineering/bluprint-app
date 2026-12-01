@@ -98,8 +98,20 @@ export function useStructureSubmit({
 		});
 	}
 
+	const [heldForDisciplines, setHeldForDisciplines] = useState(false);
+	const needsDisciplines =
+		draft.adjustments.length > 0 && catalogState !== undefined;
+
 	function send(using = facts) {
 		if (staleRef.current) return;
+		if (needsDisciplines) {
+			clearAttempt();
+			attempt.reset();
+			setSubmission("editing");
+			setHeldForDisciplines(true);
+			goToField("disciplines");
+			return;
+		}
 		const { typologies, locations, disciplines } = buildPlan(
 			draft,
 			attempt.idFor,
@@ -135,18 +147,9 @@ export function useStructureSubmit({
 		);
 	}
 
-	const [heldForDisciplines, setHeldForDisciplines] = useState(false);
-	const needsDisciplines =
-		draft.adjustments.length > 0 && catalogState !== undefined;
-
 	function submit() {
 		if (submission !== "editing" || stale || plan.blocked || !validate())
 			return;
-		if (needsDisciplines) {
-			setHeldForDisciplines(true);
-			goToField("disciplines");
-			return;
-		}
 		send();
 	}
 

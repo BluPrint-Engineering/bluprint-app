@@ -137,7 +137,7 @@ export function StructureWizard({
 			onChangeReservation={() => setReservationOpen(true)}
 		/>
 	);
-	const createButtonOnly = (
+	const createButton = (
 		<CreateButton
 			plan={plan}
 			extending={extending}
@@ -147,23 +147,19 @@ export function StructureWizard({
 			onClick={submit.submit}
 		/>
 	);
-	const createButton =
-		submit.disciplinesHeld && catalogState !== undefined ? (
-			<div className="grid gap-(--space-3)">
-				{catalogState === "loading" ? (
-					<SectionSkeleton label="Carregando disciplinas" />
-				) : (
-					<SectionFailure
-						state={catalogState}
-						what="as disciplinas"
-						onRetry={() => catalog.refetch()}
-					/>
-				)}
-				{createButtonOnly}
-			</div>
+	const heldNotice =
+		submit.disciplinesHeld &&
+		(catalogState === "loading" ? (
+			<SectionSkeleton label="Carregando disciplinas" />
 		) : (
-			createButtonOnly
-		);
+			catalogState !== undefined && (
+				<SectionFailure
+					state={catalogState}
+					what="as disciplinas"
+					onRetry={() => catalog.refetch()}
+				/>
+			)
+		));
 	const context: StepContext = {
 		draft,
 		errors: form.errors,
@@ -188,7 +184,14 @@ export function StructureWizard({
 			extending,
 			failures: submit.failures,
 			blocker,
-			createButton,
+			createButton: heldNotice ? (
+				<div className="grid gap-(--space-3)">
+					{heldNotice}
+					{createButton}
+				</div>
+			) : (
+				createButton
+			),
 		},
 	};
 
@@ -214,7 +217,12 @@ export function StructureWizard({
 							context={context}
 							locked={locked}
 							validate={submit.validate}
-							blocker={blocker}
+							blocker={
+								<>
+									{blocker}
+									{heldNotice}
+								</>
+							}
 							createButton={createButton}
 						/>
 					)}

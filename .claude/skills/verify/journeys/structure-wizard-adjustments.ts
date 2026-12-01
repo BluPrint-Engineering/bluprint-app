@@ -14,6 +14,7 @@ export default async function structureWizardAdjustments({ page, shot, expect, q
 		await shot(name);
 		if (phone) {
 			await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+			await page.waitForTimeout(300);
 			await shot(`${name}-end`, { screenOnly: true });
 		}
 	};
@@ -30,4 +31,17 @@ export default async function structureWizardAdjustments({ page, shot, expect, q
 	await expect(page.getByText("2º andar, Torre A · 3 locais")).toBeVisible();
 	await expect(page.getByText("Liga Elétrica. Desliga Hidráulica.")).toBeVisible();
 	await capture("adjustment-row");
+	await page.route("**/api/projects/*/disciplines", (route) => route.abort());
+	await page.reload();
+	await expect(page.getByText("2º andar, Torre A · 3 locais")).toBeVisible();
+	const toLastStep = page.getByRole("button", { name: /^Continuar · / });
+	while (await toLastStep.count()) await toLastStep.click();
+	await page.getByRole("button", { name: "Criar estrutura" }).click();
+	if (phone) {
+		await expect(page.getByRole("heading", { level: 2, name: "Disciplinas" })).toBeVisible();
+		while (await toLastStep.count()) await toLastStep.click();
+	}
+	await expect(page.getByText("Não foi possível carregar as disciplinas. Confira sua conexão e tente de novo.").last()).toBeVisible({ timeout: 30_000 });
+	await capture("held-failure");
+	await page.unroute("**/api/projects/*/disciplines");
 }

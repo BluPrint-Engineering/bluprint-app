@@ -1,5 +1,6 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
+import { readStructureDraft, writeStructureDraft } from "@/features/structure";
 import type { WizardDraft } from "@/features/structure/StructureWizard/wizardDraft";
 import type { ApiHandler } from "@/test/renderApp";
 import {
@@ -133,6 +134,32 @@ function seedTower(change: (draft: WizardDraft) => void = () => undefined) {
 
 const unitAt = (draft: WizardDraft, floor: number, final: number) =>
 	`tower:${draft.towers[0]?.key}:floor:${floor}:unit:${final}`;
+
+function paintingOffAt101(draft: WizardDraft) {
+	draft.adjustments = [
+		{
+			key: "adjustment-1",
+			target: { kind: "marked" },
+			addresses: [unitAt(draft, 1, 1)],
+			on: [],
+			off: [idOf("Pintura")],
+		},
+	];
+}
+
+const ATTEMPT_ID = "01900000-0000-7000-8000-000000000001";
+
+function seedUncertainAttempt(key: string) {
+	const stored = readStructureDraft(key);
+	if (!stored) throw new Error("missing draft");
+	writeStructureDraft(key, {
+		...stored,
+		attempt: { ids: { first: ATTEMPT_ID }, firstLocationId: ATTEMPT_ID },
+	});
+}
+
+const CATALOG_FAILURE =
+	"Não foi possível carregar as disciplinas. Confira sua conexão e tente de novo.";
 
 function failingCatalog() {
 	const state = { failing: true };
@@ -479,22 +506,10 @@ test("a stored adjustment on a ground floor and one on a tower of several are la
 test("with the disciplines unloaded and an adjustment in the draft, creating stops and asks to retry", async () => {
 	const catalog = failingCatalog();
 	const api = wizardApi();
-	seedTower((draft) => {
-		draft.adjustments = [
-			{
-				key: "adjustment-1",
-				target: { kind: "marked" },
-				addresses: [unitAt(draft, 1, 1)],
-				on: [],
-				off: [idOf("Pintura")],
-			},
-		];
-	});
+	seedTower(paintingOffAt101);
 	open(combine(catalog.handler, api.handler));
 	await user.click(await createButton());
-	const alert = await screen.findAllByText(
-		"Não foi possível carregar as disciplinas. Confira sua conexão e tente de novo.",
-	);
+	const alert = await screen.findAllByText(CATALOG_FAILURE);
 	expect(alert.length).toBeGreaterThan(1);
 	expect(api.sent).toHaveLength(0);
 	catalog.state.failing = false;
@@ -520,17 +535,7 @@ test("with the disciplines unloaded and no adjustment, creating still works", as
 test("on a phone, creating without the disciplines and with an adjustment takes the person to the Disciplinas step", async () => {
 	setViewport("phone");
 	const api = wizardApi();
-	seedTower((draft) => {
-		draft.adjustments = [
-			{
-				key: "adjustment-1",
-				target: { kind: "marked" },
-				addresses: [unitAt(draft, 1, 1)],
-				on: [],
-				off: [idOf("Pintura")],
-			},
-		];
-	});
+	seedTower(paintingOffAt101);
 	open(combine(failingCatalog().handler, api.handler), WIZARD_PATH);
 	await toStepOnPhone("Prévia");
 	await user.click(await createButton());
@@ -538,6 +543,59 @@ test("on a phone, creating without the disciplines and with an adjustment takes 
 		await screen.findByRole("heading", { level: 2, name: "Disciplinas" }),
 	).toBeInTheDocument();
 	expect(api.sent).toHaveLength(0);
+});
+
+test("retrying a creation that was never made, with the disciplines unloaded and an adjustment in the draft, sends nothing and asks to retry", async () => {
+	const lookup = { offline: true };
+	const api = wizardApi({
+		lookup: (served) =>
+			lookup.offline ? Promise.reject(new TypeError("offline")) : served(),
+	});
+	seedUncertainAttempt(seedTower(paintingOffAt101));
+	open(combine(failingCatalog().handler, api.handler));
+	const uncertain = (
+		await screen.findByText("Não foi possível confirmar")
+	).closest<HTMLElement>('[role="alert"]');
+	if (!uncertain) throw new Error("missing uncertain alert");
+	lookup.offline = false;
+	await user.click(
+		within(uncertain).getByRole("button", { name: "Tentar de novo" }),
+	);
+	await waitFor(() =>
+		expect(screen.getByRole("textbox", { name: "Último andar" })).toBeEnabled(),
+	);
+	expect(screen.queryByText("Não foi possível confirmar")).toBeNull();
+	expect((await screen.findAllByText(CATALOG_FAILURE)).length).toBeGreaterThan(
+		1,
+	);
+	expect(api.sent).toHaveLength(0);
+});
+
+test("on a phone, the held create shows the disciplines failure above the bar's buttons and creates once they load", async () => {
+	setViewport("phone");
+	const catalog = failingCatalog();
+	const api = wizardApi();
+	seedTower(paintingOffAt101);
+	open(combine(catalog.handler, api.handler), WIZARD_PATH);
+	await toStepOnPhone("Prévia");
+	await user.click(await createButton());
+	await screen.findByRole("heading", { level: 2, name: "Disciplinas" });
+	await toStepOnPhone("Prévia");
+	const failure = await screen.findByText(CATALOG_FAILURE);
+	const back = screen.getByRole("button", { name: "Voltar" });
+	expect(
+		back.compareDocumentPosition(failure) & Node.DOCUMENT_POSITION_PRECEDING,
+	).toBeTruthy();
+	catalog.state.failing = false;
+	await user.click(screen.getByRole("button", { name: "Tentar de novo" }));
+	await waitFor(() =>
+		expect(screen.queryByText(CATALOG_FAILURE)).not.toBeInTheDocument(),
+	);
+	await user.click(await createButton());
+	await waitFor(() => expect(api.sent).toHaveLength(1));
+	expect(disciplinesOf(api.sent, "101")).toEqual([
+		{ disciplineId: idOf("Pintura"), applies: false },
+	]);
 });
 
 test("adding floors to a tower, the batch offers the new floors and the adjustment reaches the request", async () => {
