@@ -7,7 +7,7 @@ const WIZARD_PATH = "/projects/$projectId/structure/new";
 
 declare module "@tanstack/react-router" {
 	interface HistoryState {
-		wizardStepBase?: number;
+		wizardStepFrom?: number;
 	}
 }
 
@@ -34,32 +34,14 @@ export function useWizardStep(lastStep: number): WizardStepState {
 	const [step, showStep] = useOptimistic(inAddress);
 	const top = useRef<HTMLDivElement>(null);
 
-	function travel(delta: number) {
-		return new Promise<void>((resolve) => {
-			const stop = router.subscribe("onResolved", () => {
-				stop();
-				resolve();
-			});
-			router.history.go(delta);
-		});
-	}
-
-	function move(target: number, push: boolean) {
+	function goTo(target: number) {
 		if (desktop || target === step) return;
-		const base = router.state.location.state.wizardStepBase;
-		const reach =
-			!push && base !== undefined && target < step
-				? Math.max(base, target)
-				: step;
 		startTransition(async () => {
 			showStep(target);
-			if (reach < step) await travel(reach - step);
-			if (reach === target) return;
 			await navigate({
 				search: ({ step: _, ...rest }) =>
 					target > 0 ? { ...rest, step: target + 1 } : rest,
-				state: push ? { wizardStepBase: base ?? step } : {},
-				replace: !push,
+				state: { wizardStepFrom: step },
 				resetScroll: false,
 			});
 		});
@@ -67,9 +49,16 @@ export function useWizardStep(lastStep: number): WizardStepState {
 
 	return {
 		step,
-		goTo: (target) => move(target, false),
-		next: () => move(Math.min(step + 1, lastStep), true),
-		back: () => move(Math.max(step - 1, 0), false),
+		goTo,
+		next: () => goTo(Math.min(step + 1, lastStep)),
+		back: () => {
+			if (step === 0) return;
+			if (router.state.location.state.wizardStepFrom === step - 1) {
+				router.history.back();
+			} else {
+				goTo(step - 1);
+			}
+		},
 		top,
 	};
 }

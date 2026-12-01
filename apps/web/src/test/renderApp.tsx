@@ -79,9 +79,7 @@ export function stubApi(
 export const signedIn = SESSION;
 
 export function renderAt(path: string, { browserHistory = false } = {}) {
-	const reload =
-		path === `${window.location.pathname}${window.location.search}`;
-	if (browserHistory && !reload) window.history.replaceState(null, "", path);
+	if (browserHistory) window.history.replaceState(null, "", path);
 	const { router, queryClient } = createApp(
 		browserHistory
 			? {}
