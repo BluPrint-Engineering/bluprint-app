@@ -5,6 +5,7 @@ import { availableUnitsOf } from "../../projects/api";
 import { projectUnitsQueryOptions } from "../api";
 import type { ReserveMode } from "../reserveText";
 import { buildPlan, reserveUsed } from "./buildPlan";
+import type { DisciplineDefaults } from "./disciplineAdjustments";
 import type { ReserveBalance } from "./Preview";
 import type { ExtendFacts } from "./towerNow";
 import type { WizardDraft } from "./wizardDraft";
@@ -18,6 +19,7 @@ export function usePlanPreview({
 	existing,
 	createError,
 	extending,
+	projectDisciplines,
 }: {
 	projectId: string;
 	draft: WizardDraft;
@@ -25,6 +27,7 @@ export function usePlanPreview({
 	existing: readonly Typology[];
 	createError: unknown;
 	extending: boolean;
+	projectDisciplines: readonly DisciplineDefaults[];
 }) {
 	const units = useQuery(projectUnitsQueryOptions(projectId));
 	const known = useMemo(
@@ -37,8 +40,8 @@ export function usePlanPreview({
 		[existing],
 	);
 	const preview = useMemo(
-		() => buildPlan(draft, identity, facts, known),
-		[draft, facts, known],
+		() => buildPlan(draft, identity, facts, known, projectDisciplines),
+		[draft, facts, known, projectDisciplines],
 	);
 	const remaining = units.data?.remaining ?? availableUnitsOf(createError);
 	const used = reserveUsed(preview.spend);

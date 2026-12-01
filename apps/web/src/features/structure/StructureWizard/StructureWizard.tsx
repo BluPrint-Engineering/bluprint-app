@@ -6,14 +6,20 @@ import type {
 import { useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useSessionDraft } from "@/features/auth";
+import { firstLoadState } from "@/lib/firstLoadState";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { reservationDraft } from "../../projects/api";
 import { ChangeReservationDialog } from "../../projects/components/ChangeReservationDialog";
-import { typologiesQueryOptions, useRoomNames } from "../api";
+import {
+	disciplinesQueryOptions,
+	typologiesQueryOptions,
+	useRoomNames,
+} from "../api";
 import type { FloorAreaInput } from "./CommonAreasStep";
 import { BlockerAlert, CreateButton } from "./CreateControls";
 import { DesktopLayout } from "./DesktopLayout";
 import { DiscardDraftDialog } from "./DiscardDraftDialog";
+import type { DisciplineDefaults } from "./disciplineAdjustments";
 import { MobileLayout } from "./MobileLayout";
 import { useAttempt } from "./useAttempt";
 import { useDraftStorage } from "./useDraftStorage";
@@ -25,9 +31,11 @@ import { useWizardDraft } from "./useWizardDraft";
 import { useScrollToStepTop, useWizardStep } from "./useWizardStep";
 import { WizardAlerts } from "./WizardAlerts";
 import type { WizardDraft } from "./wizardDraft";
+import { combinedDisciplines } from "./wizardDraftDisciplines";
 import { type StepContext, wizardSteps } from "./wizardSteps";
 
 const NO_TYPOLOGIES: readonly Typology[] = [];
+const NO_DISCIPLINES: readonly DisciplineDefaults[] = [];
 
 export function StructureWizard({
 	project,
@@ -45,6 +53,11 @@ export function StructureWizard({
 	const desktop = useIsDesktop();
 	const typologies = useQuery(typologiesQueryOptions(project.id));
 	const roomNames = useRoomNames(project.id);
+	const catalog = useQuery({
+		...disciplinesQueryOptions(project.id),
+		refetchOnMount: "always",
+	});
+	const projectDisciplines = catalog.data?.items ?? NO_DISCIPLINES;
 	const existing = typologies.data?.typologies ?? NO_TYPOLOGIES;
 	const existingNames = existing.map((typology) => typology.name);
 	const storage = useDraftStorage(project.id, start?.extend?.towerId);
@@ -81,6 +94,7 @@ export function StructureWizard({
 		existing,
 		createError: create.error,
 		extending,
+		projectDisciplines,
 	});
 	const submit = useStructureSubmit({
 		projectId: project.id,
@@ -90,6 +104,7 @@ export function StructureWizard({
 		attempt,
 		form,
 		plan,
+		projectDisciplines,
 		goToField,
 		allowLeaving: guard.allowLeaving,
 	});
@@ -133,6 +148,11 @@ export function StructureWizard({
 		onCommit: form.commitRules,
 		desktop,
 		existing,
+		disciplines: combinedDisciplines(draft, projectDisciplines).disciplines,
+		catalog: {
+			state: catalog.data ? undefined : firstLoadState(catalog),
+			retry: () => catalog.refetch(),
+		},
 		roomNames,
 		unitsByRule: plan.preview.unitsByRule,
 		tower,

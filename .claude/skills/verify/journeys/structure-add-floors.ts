@@ -43,7 +43,10 @@ export default async function structureAddFloors({ page, shot, expect, query }) 
 	const secondRule = page.getByRole("button", { name: "Tirar a regra 2" });
 	if (before === 10) await secondRule.click();
 	else await expect(secondRule).toHaveCount(0);
-	if (phone) await page.getByRole("button", { name: "Continuar · Prévia" }).click();
+	if (phone) {
+		await page.getByRole("button", { name: "Continuar · Disciplinas" }).click();
+		await page.getByRole("button", { name: "Continuar · Prévia" }).click();
+	}
 	await expect(page.getByText("Torre B ganha 2 andares e 2 unidades")).toBeVisible();
 	await expect(page.getByText(/^Estes andares usam\s4 das \d+ que restam na reserva\. Depois de adicionar, sobram\s\d+\.$/)).toBeVisible();
 	await expect(page.getByText("2 unidades + 2 halls de andar")).toBeVisible();

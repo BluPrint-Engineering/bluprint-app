@@ -21,12 +21,12 @@ describe("adding floors to a tower (W9)", () => {
 	});
 
 	describe("on the phone", () => {
-		test("goes through three steps to the preview and adds the floors (A1, A8)", async () => {
+		test("goes through four steps to the preview and adds the floors (A1, A8)", async () => {
 			setViewport("phone");
 			const { handler, towerB, created } = scenario({ remaining: 12 });
 			const { router } = open(handler, pathFor(towerB.id));
 
-			expect(await screen.findByText("Passo 1 de 3")).toBeInTheDocument();
+			expect(await screen.findByText("Passo 1 de 4")).toBeInTheDocument();
 			expect(
 				screen.getByRole("heading", { level: 2, name: "Novos andares" }),
 			).toBeInTheDocument();
@@ -34,7 +34,7 @@ describe("adding floors to a tower (W9)", () => {
 			await typeInto("Finais", "01, 04");
 			await toStepOnPhone("Prévia");
 
-			expect(screen.getByText("Passo 3 de 3")).toBeInTheDocument();
+			expect(screen.getByText("Passo 4 de 4")).toBeInTheDocument();
 			expect(
 				screen.getByText("Torre B ganha 2 andares e 8 unidades"),
 			).toBeInTheDocument();

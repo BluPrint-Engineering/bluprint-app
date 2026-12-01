@@ -186,7 +186,7 @@ describe("structure wizard", () => {
 			await user.type(screen.getByRole("textbox", { name: "Andar" }), "12");
 
 			act(() => setViewport("phone"));
-			expect(await screen.findByText("Passo 1 de 4")).toBeInTheDocument();
+			expect(await screen.findByText("Passo 1 de 5")).toBeInTheDocument();
 			act(() => setViewport("desktop"));
 
 			expect(

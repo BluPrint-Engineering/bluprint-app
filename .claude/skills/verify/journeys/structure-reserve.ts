@@ -46,6 +46,7 @@ export default async function structureReserve({ page, shot, expect, query }) {
 	const phone = page.viewportSize().width < 768;
 	if (phone) {
 		await page.getByRole("button", { name: "Continuar · Tipologias" }).click();
+		await page.getByRole("button", { name: "Continuar · Disciplinas" }).click();
 		await page.getByRole("button", { name: "Continuar · Prévia" }).click();
 	}
 	await expect(page.getByText("Faltam 2 unidades na reserva")).toBeVisible();

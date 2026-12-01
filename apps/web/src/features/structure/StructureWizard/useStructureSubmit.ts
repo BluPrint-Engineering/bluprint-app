@@ -5,6 +5,7 @@ import { namesTakenOf, typologyNamesTakenOf } from "../api";
 import { writeStructureDraft } from "../structureDraftStore";
 import { useFinishAttempt } from "./attemptCheck";
 import { buildPlan } from "./buildPlan";
+import type { DisciplineDefaults } from "./disciplineAdjustments";
 import { isRefusal } from "./isRefusal";
 import type { Attempt } from "./useAttempt";
 import { useAttemptCheck } from "./useAttemptCheck";
@@ -28,6 +29,7 @@ export function useStructureSubmit({
 	attempt,
 	form,
 	plan,
+	projectDisciplines,
 	goToField,
 	allowLeaving,
 }: {
@@ -38,6 +40,7 @@ export function useStructureSubmit({
 	attempt: Attempt;
 	form: WizardDraftState;
 	plan: PlanState;
+	projectDisciplines: readonly DisciplineDefaults[];
 	goToField: GoToField;
 	allowLeaving: () => void;
 }) {
@@ -94,11 +97,12 @@ export function useStructureSubmit({
 
 	function send(using = facts) {
 		if (staleRef.current) return;
-		const { typologies, locations } = buildPlan(
+		const { typologies, locations, disciplines } = buildPlan(
 			draft,
 			attempt.idFor,
 			using,
 			plan.known,
+			projectDisciplines,
 		);
 		const first = locations[0];
 		if (!first) return;
@@ -115,7 +119,7 @@ export function useStructureSubmit({
 		form.setCheckedFacts(using);
 		setSubmission("sending");
 		create.mutate(
-			{ typologies, locations },
+			{ typologies, locations, disciplines },
 			{
 				onSuccess: ({ counts }) => success(counts),
 				onError: (error) => {

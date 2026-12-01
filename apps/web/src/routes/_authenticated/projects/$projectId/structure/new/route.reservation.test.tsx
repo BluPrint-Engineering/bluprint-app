@@ -51,7 +51,9 @@ describe("structure wizard", () => {
 			expect(
 				screen.getByText("Esta estrutura usa 16 de 150 reservadas."),
 			).toBeInTheDocument();
-			expect(screen.queryByText(/Depois de criar/)).not.toBeInTheDocument();
+			expect(
+				screen.queryByText(/Depois de criar, sobra/),
+			).not.toBeInTheDocument();
 			const button = await createButton();
 			expect(button).toBeDisabled();
 			expect(button).toHaveAccessibleDescription(
@@ -248,7 +250,7 @@ describe("structure wizard", () => {
 			await user.type(field, "155");
 
 			act(() => setViewport("phone"));
-			expect(await screen.findByText("Passo 1 de 4")).toBeInTheDocument();
+			expect(await screen.findByText("Passo 1 de 5")).toBeInTheDocument();
 			act(() => setViewport("desktop"));
 
 			expect(
@@ -293,7 +295,9 @@ describe("structure wizard", () => {
 			expect(
 				screen.getByText(/Esta estrutura usa 13 e a obra ainda tem 5\./),
 			).toBeInTheDocument();
-			expect(screen.queryByText(/Depois de criar/)).not.toBeInTheDocument();
+			expect(
+				screen.queryByText(/Depois de criar, sobra/),
+			).not.toBeInTheDocument();
 			expect(await createButton()).toBeDisabled();
 			expect(screen.getByRole("textbox", { name: "Último andar" })).toHaveValue(
 				"3",

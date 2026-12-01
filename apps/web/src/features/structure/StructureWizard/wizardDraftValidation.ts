@@ -231,7 +231,7 @@ export function typologyNameTakenErrors(
 	return errors;
 }
 
-export type DraftSection = "towers" | "areas" | "types";
+export type DraftSection = "towers" | "areas" | "types" | "disciplines";
 
 export function firstInvalidField(
 	draft: WizardDraft,
