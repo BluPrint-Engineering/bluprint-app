@@ -1,8 +1,8 @@
 export default async function structureWizardNewDiscipline({ page, shot: rawShot, expect, query }) {
 	const phone = page.viewportSize().width < 768;
-	const shot = async (name) => {
+	const shot = async (name, options) => {
 		await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
-		await rawShot(name);
+		await rawShot(name, options);
 	};
 	const capture = async (name) => {
 		await shot(name);
