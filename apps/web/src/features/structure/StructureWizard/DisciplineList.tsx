@@ -108,23 +108,24 @@ export function DisciplineList({
 					))}
 				</ul>
 			)}
-			{atLimit ? (
-				<p className="text-sm text-pretty text-muted-foreground">
-					{DISCIPLINE_LIMIT_TEXT}
-				</p>
-			) : (
-				<Button
-					ref={opener}
-					type="button"
-					variant="ghost"
-					size="lg"
-					className="text-primary max-md:w-full md:justify-self-start"
-					onClick={() => setCreating(true)}
-				>
-					<Plus aria-hidden="true" />
-					Nova disciplina
-				</Button>
-			)}
+			{catalog.state === undefined &&
+				(atLimit ? (
+					<p className="text-sm text-pretty text-muted-foreground">
+						{DISCIPLINE_LIMIT_TEXT}
+					</p>
+				) : (
+					<Button
+						ref={opener}
+						type="button"
+						variant="ghost"
+						size="lg"
+						className="text-primary max-md:w-full md:justify-self-start"
+						onClick={() => setCreating(true)}
+					>
+						<Plus aria-hidden="true" />
+						Nova disciplina
+					</Button>
+				))}
 			{creating && (
 				<NewDisciplineDialog
 					existing={disciplines}

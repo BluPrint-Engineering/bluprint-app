@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { readStructureDraft, structureDraftKey } from "@/features/structure";
-import { signedIn } from "@/test/renderApp";
+import { type ApiHandler, signedIn } from "@/test/renderApp";
 import {
 	baseCatalog,
 	catalogApi,
@@ -161,6 +161,29 @@ test("one less than the limit still offers the button, and the tenth ends it", a
 	expect(
 		screen.queryByRole("button", { name: "Nova disciplina" }),
 	).not.toBeInTheDocument();
+});
+
+test("a discipline can only be created once the project catalog has loaded", async () => {
+	const catalog = { failing: true };
+	const failingCatalog: ApiHandler = (url, init) => {
+		if (url.pathname !== `/api/projects/${OBRA.id}/disciplines`) {
+			return undefined;
+		}
+		return catalog.failing
+			? new Response(null, { status: 500 })
+			: catalogApi(OBRA.id, emptyStructure, {}).handler(url, init);
+	};
+	open(combine(failingCatalog, wizardApi().handler));
+	const section = within(
+		await screen.findByRole("region", { name: "Disciplinas" }),
+	);
+	const retry = await section.findByRole("button", { name: "Tentar de novo" });
+	expect(
+		section.queryByRole("button", { name: "Nova disciplina" }),
+	).not.toBeInTheDocument();
+	catalog.failing = false;
+	await user.click(retry);
+	expect(await newButton()).toBeInTheDocument();
 });
 
 test("a draft discipline can be taken out and the project ones cannot", async () => {
