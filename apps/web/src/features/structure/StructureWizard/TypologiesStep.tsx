@@ -5,6 +5,7 @@ import {
 } from "@bluprint/shared";
 import { Plus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,8 @@ import { CopyTypologyDialog } from "../components/CopyTypologyDialog";
 import { RoomList } from "../components/RoomList";
 import { RoomSuggestField } from "../components/RoomSuggestField";
 import { plural } from "../plural";
+import { buildPlan } from "./buildPlan";
+import { conflictText } from "./conflictText";
 import { RuleCard } from "./RuleCard";
 import {
 	type CatalogTypology,
@@ -229,6 +232,19 @@ export function TypologiesStep({
 }) {
 	const catalog = catalogOf(draft, existing);
 	const unitTypes = ofKind(catalog, "unit");
+	const plan = buildPlan(draft, (key) => key);
+	const conflicts = conflictText({
+		conflicts: plan.conflicts,
+		rules: draft.rules,
+		typologyNames: Object.fromEntries(
+			catalog.map((item) => [item.key, item.name]),
+		),
+		towerNames: Object.fromEntries(
+			plan.towers.map((tower) => [tower.key, tower.name]),
+		),
+		numbering: draft.numbering,
+		sayTower: !draft.extend && draft.towers.length > 1,
+	});
 	const taken = takenTypologyNames(draft, existing);
 	const used = usedRoomNames(roomNames, draft.typologies);
 	const atLimit = typologyLimitReached(draft);
@@ -342,6 +358,17 @@ export function TypologiesStep({
 						escolhidos. Final que a torre não tem fica de fora, sem erro.
 					</p>
 				</div>
+				{conflicts && (
+					<Alert variant="destructive" role="status">
+						<AlertTitle>{conflicts.title}</AlertTitle>
+						<AlertDescription>
+							{conflicts.lines.map((line) => (
+								<p key={line}>{line}</p>
+							))}
+							<p>{conflicts.closing}</p>
+						</AlertDescription>
+					</Alert>
+				)}
 				<div
 					className={cn(
 						"grid gap-(--space-3)",
@@ -356,6 +383,7 @@ export function TypologiesStep({
 							draft={draft}
 							unitTypes={unitTypes}
 							units={unitsByRule[rule.key] ?? 0}
+							conflicts={conflicts?.cards[rule.key] ?? []}
 							edit={edit}
 						/>
 					))}

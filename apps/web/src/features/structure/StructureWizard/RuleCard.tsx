@@ -7,6 +7,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { cn } from "@/lib/utils";
 import { plural } from "../plural";
 import { ruleOptions } from "./assignmentRules";
 import { SELECT } from "./fieldStyles";
@@ -175,6 +176,7 @@ export function RuleCard({
 	draft,
 	unitTypes,
 	units,
+	conflicts,
 	edit,
 }: {
 	rule: RuleDraft;
@@ -182,6 +184,7 @@ export function RuleCard({
 	draft: WizardDraft;
 	unitTypes: readonly CatalogTypology[];
 	units: number;
+	conflicts: readonly string[];
 	edit: Edit;
 }) {
 	const errors = ruleErrors([rule]);
@@ -211,7 +214,10 @@ export function RuleCard({
 			id={ruleCardId(rule.key)}
 			tabIndex={-1}
 			aria-label={`Regra ${number}`}
-			className="grid min-w-0 gap-(--space-3) rounded-lg bg-background p-(--space-4) shadow-(--ring-hairline) outline-none focus-visible:shadow-(--shadow-focus)"
+			className={cn(
+				"grid min-w-0 gap-(--space-3) rounded-lg bg-background p-(--space-4) shadow-(--ring-hairline) outline-none focus-visible:shadow-(--shadow-focus)",
+				conflicts.length > 0 && "ring-1 ring-destructive",
+			)}
 		>
 			<div className="grid grid-cols-[minmax(0,1fr)_44px] items-start gap-(--space-2)">
 				<div className="grid gap-(--space-1)">
@@ -271,7 +277,9 @@ export function RuleCard({
 					/>
 				</Field>
 			)}
-			<Field data-invalid={errorId("finals") !== undefined}>
+			<Field
+				data-invalid={errorId("finals") !== undefined || conflicts.length > 0}
+			>
 				<FieldLabel htmlFor={ruleFieldId(rule.key, "finals")}>
 					Finais
 				</FieldLabel>
@@ -280,8 +288,15 @@ export function RuleCard({
 					number={number}
 					finals={options.finals}
 					numbering={draft.numbering}
-					invalid={errorId("finals") !== undefined}
-					describedBy={errorId("finals")}
+					invalid={errorId("finals") !== undefined || conflicts.length > 0}
+					describedBy={
+						[
+							errorId("finals"),
+							conflicts.length > 0 ? `${rule.key}-conflicts` : undefined,
+						]
+							.filter(Boolean)
+							.join(" ") || undefined
+					}
 					onChange={(finals) => set({ finals })}
 				/>
 			</Field>
@@ -314,6 +329,16 @@ export function RuleCard({
 					onChange={(toFloor) => set({ toFloor })}
 				/>
 			</div>
+			{conflicts.length > 0 && (
+				<div
+					id={`${rule.key}-conflicts`}
+					className="grid gap-(--space-1) text-sm text-destructive"
+				>
+					{conflicts.map((line) => (
+						<p key={line}>{line}</p>
+					))}
+				</div>
+			)}
 			{messages.map(({ field, message }) => (
 				<FieldError key={field} id={`${ruleFieldId(rule.key, field)}-error`}>
 					{message}
