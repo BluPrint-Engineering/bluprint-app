@@ -15,6 +15,10 @@ import {
 	typologiesQueryOptions,
 	useRoomNames,
 } from "../api";
+import {
+	SectionFailure,
+	SectionSkeleton,
+} from "../ConfigurationSections/SectionLoad";
 import type { FloorAreaInput } from "./CommonAreasStep";
 import { BlockerAlert, CreateButton } from "./CreateControls";
 import { DesktopLayout } from "./DesktopLayout";
@@ -57,6 +61,7 @@ export function StructureWizard({
 		...disciplinesQueryOptions(project.id),
 		refetchOnMount: "always",
 	});
+	const catalogState = catalog.data ? undefined : firstLoadState(catalog);
 	const projectDisciplines = catalog.data?.items ?? NO_DISCIPLINES;
 	const existing = typologies.data?.typologies ?? NO_TYPOLOGIES;
 	const existingNames = existing.map((typology) => typology.name);
@@ -105,6 +110,7 @@ export function StructureWizard({
 		form,
 		plan,
 		projectDisciplines,
+		catalogState,
 		goToField,
 		allowLeaving: guard.allowLeaving,
 	});
@@ -131,7 +137,7 @@ export function StructureWizard({
 			onChangeReservation={() => setReservationOpen(true)}
 		/>
 	);
-	const createButton = (
+	const createButtonOnly = (
 		<CreateButton
 			plan={plan}
 			extending={extending}
@@ -141,6 +147,23 @@ export function StructureWizard({
 			onClick={submit.submit}
 		/>
 	);
+	const createButton =
+		submit.disciplinesHeld && catalogState !== undefined ? (
+			<div className="grid gap-(--space-3)">
+				{catalogState === "loading" ? (
+					<SectionSkeleton label="Carregando disciplinas" />
+				) : (
+					<SectionFailure
+						state={catalogState}
+						what="as disciplinas"
+						onRetry={() => catalog.refetch()}
+					/>
+				)}
+				{createButtonOnly}
+			</div>
+		) : (
+			createButtonOnly
+		);
 	const context: StepContext = {
 		draft,
 		errors: form.errors,
@@ -150,7 +173,7 @@ export function StructureWizard({
 		existing,
 		disciplines: combinedDisciplines(draft, projectDisciplines).disciplines,
 		catalog: {
-			state: catalog.data ? undefined : firstLoadState(catalog),
+			state: catalogState,
 			retry: () => catalog.refetch(),
 		},
 		roomNames,

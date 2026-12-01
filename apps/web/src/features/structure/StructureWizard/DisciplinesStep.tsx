@@ -23,7 +23,12 @@ export function DisciplinesStep({
 				disciplines={disciplines}
 				catalog={catalog}
 			/>
-			<AdjustmentList />
+			<AdjustmentList
+				draft={draft}
+				edit={edit}
+				disciplines={disciplines}
+				catalog={catalog}
+			/>
 			<p className="text-sm text-muted-foreground">
 				Depois de criar, ligue ou desligue disciplinas em cada local ou em lote.
 				A escolha de onde uma disciplina vale fica definida na criação. Cor e

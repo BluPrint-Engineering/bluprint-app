@@ -1,4 +1,116 @@
-export function AdjustmentList() {
+import { SlidersHorizontal, X } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { joinWithAnd } from "../disciplinesText";
+import { buildPlan, floorName, GROUND_FLOOR } from "./buildPlan";
+import type { CatalogLoad } from "./DisciplineList";
+import { DraftBatch, draftTowerName } from "./DraftBatch";
+import type { DisciplineDefaults } from "./disciplineAdjustments";
+import { groundAddress, towerAddress } from "./planAddresses";
+import type { Edit } from "./useWizardDraft";
+import type { WizardDraft } from "./wizardDraft";
+import {
+	type AdjustmentDraft,
+	withoutAdjustment,
+} from "./wizardDraftDisciplines";
+
+const MOST_NAMED = 3;
+
+const places = (count: number) =>
+	`${count} ${count === 1 ? "local" : "locais"}`;
+
+function floorLabel(draft: WizardDraft, floor: string): string | undefined {
+	const index = draft.towers.findIndex(({ key }) =>
+		floor.startsWith(`${towerAddress(key)}:`),
+	);
+	const tower = draft.towers[index];
+	if (!tower) return undefined;
+	const name = draftTowerName(draft, index);
+	const where =
+		floor === groundAddress(tower.key)
+			? GROUND_FLOOR
+			: floorName(
+					Number(floor.slice(`${towerAddress(tower.key)}:floor:`.length)),
+				);
+	return name === "" ? where : `${where}, ${name}`;
+}
+
+function towerLabel(draft: WizardDraft, tower: string): string {
+	const index = draft.towers.findIndex(
+		({ key }) => towerAddress(key) === tower,
+	);
+	return draft.towers.length > 1 ? draftTowerName(draft, index) : "Torre única";
+}
+
+function markedLabel(
+	addresses: readonly string[],
+	names: ReadonlyMap<string, string>,
+): string {
+	const named = addresses.flatMap((address) => names.get(address) ?? []);
+	return named.length === addresses.length && named.length <= MOST_NAMED
+		? joinWithAnd(named)
+		: `${addresses.length} locais marcados`;
+}
+
+function adjustmentLabel(
+	draft: WizardDraft,
+	adjustment: AdjustmentDraft,
+	names: ReadonlyMap<string, string>,
+): string {
+	const { target } = adjustment;
+	if (target.kind === "floor") {
+		return floorLabel(draft, target.floor) ?? "Um andar";
+	}
+	if (target.kind === "tower") return towerLabel(draft, target.tower);
+	return markedLabel(adjustment.addresses, names);
+}
+
+function effectLines(
+	adjustment: AdjustmentDraft,
+	disciplines: readonly DisciplineDefaults[],
+): string {
+	const nameOf = (id: string) =>
+		disciplines.find((discipline) => discipline.id === id)?.name;
+	const named = (ids: readonly string[]) =>
+		ids.flatMap((id) => nameOf(id) ?? []);
+	const on = named(adjustment.on);
+	const off = named(adjustment.off);
+	return [
+		on.length > 0 && `Liga ${joinWithAnd(on)}.`,
+		off.length > 0 && `Desliga ${joinWithAnd(off)}.`,
+	]
+		.filter(Boolean)
+		.join(" ");
+}
+
+export function AdjustmentList({
+	draft,
+	edit,
+	disciplines,
+	catalog,
+}: {
+	draft: WizardDraft;
+	edit: Edit;
+	disciplines: readonly DisciplineDefaults[];
+	catalog: CatalogLoad;
+}) {
+	const [opened, setOpened] = useState(false);
+	const trigger = useRef<HTMLButtonElement>(null);
+	const markedNames = draft.adjustments.some(
+		({ target }) => target.kind === "marked",
+	);
+	const names = useMemo(
+		() =>
+			new Map(
+				markedNames
+					? buildPlan(draft, (key) => key).locations.map(
+							({ id, name }) => [id, name] as const,
+						)
+					: [],
+			),
+		[draft, markedNames],
+	);
+
 	return (
 		<section className="grid gap-(--space-2)">
 			<h3 className="font-semibold">Ajustes por local</h3>
@@ -6,9 +118,64 @@ export function AdjustmentList() {
 				Marque locais na prévia ou escolha as unidades e áreas comuns de um
 				andar ou de uma torre.
 			</p>
-			<p className="rounded-lg border border-border p-(--space-3) text-sm text-muted-foreground">
-				Nenhum ajuste. Cada local começa com suas disciplinas padrão.
-			</p>
+			{draft.adjustments.length === 0 ? (
+				<p className="rounded-lg border border-border p-(--space-3) text-sm text-muted-foreground">
+					Nenhum ajuste. Cada local começa com suas disciplinas padrão.
+				</p>
+			) : (
+				<ul className="divide-y divide-border rounded-lg border border-border">
+					{draft.adjustments.map((adjustment) => {
+						const label = adjustmentLabel(draft, adjustment, names);
+						const effect = effectLines(adjustment, disciplines);
+						return (
+							<li
+								key={adjustment.key}
+								className="flex items-center justify-between gap-(--space-3) py-(--space-2) pl-(--space-3)"
+							>
+								<div className="min-w-0 [overflow-wrap:anywhere]">
+									<p className="font-medium">{`${label} · ${places(adjustment.addresses.length)}`}</p>
+									{effect !== "" && (
+										<p className="text-sm text-muted-foreground">{effect}</p>
+									)}
+								</div>
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon"
+									aria-label={`Tirar o ajuste de ${label}`}
+									onClick={() =>
+										edit((current) =>
+											withoutAdjustment(current, adjustment.key),
+										)
+									}
+								>
+									<X className="size-5" aria-hidden="true" />
+								</Button>
+							</li>
+						);
+					})}
+				</ul>
+			)}
+			<Button
+				ref={trigger}
+				type="button"
+				variant="ghost"
+				className="justify-self-start text-primary"
+				disabled={catalog.state !== undefined}
+				onClick={() => setOpened(true)}
+			>
+				<SlidersHorizontal className="size-5" aria-hidden="true" />
+				Ajustar disciplinas
+			</Button>
+			{opened && (
+				<DraftBatch
+					draft={draft}
+					edit={edit}
+					disciplines={disciplines}
+					onClose={() => setOpened(false)}
+					returnFocus={() => trigger.current}
+				/>
+			)}
 		</section>
 	);
 }
