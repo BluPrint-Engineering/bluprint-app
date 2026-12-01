@@ -16,11 +16,15 @@ export function CommonAreasRow({
 			<span className="sticky left-0 z-10 flex min-h-[34px] w-11 shrink-0 items-center bg-background text-[13px] leading-tight text-muted-foreground md:static md:min-h-[22px] md:w-10 md:bg-transparent md:text-[10px]">
 				{label}
 			</span>
-			<span className="flex min-w-0 flex-1 gap-1 md:gap-[3px]">
+			<span className="flex min-w-0 flex-1 flex-wrap gap-1 md:gap-[3px]">
 				{areas.map((area) => (
-					<AreaCell key={area.key} grow>
+					<span
+						key={area.key}
+						title={area.name}
+						className="block h-[34px] max-w-full truncate rounded-lg bg-muted px-3 text-xs leading-[34px] text-muted-foreground md:h-[22px] md:rounded-[4px] md:text-[10px] md:leading-[22px]"
+					>
 						{area.name}
-					</AreaCell>
+					</span>
 				))}
 			</span>
 		</li>

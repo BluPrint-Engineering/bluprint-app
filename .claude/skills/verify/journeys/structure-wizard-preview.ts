@@ -7,8 +7,10 @@ export default async function structureWizardPreview({ page, shot, expect, query
 	await page.getByRole("textbox", { name: "Finais" }).fill("01, 02");
 	await page.getByRole("button", { name: "Uma torre a mais" }).click();
 	if (device === "phone") await page.getByRole("button", { name: "Continuar · Áreas comuns" }).click();
-	await page.getByLabel("Área comum da obra").fill("Guarita");
-	await page.getByLabel("Área comum da obra").press("Enter");
+	for (const area of ["Guarita", "Piscina", "Salão de festas", "Academia", "Churrasqueira", "Playground"]) {
+		await page.getByLabel("Área comum da obra").fill(area);
+		await page.getByLabel("Área comum da obra").press("Enter");
+	}
 	await page.getByLabel("Área comum de cada torre").fill("Salão de festas");
 	await page.getByLabel("Área comum de cada torre").press("Enter");
 	if (device === "phone") {
@@ -18,6 +20,7 @@ export default async function structureWizardPreview({ page, shot, expect, query
 	const preview = device === "phone" ? page.getByRole("main") : page.getByRole("complementary", { name: "Prévia" });
 	await expect(preview.getByText("Da torre", { exact: true })).toHaveCount(2);
 	await expect(preview.getByText("Da obra", { exact: true })).toBeVisible();
+	await expect(preview.getByText("Salão de festas", { exact: true }).last()).toBeVisible();
 	await shot("w7-preview");
 	if (device === "phone") {
 		await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

@@ -44,6 +44,31 @@ describe("structure wizard preview", () => {
 		expect(within(preview).getAllByText("Guarita")).toHaveLength(1);
 	});
 
+	test("lists every project common area by its full name", async () => {
+		open(wizardApi().handler);
+		await describeTower("2", "01, 02");
+		const names = [
+			"Guarita",
+			"Piscina",
+			"Salão de festas",
+			"Academia",
+			"Churrasqueira",
+			"Playground",
+		];
+		for (const name of names) {
+			await user.type(
+				screen.getByRole("textbox", { name: "Área comum da obra" }),
+				`${name}{Enter}`,
+			);
+		}
+		const projectRow = within(
+			screen.getByRole("complementary", { name: "Prévia" }),
+		).getByRole("list", { name: "Áreas comuns da obra" });
+		for (const name of names) {
+			expect(within(projectRow).getByText(name)).toBeInTheDocument();
+		}
+	});
+
 	test("omits empty area rows and preserves the summary and note", async () => {
 		open(wizardApi().handler);
 		await describeTower("2", "01, 02");
