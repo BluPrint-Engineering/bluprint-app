@@ -8,7 +8,7 @@ import {
 	reserveLine,
 } from "../reserveText";
 import { type Plan, reserveUsed } from "./buildPlan";
-import { PlanFacade } from "./PlanFacade";
+import { CommonAreasRow, PlanFacade } from "./PlanFacade";
 
 export type ReserveBalance =
 	| { state: "loading" }
@@ -116,6 +116,11 @@ export function PreviewTowers({
 					<PlanFacade tower={tower} />
 				</div>
 			))}
+			{plan.projectAreas.length > 0 && (
+				<ul aria-label="Áreas comuns da obra">
+					<CommonAreasRow label="Da obra" areas={plan.projectAreas} />
+				</ul>
+			)}
 		</div>
 	);
 }
