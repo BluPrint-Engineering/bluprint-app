@@ -4,8 +4,10 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { structureDraftKey } from "@/features/structure";
 import { renderAt, signedIn, stubApi } from "@/test/renderApp";
 import {
+	chooseFinals,
 	createButton,
 	describeTower,
+	finalsButton,
 	OBRA,
 	open,
 	pathFor,
@@ -232,33 +234,27 @@ describe("the wizard's step in the address", () => {
 			expect(sent).toHaveLength(0);
 		});
 
-		test("replaces the entry when an error sends the person to the first step, so the device's back leaves the wizard", async () => {
+		test("travels back through the steps it walked when an error sends the person to the first step, so the device's back leaves the wizard", async () => {
 			setViewport("phone");
 			stubApi(signedIn, { api: wizardApi().handler });
-			const first = renderAt("/projects", { browserHistory: true });
+			const walked = renderAt("/projects", { browserHistory: true });
 			await act(() =>
-				first.router.navigate({
+				walked.router.navigate({
 					to: "/projects/$projectId/structure/new",
 					params: { projectId: OBRA.id },
 				}),
 			);
 			await describeTower("3", "01, 04");
 			await toStepOnPhone("Prévia");
-			const { step } = first.router.state.location.search;
+			const address = walked.router.state.location.href;
 			const { total } = stepCounter();
 			cleanup();
-			window.history.replaceState(null, "", "/");
 			seedDraft();
-			const { router } = renderAt("/projects", { browserHistory: true });
-			await act(() =>
-				router.navigate({
-					to: "/projects/$projectId/structure/new",
-					params: { projectId: OBRA.id },
-					search: { step },
-				}),
-			);
+			const { router } = renderAt(address, { browserHistory: true });
 			await screen.findByText(`Passo ${total} de ${total}`);
+
 			await user.click(await createButton());
+
 			await screen.findByText(`Passo 1 de ${total}`);
 			await waitFor(() => {
 				expect(
@@ -266,11 +262,38 @@ describe("the wizard's step in the address", () => {
 				).toHaveFocus();
 			});
 			expect(router.state.location.search).toEqual({});
-
 			act(() => router.history.back());
-
 			expect(await screen.findByText(DISCARD_QUESTION)).toBeInTheDocument();
 			expect(router.state.location.pathname).toBe(WIZARD_PATH);
+		});
+
+		test("travels back to a middle step when an error found from the preview is there, so the device's back goes to the step before it", async () => {
+			setViewport("phone");
+			stubApi(signedIn, { api: wizardApi().handler });
+			const { router } = renderAt("/projects", { browserHistory: true });
+			await act(() =>
+				router.navigate({
+					to: "/projects/$projectId/structure/new",
+					params: { projectId: OBRA.id },
+				}),
+			);
+			await describeTower("2", "01, 04");
+			await toStepOnPhone("Tipologias");
+			const typologies = stepCounter();
+			await chooseFinals(1, "Todos os finais");
+			await toStepOnPhone("Prévia");
+
+			await user.click(await createButton());
+
+			await screen.findByText(
+				`Passo ${typologies.current} de ${typologies.total}`,
+			);
+			await waitFor(() => expect(finalsButton(1)).toHaveFocus());
+			act(() => router.history.back());
+			await screen.findByText(
+				`Passo ${typologies.current - 1} de ${typologies.total}`,
+			);
+			expect(screen.queryByText(DISCARD_QUESTION)).not.toBeInTheDocument();
 		});
 
 		test("steps back from a step opened by address without leaving an entry to return to", async () => {
