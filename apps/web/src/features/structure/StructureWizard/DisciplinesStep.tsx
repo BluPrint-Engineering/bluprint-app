@@ -1,15 +1,17 @@
 import { AdjustmentList } from "./AdjustmentList";
-import { DisciplineList } from "./DisciplineList";
+import { type CatalogLoad, DisciplineList } from "./DisciplineList";
 import type { DisciplineDefaults } from "./disciplineAdjustments";
 
 export function DisciplinesStep({
 	disciplines,
+	catalog,
 }: {
 	disciplines: readonly DisciplineDefaults[];
+	catalog: CatalogLoad;
 }) {
 	return (
 		<div className="grid gap-(--space-5)">
-			<DisciplineList disciplines={disciplines} />
+			<DisciplineList disciplines={disciplines} catalog={catalog} />
 			<AdjustmentList />
 			<p className="text-sm text-muted-foreground">
 				Depois de criar, ligue ou desligue disciplinas em cada local ou em lote.

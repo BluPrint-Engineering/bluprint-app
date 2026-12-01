@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
+import type { ApiHandler } from "@/test/renderApp";
 import {
 	baseCatalog,
 	catalogApi,
@@ -27,6 +28,40 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
+const FAILURE =
+	"Não foi possível carregar as disciplinas. Confira sua conexão e tente de novo.";
+
+function disciplineRow(name: string) {
+	const row = screen
+		.getAllByRole("listitem")
+		.find((item) => within(item).queryByText(name));
+	if (!row) throw new Error(`no row for ${name}`);
+	return within(row);
+}
+
+function expectRow(
+	name: string,
+	{ applies, standard }: { applies: string; standard: boolean },
+) {
+	const row = disciplineRow(name);
+	expect(row.getByText(applies)).toBeInTheDocument();
+	if (standard) expect(row.getByText("Padrão")).toBeInTheDocument();
+	else expect(row.queryByText("Padrão")).not.toBeInTheDocument();
+}
+
+function failingCatalog() {
+	const state = { failing: true };
+	const handler: ApiHandler = (url, init) => {
+		if (url.pathname !== `/api/projects/${OBRA.id}/disciplines`) {
+			return undefined;
+		}
+		return state.failing
+			? new Response(null, { status: 500 })
+			: catalogApi(OBRA.id, emptyStructure, {}).handler(url, init);
+	};
+	return { state, handler };
+}
+
 test("shows project disciplines and their defaults without General", async () => {
 	const catalog = [
 		...baseCatalog(),
@@ -42,9 +77,10 @@ test("shows project disciplines and their defaults without General", async () =>
 	const section = await screen.findByRole("region", { name: "Disciplinas" });
 	const list = within(section);
 	expect(await list.findByText("Pintura")).toBeInTheDocument();
-	expect(list.getByText("Piscina")).toBeInTheDocument();
-	expect(list.getAllByText("Padrão")).toHaveLength(2);
-	expect(list.getByText("Só onde for ligada")).toBeInTheDocument();
+	expectRow("Hidráulica", { applies: "Na obra toda", standard: true });
+	expectRow("Elétrica", { applies: "Na obra toda", standard: true });
+	expectRow("Pintura", { applies: "Na obra toda", standard: false });
+	expectRow("Piscina", { applies: "Só onde for ligada", standard: false });
 	expect(list.queryByText("Geral")).not.toBeInTheDocument();
 	expect(
 		list.getByText(
@@ -72,6 +108,7 @@ test("a restored discipline appears and is sent with its draft id", async () => 
 	const api = wizardApi();
 	open(combine(catalogApi(OBRA.id, emptyStructure, {}).handler, api.handler));
 	expect(await screen.findByText("Gesso")).toBeInTheDocument();
+	expectRow("Gesso", { applies: "Na obra toda", standard: false });
 	await describeTower("1", "01");
 	await user.click(await createButton());
 	await waitFor(() => expect(api.sent).toHaveLength(1));
@@ -101,19 +138,49 @@ test("the discipline step appears in add floors on the phone and returns to typo
 });
 
 test("a catalog failure does not prevent creating the structure", async () => {
+	const catalog = failingCatalog();
 	const api = wizardApi();
-	open(
-		combine(
-			(url) =>
-				url.pathname === `/api/projects/${OBRA.id}/disciplines`
-					? new Response(null, { status: 500 })
-					: undefined,
-			api.handler,
-		),
+	open(combine(catalog.handler, api.handler));
+	const section = within(
+		await screen.findByRole("region", { name: "Disciplinas" }),
 	);
+	expect(await section.findByText(FAILURE)).toBeInTheDocument();
 	await describeTower("1", "01");
 	await user.click(await createButton());
 	await waitFor(() => expect(api.sent).toHaveLength(1));
+});
+
+test("retrying a failed catalog lists the project disciplines", async () => {
+	const catalog = failingCatalog();
+	open(combine(catalog.handler, wizardApi().handler));
+	const section = within(
+		await screen.findByRole("region", { name: "Disciplinas" }),
+	);
+	expect(await section.findByText(FAILURE)).toBeInTheDocument();
+	catalog.state.failing = false;
+	await user.click(section.getByRole("button", { name: "Tentar de novo" }));
+	expect(await section.findByText("Hidráulica")).toBeInTheDocument();
+	expectRow("Elétrica", { applies: "Na obra toda", standard: true });
+	expect(section.queryByText(FAILURE)).not.toBeInTheDocument();
+});
+
+test("a catalog failure still lists the draft disciplines", async () => {
+	seedDraft((draft) => ({
+		...draft,
+		disciplines: [
+			{
+				id: "0190a000-0000-7000-8000-000000000097",
+				name: "Gesso",
+				appliesEverywhere: true,
+			},
+		],
+	}));
+	open(combine(failingCatalog().handler, wizardApi().handler));
+	const section = within(
+		await screen.findByRole("region", { name: "Disciplinas" }),
+	);
+	expect(await section.findByText(FAILURE)).toBeInTheDocument();
+	expectRow("Gesso", { applies: "Na obra toda", standard: false });
 });
 
 test("restored adjustments to a project discipline reach the creation request", async () => {

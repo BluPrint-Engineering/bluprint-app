@@ -6,6 +6,7 @@ import type {
 import { useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useSessionDraft } from "@/features/auth";
+import { firstLoadState } from "@/lib/firstLoadState";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { reservationDraft } from "../../projects/api";
 import { ChangeReservationDialog } from "../../projects/components/ChangeReservationDialog";
@@ -148,6 +149,10 @@ export function StructureWizard({
 		desktop,
 		existing,
 		disciplines: combinedDisciplines(draft, projectDisciplines).disciplines,
+		catalog: {
+			state: catalog.data ? undefined : firstLoadState(catalog),
+			retry: () => catalog.refetch(),
+		},
 		roomNames,
 		unitsByRule: plan.preview.unitsByRule,
 		tower,

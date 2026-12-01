@@ -1,5 +1,6 @@
 import type { StructureTower, Typology } from "@bluprint/shared";
 import { CommonAreasStep, type FloorAreaInput } from "./CommonAreasStep";
+import type { CatalogLoad } from "./DisciplineList";
 import { DisciplinesStep } from "./DisciplinesStep";
 import type { DisciplineDefaults } from "./disciplineAdjustments";
 import { PreviewPanel, type PreviewPanelProps } from "./PreviewPanel";
@@ -22,6 +23,7 @@ export interface StepContext {
 	desktop: boolean;
 	existing: readonly Typology[];
 	disciplines: readonly DisciplineDefaults[];
+	catalog: CatalogLoad;
 	roomNames: readonly string[];
 	unitsByRule: Readonly<Record<string, number>>;
 	tower: StructureTower | undefined;
@@ -126,7 +128,9 @@ const disciplines: WizardStep = {
 	title: "Disciplinas",
 	describe: () =>
 		"Unidades e áreas comuns novas começam com as disciplinas que valem na obra toda. Andares e torres começam só com Hidráulica e Elétrica. Geral não entra na lista.",
-	render: ({ disciplines }) => <DisciplinesStep disciplines={disciplines} />,
+	render: ({ disciplines, catalog }) => (
+		<DisciplinesStep disciplines={disciplines} catalog={catalog} />
+	),
 };
 
 const preview: WizardStep = {
