@@ -93,8 +93,7 @@ export function locationCheck({
 	const found = findLocation(plan, address);
 	if (!found) return undefined;
 	const { location } = found;
-	const single = draft.towers.length === 1;
-	const tower = found.kind === "projectArea" ? undefined : found.tower;
+	const single = !draft.extend && draft.towers.length === 1;
 	const floor =
 		found.kind === "unit" || found.kind === "floorArea"
 			? found.floor
@@ -102,9 +101,9 @@ export function locationCheck({
 	const parts = [
 		...(found.kind === "projectArea"
 			? ["Da obra"]
-			: single || !tower
+			: single
 				? []
-				: [tower.name]),
+				: [found.tower.name]),
 		...(floor
 			? [floor.label === "Térreo" ? floor.label : `${floor.label} andar`]
 			: []),
@@ -130,7 +129,7 @@ export function locationCheck({
 			({ key }) => key === found.location.rule,
 		);
 		typologyLink =
-			!found.location.conflict && ruleIndex >= 0 && found.location.rule !== null
+			ruleIndex >= 0 && found.location.rule !== null
 				? {
 						text: `Mudar na regra ${ruleIndex + 1}`,
 						target: {
@@ -150,12 +149,8 @@ export function locationCheck({
 		};
 		typologyLink = pathLink;
 	}
-	const key =
-		found.kind === "unit" && found.location.conflict
-			? null
-			: location.typologyKey;
 	const typology = catalogOf(draft, existingTypologies).find(
-		(item) => item.key === key,
+		(item) => item.key === location.typologyKey,
 	);
 	const roomLink: Link | undefined =
 		typology && !typology.existing

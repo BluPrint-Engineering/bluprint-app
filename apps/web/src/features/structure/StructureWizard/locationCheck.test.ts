@@ -270,3 +270,54 @@ test("a single tower is omitted from the path and range link", () => {
 test("an address absent from the plan has no check", () => {
 	expect(check("tower:tower-0:floor:2:unit:99")).toBeUndefined();
 });
+
+test("an extended tower keeps its name in the path and the links", () => {
+	const extended = {
+		...draftOf({
+			first: "17",
+			last: "17",
+			finals: "01",
+			ground: false,
+			hall: true,
+		}),
+		extend: { towerId: "tower-b" },
+	};
+	const extendedPlan = buildPlan(extended, (key) => key, {
+		name: "Torre B",
+		named: true,
+		numbering: "digits",
+		takenFloors: [],
+		takenUnits: [],
+		storedFloors: [],
+	});
+	const args = {
+		plan: extendedPlan,
+		draft: extended,
+		existingTypologies: [],
+		disciplines: [],
+		linkedDisciplines: new Map(),
+	};
+	expect(
+		locationCheck({ ...args, address: "tower:tower-0:floor:17:unit:1" })?.path,
+	).toEqual({
+		value: "Torre B › 17º andar › 1701",
+		link: {
+			text: "Mudar na faixa 1 da Torre B",
+			target: {
+				section: "towers",
+				kind: "range",
+				tower: "tower-0",
+				range: "range-0-0",
+			},
+		},
+	});
+	expect(
+		locationCheck({ ...args, address: "tower:tower-0:floor:17:hall" })?.path,
+	).toEqual({
+		value: "Torre B › 17º andar › Hall",
+		link: {
+			text: "Mudar na Torre B",
+			target: { section: "towers", kind: "tower", tower: "tower-0" },
+		},
+	});
+});
