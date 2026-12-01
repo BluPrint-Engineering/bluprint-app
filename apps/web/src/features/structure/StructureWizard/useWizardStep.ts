@@ -34,14 +34,15 @@ export function useWizardStep(lastStep: number): WizardStepState {
 	const [step, showStep] = useOptimistic(inAddress);
 	const top = useRef<HTMLDivElement>(null);
 
-	function goTo(target: number) {
+	function move(target: number, push: boolean) {
 		if (desktop || target === step) return;
 		startTransition(async () => {
 			showStep(target);
 			await navigate({
 				search: ({ step: _, ...rest }) =>
 					target > 0 ? { ...rest, step: target + 1 } : rest,
-				state: { wizardStepFrom: step },
+				state: push ? { wizardStepFrom: step } : {},
+				replace: !push,
 				resetScroll: false,
 			});
 		});
@@ -49,14 +50,14 @@ export function useWizardStep(lastStep: number): WizardStepState {
 
 	return {
 		step,
-		goTo,
-		next: () => goTo(Math.min(step + 1, lastStep)),
+		goTo: (target) => move(target, false),
+		next: () => move(Math.min(step + 1, lastStep), true),
 		back: () => {
 			if (step === 0) return;
 			if (router.state.location.state.wizardStepFrom === step - 1) {
 				router.history.back();
 			} else {
-				goTo(step - 1);
+				move(step - 1, false);
 			}
 		},
 		top,

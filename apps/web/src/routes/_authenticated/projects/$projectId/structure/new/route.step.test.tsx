@@ -231,6 +231,83 @@ describe("the wizard's step in the address", () => {
 			});
 			expect(sent).toHaveLength(0);
 		});
+
+		test("replaces the entry when an error sends the person to the first step, so the device's back leaves the wizard", async () => {
+			setViewport("phone");
+			stubApi(signedIn, { api: wizardApi().handler });
+			const first = renderAt("/projects", { browserHistory: true });
+			await act(() =>
+				first.router.navigate({
+					to: "/projects/$projectId/structure/new",
+					params: { projectId: OBRA.id },
+				}),
+			);
+			await describeTower("3", "01, 04");
+			await toStepOnPhone("Prévia");
+			const { step } = first.router.state.location.search;
+			const { total } = stepCounter();
+			cleanup();
+			window.history.replaceState(null, "", "/");
+			seedDraft();
+			const { router } = renderAt("/projects", { browserHistory: true });
+			await act(() =>
+				router.navigate({
+					to: "/projects/$projectId/structure/new",
+					params: { projectId: OBRA.id },
+					search: { step },
+				}),
+			);
+			await screen.findByText(`Passo ${total} de ${total}`);
+			await user.click(await createButton());
+			await screen.findByText(`Passo 1 de ${total}`);
+			await waitFor(() => {
+				expect(
+					screen.getAllByRole("textbox", { name: "Primeiro andar" })[0],
+				).toHaveFocus();
+			});
+			expect(router.state.location.search).toEqual({});
+
+			act(() => router.history.back());
+
+			expect(await screen.findByText(DISCARD_QUESTION)).toBeInTheDocument();
+			expect(router.state.location.pathname).toBe(WIZARD_PATH);
+		});
+
+		test("steps back from a step opened by address without leaving an entry to return to", async () => {
+			setViewport("phone");
+			stubApi(signedIn, { api: wizardApi().handler });
+			const first = renderAt("/projects", { browserHistory: true });
+			await act(() =>
+				first.router.navigate({
+					to: "/projects/$projectId/structure/new",
+					params: { projectId: OBRA.id },
+				}),
+			);
+			await describeTower("3", "01, 04");
+			await toStepOnPhone("Tipologias");
+			const { step } = first.router.state.location.search;
+			const before = stepCounter();
+			cleanup();
+			window.history.replaceState(null, "", "/");
+			const { router } = renderAt("/projects", { browserHistory: true });
+			await act(() =>
+				router.navigate({
+					to: "/projects/$projectId/structure/new",
+					params: { projectId: OBRA.id },
+					search: { step },
+				}),
+			);
+			await screen.findByText(`Passo ${before.current} de ${before.total}`);
+
+			await user.click(screen.getByRole("button", { name: "Voltar" }));
+			await screen.findByText(`Passo ${before.current - 1} de ${before.total}`);
+			act(() => router.history.back());
+
+			expect(await screen.findByText(DISCARD_QUESTION)).toBeInTheDocument();
+			expect(
+				screen.getByText(`Passo ${before.current - 1} de ${before.total}`),
+			).toBeInTheDocument();
+		});
 	});
 
 	describe("on the desktop", () => {
