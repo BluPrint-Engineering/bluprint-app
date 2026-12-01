@@ -44,8 +44,8 @@ function Note({ extending }: { extending: boolean }) {
 	return (
 		<p className="text-sm text-muted-foreground">
 			Nada é salvo antes de {extending ? "adicionar" : "criar"}. Depois, tudo se
-			ajusta na fachada{extending ? " e na configuração" : ""}. O rascunho fica
-			guardado até lá, mesmo se a página for atualizada.
+			ajusta na fachada e na configuração. O rascunho fica guardado até lá,
+			mesmo se a página for atualizada.
 		</p>
 	);
 }

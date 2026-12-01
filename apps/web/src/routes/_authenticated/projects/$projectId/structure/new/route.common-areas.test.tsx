@@ -81,7 +81,13 @@ describe("structure wizard", () => {
 			expect(
 				screen.getByText("Essa área comum já está na lista."),
 			).toBeInTheDocument();
-			expect(screen.getAllByText("Guarita")).toHaveLength(1);
+			const areaList = screen
+				.getByRole("button", { name: "Tirar Guarita" })
+				.closest("ul");
+			expect(areaList).not.toBeNull();
+			expect(
+				within(areaList as HTMLUListElement).getAllByText("Guarita"),
+			).toHaveLength(1);
 
 			await user.click(
 				screen.getByRole("button", { name: "Área comum num andar" }),
