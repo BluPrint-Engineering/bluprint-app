@@ -69,6 +69,7 @@ test.describe("on a floor whose reserve is spent", () => {
 		await continueTo(page, "Tipologias");
 		await page.getByLabel("Novo cômodo").fill("Sala");
 		await page.getByLabel("Novo cômodo").press("Enter");
+		await continueTo(page, "Disciplinas");
 		await continueTo(page, "Prévia");
 		await expect(
 			page.getByText(

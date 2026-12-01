@@ -30,6 +30,7 @@ export default async function structureWizard({ page, shot, expect, query }) {
 		await field("Finais").fill("01, 04");
 		await continueTo("Áreas comuns");
 		await continueTo("Tipologias");
+		await continueTo("Disciplinas");
 		await continueTo("Prévia");
 		await expect(page.getByText("Faltam 5 unidades na reserva")).toBeVisible();
 		await expect(page.getByText(/^Esta estrutura usa\s125 e a obra ainda tem\s120\./)).toBeVisible();
@@ -121,6 +122,7 @@ export default async function structureWizard({ page, shot, expect, query }) {
 	await expect(second.getByText("4 unidades")).toBeVisible();
 	await shot("w5-rules");
 	await endOfStep("w5-rules");
+	await continueTo("Disciplinas");
 	await continueTo("Prévia");
 	await expect(page.getByText("Regras em conflito")).toBeVisible();
 	await expect(page.getByText("Duas regras dão tipologia às mesmas unidades.")).toBeVisible();
@@ -131,6 +133,7 @@ export default async function structureWizard({ page, shot, expect, query }) {
 	await expect(page.getByRole("group", { name: "Regra 1" })).toBeFocused();
 	await page.getByRole("button", { name: "Tirar a regra 2" }).click();
 	await expect(page.getByRole("group", { name: "Regra 2" })).toHaveCount(0);
+	await continueTo("Disciplinas");
 	await continueTo("Prévia");
 	await expect(page.getByText(`Faltam ${44 - reserve} unidades na reserva`)).toBeVisible();
 	await expect(page.getByText(`Esta estrutura usa 44 de ${reserve} reservadas.`)).toBeVisible();
@@ -140,12 +143,13 @@ export default async function structureWizard({ page, shot, expect, query }) {
 	await shot("w10b-over");
 	await endOfStep("w10b-over");
 
-	await backTo(3);
+	await backTo(4);
 	await page.getByRole("checkbox", { name: "Hall em cada andar" }).click();
 	await page.getByRole("button", { name: "Tirar a faixa 2" }).click();
 	await expect(page.getByText("Total: 18 unidades em 10 andares")).toBeVisible();
 	await continueTo("Áreas comuns");
 	await continueTo("Tipologias");
+	await continueTo("Disciplinas");
 	await continueTo("Prévia");
 	await expect(page.getByText("1 torre · 11 andares · 18 unidades")).toBeVisible();
 	await expect(page.getByText(new RegExp(`^Esta estrutura usa\\s20 de ${reserve} reservadas\\. Depois de criar, sobram\\s${reserve - 20}\\.$`))).toBeVisible();

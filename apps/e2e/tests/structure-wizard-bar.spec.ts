@@ -27,7 +27,7 @@ async function openBlankWizard(page: Page) {
 	await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}\/configuration$/);
 	await page.getByRole("link", { name: "Início da obra" }).click();
 	await page.getByRole("link", { name: "Montar estrutura" }).click();
-	await expect(page.getByText("Passo 1 de 4")).toBeVisible();
+	await expect(page.getByText("Passo 1 de 5")).toBeVisible();
 }
 
 async function bottomOf(locator: Locator) {
@@ -73,7 +73,7 @@ test("on a phone, scrolling to the end of each step leaves its last control whol
 	await page.getByLabel("Finais").fill("01, 02");
 
 	await expectLastControlAboveTheBar(page, "Torres e andares");
-	for (const step of ["Áreas comuns", "Tipologias", "Prévia"]) {
+	for (const step of ["Áreas comuns", "Tipologias", "Disciplinas", "Prévia"]) {
 		await page.getByRole("button", { name: `Continuar · ${step}` }).click();
 		await expect(
 			page.getByRole("heading", { level: 2, name: step }),

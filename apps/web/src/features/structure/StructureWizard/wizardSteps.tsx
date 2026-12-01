@@ -1,5 +1,7 @@
 import type { StructureTower, Typology } from "@bluprint/shared";
 import { CommonAreasStep, type FloorAreaInput } from "./CommonAreasStep";
+import { DisciplinesStep } from "./DisciplinesStep";
+import type { DisciplineDefaults } from "./disciplineAdjustments";
 import { PreviewPanel, type PreviewPanelProps } from "./PreviewPanel";
 import { TowersStep } from "./TowersStep";
 import { TypologiesStep } from "./TypologiesStep";
@@ -19,6 +21,7 @@ export interface StepContext {
 	onCommit: () => void;
 	desktop: boolean;
 	existing: readonly Typology[];
+	disciplines: readonly DisciplineDefaults[];
 	roomNames: readonly string[];
 	unitsByRule: Readonly<Record<string, number>>;
 	tower: StructureTower | undefined;
@@ -29,7 +32,7 @@ export interface StepContext {
 }
 
 export interface WizardStep {
-	id: "towers" | "areas" | "types" | "preview";
+	id: "towers" | "areas" | "types" | "disciplines" | "preview";
 	sections: readonly DraftSection[];
 	title: string;
 	describe: (context: StepContext) => string | undefined;
@@ -117,6 +120,15 @@ const types: WizardStep = {
 	),
 };
 
+const disciplines: WizardStep = {
+	id: "disciplines",
+	sections: ["disciplines"],
+	title: "Disciplinas",
+	describe: () =>
+		"Unidades e áreas comuns novas começam com as disciplinas que valem na obra toda. Andares e torres começam só com Hidráulica e Elétrica. Geral não entra na lista.",
+	render: ({ disciplines }) => <DisciplinesStep disciplines={disciplines} />,
+};
+
 const preview: WizardStep = {
 	id: "preview",
 	sections: [],
@@ -125,11 +137,18 @@ const preview: WizardStep = {
 	render: ({ panel }) => <PreviewPanel layout="step" {...panel} />,
 };
 
-const MOUNT_STEPS: readonly WizardStep[] = [towers, areas, types, preview];
+const MOUNT_STEPS: readonly WizardStep[] = [
+	towers,
+	areas,
+	types,
+	disciplines,
+	preview,
+];
 
 const EXTEND_STEPS: readonly WizardStep[] = [
 	{ ...towers, title: "Novos andares", sections: ["towers", "areas"] },
 	types,
+	disciplines,
 	preview,
 ];
 
