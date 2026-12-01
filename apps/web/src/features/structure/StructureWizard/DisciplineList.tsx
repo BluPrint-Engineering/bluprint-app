@@ -1,11 +1,22 @@
+import { MAX_EXTRA_DISCIPLINES } from "@bluprint/shared";
+import { Plus, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import {
 	SectionFailure,
 	SectionSkeleton,
 } from "../ConfigurationSections/SectionLoad";
 import {
+	DISCIPLINE_LIMIT_TEXT,
+	NewDisciplineDialog,
+} from "../components/NewDisciplineDialog";
+import {
 	type DisciplineDefaults,
 	listedDisciplines,
 } from "./disciplineAdjustments";
+import type { Edit } from "./useWizardDraft";
+import type { WizardDraft } from "./wizardDraft";
+import { withNewDiscipline, withoutDiscipline } from "./wizardDraftDisciplines";
 
 export interface CatalogLoad {
 	state: "loading" | "failed" | "offline" | undefined;
@@ -13,15 +24,36 @@ export interface CatalogLoad {
 }
 
 export function DisciplineList({
+	draft,
+	edit,
 	disciplines,
 	catalog,
 }: {
+	draft: WizardDraft;
+	edit: Edit;
 	disciplines: readonly DisciplineDefaults[];
 	catalog: CatalogLoad;
 }) {
 	const listed = listedDisciplines(disciplines);
+	const inDraft = new Set(draft.disciplines.map(({ id }) => id));
+	const atLimit =
+		listed.filter(({ type }) => type === "extra").length >=
+		MAX_EXTRA_DISCIPLINES;
+	const [creating, setCreating] = useState(false);
+	const [removals, setRemovals] = useState(0);
+	const section = useRef<HTMLElement>(null);
+	const opener = useRef<HTMLButtonElement>(null);
+
+	useEffect(() => {
+		if (removals > 0) (opener.current ?? section.current)?.focus();
+	}, [removals]);
+
 	return (
-		<section className="grid gap-(--space-2)">
+		<section
+			ref={section}
+			tabIndex={-1}
+			className="grid gap-(--space-2) outline-none"
+		>
 			<h3 className="font-semibold">Disciplinas da obra</h3>
 			{catalog.state === "loading" && listed.length === 0 && (
 				<SectionSkeleton label="Carregando disciplinas" />
@@ -53,9 +85,59 @@ export function DisciplineList({
 									Padrão
 								</span>
 							)}
+							{inDraft.has(discipline.id) && (
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon"
+									aria-label={`Tirar a disciplina ${discipline.name}`}
+									onClick={() => {
+										if (
+											edit((current) =>
+												withoutDiscipline(current, discipline.id),
+											)
+										) {
+											setRemovals((count) => count + 1);
+										}
+									}}
+								>
+									<X className="size-5" aria-hidden="true" />
+								</Button>
+							)}
 						</li>
 					))}
 				</ul>
+			)}
+			{atLimit ? (
+				<p className="text-sm text-pretty text-muted-foreground">
+					{DISCIPLINE_LIMIT_TEXT}
+				</p>
+			) : (
+				<Button
+					ref={opener}
+					type="button"
+					variant="ghost"
+					size="lg"
+					className="text-primary max-md:w-full md:justify-self-start"
+					onClick={() => setCreating(true)}
+				>
+					<Plus aria-hidden="true" />
+					Nova disciplina
+				</Button>
+			)}
+			{creating && (
+				<NewDisciplineDialog
+					existing={disciplines}
+					onCreate={async ({ name, appliesEverywhere }) => {
+						const added = edit((current) =>
+							withNewDiscipline(current, { name, appliesEverywhere }),
+						);
+						if (added) setCreating(false);
+						return undefined;
+					}}
+					onClose={() => setCreating(false)}
+					returnFocus={() => opener.current ?? section.current}
+				/>
 			)}
 		</section>
 	);
