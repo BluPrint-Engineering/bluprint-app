@@ -8,7 +8,7 @@ export default async function structureDraft({ page, context, shot, expect, quer
 			await shot(`${name}-end`, { screenOnly: true });
 		}
 	};
-	const preview = async (steps = ["Áreas comuns", "Tipologias", "Prévia"]) => {
+	const preview = async (steps = ["Áreas comuns", "Tipologias", "Disciplinas", "Prévia"]) => {
 		if (phone) for (const step of steps) await page.getByRole("button", { name: `Continuar · ${step}` }).click();
 	};
 	const hold = async (pattern) => {
@@ -70,7 +70,7 @@ export default async function structureDraft({ page, context, shot, expect, quer
 	await page.getByLabel("Finais", { exact: true }).fill("01");
 	if (phone) await preview(["Tipologias"]);
 	await page.getByRole("button", { name: "Tirar a regra 2" }).click();
-	if (phone) await preview(["Prévia"]);
+	if (phone) await preview(["Disciplinas", "Prévia"]);
 	const add = await hold(`**/api/projects/${jardins}/structure`);
 	await page.getByRole("button", { name: /Adicionar 1 andar/ }).click();
 	await add.reached;

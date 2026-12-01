@@ -117,6 +117,7 @@ test("a new account reserves units for a project, builds its structure with the 
 	await page.getByLabel("Novo cômodo").fill("Sala");
 	await page.getByLabel("Novo cômodo").press("Enter");
 	await expect(page.getByRole("button", { name: "Tirar Sala" })).toBeVisible();
+	await continueTo(page, "Disciplinas");
 	await continueTo(page, "Prévia");
 
 	await expect(
@@ -203,6 +204,7 @@ test("a project whose reservation is smaller than the plan cannot be sent", asyn
 	await describeRange(page, 0, { first: "1", last: "3", finals: "01, 04" });
 	await continueTo(page, "Áreas comuns");
 	await continueTo(page, "Tipologias");
+	await continueTo(page, "Disciplinas");
 	await continueTo(page, "Prévia");
 
 	await expect(page.getByText("Faltam 8 unidades na reserva")).toBeVisible();

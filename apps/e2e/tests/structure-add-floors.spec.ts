@@ -93,6 +93,7 @@ test("added floors land between the ones the tower has, read from the façade", 
 	const preview = page.getByRole("button", { name: "Continuar · Tipologias" });
 	if (await preview.isVisible()) {
 		await preview.click();
+		await page.getByRole("button", { name: "Continuar · Disciplinas" }).click();
 		await page.getByRole("button", { name: "Continuar · Prévia" }).click();
 	}
 	await page.getByRole("button", { name: "Adicionar 2 andares" }).click();

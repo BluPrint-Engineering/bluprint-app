@@ -34,7 +34,7 @@ describe("structure wizard", () => {
 			const { handler } = wizardApi({ units: balance(150) });
 			open(handler);
 
-			expect(await screen.findByText("Passo 1 de 4")).toBeInTheDocument();
+			expect(await screen.findByText("Passo 1 de 5")).toBeInTheDocument();
 			expect(
 				screen.getByRole("heading", { level: 2, name: "Torres e andares" }),
 			).toBeInTheDocument();
@@ -51,7 +51,7 @@ describe("structure wizard", () => {
 				screen.getByRole("button", { name: "Continuar · Áreas comuns" }),
 			);
 
-			expect(screen.getByText("Passo 2 de 4")).toBeInTheDocument();
+			expect(screen.getByText("Passo 2 de 5")).toBeInTheDocument();
 			expect(
 				screen.getByRole("heading", { level: 2, name: "Áreas comuns" }),
 			).toBeInTheDocument();
@@ -63,16 +63,20 @@ describe("structure wizard", () => {
 				screen.getByRole("button", { name: "Continuar · Tipologias" }),
 			);
 
-			expect(screen.getByText("Passo 3 de 4")).toBeInTheDocument();
+			expect(screen.getByText("Passo 3 de 5")).toBeInTheDocument();
 			expect(
 				screen.getByRole("heading", { level: 2, name: "Tipologias" }),
 			).toBeInTheDocument();
 
 			await user.click(
+				screen.getByRole("button", { name: "Continuar · Disciplinas" }),
+			);
+			expect(screen.getByText("Passo 4 de 5")).toBeInTheDocument();
+			await user.click(
 				screen.getByRole("button", { name: "Continuar · Prévia" }),
 			);
 
-			expect(screen.getByText("Passo 4 de 4")).toBeInTheDocument();
+			expect(screen.getByText("Passo 5 de 5")).toBeInTheDocument();
 			expect(
 				screen.getByRole("heading", { level: 2, name: "Prévia" }),
 			).toBeInTheDocument();
@@ -91,7 +95,7 @@ describe("structure wizard", () => {
 			).not.toBeInTheDocument();
 
 			await user.click(screen.getByRole("button", { name: "Voltar" }));
-			expect(screen.getByText("Passo 3 de 4")).toBeInTheDocument();
+			expect(screen.getByText("Passo 4 de 5")).toBeInTheDocument();
 		});
 
 		test("stays on the first step, shows the messages and focuses the first wrong field (W5)", async () => {
@@ -103,7 +107,7 @@ describe("structure wizard", () => {
 				await screen.findByRole("button", { name: "Continuar · Áreas comuns" }),
 			);
 
-			expect(await screen.findByText("Passo 1 de 4")).toBeInTheDocument();
+			expect(await screen.findByText("Passo 1 de 5")).toBeInTheDocument();
 			expect(screen.getByText("Informe o último andar.")).toBeInTheDocument();
 			await waitFor(() => {
 				expect(
@@ -126,7 +130,7 @@ describe("structure wizard", () => {
 				screen.getByRole("button", { name: "Continuar · Áreas comuns" }),
 			);
 
-			expect(await screen.findByText("Passo 2 de 4")).toBeInTheDocument();
+			expect(await screen.findByText("Passo 2 de 5")).toBeInTheDocument();
 			const row = floorAreaRow("Terraço");
 			expect(row).toHaveAccessibleDescription(
 				"O andar precisa estar entre o 1º e o 15º.",
@@ -193,7 +197,7 @@ describe("structure wizard", () => {
 			expect(
 				await screen.findByText("Não foi possível confirmar"),
 			).toBeInTheDocument();
-			expect(screen.getByText("Passo 4 de 4")).toBeInTheDocument();
+			expect(screen.getByText("Passo 5 de 5")).toBeInTheDocument();
 			expect(await createButton()).toBeDisabled();
 		});
 
@@ -205,7 +209,7 @@ describe("structure wizard", () => {
 
 			await toStepOnPhone("Tipologias");
 
-			expect(screen.getByText("Passo 3 de 4")).toBeInTheDocument();
+			expect(screen.getByText("Passo 3 de 5")).toBeInTheDocument();
 			expect(
 				screen.getByRole("heading", { level: 2, name: "Tipologias" }),
 			).toBeInTheDocument();
@@ -218,7 +222,7 @@ describe("structure wizard", () => {
 			expect(rule.getByLabelText("Até o andar da regra 1")).toBeInTheDocument();
 			expect(finalsButton(1)).toHaveTextContent("Todos os finais");
 			expect(
-				screen.getByRole("button", { name: "Continuar · Prévia" }),
+				screen.getByRole("button", { name: "Continuar · Disciplinas" }),
 			).toBeInTheDocument();
 		});
 
@@ -232,7 +236,7 @@ describe("structure wizard", () => {
 
 			await toStepOnPhone("Prévia");
 
-			expect(screen.getByText("Passo 4 de 4")).toBeInTheDocument();
+			expect(screen.getByText("Passo 5 de 5")).toBeInTheDocument();
 			expect(
 				screen.getByText("1 área comum · Tipologia A: 4 · Sem tipologia: 4"),
 			).toBeInTheDocument();
@@ -253,7 +257,7 @@ describe("structure wizard", () => {
 			await toStepOnPhone("Prévia");
 			await user.click(await createButton());
 
-			expect(await screen.findByText("Passo 3 de 4")).toBeInTheDocument();
+			expect(await screen.findByText("Passo 3 de 5")).toBeInTheDocument();
 			expect(
 				screen.getByText("Escolha ao menos um final."),
 			).toBeInTheDocument();

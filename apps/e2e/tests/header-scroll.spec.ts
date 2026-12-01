@@ -201,6 +201,7 @@ test.describe("phone hash", () => {
 			await dialog.getByRole("button", { name: "Criar" }).click();
 			await expect(dialog).toBeHidden();
 		}
+		await page.getByRole("button", { name: "Continuar · Disciplinas" }).click();
 		await page.getByRole("button", { name: "Continuar · Prévia" }).click();
 		await page.getByRole("button", { name: "Criar estrutura" }).click();
 		await expect(

@@ -37,7 +37,7 @@ interface Named {
 	overrides: Map<string, boolean>;
 }
 
-function listedDisciplines(
+export function listedDisciplines(
 	disciplines: readonly DisciplineDefaults[],
 ): DisciplineDefaults[] {
 	return disciplines.filter(({ type }) => type !== "general");
