@@ -105,9 +105,11 @@ export function useStructureSubmit({
 	function send(using = facts) {
 		if (staleRef.current) return;
 		if (needsDisciplines) {
-			clearAttempt();
-			attempt.reset();
-			setSubmission("editing");
+			if (submission !== "editing") {
+				clearAttempt();
+				attempt.reset();
+				setSubmission("editing");
+			}
 			setHeldForDisciplines(true);
 			goToField("disciplines");
 			return;

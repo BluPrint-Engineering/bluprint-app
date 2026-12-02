@@ -39,30 +39,38 @@ function towerLabel(draft: WizardDraft, tower: string): string {
 	const index = draft.towers.findIndex(
 		({ key }) => towerAddress(key) === tower,
 	);
-	return draft.towers.length > 1 ? draftTowerName(draft, index) : "Torre única";
+	const single = !draft.extend && draft.towers.length === 1;
+	return (!single && draftTowerName(draft, index)) || "Torre única";
 }
 
-function markedLabel(
+function markedNames(
 	addresses: readonly string[],
 	names: ReadonlyMap<string, string>,
-): string {
+): string | undefined {
 	const named = addresses.flatMap((address) => names.get(address) ?? []);
 	return named.length === addresses.length && named.length <= MOST_NAMED
 		? joinWithAnd(named)
-		: `${addresses.length} locais marcados`;
+		: undefined;
 }
 
-function adjustmentLabel(
+function adjustmentTitle(
 	draft: WizardDraft,
 	adjustment: AdjustmentDraft,
 	names: ReadonlyMap<string, string>,
-): string {
-	const { target } = adjustment;
+): { label: string; heading: string } {
+	const { target, addresses } = adjustment;
+	const counted = (label: string) => ({
+		label,
+		heading: `${label} · ${places(addresses.length)}`,
+	});
 	if (target.kind === "floor") {
-		return floorLabel(draft, target.floor) ?? "Um andar";
+		return counted(floorLabel(draft, target.floor) ?? "Um andar");
 	}
-	if (target.kind === "tower") return towerLabel(draft, target.tower);
-	return markedLabel(adjustment.addresses, names);
+	if (target.kind === "tower") return counted(towerLabel(draft, target.tower));
+	const named = markedNames(addresses, names);
+	if (named !== undefined) return counted(named);
+	const label = `${addresses.length} locais marcados`;
+	return { label, heading: label };
 }
 
 function effectLines(
@@ -125,7 +133,11 @@ export function AdjustmentList({
 			) : (
 				<ul className="divide-y divide-border rounded-lg border border-border">
 					{draft.adjustments.map((adjustment) => {
-						const label = adjustmentLabel(draft, adjustment, names);
+						const { label, heading } = adjustmentTitle(
+							draft,
+							adjustment,
+							names,
+						);
 						const effect = effectLines(adjustment, disciplines);
 						return (
 							<li
@@ -133,7 +145,7 @@ export function AdjustmentList({
 								className="flex items-center justify-between gap-(--space-3) py-(--space-2) pl-(--space-3)"
 							>
 								<div className="min-w-0 [overflow-wrap:anywhere]">
-									<p className="font-medium">{`${label} · ${places(adjustment.addresses.length)}`}</p>
+									<p className="font-medium">{heading}</p>
 									{effect !== "" && (
 										<p className="text-sm text-muted-foreground">{effect}</p>
 									)}

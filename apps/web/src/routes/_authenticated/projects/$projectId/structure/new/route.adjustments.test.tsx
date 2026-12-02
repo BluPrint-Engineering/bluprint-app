@@ -447,9 +447,7 @@ test("a stored adjustment of five marked locations is labelled by the count", as
 		];
 	});
 	openWizard();
-	expect(
-		await screen.findByText("5 locais marcados · 5 locais"),
-	).toBeInTheDocument();
+	expect(await screen.findByText("5 locais marcados")).toBeInTheDocument();
 	expect(
 		screen.getByRole("button", { name: "Tirar o ajuste de 5 locais marcados" }),
 	).toBeInTheDocument();
@@ -596,6 +594,26 @@ test("on a phone, the held create shows the disciplines failure above the bar's 
 	expect(disciplinesOf(api.sent, "101")).toEqual([
 		{ disciplineId: idOf("Pintura"), applies: false },
 	]);
+});
+
+test("adding floors to a tower, an adjustment on the whole tower is labelled with its name", async () => {
+	const api = scenario();
+	open(
+		combine(
+			catalogApi(OBRA.id, api.structure, {}, { catalog: CATALOG }).handler,
+			api.handler,
+		),
+		pathFor(api.towerB.id),
+	);
+	await typeInto("Último andar", "12");
+	await typeInto("Finais", "01");
+	await dropRule(2);
+	await applyOnTower("Pintura");
+	expect(screen.getByText("Torre B · 4 locais")).toBeInTheDocument();
+	expect(
+		screen.getByRole("button", { name: "Tirar o ajuste de Torre B" }),
+	).toBeInTheDocument();
+	expect(screen.queryByText(/Torre única/)).not.toBeInTheDocument();
 });
 
 test("adding floors to a tower, the batch offers the new floors and the adjustment reaches the request", async () => {
