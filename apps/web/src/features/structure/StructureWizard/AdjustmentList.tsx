@@ -104,19 +104,19 @@ export function AdjustmentList({
 }) {
 	const [opened, setOpened] = useState(false);
 	const trigger = useRef<HTMLButtonElement>(null);
-	const markedNames = draft.adjustments.some(
+	const hasMarked = draft.adjustments.some(
 		({ target }) => target.kind === "marked",
 	);
 	const names = useMemo(
 		() =>
 			new Map(
-				markedNames
+				hasMarked
 					? buildPlan(draft, (key) => key).locations.map(
 							({ id, name }) => [id, name] as const,
 						)
 					: [],
 			),
-		[draft, markedNames],
+		[draft, hasMarked],
 	);
 
 	return (
