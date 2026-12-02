@@ -1,10 +1,11 @@
 import type { StructureCounts } from "@bluprint/shared";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { availableUnitsOf } from "../../projects/api";
 import { namesTakenOf, typologyNamesTakenOf } from "../api";
 import { writeStructureDraft } from "../structureDraftStore";
 import { useFinishAttempt } from "./attemptCheck";
 import { buildPlan } from "./buildPlan";
+import type { CatalogLoad } from "./DisciplineList";
 import type { DisciplineDefaults } from "./disciplineAdjustments";
 import { isRefusal } from "./isRefusal";
 import type { Attempt } from "./useAttempt";
@@ -30,6 +31,7 @@ export function useStructureSubmit({
 	form,
 	plan,
 	projectDisciplines,
+	catalogState,
 	goToField,
 	allowLeaving,
 }: {
@@ -41,6 +43,7 @@ export function useStructureSubmit({
 	form: WizardDraftState;
 	plan: PlanState;
 	projectDisciplines: readonly DisciplineDefaults[];
+	catalogState: CatalogLoad["state"];
 	goToField: GoToField;
 	allowLeaving: () => void;
 }) {
@@ -95,8 +98,22 @@ export function useStructureSubmit({
 		});
 	}
 
+	const [heldForDisciplines, setHeldForDisciplines] = useState(false);
+	const needsDisciplines =
+		draft.adjustments.length > 0 && catalogState !== undefined;
+
 	function send(using = facts) {
 		if (staleRef.current) return;
+		if (needsDisciplines) {
+			if (submission !== "editing") {
+				clearAttempt();
+				attempt.reset();
+				setSubmission("editing");
+			}
+			setHeldForDisciplines(true);
+			goToField("disciplines");
+			return;
+		}
 		const { typologies, locations, disciplines } = buildPlan(
 			draft,
 			attempt.idFor,
@@ -165,6 +182,7 @@ export function useStructureSubmit({
 		validate,
 		...check,
 		failures: { failed, names },
+		disciplinesHeld: heldForDisciplines && needsDisciplines,
 	};
 }
 

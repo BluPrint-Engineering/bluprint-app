@@ -15,6 +15,10 @@ import {
 	typologiesQueryOptions,
 	useRoomNames,
 } from "../api";
+import {
+	SectionFailure,
+	SectionSkeleton,
+} from "../ConfigurationSections/SectionLoad";
 import type { FloorAreaInput } from "./CommonAreasStep";
 import { BlockerAlert, CreateButton } from "./CreateControls";
 import { DesktopLayout } from "./DesktopLayout";
@@ -57,6 +61,7 @@ export function StructureWizard({
 		...disciplinesQueryOptions(project.id),
 		refetchOnMount: "always",
 	});
+	const catalogState = catalog.data ? undefined : firstLoadState(catalog);
 	const projectDisciplines = catalog.data?.items ?? NO_DISCIPLINES;
 	const existing = typologies.data?.typologies ?? NO_TYPOLOGIES;
 	const existingNames = existing.map((typology) => typology.name);
@@ -105,6 +110,7 @@ export function StructureWizard({
 		form,
 		plan,
 		projectDisciplines,
+		catalogState,
 		goToField,
 		allowLeaving: guard.allowLeaving,
 	});
@@ -141,6 +147,19 @@ export function StructureWizard({
 			onClick={submit.submit}
 		/>
 	);
+	const heldNotice =
+		submit.disciplinesHeld &&
+		(catalogState === "loading" ? (
+			<SectionSkeleton label="Carregando disciplinas" />
+		) : (
+			catalogState !== undefined && (
+				<SectionFailure
+					state={catalogState}
+					what="as disciplinas"
+					onRetry={() => catalog.refetch()}
+				/>
+			)
+		));
 	const context: StepContext = {
 		draft,
 		errors: form.errors,
@@ -150,7 +169,7 @@ export function StructureWizard({
 		existing,
 		disciplines: combinedDisciplines(draft, projectDisciplines).disciplines,
 		catalog: {
-			state: catalog.data ? undefined : firstLoadState(catalog),
+			state: catalogState,
 			retry: () => catalog.refetch(),
 		},
 		roomNames,
@@ -165,7 +184,14 @@ export function StructureWizard({
 			extending,
 			failures: submit.failures,
 			blocker,
-			createButton,
+			createButton: heldNotice ? (
+				<div className="grid gap-(--space-3)">
+					{heldNotice}
+					{createButton}
+				</div>
+			) : (
+				createButton
+			),
 		},
 	};
 
@@ -191,7 +217,12 @@ export function StructureWizard({
 							context={context}
 							locked={locked}
 							validate={submit.validate}
-							blocker={blocker}
+							blocker={
+								<>
+									{blocker}
+									{heldNotice}
+								</>
+							}
 							createButton={createButton}
 						/>
 					)}
