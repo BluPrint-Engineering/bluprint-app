@@ -501,8 +501,10 @@ describe("return from the background", () => {
 				const { fetchMock } = stubApi(signedIn);
 				renderAt("/projects");
 				await screen.findByText("Obras");
+				await act(() => vi.advanceTimersByTimeAsync(0));
 				const before = fetchMock.mock.calls.length;
 				if (hidden) setDocumentHidden(true);
+				await act(() => vi.advanceTimersByTimeAsync(0));
 				await act(() => vi.advanceTimersByTimeAsync(60 * 60 * 1000));
 
 				expect(fetchMock.mock.calls.length).toBe(before);
