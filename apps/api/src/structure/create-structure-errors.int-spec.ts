@@ -8,12 +8,13 @@ import request from "supertest";
 import { configureApp, nestApplicationOptions } from "../app";
 import { AppModule } from "../app.module";
 import { DATABASE, Database } from "../db/database.module";
-import { member, project, user } from "../db/schema";
+import { member, organization, project, user } from "../db/schema";
 
 let app: INestApplication;
 let agent: ReturnType<typeof request.agent>;
 let db: Database;
 let userId: string;
+let organizationId: string;
 let projectId: string;
 
 beforeAll(async () => {
@@ -35,6 +36,7 @@ beforeAll(async () => {
 	const found = await db.query.member.findFirst({
 		where: eq(member.userId, userId),
 	});
+	organizationId = found!.organizationId;
 	const [created] = await db
 		.insert(project)
 		.values({
@@ -47,8 +49,12 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-	await db.delete(user).where(eq(user.id, userId));
-	await app.close();
+	try {
+		await db.delete(organization).where(eq(organization.id, organizationId));
+		await db.delete(user).where(eq(user.id, userId));
+	} finally {
+		await app.close();
+	}
 });
 
 describe("POST /api/projects/:id/structure with several invalid inputs", () => {
@@ -74,6 +80,7 @@ describe("POST /api/projects/:id/structure with several invalid inputs", () => {
 				typology([
 					{ id: roomId, name: "Cozinha" },
 					{ id: roomId, name: "cozinha" },
+					{ id: roomId, name: "COZINHA" },
 				]),
 				typology([{ id: randomUUID(), name: "Sala" }]),
 			],
@@ -86,6 +93,7 @@ describe("POST /api/projects/:id/structure with several invalid inputs", () => {
 					rooms: [
 						{ id: roomId, name: "Sala" },
 						{ id: roomId, name: "sala" },
+						{ id: roomId, name: "SALA" },
 					],
 				},
 				{
@@ -106,9 +114,13 @@ describe("POST /api/projects/:id/structure with several invalid inputs", () => {
 			"/body/disciplines/1/id",
 			"/body/typologies/0/rooms/1/id",
 			"/body/typologies/0/rooms/1/name",
+			"/body/typologies/0/rooms/2/id",
+			"/body/typologies/0/rooms/2/name",
 			"/body/typologies/1/id",
 			"/body/locations/0/rooms/1/id",
 			"/body/locations/0/rooms/1/name",
+			"/body/locations/0/rooms/2/id",
+			"/body/locations/0/rooms/2/name",
 			"/body/locations/1/id",
 			"/body/locations/1/droppedRooms",
 		]);
