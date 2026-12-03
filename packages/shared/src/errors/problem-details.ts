@@ -82,7 +82,7 @@ export const problemDetailsSchema = z.object({
 	}),
 	disciplineId: z.uuid().optional().meta({
 		description:
-			"The id the request gave the discipline whose name is in use, present on `DISCIPLINE_NAME_TAKEN`. A client that compares names differently from the project still finds the refused discipline by it.",
+			"The id the request gave the discipline whose name is in use, present on `DISCIPLINE_NAME_TAKEN` from `POST .../structure`. A client that compares names differently from the project still finds the refused discipline by it.",
 	}),
 });
 

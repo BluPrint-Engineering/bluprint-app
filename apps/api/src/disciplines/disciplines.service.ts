@@ -81,7 +81,6 @@ export class DisciplinesService {
 				code: DISCIPLINE_NAME_TAKEN,
 				detail: "A discipline of this name already exists in the project.",
 				name: sameName.name,
-				disciplineId: id,
 			});
 		}
 

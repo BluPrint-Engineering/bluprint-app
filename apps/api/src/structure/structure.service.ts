@@ -1,6 +1,7 @@
 import {
 	type CreateStructure,
 	type CreateStructureResult,
+	DISCIPLINE_NAME_TAKEN,
 	LOCATION_NAME_TAKEN,
 	LOCATION_NOT_FOUND,
 	type LocationDetail,
@@ -36,6 +37,14 @@ const locationNotFound = () =>
 		code: LOCATION_NOT_FOUND,
 		detail: "The location does not exist in this project.",
 	});
+
+// A structure request carries several disciplines, so its name refusal says which one; POST .../disciplines sends one and leaves the id out.
+function namingRefusedDiscipline(error: unknown, disciplineId: string) {
+	return error instanceof ProblemException &&
+		error.problem.code === DISCIPLINE_NAME_TAKEN
+		? new ProblemException({ ...error.problem, disciplineId })
+		: error;
+}
 
 @Injectable()
 export class StructureService {
@@ -86,7 +95,11 @@ export class StructureService {
 
 		await this.units.assertAvailable(projectId, newUsed);
 		for (const discipline of request.disciplines) {
-			await this.disciplines.addExtra(projectId, discipline);
+			await this.disciplines
+				.addExtra(projectId, discipline)
+				.catch((error: unknown) => {
+					throw namingRefusedDiscipline(error, discipline.id);
+				});
 		}
 		await this.typologies.insertAll(projectId, freshTypologies);
 		await this.locations.insertAll(
