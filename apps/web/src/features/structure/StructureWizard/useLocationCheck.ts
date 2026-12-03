@@ -5,7 +5,7 @@ import {
 	useRouter,
 	useSearch,
 } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { type RefObject, useCallback, useEffect, useMemo, useRef } from "react";
 import type { Plan } from "./buildPlan";
 import {
 	type DisciplineDefaults,
@@ -58,15 +58,22 @@ function onlyCheckChanged(
 	return before.check !== after.check && before.rest === after.rest;
 }
 
-function useScrollKeptAcrossChecks() {
+interface Scroll {
+	left: number;
+	top: number;
+}
+
+const scrollNow = (): Scroll => ({ left: window.scrollX, top: window.scrollY });
+
+function useScrollKeptAcrossChecks(opening: RefObject<Scroll | undefined>) {
 	const router = useRouter();
 	useEffect(() => {
-		let kept: { left: number; top: number } | undefined;
+		let kept: Scroll | undefined;
 		const offBeforeLoad = router.subscribe(
 			"onBeforeLoad",
 			({ fromLocation, toLocation }) => {
 				kept = onlyCheckChanged(fromLocation, toLocation)
-					? { left: window.scrollX, top: window.scrollY }
+					? (opening.current ?? scrollNow())
 					: undefined;
 			},
 		);
@@ -78,7 +85,7 @@ function useScrollKeptAcrossChecks() {
 			offBeforeLoad();
 			offRendered();
 		};
-	}, [router]);
+	}, [router, opening]);
 }
 
 export function useLocationCheck({
@@ -101,9 +108,9 @@ export function useLocationCheck({
 		select: ({ check }) => check,
 	});
 	const openedHere = useRef<string>(undefined);
-	const closing = useRef(false);
-	const shownBefore = useRef(requested);
-	useScrollKeptAcrossChecks();
+	const opening = useRef<Scroll>(undefined);
+	const closing = useRef<string>(undefined);
+	useScrollKeptAcrossChecks(opening);
 
 	const current = useMemo((): OpenCheck | undefined => {
 		if (!onPreview || requested === undefined) return undefined;
@@ -152,10 +159,16 @@ export function useLocationCheck({
 	}, [current, requested]);
 
 	useEffect(() => {
-		closing.current = false;
+		if (closing.current !== requested) closing.current = undefined;
+	}, [requested]);
+
+	const shown = current?.address;
+	const shownBefore = useRef(shown);
+	useEffect(() => {
 		const closed = shownBefore.current;
-		shownBefore.current = requested;
-		if (closed === undefined || requested !== undefined) return;
+		shownBefore.current = shown;
+		if (closed === undefined || shown !== undefined) return;
+		opening.current = undefined;
 		const focused = document.activeElement;
 		const focusLost =
 			focused === null ||
@@ -164,11 +177,12 @@ export function useLocationCheck({
 		if (focusLost) {
 			document.getElementById(cellId(closed))?.focus({ preventScroll: true });
 		}
-	}, [requested]);
+	}, [shown]);
 
 	const open = useCallback(
 		(address: string) => {
 			openedHere.current = address;
+			opening.current = scrollNow();
 			void navigate({
 				search: (search) => ({ ...search, check: address }),
 				state: { wizardCheckOpened: true },
@@ -180,8 +194,8 @@ export function useLocationCheck({
 
 	const close = useCallback(() => {
 		const { search, state } = router.state.location;
-		if (search.check === undefined || closing.current) return;
-		closing.current = true;
+		if (search.check === undefined || closing.current === search.check) return;
+		closing.current = search.check;
 		if (state.wizardCheckOpened) {
 			router.history.back();
 			return;

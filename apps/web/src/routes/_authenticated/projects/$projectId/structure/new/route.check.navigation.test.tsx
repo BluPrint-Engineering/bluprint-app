@@ -41,7 +41,7 @@ test.each(
 		),
 	),
 )(
-	"on the %s, returns to the preview at the same scroll with focus on the cell through %s",
+	"on the %s, returns to the preview at the scroll it was opened at, with focus on the cell, through %s",
 	async (viewport, _, control) => {
 		setViewport(viewport);
 		seeded();
@@ -53,6 +53,7 @@ test.each(
 
 		await user.click(await cell("201, Tipologia A"));
 		expect(router.history.length).toBe(entries + 1);
+		window.scrollTo({ top: 900 });
 		await user.click(control());
 
 		await waitFor(() =>
@@ -70,7 +71,7 @@ test.each(
 );
 
 test.each(VIEWPORTS)(
-	"on the %s, returns to the preview at the same scroll with focus on the cell through the device's back, without the discard question",
+	"on the %s, returns to the preview at the scroll it was opened at, with focus on the cell, through the device's back, without the discard question",
 	async (viewport) => {
 		setViewport(viewport);
 		seeded();
@@ -87,6 +88,7 @@ test.each(VIEWPORTS)(
 		const scrolled = fakeWindowScroll(640);
 		await user.click(await cell("201, Tipologia A"));
 		checkPanel();
+		window.scrollTo({ top: 900 });
 
 		act(() => router.history.back());
 
@@ -149,6 +151,30 @@ test.each(VIEWPORTS)(
 
 		expect(await cell("201, Tipologia A")).toBeInTheDocument();
 		noCheckShown();
+	},
+);
+
+test.each(VIEWPORTS)(
+	"on the %s, returns focus to the cell after a check opened over an ignored one in the address",
+	async (viewport) => {
+		setViewport(viewport);
+		seeded();
+		const step = viewport === "phone" ? "step=5&" : "";
+		openWizard(`${WIZARD_PATH}?${step}check=tower:tower-a:floor:9:unit:1`);
+
+		await user.click(await cell("201, Tipologia A"));
+		await user.click(
+			within(checkPanel()).getByRole("button", {
+				name: "Fechar a conferência",
+			}),
+		);
+
+		await waitFor(noCheckShown);
+		await waitFor(() =>
+			expect(
+				screen.getByRole("button", { name: "201, Tipologia A" }),
+			).toHaveFocus(),
+		);
 	},
 );
 
