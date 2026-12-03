@@ -20,6 +20,7 @@ import { ProblemException } from "../common/problems/problem.exception";
 import { ProjectsService } from "../projects/projects.service";
 import { UnitsService } from "../units/units.service";
 import { LocationContent } from "./location-content";
+import { LocationReadsRepository } from "./location-reads.repository";
 import { nameKey } from "./location-names";
 import type { LocationRow, PlacedLocation } from "./location-row";
 import { planInsertion, planMove } from "./sibling-order";
@@ -28,6 +29,7 @@ import { namingRefusedDiscipline } from "./refused-discipline";
 import { buildStructure } from "./structure-tree";
 import { StructureRepository } from "./structure.repository";
 import { TypologiesRepository } from "./typologies/typologies.repository";
+import { TypologyLocationRoomsRepository } from "./typologies/typology-location-rooms.repository";
 
 const toRef = ({ id, type, name }: LocationRow) => ({ id, type, name });
 
@@ -44,7 +46,9 @@ export class StructureService {
 		private readonly projects: ProjectsService,
 		private readonly units: UnitsService,
 		private readonly locations: StructureRepository,
+		private readonly reads: LocationReadsRepository,
 		private readonly typologies: TypologiesRepository,
+		private readonly typologyRooms: TypologyLocationRoomsRepository,
 		private readonly content: LocationContent,
 		private readonly disciplines: DisciplinesService,
 		private readonly locationDisciplines: LocationDisciplinesService,
@@ -98,7 +102,7 @@ export class StructureService {
 			projectId,
 			await this.placeAmongSiblings(projectId, inProject, fresh),
 		);
-		await this.typologies.giveLocationsTheirRooms(
+		await this.typologyRooms.giveLocationsTheirRooms(
 			fresh.flatMap(({ id, typologyId, rooms }) =>
 				typologyId === undefined || rooms !== undefined
 					? []
@@ -201,7 +205,7 @@ export class StructureService {
 		const found = await this.locations.find(projectId, locationId);
 		if (!found) throw locationNotFound();
 
-		const subtree = await this.locations.listSubtree(projectId, found.id);
+		const subtree = await this.reads.listSubtree(projectId, found.id);
 		const subtreeIds = subtree.map(({ id }) => id);
 		if (await this.content.hasContent(subtreeIds)) {
 			// TODO(#7): archive a subtree with content instead of failing here
@@ -273,13 +277,13 @@ export class StructureService {
 	): Promise<SubtreeRooms> {
 		await this.projects.findVisible(userId, projectId);
 
-		const subtree = await this.locations.listSubtree(projectId, locationId);
+		const subtree = await this.reads.listSubtree(projectId, locationId);
 		if (subtree.length === 0) throw locationNotFound();
 
 		const ids = subtree.map(({ id }) => id);
 		const [rooms, droppedRooms, exceptions] = await Promise.all([
-			this.locations.roomsByLocation(ids),
-			this.locations.droppedRoomsByLocation(ids),
+			this.reads.roomsByLocation(ids),
+			this.reads.droppedRoomsByLocation(ids),
 			this.locationDisciplines.exceptionsByLocation(ids),
 		]);
 		return {
@@ -306,11 +310,11 @@ export class StructureService {
 		const [ancestors, children, rooms, droppedRooms, changes, disciplines] =
 			await Promise.all([
 				found.parentId
-					? this.locations.listAncestorsFromTop(projectId, found.parentId)
+					? this.reads.listAncestorsFromTop(projectId, found.parentId)
 					: [],
 				this.locations.listChildren(found.id),
-				holdsRooms ? this.locations.listRooms(found.id) : [],
-				found.typology ? this.locations.listDroppedRooms(found.id) : [],
+				holdsRooms ? this.reads.listRooms(found.id) : [],
+				found.typology ? this.reads.listDroppedRooms(found.id) : [],
 				found.typology
 					? this.locations.countLocationChanges(projectId, found.id)
 					: new Map<string, number>(),

@@ -1,5 +1,5 @@
 import type { PathItemObject } from "@nestjs/swagger";
-import { problemResponse, tooManyAttempts } from "./auth-problem";
+import { problemResponse, tooManyAttempts } from "./problem-responses";
 
 export const SIGN_IN = "/api/auth/sign-in/email";
 

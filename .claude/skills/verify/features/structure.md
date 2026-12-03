@@ -77,7 +77,7 @@ Preconditions:
 - Run `.claude/skills/verify/journeys/structure-discipline-batch.ts` with `--as admin` on `Residencial Jardins` (opens L6 from Torre A's 9º andar, turns `Hidráulica` and `Pintura` off and applies to its five locations, checking `location_discipline` of each and that the floor's and the tower's own rows did not change, then reads L15 on the floor and on unit 903; opens the `Salão de festas` for the row `este local`; opens the batch from 903, marks 902, creates `Selagem` over the batch and reads the dialog back with the marks and the new box, then cancels). It starts by deleting the `Selagem` it creates and mutates the seed, so `down` and `up` before each device.
 - Run `.claude/skills/verify/journeys/structure.ts` with `--as admin` (Ana sees every project); `--as manager` (Carla) reaches the projects she is on and gets `Obra não encontrada` elsewhere.
 
-Where the seed (`apps/api/src/db/seed/fixture.ts`) holds each edge case:
+Where the seed holds each edge case. Projects and people are in `apps/api/src/db/seed/fixture.ts`. Their structures are in `apps/api/src/db/seed/fixture-structures.ts`:
 
 | Case | Project | Where |
 | --- | --- | --- |

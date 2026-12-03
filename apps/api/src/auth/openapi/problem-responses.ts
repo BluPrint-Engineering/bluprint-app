@@ -2,8 +2,8 @@ import { getSchemaPath, type ResponseObject } from "@nestjs/swagger";
 import {
 	PROBLEM_JSON,
 	problemDetails,
-} from "../common/problems/problem-details";
-import { ProblemDetailsDto } from "../common/problems/problem-details.dto";
+} from "../../common/problems/problem-details";
+import { ProblemDetailsDto } from "../../common/problems/problem-details.dto";
 
 export function problemResponse(
 	description: string,

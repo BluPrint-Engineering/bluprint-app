@@ -9,7 +9,6 @@ import { room } from "../rooms/room.entity";
 import { locationChangesQuery } from "../location-changes";
 import type { StoredTypology } from "../location-row";
 import { typology, typologyRoom } from "./typology.entity";
-import * as locationRooms from "./typology-location-rooms";
 
 const INSERT_CHUNK = 1000;
 
@@ -153,12 +152,6 @@ export class TypologiesRepository {
 		}
 	}
 
-	giveLocationsTheirRooms(
-		locations: { id: string; typologyId: string }[],
-	): Promise<void> {
-		return locationRooms.giveLocationsTheirRooms(this.txHost.tx, locations);
-	}
-
 	async find(
 		projectId: string,
 		typologyId: string,
@@ -241,10 +234,6 @@ export class TypologiesRepository {
 		return rows.map(({ id }) => id);
 	}
 
-	releaseRoomsOfRemoved(removedIds: string[]): Promise<string[]> {
-		return locationRooms.releaseRoomsOfRemoved(this.txHost.tx, removedIds);
-	}
-
 	async deleteRooms(ids: string[]): Promise<void> {
 		if (ids.length === 0) return;
 		await this.txHost.tx
@@ -278,28 +267,5 @@ export class TypologiesRepository {
 		await this.txHost.tx
 			.insert(typologyRoom)
 			.values(rooms.map((entry) => ({ ...entry, typologyId })));
-	}
-
-	findNameClashes(typologyId: string, addedIds: string[]): Promise<string[]> {
-		return locationRooms.findNameClashes(this.txHost.tx, typologyId, addedIds);
-	}
-
-	renameRoomsInLocations(renamedIds: string[]): Promise<string[]> {
-		return locationRooms.renameRoomsInLocations(this.txHost.tx, renamedIds);
-	}
-
-	adoptOwnRooms(typologyId: string, addedIds: string[]): Promise<string[]> {
-		return locationRooms.adoptOwnRooms(this.txHost.tx, typologyId, addedIds);
-	}
-
-	addRoomsToLocations(
-		typologyId: string,
-		addedIds: string[],
-	): Promise<string[]> {
-		return locationRooms.addRoomsToLocations(
-			this.txHost.tx,
-			typologyId,
-			addedIds,
-		);
 	}
 }

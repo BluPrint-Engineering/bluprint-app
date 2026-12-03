@@ -8,7 +8,7 @@ A map of the codebase: where things live and how they connect. The reasoning beh
 /
 ├── apps/
 │   ├── web/              React SPA (Vite)
-│   ├── api/              NestJS API on Node; openapi.ts + auth/auth.openapi.ts serve /api/docs, drizzle/ the migrations
+│   ├── api/              NestJS API on Node; openapi.ts + auth/openapi/auth.openapi.ts serve /api/docs, drizzle/ the migrations
 │   └── e2e/              Playwright, run through the root `e2e` script
 ├── packages/shared/      Zod schemas and types both apps agree on; built to dist/ before anything else
 ├── docs/                 ARCHITECTURE.md, data-model.md, requisitos.md (pt-BR product spec), adr/, agents/
@@ -56,8 +56,8 @@ main.ts          creates the Nest app, applies configureApp, opens the port
 app.ts           configureApp(app) + nestApplicationOptions: prefix, helmet, CORS, validation pipe,
                  serializer, error filter; tests use both, so no contract only holds in production
 app.module.ts    root module: ConfigModule (env validated at boot), ClsModule (transactions) and domain modules
-openapi.ts       builds and serves the OpenAPI document at /api/docs, merging auth/auth.openapi.ts by hand
-auth/            Better Auth instance, the module that mounts it, its hand-written OpenAPI paths, its generated tables;
+openapi.ts       builds and serves the OpenAPI document at /api/docs, merging auth/openapi/auth.openapi.ts by hand
+auth/            Better Auth instance, the module that mounts it, its hand-written OpenAPI paths in openapi/, its generated tables;
                  password-policy/ and signup/ (the self-signup scaffolding) beside them
 <domain>/        one module per domain: controller, service, repository, module, entity, dto/
 common/          cross-cutting filters, pipes, guards, interceptors; problems/ holds the error contract

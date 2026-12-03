@@ -20,6 +20,7 @@ import { UnitsService } from "../../units/units.service";
 import { planRoomChanges } from "./typology-room-plan";
 import { rankRoomNames } from "./room-names";
 import { TypologiesRepository } from "./typologies.repository";
+import { TypologyLocationRoomsRepository } from "./typology-location-rooms.repository";
 
 const typologyNameTaken = (name: string) =>
 	new ProblemException({
@@ -42,6 +43,7 @@ export class TypologiesService {
 		private readonly projects: ProjectsService,
 		private readonly units: UnitsService,
 		private readonly typologies: TypologiesRepository,
+		private readonly locationRooms: TypologyLocationRoomsRepository,
 	) {}
 
 	async list(userId: string, projectId: string): Promise<TypologyList> {
@@ -178,7 +180,7 @@ export class TypologiesService {
 		}
 
 		const changed = new Set<string>();
-		for (const id of await this.typologies.releaseRoomsOfRemoved(
+		for (const id of await this.locationRooms.releaseRoomsOfRemoved(
 			plan.removedIds,
 		)) {
 			changed.add(id);
@@ -196,7 +198,7 @@ export class TypologiesService {
 				.filter(({ id }) => !currentIds.has(id)),
 		);
 
-		const clashes = await this.typologies.findNameClashes(
+		const clashes = await this.locationRooms.findNameClashes(
 			typologyId,
 			plan.addedIds,
 		);
@@ -210,18 +212,18 @@ export class TypologiesService {
 			});
 		}
 
-		for (const id of await this.typologies.renameRoomsInLocations(
+		for (const id of await this.locationRooms.renameRoomsInLocations(
 			plan.renamedIds,
 		)) {
 			changed.add(id);
 		}
-		for (const id of await this.typologies.adoptOwnRooms(
+		for (const id of await this.locationRooms.adoptOwnRooms(
 			typologyId,
 			plan.addedIds,
 		)) {
 			changed.add(id);
 		}
-		for (const id of await this.typologies.addRoomsToLocations(
+		for (const id of await this.locationRooms.addRoomsToLocations(
 			typologyId,
 			plan.addedIds,
 		)) {

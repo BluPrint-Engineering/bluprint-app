@@ -1,6 +1,5 @@
 import { TransactionHost } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
-import type { DroppedRoom, Room } from "@bluprint/shared";
 import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
 import { DatabaseAdapter } from "../db/database.module";
 import { location } from "./location.entity";
@@ -16,11 +15,6 @@ import {
 	type LocationChangesRow,
 	locationChangesQuery,
 } from "./location-changes";
-import {
-	droppedRoomsOfLocations,
-	roomsOfLocations,
-} from "./structure-location-rooms";
-import { ancestorsFromTop, subtreeOf } from "./structure-walk";
 import { typology } from "./typologies/typology.entity";
 
 const INSERT_CHUNK = 1000;
@@ -149,10 +143,6 @@ export class StructureRepository {
 		}
 	}
 
-	listSubtree(projectId: string, rootId: string): Promise<LocationRow[]> {
-		return subtreeOf(this.txHost.tx, projectId, rootId);
-	}
-
 	async delete(locationId: string): Promise<void> {
 		await this.txHost.tx.delete(location).where(eq(location.id, locationId));
 	}
@@ -219,38 +209,11 @@ export class StructureRepository {
 		return new Map(rows.map((row) => [row.location_id, row.n]));
 	}
 
-	roomsByLocation(locationIds: string[]): Promise<Map<string, Room[]>> {
-		return roomsOfLocations(this.txHost.tx, locationIds);
-	}
-
-	droppedRoomsByLocation(
-		locationIds: string[],
-	): Promise<Map<string, DroppedRoom[]>> {
-		return droppedRoomsOfLocations(this.txHost.tx, locationIds);
-	}
-
-	async listRooms(locationId: string): Promise<Room[]> {
-		return (await this.roomsByLocation([locationId])).get(locationId) ?? [];
-	}
-
-	async listDroppedRooms(locationId: string): Promise<DroppedRoom[]> {
-		return (
-			(await this.droppedRoomsByLocation([locationId])).get(locationId) ?? []
-		);
-	}
-
 	listChildren(parentId: string): Promise<LocationRow[]> {
 		return this.txHost.tx
 			.select(columns)
 			.from(location)
 			.where(eq(location.parentId, parentId))
 			.orderBy(asc(location.position), asc(location.id));
-	}
-
-	listAncestorsFromTop(
-		projectId: string,
-		parentId: string,
-	): Promise<LocationRow[]> {
-		return ancestorsFromTop(this.txHost.tx, projectId, parentId);
 	}
 }

@@ -5,7 +5,7 @@ import {
 	SESSION_IDLE_SECONDS,
 } from "@bluprint/shared";
 import type { PathItemObject } from "@nestjs/swagger";
-import { problemResponse, tooManyAttempts } from "./auth-problem";
+import { problemResponse, tooManyAttempts } from "./problem-responses";
 
 export const SIGN_UP = "/api/auth/sign-up/email";
 

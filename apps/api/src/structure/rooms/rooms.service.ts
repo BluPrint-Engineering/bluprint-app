@@ -18,9 +18,11 @@ import { ProblemException } from "../../common/problems/problem.exception";
 import { ProjectsService } from "../../projects/projects.service";
 import { UnitsService } from "../../units/units.service";
 import { RoomsRepository } from "./rooms.repository";
+import { LocationReadsRepository } from "../location-reads.repository";
 import { StructureRepository } from "../structure.repository";
 import { StructureService } from "../structure.service";
 import { TypologiesRepository } from "../typologies/typologies.repository";
+import { TypologyLocationRoomsRepository } from "../typologies/typology-location-rooms.repository";
 
 const ROOM_HOLDERS: readonly LocationType[] = ["unit", "common_area"];
 
@@ -46,8 +48,10 @@ export class RoomsService {
 		private readonly units: UnitsService,
 		private readonly structure: StructureService,
 		private readonly locations: StructureRepository,
+		private readonly reads: LocationReadsRepository,
 		private readonly rooms: RoomsRepository,
 		private readonly typologies: TypologiesRepository,
+		private readonly typologyRooms: TypologyLocationRoomsRepository,
 	) {}
 
 	@Transactional()
@@ -166,7 +170,7 @@ export class RoomsService {
 		}
 
 		if (typologyId === null) {
-			const ordered = await this.locations.listRooms(locationId);
+			const ordered = await this.reads.listRooms(locationId);
 			await this.rooms.keepAsOwn(
 				locationId,
 				ordered.map(({ id }) => id),
@@ -190,7 +194,7 @@ export class RoomsService {
 			}
 			await this.rooms.clear(locationId);
 			await this.rooms.setTypology(locationId, typologyId);
-			await this.typologies.giveLocationsTheirRooms([
+			await this.typologyRooms.giveLocationsTheirRooms([
 				{ id: locationId, typologyId },
 			]);
 		}
