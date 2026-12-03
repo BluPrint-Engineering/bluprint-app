@@ -15,11 +15,14 @@ export function useTargetDisciplines(
 	const ownLeaf =
 		from.type === "unit" || from.type === "common_area" ? from.id : undefined;
 	const needsRead = targetIds.some((id) => id !== ownLeaf);
+	const ownCounts = ownLeaf !== undefined && targetIds.includes(ownLeaf);
 	const subtree = subtreeDisciplinesQueryOptions(projectId, towerId ?? "");
 	const read = useQuery({
 		...subtree,
 		enabled: towerId !== undefined && needsRead,
 	});
+	const location = locationQueryOptions(projectId, from.id);
+	const own = useQuery({ ...location, enabled: false });
 	const where = new Map(
 		(read.data?.disciplines ?? []).map(({ id, locationIds }) => [
 			id,
@@ -32,29 +35,30 @@ export function useTargetDisciplines(
 					({ id, applies }) => id === disciplineId && applies,
 				)
 			: (where.get(disciplineId)?.has(locationId) ?? false);
-	const status: TargetReading = !needsRead
-		? "ready"
-		: read.isError
+	const failed = [
+		...(needsRead && read.isError ? [read] : []),
+		...(ownCounts && own.isError ? [own] : []),
+	];
+	const status: TargetReading =
+		failed.length > 0
 			? "failed"
-			: read.data
-				? "ready"
-				: "reading";
+			: needsRead && !read.data
+				? "reading"
+				: "ready";
 
 	return {
 		status,
-		retry: () => void read.refetch(),
+		retry: () => {
+			for (const query of failed) void query.refetch();
+		},
 		refreshed: () =>
-			Promise.all(
-				[
-					subtree.queryKey,
-					locationQueryOptions(projectId, from.id).queryKey,
-				].map((queryKey) =>
-					queryClient.refetchQueries(
-						{ queryKey, exact: true, type: "active" },
-						{ cancelRefetch: false },
-					),
+			Promise.all([
+				queryClient.resetQueries({ queryKey: subtree.queryKey, exact: true }),
+				queryClient.refetchQueries(
+					{ queryKey: location.queryKey, exact: true, type: "active" },
+					{ cancelRefetch: false },
 				),
-			),
+			]),
 		reach: (disciplineId: string): Reach => ({
 			on: targetIds.filter((id) => appliesAt(disciplineId, id)).length,
 			of: targetIds.length,
