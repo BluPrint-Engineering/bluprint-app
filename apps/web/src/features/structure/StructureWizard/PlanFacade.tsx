@@ -104,7 +104,7 @@ export function PlanFacade({
 								))}
 							</span>
 						) : (
-							<span className="col-[2/-1] flex min-w-0 gap-1 md:gap-[3px]">
+							<span className="col-[2/-1] flex min-w-0 flex-wrap gap-1 md:gap-[3px]">
 								{floor.areas.map((area) => (
 									<AreaCell
 										key={area.key}

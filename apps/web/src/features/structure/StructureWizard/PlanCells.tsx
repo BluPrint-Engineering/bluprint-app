@@ -10,7 +10,7 @@ export interface CellProps {
 export const cellId = (address: string) => `cell-${address}`;
 
 const BLOCK =
-	"h-11 min-w-0 cursor-pointer overflow-hidden rounded-md outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50 md:h-[26px] md:rounded-[5px]";
+	"h-11 min-w-(--tap-min) cursor-pointer overflow-hidden rounded-md outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50 md:h-[26px] md:min-w-0 md:rounded-[5px]";
 
 export function UnitCell({
 	unit,
