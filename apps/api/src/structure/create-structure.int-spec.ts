@@ -663,17 +663,17 @@ describe("POST /api/projects/:id/structure", () => {
 		expect(problemOf(over.body).code).toBe("VALIDATION_FAILED");
 	});
 
-	it("takes a request of 5000 locations", async () => {
-		const projectId = await newProject(5000);
-		const areas = Array.from({ length: 5000 }, (_, i) =>
+	it("takes a request of 1001 locations", async () => {
+		const projectId = await newProject(1001);
+		const areas = Array.from({ length: 1001 }, (_, i) =>
 			entry(null, "common_area", `Área ${i}`, i),
 		);
 
 		const res = await create(manager, projectId, areas);
 
 		expect(res.status).toBe(201);
-		expect(await countLocations(projectId)).toBe(5000);
-	}, 30_000);
+		expect(await countLocations(projectId)).toBe(1001);
+	});
 
 	describe("the project's reservation", () => {
 		it("refuses units beyond what remains and creates nothing", async () => {

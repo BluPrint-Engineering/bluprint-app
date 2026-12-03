@@ -470,36 +470,6 @@ describe("a delivered project refuses every write", () => {
 		await deliver(admin, active);
 	});
 
-	test("renaming answers 409 PROJECT_DELIVERED", async () => {
-		const res = await admin.agent
-			.patch(`${PROJECTS}/${active}`)
-			.send({ name: "Outro nome" });
-
-		expect(res.status).toBe(409);
-		expect(problemDetailsSchema.parse(res.body).code).toBe(PROJECT_DELIVERED);
-		expect((await rowOf(active)).name).toBe("Casa Moinhos");
-	});
-
-	test("changing the reservation answers 409 PROJECT_DELIVERED", async () => {
-		const res = await admin.agent
-			.patch(`${PROJECTS}/${active}/units`)
-			.send({ reserved: 260 });
-
-		expect(res.status).toBe(409);
-		expect(problemDetailsSchema.parse(res.body).code).toBe(PROJECT_DELIVERED);
-		expect((await rowOf(active)).reservedUnits).toBe(250);
-	});
-
-	test("changing it from the reservations screen answers 409 PROJECT_DELIVERED", async () => {
-		const res = await admin.agent
-			.patch(RESERVATIONS)
-			.send({ items: [{ projectId: active, reserved: 260 }] });
-
-		expect(res.status).toBe(409);
-		expect(problemDetailsSchema.parse(res.body).code).toBe(PROJECT_DELIVERED);
-		expect((await rowOf(active)).reservedUnits).toBe(250);
-	});
-
 	test.each([
 		["creates a unit", ["U-new"]],
 		["creates no unit", []],

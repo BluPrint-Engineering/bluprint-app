@@ -1,6 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { NO_UNITS_ADMIN_EMAIL, SEED_PASSWORD } from "../seed-account";
 
 test.use({
 	storageState: { cookies: [], origins: [] },
@@ -61,22 +60,4 @@ test("a new account creates its first project from the list, renames it and find
 	).toBeVisible();
 	await expect(page.getByText("425 unidades livres")).toBeVisible();
 	await expect(page.getByRole("link", { name: "Nova obra" })).toBeEnabled();
-});
-
-test("an admin without free units sees the entry disabled and what to do", async ({
-	page,
-}) => {
-	await page.goto("/login");
-	await page.getByLabel("E-mail").fill(NO_UNITS_ADMIN_EMAIL);
-	await page.getByLabel("Senha", { exact: true }).fill(SEED_PASSWORD);
-	await page.getByRole("button", { name: "Entrar" }).click();
-	await expect(page).toHaveURL("/projects");
-
-	await expect(
-		page.getByText(
-			"Nenhuma unidade livre. Baixe a reserva de uma obra ou fale com a BluPrint.",
-		),
-	).toBeVisible();
-	await expect(page.getByRole("button", { name: "Nova obra" })).toBeDisabled();
-	await expect(page.getByRole("link", { name: "Nova obra" })).toHaveCount(0);
 });

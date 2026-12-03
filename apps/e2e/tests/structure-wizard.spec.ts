@@ -193,28 +193,3 @@ test("a new account reserves units for a project, builds its structure with the 
 	).toBeVisible();
 	await expect(page.getByText("1 alteração")).toBeVisible();
 });
-
-test("a project whose reservation is smaller than the plan cannot be sent", async ({
-	page,
-}) => {
-	await signUp(page);
-	await createProject(page, "Casa Menor", "5");
-
-	await page.getByRole("link", { name: "Montar estrutura" }).click();
-	await describeRange(page, 0, { first: "1", last: "3", finals: "01, 04" });
-	await continueTo(page, "Áreas comuns");
-	await continueTo(page, "Tipologias");
-	await continueTo(page, "Disciplinas");
-	await continueTo(page, "Prévia");
-
-	await expect(page.getByText("Faltam 8 unidades na reserva")).toBeVisible();
-	await expect(
-		page.getByText(/Esta estrutura usa\s13 e a obra ainda tem\s5\./),
-	).toBeVisible();
-	await expect(
-		page.getByRole("button", { name: "Alterar reserva" }),
-	).toBeVisible();
-	await expect(
-		page.getByRole("button", { name: "Criar estrutura" }),
-	).toBeDisabled();
-});

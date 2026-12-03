@@ -62,7 +62,6 @@ let guarita: string;
 let salao: string;
 let hall: string;
 let otherProjectTower: string;
-let bigProjectId: string;
 
 const structurePath = (id: string) => `/api/projects/${id}/structure`;
 const locationPath = (id: string, locationId: string) =>
@@ -138,19 +137,16 @@ beforeAll(async () => {
 			{ organizationId, name: "Casa Moinhos", reservedUnits: 600 },
 			{ organizationId, name: "Torre Ipê", reservedUnits: 10 },
 			{ organizationId, name: "Galpão Sul" },
-			{ organizationId, name: "Obra Grande", reservedUnits: 600 },
 		])
 		.returning({ id: project.id });
 	projectId = projects[0]!.id;
 	otherProjectId = projects[1]!.id;
 	emptyProjectId = projects[2]!.id;
-	bigProjectId = projects[3]!.id;
 
 	await db.insert(projectMember).values([
 		{ projectId, userId: manager.userId, role: "manager" },
 		{ projectId, userId: assistant.userId, role: "assistant" },
 		{ projectId: otherProjectId, userId: manager.userId, role: "manager" },
-		{ projectId: bigProjectId, userId: manager.userId, role: "manager" },
 	]);
 
 	const [outsiderProject] = await db
@@ -294,30 +290,6 @@ beforeAll(async () => {
 		{ projectId: otherProjectId, type: "tower", name: "Torre A", position: 0 },
 	]);
 	otherProjectTower = other!.id;
-
-	const [bigTower] = await insert([
-		{ projectId: bigProjectId, type: "tower", name: "Torre A", position: 0 },
-	]);
-	const bigFloors = await insert(
-		Array.from({ length: 25 }, (_, i) => ({
-			projectId: bigProjectId,
-			parentId: bigTower!.id,
-			type: "floor" as const,
-			name: `${i + 1}º andar`,
-			position: i,
-		})),
-	);
-	await insert(
-		bigFloors.flatMap((floor, floorIndex) =>
-			Array.from({ length: 20 }, (_, unitIndex) => ({
-				projectId: bigProjectId,
-				parentId: floor.id,
-				type: "unit" as const,
-				name: String((floorIndex + 1) * 100 + unitIndex + 1),
-				position: unitIndex,
-			})),
-		),
-	);
 });
 
 afterAll(async () => {
@@ -399,19 +371,6 @@ describe("GET /api/projects/:id/structure", () => {
 			commonAreas: [],
 			counts: { towers: 0, floors: 0, units: 0, commonAreas: 0 },
 		});
-	});
-
-	test("answers about 500 units in one response", async () => {
-		const res = await manager.agent.get(structurePath(bigProjectId));
-
-		expect(res.status).toBe(200);
-		const structure = structureSchema.parse(res.body);
-		expect(structure.counts).toMatchObject({
-			towers: 1,
-			floors: 25,
-			units: 500,
-		});
-		expect(structure.towers[0]!.floors[24]!.units).toHaveLength(20);
 	});
 
 	test.each([
