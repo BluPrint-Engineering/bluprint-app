@@ -89,6 +89,7 @@ function openRefusing(
 
 const disciplinesStep = () =>
 	within(screen.getByRole("region", { name: "Disciplinas" }));
+const stepAlert = () => disciplinesStep().getByRole("alert");
 
 function gessoRow() {
 	const remove = screen.getByRole("button", {
@@ -128,25 +129,31 @@ test("a taken discipline name shows on the draft discipline, focused, with the d
 	expect(await createButton()).toBeEnabled();
 });
 
-test("on a phone, a taken discipline name met on Prévia goes to the Disciplinas step, focuses the discipline and stays after walking the steps", async () => {
-	setViewport("phone");
-	seedGesso();
-	const { api } = openRefusing(nameTaken);
-	await toStepOnPhone("Prévia");
-	await user.click(await createButton());
-	await waitFor(() => expect(api.sent).toHaveLength(1));
+test.each([
+	["a taken name", nameTaken, gessoRow, TAKEN],
+	["the limit", limitReached, stepAlert, LIMIT],
+])(
+	"on a phone, %s met on Prévia goes to the Disciplinas step, takes the focus and stays after walking the steps",
+	async (_case, refusal, refused, text) => {
+		setViewport("phone");
+		seedGesso();
+		const { api } = openRefusing(refusal);
+		await toStepOnPhone("Prévia");
+		await user.click(await createButton());
+		await waitFor(() => expect(api.sent).toHaveLength(1));
 
-	expect(
-		await screen.findByRole("heading", { level: 2, name: "Disciplinas" }),
-	).toBeInTheDocument();
-	await waitFor(() => expect(gessoRow()).toHaveFocus());
-	expect(gessoRow()).toHaveAccessibleDescription(TAKEN);
-	for (const _step of [1, 2, 3]) {
-		await user.click(screen.getByRole("button", { name: "Voltar" }));
-	}
-	await toStepOnPhone("Disciplinas");
-	expect(gessoRow()).toHaveAccessibleDescription(TAKEN);
-});
+		expect(
+			await screen.findByRole("heading", { level: 2, name: "Disciplinas" }),
+		).toBeInTheDocument();
+		await waitFor(() => expect(refused()).toHaveFocus());
+		expect(refused()).toHaveTextContent(text);
+		for (const _step of [1, 2, 3]) {
+			await user.click(screen.getByRole("button", { name: "Voltar" }));
+		}
+		await toStepOnPhone("Disciplinas");
+		expect(refused()).toHaveTextContent(text);
+	},
+);
 
 test("the discipline limit shows in an alert at the top of the step, focused, with the draft whole", async () => {
 	const { before } = await refuseOnCreate(limitReached);
@@ -160,22 +167,6 @@ test("the discipline limit shows in an alert at the top of the step, focused, wi
 		draft: before,
 	});
 	expect(gessoRow()).not.toHaveAccessibleDescription();
-});
-
-test("on a phone, the discipline limit met on Prévia goes to the Disciplinas step and focuses the alert", async () => {
-	setViewport("phone");
-	seedGesso();
-	const { api } = openRefusing(limitReached);
-	await toStepOnPhone("Prévia");
-	await user.click(await createButton());
-	await waitFor(() => expect(api.sent).toHaveLength(1));
-
-	expect(
-		await screen.findByRole("heading", { level: 2, name: "Disciplinas" }),
-	).toBeInTheDocument();
-	const alert = await disciplinesStep().findByRole("alert");
-	expect(alert).toHaveTextContent(LIMIT);
-	await waitFor(() => expect(alert).toHaveFocus());
 });
 
 test.each([
@@ -197,6 +188,18 @@ test.each([
 		expect(await screen.findByText("Forro")).toBeInTheDocument();
 	},
 );
+
+test("discarding a restored draft the limit refused also clears the alert", async () => {
+	await refuseOnCreate(limitReached);
+	await disciplinesStep().findByRole("alert");
+
+	await user.click(screen.getByRole("button", { name: "Descartar rascunho" }));
+	await user.click(await screen.findByRole("button", { name: "Descartar" }));
+
+	await waitFor(() => expect(storedDraft()).toBeUndefined());
+	expect(screen.getByRole("textbox", { name: "Último andar" })).toHaveValue("");
+	expect(screen.queryByText(LIMIT)).not.toBeInTheDocument();
+});
 
 test("a taken name shows and Criar estrutura is back while the project's disciplines are still being read again", async () => {
 	seedGesso();

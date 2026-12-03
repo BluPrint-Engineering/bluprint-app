@@ -137,6 +137,7 @@ export function useWizardDraft({
 	function restart() {
 		setTyped(start ?? initialDraft());
 		setRestored(false);
+		setErrors({});
 	}
 
 	return {
