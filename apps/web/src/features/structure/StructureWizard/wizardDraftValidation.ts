@@ -239,16 +239,15 @@ export function typologyNameTakenErrors(
 export function disciplineNameTakenErrors(
 	draft: WizardDraft,
 	name: string,
+	disciplineId: string | undefined,
 ): DraftErrors {
 	const message = `${name} já existe nesta obra.`;
-	const refused = draft.disciplines.filter((discipline) =>
-		sameRoomName(name, discipline.name),
-	);
-	// The API compares names through Postgres unaccent, which also folds letters NFD keeps, such as Æ.
-	if (refused.length === 0) return { [DISCIPLINE_ALERT_ID]: message };
-	return Object.fromEntries(
-		refused.map((discipline) => [disciplineFieldId(discipline.id), message]),
-	);
+	// The row comes from the refused id, never from the name: the API folds letters such as Æ that the browser keeps.
+	// A refusal that names no draft row, as from an API without disciplineId, still shows in the step alert.
+	const refused = draft.disciplines.find(({ id }) => id === disciplineId);
+	return refused
+		? { [disciplineFieldId(refused.id)]: message }
+		: { [DISCIPLINE_ALERT_ID]: message };
 }
 
 export const disciplineLimitErrors = (): DraftErrors => ({

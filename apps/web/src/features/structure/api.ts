@@ -500,6 +500,13 @@ export function disciplineNameTakenOf(error: unknown): string | undefined {
 		: undefined;
 }
 
+export function refusedDisciplineIdOf(error: unknown): string | undefined {
+	return error instanceof ApiError &&
+		error.problem?.code === DISCIPLINE_NAME_TAKEN
+		? error.problem.disciplineId
+		: undefined;
+}
+
 export function isDisciplineLimitReached(error: unknown) {
 	return (
 		error instanceof ApiError &&

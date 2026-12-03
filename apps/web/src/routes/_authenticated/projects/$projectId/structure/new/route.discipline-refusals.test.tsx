@@ -1,4 +1,5 @@
 import {
+	type CreateDiscipline,
 	type CreateStructureRequest,
 	DISCIPLINE_LIMIT_REACHED,
 	DISCIPLINE_NAME_TAKEN,
@@ -42,16 +43,18 @@ afterEach(() => {
 });
 
 const GESSO = "0190a000-0000-7000-8000-0000000000a1";
+const AETHER = "0190a000-0000-7000-8000-0000000000a2";
 const TAKEN = "Gesso já existe nesta obra.";
 const LIMIT = "Esta obra já tem 10 disciplinas extras, o máximo.";
 const CONNECTION_FAILURE = /Não foi possível criar a estrutura/;
 
-const nameTaken = () => problem(409, DISCIPLINE_NAME_TAKEN, { name: "Gesso" });
+const nameTaken = (disciplineId = GESSO) =>
+	problem(409, DISCIPLINE_NAME_TAKEN, { name: "Gesso", disciplineId });
 const limitReached = () => problem(409, DISCIPLINE_LIMIT_REACHED);
 
-type Refusal = () => Promise<Response>;
+type Refusal = (disciplineId?: string) => Promise<Response>;
 
-function seedGesso(name = "Gesso") {
+function seedGesso(...more: CreateDiscipline[]) {
 	seedDraft((draft) => {
 		const range = draft.towers[0]?.ranges[0];
 		if (!range) throw new Error("missing range");
@@ -60,7 +63,10 @@ function seedGesso(name = "Gesso") {
 		range.finals = "01";
 		return {
 			...draft,
-			disciplines: [{ id: GESSO, name, appliesEverywhere: true }],
+			disciplines: [
+				{ id: GESSO, name: "Gesso", appliesEverywhere: true },
+				...more,
+			],
 		};
 	});
 }
@@ -91,14 +97,16 @@ const disciplinesStep = () =>
 	within(screen.getByRole("region", { name: "Disciplinas" }));
 const stepAlert = () => disciplinesStep().getByRole("alert");
 
-function gessoRow() {
-	const remove = screen.getByRole("button", {
-		name: "Tirar a disciplina Gesso",
-	});
-	const row = remove.closest("li");
-	if (!row) throw new Error("no row for the draft Gesso");
+const takeOutButton = (name: string) =>
+	screen.getByRole("button", { name: `Tirar a disciplina ${name}` });
+const takeOut = (name: string) => user.click(takeOutButton(name));
+
+function draftRow(name: string) {
+	const row = takeOutButton(name).closest("li");
+	if (!row) throw new Error(`no row for the draft ${name}`);
 	return row;
 }
+const gessoRow = () => draftRow("Gesso");
 
 const storedDraft = (towerId?: string) =>
 	readStructureDraft(structureDraftKey(signedIn.user.id, OBRA.id, towerId));
@@ -112,8 +120,10 @@ async function refuseOnCreate(refusal: Refusal, refusing?: Discipline[]) {
 	return { ...opened, before };
 }
 
-test("a taken discipline name shows on the draft discipline, focused, with the draft whole", async () => {
-	const { before } = await refuseOnCreate(nameTaken);
+test("a taken discipline name shows on the draft discipline, focused, with the draft whole and the project's own Gesso beside it without a way to take it out", async () => {
+	const { before } = await refuseOnCreate(nameTaken, [
+		catalogDiscipline("Gesso"),
+	]);
 
 	await waitFor(() => expect(gessoRow()).toHaveFocus());
 	expect(gessoRow()).toHaveAccessibleDescription(TAKEN);
@@ -127,6 +137,10 @@ test("a taken discipline name shows on the draft discipline, focused, with the d
 		screen.getByRole("textbox", { name: "Último andar" }),
 	).toHaveDisplayValue("2");
 	expect(await createButton()).toBeEnabled();
+	await waitFor(() => expect(screen.getAllByText("Gesso")).toHaveLength(2));
+	expect(
+		screen.getAllByRole("button", { name: /^Tirar a disciplina / }),
+	).toHaveLength(1);
 });
 
 test.each([
@@ -155,36 +169,29 @@ test.each([
 	},
 );
 
-test("the discipline limit shows in an alert at the top of the step, focused, with the draft whole", async () => {
-	const { before } = await refuseOnCreate(limitReached);
-
-	const alert = await disciplinesStep().findByRole("alert");
-	expect(alert).toHaveTextContent(LIMIT);
-	await waitFor(() => expect(alert).toHaveFocus());
-	expect(screen.queryByText(CONNECTION_FAILURE)).not.toBeInTheDocument();
-	expect(storedDraft()).toEqual({
-		version: expect.any(Number),
-		draft: before,
-	});
-	expect(gessoRow()).not.toHaveAccessibleDescription();
-});
-
 test.each([
-	["a taken name", nameTaken],
-	["the limit", limitReached],
+	["the discipline limit", limitReached, LIMIT],
+	[
+		"a taken name refused without the draft discipline's id",
+		() => problem(409, DISCIPLINE_NAME_TAKEN, { name: "Gesso" }),
+		TAKEN,
+	],
 ])(
-	"after %s the project's disciplines are read again and show what another person created",
-	async (_case, refusal) => {
-		seedGesso();
-		const { api } = openRefusing(refusal, {
-			refusing: [catalogDiscipline("Forro")],
+	"%s shows in an alert at the top of the step, focused, with the draft whole, and the project's disciplines are read again",
+	async (_case, refusal, text) => {
+		const { before } = await refuseOnCreate(refusal, [
+			catalogDiscipline("Forro"),
+		]);
+
+		const alert = await disciplinesStep().findByRole("alert");
+		expect(alert).toHaveTextContent(text);
+		await waitFor(() => expect(alert).toHaveFocus());
+		expect(screen.queryByText(CONNECTION_FAILURE)).not.toBeInTheDocument();
+		expect(storedDraft()).toEqual({
+			version: expect.any(Number),
+			draft: before,
 		});
-		await screen.findByText("Hidráulica");
-		expect(screen.queryByText("Forro")).not.toBeInTheDocument();
-
-		await user.click(await createButton());
-		await waitFor(() => expect(api.sent).toHaveLength(1));
-
+		expect(gessoRow()).not.toHaveAccessibleDescription();
 		expect(await screen.findByText("Forro")).toBeInTheDocument();
 	},
 );
@@ -227,27 +234,24 @@ test("a taken name shows and Criar estrutura is back while the project's discipl
 	expect(await createButton()).toBeEnabled();
 });
 
-test("a taken name the wizard cannot match to a draft discipline shows in the alert, focused", async () => {
-	seedGesso("Æther");
+test("a taken name the API spells differently shows on the refused draft discipline and stays until that one is taken out", async () => {
+	const message = "Aether já existe nesta obra.";
+	seedGesso({ id: AETHER, name: "Æther", appliesEverywhere: true });
 	const { api } = openRefusing(() =>
-		problem(409, DISCIPLINE_NAME_TAKEN, { name: "Aether" }),
+		problem(409, DISCIPLINE_NAME_TAKEN, {
+			name: "Aether",
+			disciplineId: AETHER,
+		}),
 	);
 	await user.click(await createButton());
 	await waitFor(() => expect(api.sent).toHaveLength(1));
 
-	const alert = await disciplinesStep().findByRole("alert");
-	expect(alert).toHaveTextContent("Aether já existe nesta obra.");
-	await waitFor(() => expect(alert).toHaveFocus());
-	expect(screen.queryByText(CONNECTION_FAILURE)).not.toBeInTheDocument();
-});
-
-test("after a taken name the project's own Gesso shows beside the draft one, without a way to take it out", async () => {
-	await refuseOnCreate(nameTaken, [catalogDiscipline("Gesso")]);
-
-	await waitFor(() => expect(screen.getAllByText("Gesso")).toHaveLength(2));
-	expect(
-		screen.getAllByRole("button", { name: /^Tirar a disciplina / }),
-	).toHaveLength(1);
+	await waitFor(() => expect(draftRow("Æther")).toHaveFocus());
+	expect(draftRow("Æther")).toHaveAccessibleDescription(message);
+	await takeOut("Gesso");
+	expect(draftRow("Æther")).toHaveAccessibleDescription(message);
+	await takeOut("Æther");
+	expect(screen.queryByText(message)).not.toBeInTheDocument();
 });
 
 test.each([
@@ -261,9 +265,7 @@ test.each([
 
 		await typeInto("Último andar", "3");
 		expect(screen.getByText(text)).toBeInTheDocument();
-		await user.click(
-			screen.getByRole("button", { name: "Tirar a disciplina Gesso" }),
-		);
+		await takeOut("Gesso");
 		expect(screen.queryByText(text)).not.toBeInTheDocument();
 		await user.click(await createButton());
 
@@ -321,6 +323,15 @@ async function adjustFloor(floor: string, ...uncheck: string[]) {
 const sentGesso = (sent: Pick<CreateStructureRequest, "disciplines">[]) =>
 	sent[0]?.disciplines;
 
+async function expectRestored(adjustment: string) {
+	expect(await screen.findByText("Gesso")).toBeInTheDocument();
+	expect(await screen.findByText(adjustment)).toBeInTheDocument();
+	expect(
+		screen.getByText("Liga Elétrica e Gesso. Desliga Hidráulica."),
+	).toBeInTheDocument();
+	expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+}
+
 test("a session that expires on Criar estrutura brings back Gesso with its id and the 2nd floor adjustment, with no dialog open", async () => {
 	const api = wizardApi();
 	const server = expiringServer(
@@ -338,14 +349,7 @@ test("a session that expires on Criar estrutura brings back Gesso with its id an
 	await user.click(await createButton());
 	await signInAgain();
 
-	expect(await screen.findByText("Gesso")).toBeInTheDocument();
-	expect(
-		await screen.findByText("2º andar, Torre A · 1 local"),
-	).toBeInTheDocument();
-	expect(
-		screen.getByText("Liga Elétrica e Gesso. Desliga Hidráulica."),
-	).toBeInTheDocument();
-	expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+	await expectRestored("2º andar, Torre A · 1 local");
 	await user.click(await createButton());
 	await waitFor(() => expect(api.sent).toHaveLength(1));
 	expect(sentGesso(api.sent)).toEqual([
@@ -372,14 +376,7 @@ test("adding floors, a session that expires on Adicionar brings back Gesso with 
 	await user.click(await addButton());
 	await signInAgain();
 
-	expect(await screen.findByText("Gesso")).toBeInTheDocument();
-	expect(
-		await screen.findByText("12º andar, Torre B · 2 locais"),
-	).toBeInTheDocument();
-	expect(
-		screen.getByText("Liga Elétrica e Gesso. Desliga Hidráulica."),
-	).toBeInTheDocument();
-	expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+	await expectRestored("12º andar, Torre B · 2 locais");
 	await user.click(await addButton());
 	await waitFor(() => expect(api.created).toHaveLength(1));
 	expect(sentGesso(api.created)).toEqual([
@@ -394,7 +391,8 @@ test.each([
 	"adding floors, after %s the refusal takes the focus and Adicionar sends again without Gesso",
 	async (_case, refusal, text) => {
 		const api = scenario({
-			create: (_body, attempt) => (attempt === 1 ? refusal() : undefined),
+			create: (body, attempt) =>
+				attempt === 1 ? refusal(body.disciplines?.[0]?.id) : undefined,
 		});
 		open(
 			combine(catalogApi(OBRA.id, api.structure, {}).handler, api.handler),
@@ -411,9 +409,7 @@ test.each([
 			expect(message.closest('[tabindex="-1"]')).toHaveFocus(),
 		);
 		expect(screen.queryByText(CONNECTION_FAILURE)).not.toBeInTheDocument();
-		await user.click(
-			screen.getByRole("button", { name: "Tirar a disciplina Gesso" }),
-		);
+		await takeOut("Gesso");
 		expect(screen.queryByText(text)).not.toBeInTheDocument();
 		await user.click(await addButton());
 
@@ -436,9 +432,7 @@ test("taking a draft discipline out takes it out of the adjustment rows", async 
 		screen.getByText("Liga Hidráulica e Elétrica. Desliga Gesso."),
 	).toBeInTheDocument();
 
-	await user.click(
-		screen.getByRole("button", { name: "Tirar a disciplina Gesso" }),
-	);
+	await takeOut("Gesso");
 
 	expect(screen.getByText("2º andar, Torre A · 1 local")).toBeInTheDocument();
 	expect(screen.getByText("Liga Hidráulica e Elétrica.")).toBeInTheDocument();

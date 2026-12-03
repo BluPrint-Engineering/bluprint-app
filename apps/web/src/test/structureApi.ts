@@ -903,6 +903,7 @@ export function catalogApi(
 					status: 409,
 					code: DISCIPLINE_NAME_TAKEN,
 					name: taken.name,
+					disciplineId: body.id,
 				},
 				409,
 			);

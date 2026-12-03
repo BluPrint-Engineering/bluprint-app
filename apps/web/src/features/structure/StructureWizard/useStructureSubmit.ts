@@ -6,6 +6,7 @@ import {
 	isDisciplineLimitReached,
 	isDisciplineRefusal,
 	namesTakenOf,
+	refusedDisciplineIdOf,
 	typologyNamesTakenOf,
 } from "../api";
 import { writeStructureDraft } from "../structureDraftStore";
@@ -43,7 +44,11 @@ function refusedFields(
 	if (typologies) return typologyNameTakenErrors(draft, typologies);
 	const discipline = disciplineNameTakenOf(error);
 	if (discipline !== undefined) {
-		return disciplineNameTakenErrors(draft, discipline);
+		return disciplineNameTakenErrors(
+			draft,
+			discipline,
+			refusedDisciplineIdOf(error),
+		);
 	}
 	return isDisciplineLimitReached(error) ? disciplineLimitErrors() : undefined;
 }
