@@ -14,7 +14,7 @@ import { DATABASE, Database, DatabaseAdapter } from "../database.module";
 import { member, organization, projectMember, session, user } from "../schema";
 import { organizations, people, platformAdmin } from "./fixture";
 import { describeAccountRoles } from "./seed-summary";
-import { insertStructure } from "./seed-structure";
+import { insertStructure } from "./seed-insert";
 import { assertReservationsFit } from "./seed-units";
 import { resolveSeedTarget } from "./seed-target";
 
@@ -49,24 +49,118 @@ async function signUpAndDiscardScaffolding(
 	return userId;
 }
 
-async function main(): Promise<void> {
-	const target = resolveSeedTarget(env.DATABASE_URL, process.env, people);
-	organizations.forEach(assertReservationsFit);
-
+async function openSeedApp() {
 	// signUpAndDiscardScaffolding needs self-signup on; dynamic import: ConfigModule.forRoot snapshots process.env when app.module loads
 	process.env.ALLOW_SELF_SIGNUP = "true";
 	process.env.PASSWORD_BREACH_CHECK = "false";
 	const { AppModule } = await import("../../app.module.js");
-
-	const app = await NestFactory.createApplicationContext(AppModule, {
+	return NestFactory.createApplicationContext(AppModule, {
 		logger: ["error", "warn"],
 	});
+}
+
+async function signUpPeople(
+	db: Database,
+	auth: Auth,
+	password: string,
+): Promise<Map<string, string>> {
+	const userIdByEmail = new Map<string, string>();
+	for (const person of people) {
+		const userId = await signUpAndDiscardScaffolding(
+			db,
+			auth,
+			person,
+			password,
+		);
+		userIdByEmail.set(person.email, userId);
+	}
+	return userIdByEmail;
+}
+
+async function seedOrganizations(
+	txHost: TransactionHost<DatabaseAdapter>,
+	organizationsRepository: OrganizationsRepository,
+	licensesRepository: LicensesRepository,
+	projectsRepository: ProjectsRepository,
+	userIdByEmail: Map<string, string>,
+): Promise<void> {
+	for (const org of organizations) {
+		const createdOrganization = await organizationsRepository.insert({
+			name: org.name,
+		});
+
+		for (const units of org.licenses) {
+			await licensesRepository.insert(createdOrganization.id, units);
+		}
+
+		for (const orgMember of org.members) {
+			await txHost.tx.insert(member).values({
+				organizationId: createdOrganization.id,
+				userId: userIdByEmail.get(orgMember.email)!,
+				role: orgMember.role,
+			});
+		}
+
+		for (const seedProject of org.projects) {
+			const createdProject = await projectsRepository.insert({
+				organizationId: createdOrganization.id,
+				name: seedProject.name,
+				reservedUnits: seedProject.reservedUnits,
+				...(seedProject.delivered && {
+					status: "delivered",
+					deliveredBy: userIdByEmail.get(seedProject.delivered.by)!,
+					deliveredAt: seedProject.delivered.at,
+				}),
+			});
+
+			if (seedProject.structure) {
+				await insertStructure(
+					txHost.tx,
+					createdProject.id,
+					seedProject.structure,
+				);
+			}
+
+			for (const projectMemberSeed of seedProject.members) {
+				await txHost.tx.insert(projectMember).values({
+					projectId: createdProject.id,
+					userId: userIdByEmail.get(projectMemberSeed.email)!,
+					role: projectMemberSeed.role,
+				});
+			}
+		}
+	}
+}
+
+function reportSeed(target: ReturnType<typeof resolveSeedTarget>): void {
+	if (target.kind === "local") {
+		console.log(
+			`Seeded ${people.length} accounts, password "${target.password}":`,
+		);
+		for (const person of people) {
+			console.log(`  ${person.email}`);
+		}
+		return;
+	}
+	console.log(
+		`Seeded ${people.length} accounts on ${target.host}, all with SEED_PASSWORD:`,
+	);
+	for (const { email, roles } of describeAccountRoles(
+		people,
+		organizations,
+		platformAdmin,
+	)) {
+		console.log(`  ${email}  ${roles}`);
+	}
+}
+
+async function main(): Promise<void> {
+	const target = resolveSeedTarget(env.DATABASE_URL, process.env, people);
+	organizations.forEach(assertReservationsFit);
+	const app = await openSeedApp();
 	const db = app.get<Database>(DATABASE);
 	const auth = app.get<AuthService<Auth>>(AuthService).instance;
 	const txHost = app.get<TransactionHost<DatabaseAdapter>>(TransactionHost);
-	const organizationsRepository = app.get(OrganizationsRepository);
-	const licensesRepository = app.get(LicensesRepository);
-	const projectsRepository = app.get(ProjectsRepository);
 
 	try {
 		await app.get(ClsService).run(async () => {
@@ -74,96 +168,23 @@ async function main(): Promise<void> {
 			await db.execute(
 				sql`TRUNCATE TABLE "user", "verification", "organization" CASCADE`,
 			);
-
-			const userIdByEmail = new Map<string, string>();
-			for (const person of people) {
-				const userId = await signUpAndDiscardScaffolding(
-					db,
-					auth,
-					person,
-					target.password,
-				);
-				userIdByEmail.set(person.email, userId);
-			}
-
+			const userIdByEmail = await signUpPeople(db, auth, target.password);
 			await db
 				.update(user)
 				.set({ isPlatformAdmin: true })
 				.where(eq(user.id, userIdByEmail.get(platformAdmin.email)!));
-
-			await txHost.withTransaction(async () => {
-				for (const org of organizations) {
-					const createdOrganization = await organizationsRepository.insert({
-						name: org.name,
-					});
-
-					for (const units of org.licenses) {
-						await licensesRepository.insert(createdOrganization.id, units);
-					}
-
-					for (const orgMember of org.members) {
-						// not MembersRepository.insert: its role is narrowed to "admin" for SignupProvisioning
-						await txHost.tx.insert(member).values({
-							organizationId: createdOrganization.id,
-							userId: userIdByEmail.get(orgMember.email)!,
-							role: orgMember.role,
-						});
-					}
-
-					for (const seedProject of org.projects) {
-						const createdProject = await projectsRepository.insert({
-							organizationId: createdOrganization.id,
-							name: seedProject.name,
-							reservedUnits: seedProject.reservedUnits,
-							...(seedProject.delivered && {
-								status: "delivered",
-								deliveredBy: userIdByEmail.get(seedProject.delivered.by)!,
-								deliveredAt: seedProject.delivered.at,
-							}),
-						});
-
-						if (seedProject.structure) {
-							await insertStructure(
-								txHost.tx,
-								createdProject.id,
-								seedProject.structure,
-							);
-						}
-
-						for (const projectMemberSeed of seedProject.members) {
-							await txHost.tx.insert(projectMember).values({
-								projectId: createdProject.id,
-								userId: userIdByEmail.get(projectMemberSeed.email)!,
-								role: projectMemberSeed.role,
-							});
-						}
-					}
-				}
-			});
-
-			// sign-up leaves a session behind for each account; none should stay logged in
+			await txHost.withTransaction(() =>
+				seedOrganizations(
+					txHost,
+					app.get(OrganizationsRepository),
+					app.get(LicensesRepository),
+					app.get(ProjectsRepository),
+					userIdByEmail,
+				),
+			);
 			await db.delete(session);
 		});
-
-		if (target.kind === "local") {
-			console.log(
-				`Seeded ${people.length} accounts, password "${target.password}":`,
-			);
-			for (const person of people) {
-				console.log(`  ${person.email}`);
-			}
-		} else {
-			console.log(
-				`Seeded ${people.length} accounts on ${target.host}, all with SEED_PASSWORD:`,
-			);
-			for (const { email, roles } of describeAccountRoles(
-				people,
-				organizations,
-				platformAdmin,
-			)) {
-				console.log(`  ${email}  ${roles}`);
-			}
-		}
+		reportSeed(target);
 	} finally {
 		await app.close();
 	}
