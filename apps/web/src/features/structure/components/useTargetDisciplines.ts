@@ -1,6 +1,6 @@
 import type { LocationDetail } from "@bluprint/shared";
-import { useQuery } from "@tanstack/react-query";
-import { subtreeDisciplinesQueryOptions } from "../api";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { locationQueryOptions, subtreeDisciplinesQueryOptions } from "../api";
 import type { Reach } from "./batchChoices";
 
 export type TargetReading = "ready" | "reading" | "failed";
@@ -11,12 +11,15 @@ export function useTargetDisciplines(
 	targetIds: readonly string[],
 	from: LocationDetail,
 ) {
-	const read = useQuery({
-		...subtreeDisciplinesQueryOptions(projectId, towerId ?? ""),
-		enabled: towerId !== undefined,
-	});
+	const queryClient = useQueryClient();
 	const ownLeaf =
 		from.type === "unit" || from.type === "common_area" ? from.id : undefined;
+	const needsRead = targetIds.some((id) => id !== ownLeaf);
+	const subtree = subtreeDisciplinesQueryOptions(projectId, towerId ?? "");
+	const read = useQuery({
+		...subtree,
+		enabled: towerId !== undefined && needsRead,
+	});
 	const where = new Map(
 		(read.data?.disciplines ?? []).map(({ id, locationIds }) => [
 			id,
@@ -29,13 +32,29 @@ export function useTargetDisciplines(
 					({ id, applies }) => id === disciplineId && applies,
 				)
 			: (where.get(disciplineId)?.has(locationId) ?? false);
-	const needsRead = targetIds.some((id) => id !== ownLeaf);
-	const status: TargetReading =
-		!needsRead || read.data ? "ready" : read.isError ? "failed" : "reading";
+	const status: TargetReading = !needsRead
+		? "ready"
+		: read.isError
+			? "failed"
+			: read.data
+				? "ready"
+				: "reading";
 
 	return {
 		status,
 		retry: () => void read.refetch(),
+		refreshed: () =>
+			Promise.all(
+				[
+					subtree.queryKey,
+					locationQueryOptions(projectId, from.id).queryKey,
+				].map((queryKey) =>
+					queryClient.refetchQueries(
+						{ queryKey, exact: true, type: "active" },
+						{ cancelRefetch: false },
+					),
+				),
+			),
 		reach: (disciplineId: string): Reach => ({
 			on: targetIds.filter((id) => appliesAt(disciplineId, id)).length,
 			of: targetIds.length,

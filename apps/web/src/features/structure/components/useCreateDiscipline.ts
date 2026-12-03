@@ -13,7 +13,10 @@ export function useCreateDiscipline(
 	{
 		onCreated,
 		onDelivered,
-	}: { onCreated: (created: Discipline) => void; onDelivered: () => void },
+	}: {
+		onCreated: (created: Discipline) => void | Promise<void>;
+		onDelivered: () => void;
+	},
 ) {
 	const create = useCreateDisciplineMutation(projectId);
 
@@ -23,7 +26,7 @@ export function useCreateDiscipline(
 		try {
 			const created = await create.mutateAsync(discipline);
 			toast.success(`Disciplina ${created.name} criada.`);
-			onCreated(created);
+			await onCreated(created);
 			return undefined;
 		} catch (failure) {
 			const takenAs = disciplineNameTakenOf(failure);

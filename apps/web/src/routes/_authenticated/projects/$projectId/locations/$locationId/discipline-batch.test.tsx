@@ -339,10 +339,61 @@ describe("choosing the tower and the floor", () => {
 	});
 });
 
-describe("what the batch shows, read from the server, after the ruling that it changes only what the person touched (ADR 0099)", () => {
-	const isSubtreeRead = (url: URL) =>
-		url.pathname.endsWith("/subtree-disciplines");
+const isSubtreeRead = (url: URL) =>
+	url.pathname.endsWith("/subtree-disciplines");
 
+async function createTinta() {
+	await user.click(inside().getByRole("button", { name: "Nova disciplina" }));
+	const creating = screen.getByRole("dialog", { name: "Nova disciplina" });
+	await user.type(
+		within(creating).getByRole("textbox", { name: "Nome" }),
+		"Tinta",
+	);
+	await user.click(
+		within(creating).getByRole("radio", { name: "Na obra toda" }),
+	);
+	await user.click(within(creating).getByRole("button", { name: "Criar" }));
+	await screen.findByText("Disciplina Tinta criada.");
+}
+
+async function createTintaWhileHeld(
+	server: Server,
+	locationId: string,
+	title: string,
+	isHeld: (url: URL) => boolean,
+) {
+	let release: () => void = () => {};
+	let held: Promise<void> | undefined;
+	const slow: ApiHandler = (url, init) => {
+		const reply = server.handler(url, init);
+		return held && isHeld(url) && reply ? held.then(() => reply) : reply;
+	};
+	stubApi(signedIn, { api: slow });
+	renderAt(`/projects/${OBRA.id}/locations/${locationId}`);
+	await screen.findByRole("heading", { level: 1, name: title });
+	await waitFor(() => expect(cardButton()).toBeEnabled());
+	await openFromCard();
+	held = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+
+	await createTinta();
+
+	expect(
+		screen.getByRole("dialog", { name: "Nova disciplina" }),
+	).toBeInTheDocument();
+	expect(
+		screen.queryByRole("dialog", { name: "Disciplinas em lote" }),
+	).toBeNull();
+	release();
+	await waitFor(() =>
+		expect(
+			screen.queryByRole("dialog", { name: "Nova disciplina" }),
+		).not.toBeInTheDocument(),
+	);
+}
+
+describe("what the batch shows, read from the server, after the ruling that it changes only what the person touched (ADR 0099)", () => {
 	test("says it is reading and keeps Aplicar off until the units and common areas are read", async () => {
 		let release: () => void = () => {};
 		const held = new Promise<void>((resolve) => {
@@ -418,6 +469,103 @@ describe("what the batch shows, read from the server, after the ruling that it c
 				off: [],
 			},
 		]);
+	});
+});
+
+describe("what the batch reads again, and when (ADR 0099)", () => {
+	test.each<["floor" | "Garagem", string]>([
+		["floor", "the units and common areas of the floor"],
+		["Garagem", "the Garagem's own list"],
+	])(
+		"on a %s, waits for %s after creating a discipline, so it opens checked and one tap turns it off everywhere",
+		async (opened) => {
+			const server = serverFor();
+			const [locationId, title, target] =
+				opened === "floor"
+					? ([
+							server.second.id,
+							"2º andar",
+							{ type: "floor", locationId: server.second.id },
+						] as const)
+					: ([
+							server.garagem.id,
+							"Garagem",
+							{ type: "locations", locationIds: [server.garagem.id] },
+						] as const);
+			await createTintaWhileHeld(server, locationId, title, (url) =>
+				opened === "floor"
+					? isSubtreeRead(url)
+					: url.pathname === `/api/projects/${OBRA.id}/locations/${locationId}`,
+			);
+
+			expect(box("Tinta")).toBeChecked();
+			await toggle("Tinta");
+			await user.click(applyButton());
+
+			await screen.findByText(/^Disciplinas aplicadas a/);
+			expect(server.received).toEqual([
+				{ target, on: [], off: [server.idOf("Tinta")] },
+			]);
+		},
+	);
+
+	test("tells the read failed when it cannot read again after creating a discipline, and keeps Aplicar off until it can", async () => {
+		const server = serverFor();
+		let failing = false;
+		const flaky: ApiHandler = (url, init) =>
+			failing && isSubtreeRead(url)
+				? Promise.reject(new TypeError("Failed to fetch"))
+				: server.handler(url, init);
+		stubApi(signedIn, { api: flaky });
+		renderAt(`/projects/${OBRA.id}/locations/${server.second.id}`);
+		await screen.findByRole("heading", { level: 1, name: "2º andar" });
+		await waitFor(() => expect(cardButton()).toBeEnabled());
+		await openFromCard();
+		await toggle("Gesso");
+		failing = true;
+
+		await createTinta();
+
+		expect(
+			await screen.findByText(
+				"Não deu para ler as disciplinas destes locais. Confira a conexão e tente de novo.",
+			),
+		).toBeVisible();
+		expect(applyButton()).toBeDisabled();
+		failing = false;
+		await user.click(inside().getByRole("button", { name: "Tentar de novo" }));
+		expect(await disciplinesRead()).toBeVisible();
+		expect(checkedNames()).toEqual([
+			"Hidráulica",
+			"Elétrica",
+			"Gesso",
+			"Tinta",
+		]);
+	});
+
+	test("reads the tower only once a location other than the one it was opened from is marked", async () => {
+		const server = serverFor();
+		const reads: string[] = [];
+		const counting: ApiHandler = (url, init) => {
+			if (isSubtreeRead(url)) reads.push(url.pathname);
+			return server.handler(url, init);
+		};
+		stubApi(signedIn, { api: counting });
+		renderAt(`/projects/${OBRA.id}/locations/${server.unit201.id}`);
+		await screen.findByRole("heading", { level: 1, name: "201" });
+		await waitFor(() => expect(cardButton()).toBeEnabled());
+		await openFromCard();
+
+		expect(checkedNames()).toEqual(["201", "Hidráulica", "Elétrica", "Gesso"]);
+		expect(reads).toEqual([]);
+
+		await toggle("202");
+
+		expect(await disciplinesRead()).toBeVisible();
+		expect(reads).toEqual([
+			`/api/projects/${OBRA.id}/locations/${server.towerA.id}/subtree-disciplines`,
+		]);
+		expect(detailOf("Gesso")).toBe("Ligada em 1 de 2 locais.");
 	});
 });
 
@@ -692,7 +840,11 @@ describe("what the batch refuses", () => {
 		expect(
 			await screen.findByText("Disciplinas aplicadas a 2 locais."),
 		).toBeVisible();
-		expect(inside).toBeDefined();
+		await waitFor(() =>
+			expect(
+				screen.queryByRole("dialog", { name: "Disciplinas em lote" }),
+			).not.toBeInTheDocument(),
+		);
 	});
 
 	test("tells nothing for a delivered project and closes with the page", async () => {

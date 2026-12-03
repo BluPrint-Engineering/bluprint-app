@@ -175,7 +175,8 @@ export function DisciplineBatchDialog({
 	const changes = boxes.on.length + boxes.off.length;
 	const ready = reading.status === "ready" && count > 0 && changes > 0;
 	const createDiscipline = useCreateDiscipline(projectId, {
-		onCreated: (created) => {
+		onCreated: async (created) => {
+			await reading.refreshed();
 			setKnown((current) => [...current, created]);
 			boxes.turnOn(created.id);
 			setCreating(false);

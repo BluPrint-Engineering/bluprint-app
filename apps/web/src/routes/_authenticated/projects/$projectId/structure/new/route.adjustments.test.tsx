@@ -312,16 +312,16 @@ test("the button counts the locations it will reach", async () => {
 		inBatch().getByRole("combobox", { name: "Andar" }),
 		"1º andar",
 	);
-	expect(
-		inBatch().getByRole("button", { name: "Aplicar a 3 locais" }),
-	).toBeInTheDocument();
+	expect(inBatch().getByRole("button", { name: /^Aplicar/ })).toHaveTextContent(
+		"Aplicar a 3 locais",
+	);
 	await user.selectOptions(
 		inBatch().getByRole("combobox", { name: "Andar" }),
 		"Térreo",
 	);
-	expect(
-		inBatch().getByRole("button", { name: "Aplicar a 1 local" }),
-	).toBeInTheDocument();
+	expect(inBatch().getByRole("button", { name: /^Aplicar/ })).toHaveTextContent(
+		"Aplicar a 1 local",
+	);
 });
 
 test("a new discipline made inside the batch comes back checked with the other boxes as they were", async () => {
