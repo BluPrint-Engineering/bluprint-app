@@ -88,43 +88,29 @@ function useScrollKeptAcrossChecks(opening: RefObject<Scroll | undefined>) {
 	}, [router, opening]);
 }
 
-export function useLocationCheck({
-	plan,
-	draft,
-	existing,
-	projectDisciplines,
-	named,
-	onPreview,
-}: {
+interface CheckSources {
 	plan: Plan;
 	draft: WizardDraft;
 	existing: readonly Typology[];
 	projectDisciplines: readonly DisciplineDefaults[];
 	named: boolean;
-	onPreview: boolean;
-}): LocationChecks {
-	const router = useRouter();
-	const navigate = useNavigate({ from: WIZARD_PATH });
-	const requested = useSearch({
-		from: WIZARD_ROUTE,
-		select: ({ check }) => check,
-	});
-	const openedHere = useRef<string>(undefined);
-	const opening = useRef<Scroll>(undefined);
-	const closing = useRef<string>(undefined);
-	useScrollKeptAcrossChecks(opening);
+}
 
-	const current = useMemo((): OpenCheck | undefined => {
-		if (!onPreview || requested === undefined) return undefined;
+function useCheckAt(
+	address: string | undefined,
+	{ plan, draft, existing, projectDisciplines, named }: CheckSources,
+): OpenCheck | undefined {
+	return useMemo(() => {
+		if (address === undefined) return undefined;
 		const disciplines = combinedDisciplines(
 			draft,
 			projectDisciplines,
 		).disciplines;
 		const receiver = plan.disciplineLocations.filter(
-			({ address }) => address === requested,
+			(location) => location.address === address,
 		);
 		const check = locationCheck({
-			address: requested,
+			address,
 			plan,
 			draft,
 			existingTypologies: existing,
@@ -136,14 +122,26 @@ export function useLocationCheck({
 			),
 			named,
 		});
-		return (
-			check && {
-				...check,
-				address: requested,
-				unit: receiver[0]?.type === "unit",
-			}
-		);
-	}, [onPreview, requested, plan, draft, existing, projectDisciplines, named]);
+		return check && { ...check, address, unit: receiver[0]?.type === "unit" };
+	}, [address, plan, draft, existing, projectDisciplines, named]);
+}
+
+export function useLocationCheck({
+	onPreview,
+	...sources
+}: CheckSources & { onPreview: boolean }): LocationChecks {
+	const { draft, existing } = sources;
+	const router = useRouter();
+	const navigate = useNavigate({ from: WIZARD_PATH });
+	const requested = useSearch({
+		from: WIZARD_ROUTE,
+		select: ({ check }) => check,
+	});
+	const openedHere = useRef<string>(undefined);
+	const opening = useRef<Scroll>(undefined);
+	const closing = useRef<string>(undefined);
+	useScrollKeptAcrossChecks(opening);
+	const current = useCheckAt(onPreview ? requested : undefined, sources);
 
 	useEffect(() => {
 		if (onPreview || requested === undefined) return;
