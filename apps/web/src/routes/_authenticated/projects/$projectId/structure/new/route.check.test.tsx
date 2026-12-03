@@ -1,199 +1,31 @@
 import type { CreateStructure } from "@bluprint/shared";
-import type { AnyRouter } from "@tanstack/react-router";
-import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
-import { structureDraftKey } from "@/features/structure";
-import type { WizardDraft } from "@/features/structure/StructureWizard/wizardDraft";
+import { screen, waitFor, within } from "@testing-library/react";
+import { afterEach, expect, test } from "vitest";
+import {
+	A_201,
+	cell,
+	checkApi,
+	checkPanel,
+	idOf,
+	openWizard,
+	resetAfterCheck,
+	rowsOf,
+	savedDraft,
+	seeded,
+	sentWrites,
+	TWO_TOWERS,
+	toPreview,
+	VIEWPORTS,
+} from "@/test/locationCheck";
 import { nth } from "@/test/nth";
-import { renderAt, signedIn, stubApi } from "@/test/renderApp";
-import {
-	catalogApi,
-	catalogDiscipline,
-	combine,
-	emptyStructure,
-} from "@/test/structureApi";
-import {
-	createButton,
-	OBRA,
-	open,
-	seedDraft,
-	toStepOnPhone,
-	user,
-	WIZARD_PATH,
-	wizardApi,
-} from "@/test/structureWizard";
+import { createButton, open, user, wizardApi } from "@/test/structureWizard";
 import { setViewport } from "@/test/viewport";
 
-const CATALOG = [
-	catalogDiscipline("Geral", { type: "general" }),
-	catalogDiscipline("Hidráulica", { type: "base" }),
-	catalogDiscipline("Elétrica", { type: "base" }),
-	catalogDiscipline("Pintura"),
-];
+afterEach(resetAfterCheck);
 
-function idOf(name: string) {
-	const found = CATALOG.find((discipline) => discipline.name === name);
-	if (!found) throw new Error(`no discipline ${name}`);
-	return found.id;
-}
-
-const TWO_TOWERS: WizardDraft = {
-	towers: [
-		{
-			key: "tower-a",
-			name: "Torre A",
-			ranges: [
-				{
-					key: "range-a",
-					first: "2",
-					last: "3",
-					finals: "01, 02",
-					noUnits: false,
-				},
-			],
-			ground: true,
-			hall: true,
-			entranceTypology: null,
-			hallTypology: "type-hall",
-		},
-		{
-			key: "tower-b",
-			name: "Torre B",
-			ranges: [
-				{
-					key: "range-b",
-					first: "2",
-					last: "3",
-					finals: "01, 02",
-					noUnits: false,
-				},
-			],
-			ground: true,
-			hall: false,
-			entranceTypology: null,
-			hallTypology: null,
-		},
-	],
-	numbering: "digits",
-	projectAreas: [{ key: "garage", name: "Garagem", typology: null }],
-	towerAreas: [{ key: "party", name: "Salão de festas", typology: null }],
-	floorAreas: [],
-	typologies: [
-		{
-			key: "type-a",
-			name: "Tipologia A",
-			rooms: ["Sala", "Cozinha", "Quarto"],
-			locationType: "unit",
-		},
-		{
-			key: "type-hall",
-			name: "Hall padrão",
-			rooms: ["Circulação"],
-			locationType: "common_area",
-		},
-	],
-	rules: [
-		{
-			key: "rule-a",
-			towers: ["tower-a"],
-			finals: "all",
-			fromFloor: null,
-			toFloor: null,
-			typology: "type-a",
-		},
-	],
-	disciplines: [],
-	adjustments: [],
-};
-
-const A_201 = "tower:tower-a:floor:2:unit:1";
-const DISCARD_QUESTION = "Descartar o que você montou?";
-
-function seeded(draft: WizardDraft = TWO_TOWERS) {
-	seedDraft(() => structuredClone(draft));
-}
-
-function openWizard(path = WIZARD_PATH) {
-	const api = wizardApi();
-	const handler = combine(
-		catalogApi(OBRA.id, emptyStructure, {}, { catalog: CATALOG }).handler,
-		api.handler,
-	);
-	return { ...api, ...open(handler, path) };
-}
-
-const savedDraft = () =>
-	localStorage.getItem(structureDraftKey(signedIn.user.id, OBRA.id));
-
-const cell = (name: string) => screen.findByRole("button", { name });
-
-function checkPanel() {
-	return (
-		screen.queryByRole("dialog") ??
-		screen.getByRole("complementary", { name: "Conferência" })
-	);
-}
-
-function rowsOf(panel: HTMLElement) {
-	return Object.fromEntries(
-		within(panel)
-			.getAllByRole("term")
-			.map((term) => {
-				const value = term.parentElement?.querySelector("dd");
-				const items = value ? within(value).queryAllByRole("listitem") : [];
-				return [
-					term.textContent,
-					items.length > 0
-						? items.map((item) => item.textContent)
-						: value?.textContent,
-				];
-			}),
-	);
-}
-
-function sentWrites(fetchMock: ReturnType<typeof open>["fetchMock"]) {
-	return fetchMock.mock.calls.filter(
-		([, init]) => (init?.method ?? "GET") !== "GET",
-	);
-}
-
-async function toPreview(viewport: "phone" | "desktop") {
-	if (viewport === "phone") await toStepOnPhone("Prévia");
-}
-
-async function rendered(router: AnyRouter) {
-	await waitFor(() => expect(router.state.status).toBe("idle"));
-}
-
-function fakeWindowScroll(top: number) {
-	const at = { left: 0, top };
-	vi.spyOn(window, "scrollX", "get").mockImplementation(() => at.left);
-	vi.spyOn(window, "scrollY", "get").mockImplementation(() => at.top);
-	vi.spyOn(window, "scrollTo").mockImplementation(
-		(options?: ScrollToOptions | number, y?: number) => {
-			if (typeof options === "number") {
-				at.left = options;
-				at.top = y ?? at.top;
-			} else {
-				at.left = options?.left ?? at.left;
-				at.top = options?.top ?? at.top;
-			}
-		},
-	);
-	return () => at.top;
-}
-
-afterEach(() => {
-	localStorage.clear();
-	vi.unstubAllGlobals();
-	vi.restoreAllMocks();
-	toast.dismiss();
-	window.history.replaceState(null, "", "/");
-});
-
-describe.each(["phone", "desktop"] as const)("on the %s", (viewport) => {
-	test("opens the check of a unit with its path, typology, rooms, disciplines and reservation, sending and changing nothing", async () => {
+test.each(VIEWPORTS)(
+	"on the %s, opens the check of a unit with its path, typology, rooms, disciplines and reservation, sending and changing nothing",
+	async (viewport) => {
 		setViewport(viewport);
 		seeded();
 		const { fetchMock, router } = openWizard();
@@ -219,9 +51,12 @@ describe.each(["phone", "desktop"] as const)("on the %s", (viewport) => {
 		expect(router.state.location.search).toMatchObject({ check: A_201 });
 		expect(savedDraft()).toBe(draft);
 		expect(sentWrites(fetchMock)).toEqual([]);
-	});
+	},
+);
 
-	test("shows a floor Hall as a common area with the common-area reservation text", async () => {
+test.each(VIEWPORTS)(
+	"on the %s, shows a floor Hall as a common area with the common-area reservation text",
+	async (viewport) => {
 		setViewport(viewport);
 		seeded();
 		openWizard();
@@ -249,9 +84,12 @@ describe.each(["phone", "desktop"] as const)("on the %s", (viewport) => {
 			Reserva:
 				"Usa 1 da reserva. É área comum: não tem número de apartamento nem status de venda.",
 		});
-	});
+	},
+);
 
-	test("shows a unit no rule reaches without typology and without rooms", async () => {
+test.each(VIEWPORTS)(
+	"on the %s, shows a unit no rule reaches without typology and without rooms",
+	async (viewport) => {
 		setViewport(viewport);
 		seeded();
 		openWizard();
@@ -269,35 +107,46 @@ describe.each(["phone", "desktop"] as const)("on the %s", (viewport) => {
 			Tipologia: "Sem tipologia.",
 			Cômodos: "Sem cômodo.",
 		});
-	});
+	},
+);
 
-	test.each([
+test.each(
+	VIEWPORTS.flatMap((viewport) => [
 		[
+			viewport,
 			"Salão de festas, sem tipologia",
 			"Fachada da Torre B",
 			"Torre B › Salão de festas",
 		],
-		["Garagem, sem tipologia", "Áreas comuns da obra", "Da obra › Garagem"],
-	])(
-		"opens %s from its Da torre or Da obra row with its path",
-		async (name, row, path) => {
-			setViewport(viewport);
-			seeded();
-			openWizard();
-			await toPreview(viewport);
+		[
+			viewport,
+			"Garagem, sem tipologia",
+			"Áreas comuns da obra",
+			"Da obra › Garagem",
+		],
+	]),
+)(
+	"on the %s, opens %s from its Da torre or Da obra row with its path",
+	async (viewport, name, row, path) => {
+		setViewport(viewport);
+		seeded();
+		openWizard();
+		await toPreview(viewport);
 
-			await user.click(
-				within(await screen.findByRole("list", { name: row })).getByRole(
-					"button",
-					{ name },
-				),
-			);
+		await user.click(
+			within(await screen.findByRole("list", { name: row })).getByRole(
+				"button",
+				{ name },
+			),
+		);
 
-			expect(rowsOf(checkPanel())).toMatchObject({ Caminho: path });
-		},
-	);
+		expect(rowsOf(checkPanel())).toMatchObject({ Caminho: path });
+	},
+);
 
-	test("leaves the tower out of the path when the project has a single tower", async () => {
+test.each(VIEWPORTS)(
+	"on the %s, leaves the tower out of the path when the project has a single tower",
+	async (viewport) => {
 		setViewport(viewport);
 		const [towerA] = TWO_TOWERS.towers;
 		if (!towerA) throw new Error("missing tower");
@@ -310,9 +159,12 @@ describe.each(["phone", "desktop"] as const)("on the %s", (viewport) => {
 		expect(rowsOf(checkPanel())).toMatchObject({
 			Caminho: "2º andar › 201",
 		});
-	});
+	},
+);
 
-	test("shows the disciplines of an adjustment on 201, the same the request carries", async () => {
+test.each(VIEWPORTS)(
+	"on the %s, shows the disciplines of an adjustment on 201, the same the request carries",
+	async (viewport) => {
 		setViewport(viewport);
 		seeded({
 			...TWO_TOWERS,
@@ -349,137 +201,15 @@ describe.each(["phone", "desktop"] as const)("on the %s", (viewport) => {
 			[{ disciplineId: idOf("Elétrica"), applies: false }],
 			undefined,
 		]);
-	});
+	},
+);
 
-	test.each([
-		[
-			"the Prévia link",
-			() => within(checkPanel()).getByRole("link", { name: "Prévia" }),
-		],
-		[
-			"the close button",
-			() =>
-				within(checkPanel()).getByRole("button", {
-					name: "Fechar a conferência",
-				}),
-		],
-	])(
-		"returns to the preview at the same scroll with focus on the cell through %s",
-		async (_, control) => {
-			setViewport(viewport);
-			seeded();
-			const { router } = openWizard();
-			await toPreview(viewport);
-			await rendered(router);
-			const scrolled = fakeWindowScroll(640);
-			const entries = router.history.length;
-
-			await user.click(await cell("201, Tipologia A"));
-			expect(router.history.length).toBe(entries + 1);
-			await user.click(control());
-
-			await waitFor(() =>
-				expect(router.state.location.search).not.toHaveProperty("check"),
-			);
-			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-			expect(
-				screen.queryByRole("complementary", { name: "Conferência" }),
-			).not.toBeInTheDocument();
-			await waitFor(() =>
-				expect(
-					screen.getByRole("button", { name: "201, Tipologia A" }),
-				).toHaveFocus(),
-			);
-			expect(scrolled()).toBe(640);
-			expect(router.history.length).toBe(entries + 1);
-		},
-	);
-
-	test("returns to the preview at the same scroll with focus on the cell through the device's back, without the discard question", async () => {
+test.each(VIEWPORTS)(
+	"on the %s, disables the cells while the structure is being created",
+	async (viewport) => {
 		setViewport(viewport);
 		seeded();
-		stubApi(signedIn, { api: openWizardHandler() });
-		const { router } = renderAt("/projects", { browserHistory: true });
-		await act(() =>
-			router.navigate({
-				to: "/projects/$projectId/structure/new",
-				params: { projectId: OBRA.id },
-			}),
-		);
-		await toPreview(viewport);
-		await rendered(router);
-		const scrolled = fakeWindowScroll(640);
-		await user.click(await cell("201, Tipologia A"));
-		checkPanel();
-
-		act(() => router.history.back());
-
-		await waitFor(() =>
-			expect(router.state.location.search).not.toHaveProperty("check"),
-		);
-		expect(router.state.location.pathname).toBe(WIZARD_PATH);
-		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-		expect(screen.queryByText(DISCARD_QUESTION)).not.toBeInTheDocument();
-		await waitFor(() =>
-			expect(
-				screen.getByRole("button", { name: "201, Tipologia A" }),
-			).toHaveFocus(),
-		);
-		expect(scrolled()).toBe(640);
-	});
-
-	test("reopens the same check on the same step after a reload", async () => {
-		setViewport(viewport);
-		seeded();
-		const { router } = openWizard();
-		await toPreview(viewport);
-		await user.click(await cell("201, Tipologia A"));
-		const address = router.state.location.href;
-		cleanup();
-
-		openWizard(address);
-
-		const panel = await waitFor(checkPanel);
-		expect(
-			within(panel).getByRole("heading", { name: "201" }),
-		).toBeInTheDocument();
-		if (viewport === "phone") {
-			expect(screen.getByText("Passo 5 de 5")).toBeInTheDocument();
-		}
-		await user.click(
-			within(panel).getByRole("button", { name: "Fechar a conferência" }),
-		);
-		await waitFor(() =>
-			expect(
-				screen.getByRole("button", { name: "201, Tipologia A" }),
-			).toHaveFocus(),
-		);
-	});
-
-	test("ignores a check of a location the draft no longer has", async () => {
-		setViewport(viewport);
-		seeded();
-		const step = viewport === "phone" ? "step=5&" : "";
-
-		openWizard(`${WIZARD_PATH}?${step}check=tower:tower-a:floor:9:unit:1`);
-
-		expect(await cell("201, Tipologia A")).toBeInTheDocument();
-		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-		expect(
-			screen.queryByRole("complementary", { name: "Conferência" }),
-		).not.toBeInTheDocument();
-	});
-
-	test("disables the cells while the structure is being created", async () => {
-		setViewport(viewport);
-		seeded();
-		const api = wizardApi({ create: () => new Promise(() => {}) });
-		open(
-			combine(
-				catalogApi(OBRA.id, emptyStructure, {}, { catalog: CATALOG }).handler,
-				api.handler,
-			),
-		);
+		open(checkApi(wizardApi({ create: () => new Promise(() => {}) })).handler);
 		await toPreview(viewport);
 
 		await user.click(await createButton());
@@ -491,30 +221,8 @@ describe.each(["phone", "desktop"] as const)("on the %s", (viewport) => {
 		expect(
 			screen.getByRole("button", { name: "Garagem, sem tipologia" }),
 		).toBeDisabled();
-	});
-});
-
-function openWizardHandler() {
-	return combine(
-		catalogApi(OBRA.id, emptyStructure, {}, { catalog: CATALOG }).handler,
-		wizardApi().handler,
-	);
-}
-
-test("on the phone, ignores a check in the address while another step is open and drops it from the address", async () => {
-	setViewport("phone");
-	seeded();
-
-	const { router } = openWizard(`${WIZARD_PATH}?step=2&check=${A_201}`);
-
-	expect(
-		await screen.findByRole("heading", { level: 2, name: "Áreas comuns" }),
-	).toBeInTheDocument();
-	await waitFor(() =>
-		expect(router.state.location.search).toEqual({ step: 2 }),
-	);
-	expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-});
+	},
+);
 
 test("names each cell as a button with the location and its typology", async () => {
 	setViewport("desktop");
