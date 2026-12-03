@@ -10,6 +10,7 @@ import {
 	type RemoveLocationResult,
 	type RenameLocation,
 	type Structure,
+	type SubtreeDisciplines,
 	type SubtreeRooms,
 } from "@bluprint/shared";
 import { Transactional } from "@nestjs-cls/transactional";
@@ -289,6 +290,27 @@ export class StructureService {
 				droppedRooms: droppedRooms.get(id) ?? [],
 				disciplines: exceptions.get(id) ?? [],
 			})),
+		};
+	}
+
+	async readSubtreeDisciplines(
+		userId: string,
+		projectId: string,
+		locationId: string,
+	): Promise<SubtreeDisciplines> {
+		await this.projects.findVisible(userId, projectId);
+
+		const subtree = await this.locations.listSubtree(projectId, locationId);
+		if (subtree.length === 0) throw locationNotFound();
+
+		const reached = subtree.filter(
+			({ type }) => type === "unit" || type === "common_area",
+		);
+		return {
+			disciplines: await this.locationDisciplines.whereEachApplies(
+				projectId,
+				reached,
+			),
 		};
 	}
 

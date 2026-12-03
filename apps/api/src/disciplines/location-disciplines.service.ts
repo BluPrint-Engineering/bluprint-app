@@ -6,6 +6,7 @@ import {
 	type LocationType,
 	type NewLocationDiscipline,
 	type SetLocationDiscipline,
+	type SubtreeDisciplines,
 } from "@bluprint/shared";
 import { Transactional } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
@@ -36,6 +37,34 @@ export class LocationDisciplinesService {
 			name: row.name,
 			applies: disciplineApplies(location.type, row, row.exception),
 		}));
+	}
+
+	async whereEachApplies(
+		projectId: string,
+		locations: { id: string; type: LocationType }[],
+	): Promise<SubtreeDisciplines["disciplines"]> {
+		const [catalog, exceptions] = await Promise.all([
+			this.disciplines.list(projectId),
+			this.exceptions.exceptionsByLocation(locations.map(({ id }) => id)),
+		]);
+
+		return catalog
+			.filter(({ type }) => type !== "general")
+			.map((discipline) => ({
+				id: discipline.id,
+				locationIds: locations
+					.filter(({ id, type }) =>
+						disciplineApplies(
+							type,
+							discipline,
+							exceptions
+								.get(id)
+								?.find(({ disciplineId }) => disciplineId === discipline.id)
+								?.applies ?? null,
+						),
+					)
+					.map(({ id }) => id),
+			}));
 	}
 
 	exceptionsByLocation(
