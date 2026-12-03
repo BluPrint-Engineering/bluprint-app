@@ -96,10 +96,10 @@ async function createDiscipline(
 	).toBeVisible();
 }
 
-async function adjust(
+async function adjustTurningOff(
 	page: Page,
 	where: { floor: string } | "tower",
-	turnOff: string[],
+	taps: string[],
 	places: number,
 ) {
 	await page.getByRole("button", { name: "Ajustar disciplinas" }).click();
@@ -111,8 +111,11 @@ async function adjust(
 			.getByLabel("Andar", { exact: true })
 			.selectOption({ label: where.floor });
 	}
-	for (const name of turnOff) {
-		await batch.getByRole("checkbox", { name, exact: true }).click();
+	const box = (name: string) =>
+		batch.getByRole("checkbox", { name, exact: true });
+	for (const name of taps) await box(name).click();
+	for (const name of new Set(taps)) {
+		await expect(box(name)).toHaveAttribute("aria-checked", "false");
 	}
 	await batch
 		.getByRole("button", { name: `Aplicar a ${places} locais` })
@@ -140,9 +143,14 @@ test("the disciplines adjusted in the wizard are the ones the server reads back 
 
 	await createDiscipline(page, "Pintura", "Na obra toda");
 	await createDiscipline(page, "Piscina", "Só onde for ligada");
-	await adjust(page, { floor: "2º andar" }, ["Hidráulica", "Pintura"], 2);
+	await adjustTurningOff(
+		page,
+		{ floor: "2º andar" },
+		["Hidráulica", "Pintura"],
+		2,
+	);
 	await createDiscipline(page, "Gesso", "Na obra toda");
-	await adjust(page, "tower", ["Pintura"], 7);
+	await adjustTurningOff(page, "tower", ["Pintura", "Pintura"], 7);
 
 	await continueTo(page, "Prévia");
 	const sending = page.waitForRequest(isStructureCreation);
