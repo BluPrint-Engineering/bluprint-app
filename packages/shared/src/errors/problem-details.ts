@@ -80,6 +80,10 @@ export const problemDetailsSchema = z.object({
 			"The name as it is already spelled in the project, present on `DISCIPLINE_NAME_TAKEN`.",
 		example: "Pintura",
 	}),
+	disciplineId: z.uuid().optional().meta({
+		description:
+			"The id the request gave the discipline whose name is in use, present on `DISCIPLINE_NAME_TAKEN`. A client that compares names differently from the project still finds the refused discipline by it.",
+	}),
 });
 
 export type FieldError = z.infer<typeof fieldErrorSchema>;

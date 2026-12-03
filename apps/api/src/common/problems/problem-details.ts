@@ -17,6 +17,7 @@ export interface ProblemInit {
 	names?: string[] | undefined;
 	ids?: string[] | undefined;
 	name?: string | undefined;
+	disciplineId?: string | undefined;
 }
 
 export function codeForStatus(status: number): string {
@@ -39,6 +40,7 @@ export function problemDetails({
 	names,
 	ids,
 	name,
+	disciplineId,
 }: ProblemInit): ProblemDetails {
 	return {
 		type: "about:blank",
@@ -56,6 +58,7 @@ export function problemDetails({
 		...(names !== undefined && { names }),
 		...(ids !== undefined && { ids }),
 		...(name !== undefined && { name }),
+		...(disciplineId !== undefined && { disciplineId }),
 	};
 }
 
