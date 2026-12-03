@@ -9,8 +9,8 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { RoomList } from "../components/RoomList";
-import type { GoToField } from "./useGoToField";
+import { RoomList } from "../../components/RoomList";
+import type { GoToField } from "../useGoToField";
 import {
 	CHECK_ATTRIBUTE,
 	CHECK_TITLE_ATTRIBUTE,

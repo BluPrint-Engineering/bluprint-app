@@ -2,7 +2,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import { plural } from "../plural";
 import { nameTakenText } from "../reserveText";
-import { CheckAside, CheckDialog } from "./CheckPanel";
+import { CheckAside, CheckDialog } from "./check/CheckPanel";
+import type { LocationChecks } from "./check/useLocationCheck";
 import type { CellActions } from "./PlanFacade";
 import {
 	PreviewSummary,
@@ -12,7 +13,6 @@ import {
 } from "./Preview";
 import type { ExtendFacts } from "./towerNow";
 import type { GoToField } from "./useGoToField";
-import type { LocationChecks } from "./useLocationCheck";
 import type { PlanState } from "./usePlanPreview";
 import type { StructureSubmit } from "./useStructureSubmit";
 

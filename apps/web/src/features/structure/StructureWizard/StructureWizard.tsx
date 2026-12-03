@@ -21,6 +21,7 @@ import {
 } from "../ConfigurationSections/SectionLoad";
 import type { FloorAreaInput } from "./CommonAreasStep";
 import { BlockerAlert, CreateButton } from "./CreateControls";
+import { useLocationCheck } from "./check/useLocationCheck";
 import { DesktopLayout } from "./DesktopLayout";
 import { DiscardDraftDialog } from "./DiscardDraftDialog";
 import type { DisciplineDefaults } from "./disciplineAdjustments";
@@ -29,7 +30,6 @@ import { useAttempt } from "./useAttempt";
 import { useDraftStorage } from "./useDraftStorage";
 import { useGoToField } from "./useGoToField";
 import { useLeaveGuard } from "./useLeaveGuard";
-import { useLocationCheck } from "./useLocationCheck";
 import { usePlanPreview } from "./usePlanPreview";
 import { useStructureSubmit } from "./useStructureSubmit";
 import { useWizardDraft } from "./useWizardDraft";

@@ -1,6 +1,6 @@
-import { buildPlan } from "./buildPlan";
+import { buildPlan } from "../buildPlan";
+import { draftOf } from "../wizardDraftFixtures";
 import { locationCheck } from "./locationCheck";
-import { draftOf } from "./wizardDraftFixtures";
 
 const draft = {
 	...draftOf(

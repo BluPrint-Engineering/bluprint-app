@@ -6,16 +6,16 @@ import {
 	useSearch,
 } from "@tanstack/react-router";
 import { type RefObject, useCallback, useEffect, useMemo, useRef } from "react";
-import type { Plan } from "./buildPlan";
+import type { Plan } from "../buildPlan";
 import {
 	type DisciplineDefaults,
 	disciplinesByLocation,
-} from "./disciplineAdjustments";
+} from "../disciplineAdjustments";
+import { cellId } from "../PlanCells";
+import { catalogOf, typologyNameOf } from "../typologyCatalog";
+import type { WizardDraft } from "../wizardDraft";
+import { combinedDisciplines } from "../wizardDraftDisciplines";
 import { type LocationCheck, locationCheck } from "./locationCheck";
-import { cellId } from "./PlanCells";
-import { catalogOf, typologyNameOf } from "./typologyCatalog";
-import type { WizardDraft } from "./wizardDraft";
-import { combinedDisciplines } from "./wizardDraftDisciplines";
 
 const WIZARD_ROUTE = "/_authenticated/projects/$projectId/structure/new";
 const WIZARD_PATH = "/projects/$projectId/structure/new";

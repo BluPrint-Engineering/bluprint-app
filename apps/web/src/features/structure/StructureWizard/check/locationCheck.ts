@@ -6,9 +6,9 @@ import type {
 	PlanFloor,
 	PlanTower,
 	PlanUnit,
-} from "./buildPlan";
-import { catalogOf } from "./typologyCatalog";
-import type { WizardDraft } from "./wizardDraft";
+} from "../buildPlan";
+import { catalogOf } from "../typologyCatalog";
+import type { WizardDraft } from "../wizardDraft";
 
 type Target =
 	| { section: "towers"; kind: "range"; tower: string; range: string }
