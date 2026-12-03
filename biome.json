@@ -22,7 +22,19 @@
 			"react": "recommended"
 		},
 		"rules": {
-			"preset": "recommended"
+			"preset": "recommended",
+			"style": {
+				"noExcessiveLinesPerFile": {
+					"level": "warn",
+					"options": { "maxLines": 400, "skipBlankLines": true }
+				}
+			},
+			"complexity": {
+				"noExcessiveLinesPerFunction": {
+					"level": "warn",
+					"options": { "maxLines": 100, "skipBlankLines": true }
+				}
+			}
 		}
 	},
 	"assist": {
