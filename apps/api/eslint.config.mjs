@@ -29,6 +29,21 @@ export default tseslint.config(
 			// value emitDecoratorMetadata writes to design:paramtypes, and DI then
 			// fails at runtime, not at compile time.
 			"@typescript-eslint/consistent-type-imports": "off",
+			"no-restricted-syntax": [
+				"error",
+				{
+					selector:
+						"ImportDeclaration[importKind='type'][source.value=/\\.dto(\\.[cm]?[jt]s)?$/]",
+					message:
+						"Import a *.dto file as a value. import type erases the class dependency injection needs at runtime (ADR 0003).",
+				},
+				{
+					selector:
+						"ImportDeclaration[source.value=/\\.dto(\\.[cm]?[jt]s)?$/] > ImportSpecifier[importKind='type']",
+					message:
+						"Import a *.dto file as a value. import type erases the class dependency injection needs at runtime (ADR 0003).",
+				},
+			],
 			// Already covered by tsc's noUnusedLocals/noUnusedParameters.
 			"@typescript-eslint/no-unused-vars": "off",
 			// see docs/adr/0048-hooks-enforce-agent-guardrails.md

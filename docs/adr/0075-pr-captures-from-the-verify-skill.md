@@ -1,6 +1,6 @@
 # PR captures come from the verify skill's driver
 
-Supersedes [0058](0058-pr-captures-from-the-playwright-mcp.md).
+Supersedes [0058](0058-pr-captures-from-the-playwright-mcp.md). Its upload with `gh --attach` is superseded by [0098](0098-an-adr-only-when-three-criteria-hold.md): the pipeline attaches captures of the journeys it writes; the verify driver stands.
 
 An interface change is still reviewed from the images in its PR body, a mobile and a desktop screenshot of every state it changes, uploaded with `gh --attach`. What changes is the tool: the agent captures each changed state with the driver of the `verify` skill (`.claude/skills/verify`), and the Playwright MCP is no longer required. The steps stay in `.claude/rules/web.md`.
 

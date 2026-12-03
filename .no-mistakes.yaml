@@ -8,6 +8,9 @@ review:
         A suppression (biome-ignore, eslint-disable, @ts-expect-error, @ts-ignore and similar) stays only when its rule is faulty, pedantic or style-only. Look the rule up; if it catches real bugs or guards correctness or safety, remove the suppression and fix the code it silenced.
         A constraint comment such as "do not remove", "IMPORTANT" or "talk to X before changing" is replaced by a proposed type, test or lint that enforces the constraint, not kept as prose.
         Test files carry no comments beyond tool directives and TODO(#n) (ADR 0057).
+    - path: "apps/web/**"
+      instructions: |
+        On a diff under apps/web, check the four screen constraints from .claude/rules/web.md: interface text in pt-BR; large touch targets reachable one-handed; status and discipline never signalled by colour alone (a label, icon or legend alongside); colours legible over a light floor plan in direct sun.
 
 test:
   instructions: |
