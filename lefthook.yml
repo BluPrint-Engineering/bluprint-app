@@ -1,3 +1,8 @@
+# Without this, lefthook install bakes the installing checkout's binary path into the hooks every worktree shares (ADR 0097).
+lefthook: |
+  [ -f node_modules/lefthook/bin/index.js ] || { echo 'No lefthook in this checkout: run bun install here, then retry.' >&2; exit 1; }
+  bun node_modules/lefthook/bin/index.js
+
 pre-commit:
   parallel: true
   jobs:
