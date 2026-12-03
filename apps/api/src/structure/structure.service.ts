@@ -26,7 +26,7 @@ import { planInsertion, planMove } from "./sibling-order";
 import { planCreation } from "./plan-creation";
 import { buildStructure } from "./structure-tree";
 import { StructureRepository } from "./structure.repository";
-import { TypologiesRepository } from "./typologies.repository";
+import { TypologiesRepository } from "./typologies/typologies.repository";
 
 const toRef = ({ id, type, name }: LocationRow) => ({ id, type, name });
 

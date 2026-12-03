@@ -10,10 +10,10 @@ import {
 	uniqueIndex,
 	uuid,
 } from "drizzle-orm/pg-core";
-import { createdAt, uuidV7PrimaryKey } from "../db/columns";
-import { comparableNameSql } from "../db/comparable-name";
-import { location } from "./location.entity";
-import { typologyRoom } from "./typology.entity";
+import { createdAt, uuidV7PrimaryKey } from "../../db/columns";
+import { comparableNameSql } from "../../db/comparable-name";
+import { location } from "../location.entity";
+import { typologyRoom } from "../typologies/typology.entity";
 
 export const room = pgTable(
 	"room",

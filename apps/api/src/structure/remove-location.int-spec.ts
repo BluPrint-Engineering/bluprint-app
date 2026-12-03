@@ -29,7 +29,7 @@ import {
 } from "../db/schema";
 import { LocationContent } from "./location-content";
 import { location } from "./location.entity";
-import { room } from "./room.entity";
+import { room } from "./rooms/room.entity";
 
 const SIGN_UP = "/api/auth/sign-up/email";
 const PASSWORD = "senha-de-obra-123";

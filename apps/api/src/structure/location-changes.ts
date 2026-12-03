@@ -1,6 +1,6 @@
 import { type SQL, sql } from "drizzle-orm";
 import { location } from "./location.entity";
-import { droppedRoom, room } from "./room.entity";
+import { droppedRoom, room } from "./rooms/room.entity";
 
 export interface LocationChangesRow extends Record<string, unknown> {
 	location_id: string;

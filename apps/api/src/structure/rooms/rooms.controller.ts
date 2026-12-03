@@ -13,13 +13,13 @@ import {
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { ZodResponse } from "nestjs-zod";
-import { ApiErrorResponses } from "../common/problems/api-error-responses.decorator";
-import { ProjectUseInterceptor } from "../projects/project-use.interceptor";
+import { ApiErrorResponses } from "../../common/problems/api-error-responses.decorator";
+import { ProjectUseInterceptor } from "../../projects/project-use.interceptor";
 import { AddRoomDto } from "./dto/add-room.dto";
 import { ChangeTypologyDto } from "./dto/change-typology.dto";
 import { DroppedRoomParamsDto } from "./dto/dropped-room-params.dto";
-import { LocationDetailDto } from "./dto/location-detail.dto";
-import { LocationParamsDto } from "./dto/location-params.dto";
+import { LocationDetailDto } from "../dto/location-detail.dto";
+import { LocationParamsDto } from "../dto/location-params.dto";
 import { RenameRoomDto } from "./dto/rename-room.dto";
 import { RoomParamsDto } from "./dto/room-params.dto";
 import { RoomsService } from "./rooms.service";

@@ -6,8 +6,11 @@ import { sql } from "drizzle-orm";
 import { discipline } from "../../disciplines/discipline.entity";
 import { locationDiscipline } from "../../disciplines/location-discipline.entity";
 import { location } from "../../structure/location.entity";
-import { droppedRoom, room } from "../../structure/room.entity";
-import { typology, typologyRoom } from "../../structure/typology.entity";
+import { droppedRoom, room } from "../../structure/rooms/room.entity";
+import {
+	typology,
+	typologyRoom,
+} from "../../structure/typologies/typology.entity";
 import type { Database } from "../database.module";
 
 export interface SeedTypology {

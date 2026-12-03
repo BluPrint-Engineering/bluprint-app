@@ -10,10 +10,10 @@ import {
 	uniqueIndex,
 	uuid,
 } from "drizzle-orm/pg-core";
-import { createdAt, uuidV7PrimaryKey } from "../db/columns";
-import { comparableNameSql } from "../db/comparable-name";
-import { project } from "../projects/project.entity";
-import { locationType } from "./location-type.enum";
+import { createdAt, uuidV7PrimaryKey } from "../../db/columns";
+import { comparableNameSql } from "../../db/comparable-name";
+import { project } from "../../projects/project.entity";
+import { locationType } from "../location-type.enum";
 
 export const typology = pgTable(
 	"typology",

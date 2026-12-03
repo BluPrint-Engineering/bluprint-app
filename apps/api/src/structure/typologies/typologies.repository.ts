@@ -2,12 +2,12 @@ import { TransactionHost } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
 import { type NewTypology } from "@bluprint/shared";
 import { and, asc, count, eq, inArray, ne, sql } from "drizzle-orm";
-import { comparableNameSql } from "../db/comparable-name";
-import { DatabaseAdapter } from "../db/database.module";
-import { location } from "./location.entity";
-import { room } from "./room.entity";
-import { locationChangesQuery } from "./location-changes";
-import type { StoredTypology } from "./location-row";
+import { comparableNameSql } from "../../db/comparable-name";
+import { DatabaseAdapter } from "../../db/database.module";
+import { location } from "../location.entity";
+import { room } from "../rooms/room.entity";
+import { locationChangesQuery } from "../location-changes";
+import type { StoredTypology } from "../location-row";
 import { typology, typologyRoom } from "./typology.entity";
 
 const INSERT_CHUNK = 1000;

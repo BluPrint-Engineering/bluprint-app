@@ -2,11 +2,11 @@ import { type LocationType } from "@bluprint/shared";
 import { TransactionHost } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
 import { and, eq, ne, sql } from "drizzle-orm";
-import { comparableNameSql } from "../db/comparable-name";
-import { DatabaseAdapter } from "../db/database.module";
-import { location } from "./location.entity";
+import { comparableNameSql } from "../../db/comparable-name";
+import { DatabaseAdapter } from "../../db/database.module";
+import { location } from "../location.entity";
 import { droppedRoom, room } from "./room.entity";
-import { typologyRoom } from "./typology.entity";
+import { typologyRoom } from "../typologies/typology.entity";
 
 export interface RoomRow {
 	id: string;

@@ -18,11 +18,11 @@ import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { eq } from "drizzle-orm";
 import request from "supertest";
-import { configureApp, nestApplicationOptions } from "../app";
-import { AppModule } from "../app.module";
-import { DATABASE, Database } from "../db/database.module";
-import { member, project } from "../db/schema";
-import { location } from "./location.entity";
+import { configureApp, nestApplicationOptions } from "../../app";
+import { AppModule } from "../../app.module";
+import { DATABASE, Database } from "../../db/database.module";
+import { member, project } from "../../db/schema";
+import { location } from "../location.entity";
 
 const SIGN_UP = "/api/auth/sign-up/email";
 const PASSWORD = "senha-de-obra-123";

@@ -14,9 +14,9 @@ import {
 } from "@bluprint/shared";
 import { Transactional } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
-import { ProblemException } from "../common/problems/problem.exception";
-import { ProjectsService } from "../projects/projects.service";
-import { UnitsService } from "../units/units.service";
+import { ProblemException } from "../../common/problems/problem.exception";
+import { ProjectsService } from "../../projects/projects.service";
+import { UnitsService } from "../../units/units.service";
 import { planRoomChanges } from "./typology-room-plan";
 import { rankRoomNames } from "./room-names";
 import { TypologiesRepository } from "./typologies.repository";
