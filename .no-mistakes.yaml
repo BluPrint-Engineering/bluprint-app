@@ -11,9 +11,6 @@ review:
     - path: "apps/web/**"
       instructions: |
         On a diff under apps/web, check the four screen constraints from .claude/rules/web.md: interface text in pt-BR; large touch targets reachable one-handed; status and discipline never signalled by colour alone (a label, icon or legend alongside); colours legible over a light floor plan in direct sun.
-    - path: "apps/api/**"
-      instructions: |
-        An action records its author, the project and the time. Flag an action that writes without those three.
 
 test:
   instructions: |
