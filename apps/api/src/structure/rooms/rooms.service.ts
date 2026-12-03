@@ -14,13 +14,13 @@ import {
 } from "@bluprint/shared";
 import { Transactional } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
-import { ProblemException } from "../common/problems/problem.exception";
-import { ProjectsService } from "../projects/projects.service";
-import { UnitsService } from "../units/units.service";
+import { ProblemException } from "../../common/problems/problem.exception";
+import { ProjectsService } from "../../projects/projects.service";
+import { UnitsService } from "../../units/units.service";
 import { RoomsRepository } from "./rooms.repository";
-import { StructureRepository } from "./structure.repository";
-import { StructureService } from "./structure.service";
-import { TypologiesRepository } from "./typologies.repository";
+import { StructureRepository } from "../structure.repository";
+import { StructureService } from "../structure.service";
+import { TypologiesRepository } from "../typologies/typologies.repository";
 
 const ROOM_HOLDERS: readonly LocationType[] = ["unit", "common_area"];
 

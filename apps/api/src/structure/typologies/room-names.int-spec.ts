@@ -9,18 +9,18 @@ import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { eq } from "drizzle-orm";
 import request from "supertest";
-import { configureApp, nestApplicationOptions } from "../app";
-import { AppModule } from "../app.module";
-import { DATABASE, Database } from "../db/database.module";
+import { configureApp, nestApplicationOptions } from "../../app";
+import { AppModule } from "../../app.module";
+import { DATABASE, Database } from "../../db/database.module";
 import {
 	member,
 	organization,
 	project,
 	projectMember,
 	user,
-} from "../db/schema";
-import { location } from "./location.entity";
-import { room } from "./room.entity";
+} from "../../db/schema";
+import { location } from "../location.entity";
+import { room } from "../rooms/room.entity";
 import { typology, typologyRoom } from "./typology.entity";
 
 const SIGN_UP = "/api/auth/sign-up/email";

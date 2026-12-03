@@ -13,7 +13,7 @@ import {
 import { createdAt, uuidV7PrimaryKey } from "../db/columns";
 import { project } from "../projects/project.entity";
 import { locationType } from "./location-type.enum";
-import { typology } from "./typology.entity";
+import { typology } from "./typologies/typology.entity";
 
 export { locationType };
 

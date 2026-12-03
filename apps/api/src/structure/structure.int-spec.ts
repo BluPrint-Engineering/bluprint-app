@@ -23,8 +23,8 @@ import {
 	user,
 } from "../db/schema";
 import { location } from "./location.entity";
-import { droppedRoom, room } from "./room.entity";
-import { typology, typologyRoom } from "./typology.entity";
+import { droppedRoom, room } from "./rooms/room.entity";
+import { typology, typologyRoom } from "./typologies/typology.entity";
 
 const SIGN_UP = "/api/auth/sign-up/email";
 const PASSWORD = "senha-de-obra-123";

@@ -17,9 +17,9 @@ import {
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { ZodResponse } from "nestjs-zod";
-import { ApiErrorResponses } from "../common/problems/api-error-responses.decorator";
-import { ProjectUseInterceptor } from "../projects/project-use.interceptor";
-import { ProjectParamsDto } from "../projects/dto/project-params.dto";
+import { ApiErrorResponses } from "../../common/problems/api-error-responses.decorator";
+import { ProjectUseInterceptor } from "../../projects/project-use.interceptor";
+import { ProjectParamsDto } from "../../projects/dto/project-params.dto";
 import { CreateTypologyDto } from "./dto/create-typology.dto";
 import { RoomNamesDto } from "./dto/room-names.dto";
 import { TypologyListDto } from "./dto/typology-list.dto";

@@ -9,5 +9,5 @@ export * from "../project-members/project-member.entity";
 export * from "../projects/project.entity";
 export * from "../projects/project-use.entity";
 export * from "../structure/location.entity";
-export * from "../structure/room.entity";
-export * from "../structure/typology.entity";
+export * from "../structure/rooms/room.entity";
+export * from "../structure/typologies/typology.entity";

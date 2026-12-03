@@ -11,12 +11,12 @@ import type {
 	SiblingRow,
 	StructureRow,
 } from "./location-row";
-import { droppedRoom, room } from "./room.entity";
+import { droppedRoom, room } from "./rooms/room.entity";
 import {
 	type LocationChangesRow,
 	locationChangesQuery,
 } from "./location-changes";
-import { typology, typologyRoom } from "./typology.entity";
+import { typology, typologyRoom } from "./typologies/typology.entity";
 
 const INSERT_CHUNK = 1000;
 

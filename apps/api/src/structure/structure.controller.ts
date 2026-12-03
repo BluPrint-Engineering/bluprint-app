@@ -32,7 +32,7 @@ import { MoveLocationDto } from "./dto/move-location.dto";
 import { RemoveLocationResultDto } from "./dto/remove-location-result.dto";
 import { RenameLocationDto } from "./dto/rename-location.dto";
 import { StructureDto } from "./dto/structure.dto";
-import { SubtreeRoomsDto } from "./dto/subtree-rooms.dto";
+import { SubtreeRoomsDto } from "./rooms/dto/subtree-rooms.dto";
 import { StructureService } from "./structure.service";
 
 @ApiTags("Structure")
