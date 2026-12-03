@@ -31,8 +31,8 @@ The Cloudflare Pages Function that answers `/api/*` in production: `api/[[path]]
 ### `apps/web/src`
 
 ```
-routes/          TanStack Router file-based route tree, one folder per route: <segment>/route.tsx + route.test.tsx
-features/<x>/    everything that belongs to ONE feature: api.ts, what its pages share in components/; barrel at the root
+routes/          TanStack Router file-based route tree, one folder per route: <segment>/route.tsx + route.<subject>.test.tsx per subject
+features/<x>/    everything that belongs to ONE feature: api.ts (api/<subject>.ts once large), what its pages share in a folder per subject; barrel at the root
 features/<x>/<Page>/  one page: <Page>.tsx, its test, and what only that page uses
 components/ui/   shadcn/ui, added by the CLI then adjusted to the design system's tokens
 components/      reusable components used by 2+ features
@@ -43,9 +43,9 @@ styles/          globals.css: Tailwind and theme tokens
 
 - **A route file is thin**: `validateSearch`, `loader`, `beforeLoad` (auth guard) and `errorComponent` live there; rendering is imported from `features/`. `routes/` includes `__root.tsx` and layout routes, whose UI, when they have one, comes from `features/` too. A route with children keeps its `route.tsx` in the same folder as them; `index.tsx` is only ever an index route ([0053](adr/0053-folder-per-page-and-per-route.md)).
 - **No product route lives at `/`**: it redirects to `/projects` and stays free for a future landing page. Every screen after login sits under the `_authenticated` layout, which draws the header with the account menu.
-- **A file climbs one level only when a second consumer needs it**: from `features/<x>/<Page>/` to `features/<x>/components/` when a second page does, and from there to `components/` when a second feature does, never before; that is what keeps everything in `components/` reusable by definition. Sharing is by subject first: what two pages share about one subject goes in that subject's folder (`features/<x>/typologies/`), not in a catch-all `components/`.
+- **A file climbs one level only when a second consumer needs it**: from `features/<x>/<Page>/` to the feature when a second page does, and from there to `components/` when a second feature does, never before; that is what keeps everything in `components/` reusable by definition. Within a feature, sharing is by subject first: what two pages share about one subject goes in that subject's folder (`features/<x>/typologies/`), and `features/<x>/components/` keeps only generic pieces no subject owns.
 - **A folder holds one subject**: inside `features/<x>/` and inside a page folder, a subject with two or more files gets its own subfolder, code and its tests together (`features/structure/typologies/`, `StructureWizard/steps/`). A lone file stays where its one consumer is. A component with distinct responsibilities, or a function above the size limits, splits into files of its own, one component per file.
-- **API calls and TanStack Query hooks** live in `features/<x>/api.ts`, using `queryOptions` and `apiFetch` from `src/lib/api.ts`. Once `api.ts` outgrows the size limit it becomes `api/<subject>.ts`, one file per subject and no barrel; importers name the subject file. A route's tests are named after the subject they cover (`route.typologies.test.tsx`), one file per subject.
+- **API calls and TanStack Query hooks** live in `features/<x>/api.ts`, using `queryOptions` and `apiFetch` from `src/lib/api.ts`. Once `api.ts` outgrows the size limit it becomes `api/<subject>.ts`, one file per subject and no barrel; importers name the subject file. A route's tests are named after the subject they cover (`route.typologies.test.tsx`), one file per subject; a route with a single subject keeps `route.test.tsx`.
 - **A type or schema moves to `packages/shared` when the web app and the API must agree on it** (a request/response contract, a domain enum). A form's validation schema stays in its feature.
 - `index.html` is the entry point Vite processes, not a static asset.
 
