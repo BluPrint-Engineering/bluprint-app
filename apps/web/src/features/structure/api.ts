@@ -179,7 +179,8 @@ function useStructureCreation<Variables>(
 				});
 			}
 			if (isDisciplineRefusal(error)) {
-				return queryClient.invalidateQueries({
+				// TanStack Query keeps the mutation pending until a promise returned here settles.
+				void queryClient.invalidateQueries({
 					queryKey: disciplinesQueryOptions(projectId).queryKey,
 				});
 			}

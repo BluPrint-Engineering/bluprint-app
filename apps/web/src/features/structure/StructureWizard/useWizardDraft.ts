@@ -16,6 +16,7 @@ import {
 	withCleanRules,
 	withEditedRules,
 } from "./wizardDraft";
+import { keptDisciplineRefusals } from "./wizardDraftValidation";
 
 export type Edit = (
 	update: (draft: WizardDraft) => WizardDraft,
@@ -99,6 +100,7 @@ export function useWizardDraft({
 		if (liveFacts) {
 			setErrors((current) => ({
 				...stillFound(current, validateDraft(draft, liveFacts, existingNames)),
+				...keptDisciplineRefusals(current, draft, draft),
 				...extendConflicts(draft, liveFacts),
 			}));
 		}
@@ -116,9 +118,14 @@ export function useWizardDraft({
 		});
 		setDirty(true);
 		setRestored(false);
-		setErrors((current) =>
-			stillFound(current, validateDraft(next, facts, existingNames), touched),
-		);
+		setErrors((current) => ({
+			...stillFound(
+				current,
+				validateDraft(next, facts, existingNames),
+				touched,
+			),
+			...keptDisciplineRefusals(current, draft, next),
+		}));
 		return true;
 	};
 

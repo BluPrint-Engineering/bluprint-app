@@ -5,7 +5,7 @@ import { type CatalogLoad, DisciplineList } from "./DisciplineList";
 import type { DisciplineDefaults } from "./disciplineAdjustments";
 import type { Edit } from "./useWizardDraft";
 import type { DraftErrors, WizardDraft } from "./wizardDraft";
-import { DISCIPLINE_LIMIT_ID } from "./wizardDraftValidation";
+import { DISCIPLINE_ALERT_ID } from "./wizardDraftValidation";
 
 export function DisciplinesStep({
 	draft,
@@ -20,18 +20,18 @@ export function DisciplinesStep({
 	disciplines: readonly DisciplineDefaults[];
 	catalog: CatalogLoad;
 }) {
-	const limit = errors[DISCIPLINE_LIMIT_ID];
+	const alert = errors[DISCIPLINE_ALERT_ID];
 	return (
 		<div className="grid gap-(--space-5)">
-			{limit && (
+			{alert && (
 				<Alert
 					variant="destructive"
-					id={DISCIPLINE_LIMIT_ID}
+					id={DISCIPLINE_ALERT_ID}
 					tabIndex={-1}
 					className="scroll-mt-6 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 				>
 					<CircleAlert aria-hidden="true" />
-					<AlertDescription>{limit}</AlertDescription>
+					<AlertDescription>{alert}</AlertDescription>
 				</Alert>
 			)}
 			<DisciplineList

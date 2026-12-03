@@ -32,6 +32,7 @@ import {
 import {
 	disciplineLimitErrors,
 	disciplineNameTakenErrors,
+	keptDisciplineRefusals,
 } from "./wizardDraftValidation";
 
 function refusedFields(
@@ -92,7 +93,10 @@ export function useStructureSubmit({
 	function validate(): boolean {
 		const found = validateDraft(draft, facts, existingNames);
 		const first = firstInvalidField(draft, found);
-		form.setErrors(found);
+		form.setErrors((current) => ({
+			...found,
+			...keptDisciplineRefusals(current, draft, draft),
+		}));
 		if (first === undefined) return true;
 		goToField(first.section, first.id);
 		return false;

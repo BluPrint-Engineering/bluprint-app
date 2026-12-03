@@ -42,7 +42,7 @@ export const ruleFieldId = (key: string, field: RuleField) => `${key}-${field}`;
 
 export const disciplineFieldId = (id: string) => `discipline-${id}`;
 
-export const DISCIPLINE_LIMIT_ID = "disciplines-limit";
+export const DISCIPLINE_ALERT_ID = "disciplines-alert";
 
 export type DraftErrors = Partial<Record<string, string>>;
 
@@ -240,19 +240,40 @@ export function disciplineNameTakenErrors(
 	draft: WizardDraft,
 	name: string,
 ): DraftErrors {
-	const errors: DraftErrors = {};
-	for (const discipline of draft.disciplines) {
-		if (sameRoomName(name, discipline.name)) {
-			errors[disciplineFieldId(discipline.id)] =
-				`${name} já existe nesta obra.`;
-		}
-	}
-	return errors;
+	const message = `${name} já existe nesta obra.`;
+	const refused = draft.disciplines.filter((discipline) =>
+		sameRoomName(name, discipline.name),
+	);
+	// The API compares names through Postgres unaccent, which also folds letters NFD keeps, such as Æ.
+	if (refused.length === 0) return { [DISCIPLINE_ALERT_ID]: message };
+	return Object.fromEntries(
+		refused.map((discipline) => [disciplineFieldId(discipline.id), message]),
+	);
 }
 
 export const disciplineLimitErrors = (): DraftErrors => ({
-	[DISCIPLINE_LIMIT_ID]: DISCIPLINE_LIMIT_TEXT,
+	[DISCIPLINE_ALERT_ID]: DISCIPLINE_LIMIT_TEXT,
 });
+
+export function keptDisciplineRefusals(
+	errors: DraftErrors,
+	before: WizardDraft,
+	after: WizardDraft,
+): DraftErrors {
+	const names = new Map(after.disciplines.map((d) => [d.id, d.name]));
+	const kept: DraftErrors = {};
+	for (const discipline of before.disciplines) {
+		const field = disciplineFieldId(discipline.id);
+		if (names.get(discipline.id) === discipline.name && errors[field]) {
+			kept[field] = errors[field];
+		}
+	}
+	const removed = before.disciplines.some((d) => !names.has(d.id));
+	if (!removed && errors[DISCIPLINE_ALERT_ID]) {
+		kept[DISCIPLINE_ALERT_ID] = errors[DISCIPLINE_ALERT_ID];
+	}
+	return kept;
+}
 
 export type DraftSection = "towers" | "areas" | "types" | "disciplines";
 
@@ -288,7 +309,7 @@ export function firstInvalidField(
 				section: "types" as const,
 			})),
 		),
-		{ id: DISCIPLINE_LIMIT_ID, section: "disciplines" as const },
+		{ id: DISCIPLINE_ALERT_ID, section: "disciplines" as const },
 		...draft.disciplines.map((discipline) => ({
 			id: disciplineFieldId(discipline.id),
 			section: "disciplines" as const,
