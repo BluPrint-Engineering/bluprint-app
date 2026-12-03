@@ -1,8 +1,6 @@
 import type { ProjectSummary } from "@bluprint/shared";
-import { CircleCheck, Lock, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
 	AlertDialog,
 	AlertDialogCancel,
@@ -12,7 +10,6 @@ import {
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
 	Drawer,
 	DrawerContent,
@@ -21,25 +18,9 @@ import {
 	DrawerHeader,
 	DrawerTitle,
 } from "@/components/ui/drawer";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Spinner } from "@/components/ui/spinner";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { isProjectDelivered, useDeliverProjectMutation } from "../api";
-
-const DELIVER_FAILED =
-	"Não foi possível entregar a obra. Confira sua conexão e tente de novo.";
-
-const CONSEQUENCES = [
-	{
-		Icon: Lock,
-		text: "Ninguém mais cria, altera ou exclui pins, fotos, plantas, estrutura, equipe, disciplinas, empresas executoras ou o nome da obra: nada mais na obra muda.",
-	},
-	{ Icon: X, text: "A obra não pode ser reaberta." },
-	{
-		Icon: CircleCheck,
-		text: "Os relatórios continuam disponíveis para exportar.",
-	},
-];
+import { Confirmation, Consequences, DeliverAction } from "./DeliverContent";
 
 interface DeliverProjectDialogProps {
 	project: ProjectSummary;
@@ -93,64 +74,27 @@ export function DeliverProjectDialog({
 
 	const failed = deliver.isError && !isProjectDelivered(deliver.error);
 
-	const consequences = (
-		<div className="grid gap-(--space-4)">
-			<p>A entrega fecha a obra de vez. Depois de confirmar:</p>
-			<ul className="grid gap-(--space-2)">
-				{CONSEQUENCES.map(({ Icon, text }) => (
-					<li
-						key={text}
-						className="grid grid-cols-[18px_minmax(0,1fr)] gap-(--space-2)"
-					>
-						<Icon
-							className="mt-px size-4.5 text-muted-foreground"
-							aria-hidden
-						/>
-						<span className="text-pretty">{text}</span>
-					</li>
-				))}
-			</ul>
-		</div>
-	);
+	const consequences = <Consequences />;
 
 	const confirmation = (
-		<div className="grid gap-(--space-4)">
-			<Field orientation="horizontal" className="items-start gap-(--space-3)">
-				<Checkbox
-					ref={acknowledgement}
-					id={acknowledgementId}
-					checked={acknowledged}
-					disabled={sending}
-					className="mt-0.5"
-					onCheckedChange={(checked) => setAcknowledged(checked === true)}
-				/>
-				<FieldLabel htmlFor={acknowledgementId} className="text-sm">
-					Entendi que a obra não poderá ser reaberta.
-				</FieldLabel>
-			</Field>
-			{failed && (
-				<Alert variant="destructive">
-					<AlertDescription>{DELIVER_FAILED}</AlertDescription>
-				</Alert>
-			)}
-		</div>
+		<Confirmation
+			checkboxRef={acknowledgement}
+			id={acknowledgementId}
+			acknowledged={acknowledged}
+			sending={sending}
+			failed={failed}
+			onAcknowledge={setAcknowledged}
+		/>
 	);
 
 	const action = (size: "default" | "lg", className?: string) => (
-		<Button
-			type="button"
+		<DeliverAction
 			size={size}
 			className={className}
 			disabled={!acknowledged || sending}
-			onClick={() => deliver.mutate()}
-		>
-			{sending ? (
-				<Spinner aria-hidden />
-			) : (
-				<CircleCheck className="size-4.5" aria-hidden />
-			)}
-			{sending ? "Entregando obra…" : "Entregar obra"}
-		</Button>
+			sending={sending}
+			onDeliver={() => deliver.mutate()}
+		/>
 	);
 
 	const title = `Entregar “${project.name}”?`;

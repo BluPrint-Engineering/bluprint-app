@@ -1,33 +1,24 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
-import { useRef, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import { toast } from "sonner";
+import { useForm } from "react-hook-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import {
-	Field,
-	FieldDescription,
-	FieldError,
-	FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { useSessionDraft } from "@/features/auth";
 import { useIsDesktop } from "@/lib/useIsDesktop";
-import { uuidV7 } from "@/lib/uuidV7";
 import { organizationUnitsQueryOptions } from "../../account/api";
-import { availableUnitsOf, useCreateProjectMutation } from "../api";
-import { plural } from "../components/plural";
+import { availableUnitsOf } from "../api";
 import {
 	type NewProjectFormValues,
 	newProjectFormSchema,
-	validUnits,
 } from "./newProjectForm";
+import { UnitsField } from "./UnitsField";
+import { useCreateProjectSubmit } from "./useCreateProjectSubmit";
 
 const BACK_LINK =
 	"-ml-1.5 flex min-h-(--tap-min) w-fit items-center gap-0.5 rounded-md pr-(--space-2) text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:shadow-(--shadow-focus) focus-visible:outline-none";
@@ -45,56 +36,9 @@ function createProjectFields(
 	return { name, units: String(units) };
 }
 
-function livres(count: number) {
-	return `${count} ${plural(count, "livre", "livres")} na construtora.`;
-}
-
-function availableMessage(available: number) {
-	const left = plural(
-		available,
-		"Agora só resta 1 unidade livre.",
-		`Agora só restam ${available} unidades livres.`,
-	);
-	return `${left} Ajuste a reserva e tente de novo.`;
-}
-
-function HelpLine({
-	loading,
-	free,
-	typed,
-}: {
-	loading: boolean;
-	free: number | undefined;
-	typed: string;
-}) {
-	if (loading) {
-		return <Skeleton aria-hidden className="h-3.5 w-4/5 md:w-75" />;
-	}
-	if (free === undefined) return null;
-	if (!validUnits(typed, free)) {
-		return (
-			<FieldDescription>
-				{livres(free)} Dá para ajustar depois.
-			</FieldDescription>
-		);
-	}
-	const left = free - Number(typed);
-	return (
-		<FieldDescription>
-			{livres(free)} Depois de criar,{" "}
-			{plural(left, `sobra ${left}`, `sobram ${left}`)}.
-		</FieldDescription>
-	);
-}
-
 export function NewProjectPage() {
 	const desktop = useIsDesktop();
-	const navigate = useNavigate();
-	const queryClient = useQueryClient();
 	const units = useQuery(organizationUnitsQueryOptions);
-	const create = useCreateProjectMutation();
-	const [projectId] = useState(uuidV7);
-	const sending = useRef(false);
 
 	const free = units.data?.free;
 	const exhausted = free === 0;
@@ -111,40 +55,8 @@ export function NewProjectPage() {
 		resolver: zodResolver(newProjectFormSchema(free)),
 		defaultValues: restored ?? { name: "", units: "" },
 	});
-	const typed = watch("units");
+	const { create, submit } = useCreateProjectSubmit(setError);
 	const disabled = create.isPending || exhausted;
-
-	function submit({ name, units: reserved }: NewProjectFormValues) {
-		if (sending.current) return;
-		sending.current = true;
-		create.mutate(
-			{ id: projectId, name, units: Number(reserved) },
-			{
-				onSuccess: (created) => {
-					toast.success(`Obra “${created.name}” criada.`);
-					void navigate({
-						to: "/projects/$projectId/configuration",
-						params: { projectId: created.id },
-					});
-				},
-				onError: (error) => {
-					const available = availableUnitsOf(error);
-					if (available === undefined) return;
-					queryClient.setQueryData(
-						organizationUnitsQueryOptions.queryKey,
-						(old) => old && { ...old, free: available },
-					);
-					void queryClient.invalidateQueries(organizationUnitsQueryOptions);
-					if (available > 0) {
-						setError("units", { message: availableMessage(available) });
-					}
-				},
-				onSettled: () => {
-					sending.current = false;
-				},
-			},
-		);
-	}
 
 	return (
 		<main className="mx-auto grid w-full max-w-(--content-max) flex-1 content-start gap-(--space-2) px-(--page-pad) pt-(--space-2) pb-(--space-10) md:gap-(--space-3) md:px-(--page-pad-desktop) md:pt-(--space-8) md:pb-(--space-12)">
@@ -197,44 +109,16 @@ export function NewProjectPage() {
 							/>
 							{errors.name && <FieldError errors={[errors.name]} />}
 						</Field>
-						<Field data-invalid={!!errors.units}>
-							<FieldLabel htmlFor="project-units">
-								Unidades reservadas
-							</FieldLabel>
-							<Controller
-								control={control}
-								name="units"
-								render={({ field }) => (
-									<Input
-										id="project-units"
-										inputMode="numeric"
-										autoComplete="off"
-										enterKeyHint="done"
-										disabled={disabled}
-										aria-invalid={!!errors.units}
-										name={field.name}
-										ref={field.ref}
-										onBlur={field.onBlur}
-										value={field.value}
-										onChange={(event) => {
-											create.reset();
-											field.onChange(event.target.value.replace(/\D/g, ""));
-										}}
-									/>
-								)}
-							/>
-							{errors.units ? (
-								<FieldError errors={[errors.units]} />
-							) : (
-								!exhausted && (
-									<HelpLine
-										loading={units.isPending}
-										free={free}
-										typed={typed}
-									/>
-								)
-							)}
-						</Field>
+						<UnitsField
+							control={control}
+							errors={errors}
+							watch={watch}
+							disabled={disabled}
+							exhausted={exhausted}
+							loading={units.isPending}
+							free={free}
+							onChange={() => create.reset()}
+						/>
 					</div>
 					<Button
 						type="submit"
