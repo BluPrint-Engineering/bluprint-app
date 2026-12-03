@@ -19,7 +19,7 @@ import {
 	DrawerTitle,
 } from "@/components/ui/drawer";
 import { useIsDesktop } from "@/lib/useIsDesktop";
-import { isProjectDelivered, useDeliverProjectMutation } from "../api";
+import { isProjectDelivered, useDeliverProjectMutation } from "../../api";
 import { Confirmation, Consequences, DeliverAction } from "./DeliverContent";
 
 interface DeliverProjectDialogProps {

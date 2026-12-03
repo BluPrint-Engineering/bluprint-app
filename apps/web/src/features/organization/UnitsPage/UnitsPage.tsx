@@ -29,11 +29,13 @@ export function UnitsPage() {
 
 	if (!reservations.data || !units.data) {
 		return (
-			<UnitsLoading
-				reservations={reservations}
-				units={units}
-				desktop={desktop}
-			/>
+			<Frame>
+				<UnitsLoading
+					reservations={reservations}
+					units={units}
+					desktop={desktop}
+				/>
+			</Frame>
 		);
 	}
 

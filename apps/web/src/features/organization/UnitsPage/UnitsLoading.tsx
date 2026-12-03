@@ -3,7 +3,6 @@ import { LoadFailure } from "@/components/LoadFailure";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { ReservationListSkeleton } from "./ReservationList";
 import { UnitFigures } from "./UnitFigures";
-import { Frame } from "./UnitsFrame";
 
 export function UnitsLoading({
 	reservations,
@@ -24,7 +23,7 @@ export function UnitsLoading({
 		refetch: retry,
 	});
 	return (
-		<Frame>
+		<>
 			{state === "loading" ? (
 				<>
 					<UnitFigures contracted={undefined} totals={undefined} />
@@ -37,6 +36,6 @@ export function UnitsLoading({
 					onRetry={retry}
 				/>
 			)}
-		</Frame>
+		</>
 	);
 }

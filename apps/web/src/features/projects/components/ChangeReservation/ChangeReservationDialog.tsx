@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/drawer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsDesktop } from "@/lib/useIsDesktop";
-import { plural } from "./plural";
+import { plural } from "../plural";
 import { ReservationActions, ReservationForm } from "./ReservationFields";
 import { useChangeReservationForm } from "./useChangeReservationForm";
 
@@ -60,7 +60,30 @@ export function ChangeReservationDialog({
 			? !form.unitsFailed && <Skeleton aria-hidden className="h-4 w-4/5" />
 			: `A obra usa ${used} ${plural(used, "unidade", "unidades")}. A construtora tem ${free} ${plural(free, "livre", "livres")}.`;
 
-	const body = <ReservationForm formId={formId} form={form} />;
+	const body = (
+		<ReservationForm
+			formId={formId}
+			unitsFailed={form.unitsFailed}
+			saveFailed={form.saveFailed}
+			typed={form.typed}
+			saving={saving}
+			error={form.error}
+			remaining={form.remaining}
+			remainingBefore={form.remainingBefore}
+			freeAfter={form.freeAfter}
+			freeBefore={form.freeBefore}
+			onRetryUnits={form.retryUnits}
+			onType={form.type}
+			onTouch={form.touch}
+			onSubmit={form.submit}
+		/>
+	);
+	const actionProps = {
+		formId,
+		saving,
+		blocked: form.blocked,
+		onCancel: () => form.handleOpenChange(false),
+	};
 
 	if (desktop) {
 		return (
@@ -74,7 +97,7 @@ export function ChangeReservationDialog({
 					</DialogHeader>
 					{body}
 					<DialogFooter className="flex-row-reverse justify-start">
-						<ReservationActions formId={formId} form={form} size="default" />
+						<ReservationActions {...actionProps} size="default" />
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
@@ -98,12 +121,7 @@ export function ChangeReservationDialog({
 					{body}
 				</div>
 				<DrawerFooter className="flex-col">
-					<ReservationActions
-						formId={formId}
-						form={form}
-						size="lg"
-						className="w-full"
-					/>
+					<ReservationActions {...actionProps} size="lg" className="w-full" />
 				</DrawerFooter>
 			</DrawerContent>
 		</Drawer>

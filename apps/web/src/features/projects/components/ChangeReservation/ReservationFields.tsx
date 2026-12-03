@@ -4,17 +4,10 @@ import { Card } from "@/components/ui/card";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import { isReservationRefusal } from "../api";
-import { freeAfter, remainingIn } from "./reservationForm";
-import {
-	SAVE_FAILED,
-	type useChangeReservationForm,
-} from "./useChangeReservationForm";
+import { SAVE_FAILED } from "./useChangeReservationForm";
 
 const UNITS_FAILED =
 	"Não foi possível carregar as unidades livres. Confira sua conexão e tente de novo.";
-
-type Form = ReturnType<typeof useChangeReservationForm>;
 
 function Figure({
 	label,
@@ -40,12 +33,35 @@ function Figure({
 
 export function ReservationForm({
 	formId,
-	form,
+	unitsFailed,
+	saveFailed,
+	typed,
+	saving,
+	error,
+	remaining,
+	remainingBefore,
+	freeAfter,
+	freeBefore,
+	onRetryUnits,
+	onType,
+	onTouch,
+	onSubmit,
 }: {
 	formId: string;
-	form: Form;
+	unitsFailed: boolean;
+	saveFailed: boolean;
+	typed: string;
+	saving: boolean;
+	error: string | undefined;
+	remaining: number | undefined;
+	remainingBefore: number | undefined;
+	freeAfter: number | undefined;
+	freeBefore: number | undefined;
+	onRetryUnits: () => void;
+	onType: (value: string) => void;
+	onTouch: () => void;
+	onSubmit: () => void;
 }) {
-	const { units, change, figures, wanted, error, changed, saving } = form;
 	return (
 		<form
 			id={formId}
@@ -53,23 +69,23 @@ export function ReservationForm({
 			className="grid gap-(--space-4)"
 			onSubmit={(event) => {
 				event.preventDefault();
-				form.submit();
+				onSubmit();
 			}}
 		>
-			{form.unitsFailed && (
+			{unitsFailed && (
 				<Alert variant="destructive">
 					<AlertDescription>{UNITS_FAILED}</AlertDescription>
 					<Button
 						type="button"
 						variant="outline"
 						className="mt-(--space-2) justify-self-start"
-						onClick={() => units.refetch()}
+						onClick={onRetryUnits}
 					>
 						Tentar de novo
 					</Button>
 				</Alert>
 			)}
-			{change.isError && !isReservationRefusal(change.error) && (
+			{saveFailed && (
 				<Alert variant="destructive">
 					<AlertDescription>{SAVE_FAILED}</AlertDescription>
 				</Alert>
@@ -82,14 +98,14 @@ export function ReservationForm({
 					autoComplete="off"
 					enterKeyHint="done"
 					autoFocus
-					value={form.typed}
+					value={typed}
 					disabled={saving}
 					aria-invalid={!!error}
 					onFocus={(event) => event.currentTarget.select()}
-					onChange={(event) => form.type(event.target.value)}
-					onBlur={() => form.setTouched(true)}
+					onChange={(event) => onType(event.target.value)}
+					onBlur={onTouch}
 					onKeyDown={(event) => {
-						if (event.key === "Enter") form.setTouched(true);
+						if (event.key === "Enter") onTouch();
 					}}
 				/>
 				{error && <FieldError>{error}</FieldError>}
@@ -100,13 +116,13 @@ export function ReservationForm({
 			>
 				<Figure
 					label="Restam na obra"
-					value={remainingIn(figures, wanted)}
-					before={changed ? form.reserved - form.used : undefined}
+					value={remaining}
+					before={remainingBefore}
 				/>
 				<Figure
 					label="Livres na construtora"
-					value={freeAfter(figures, wanted)}
-					before={changed ? form.free : undefined}
+					value={freeAfter}
+					before={freeBefore}
 				/>
 			</div>
 		</form>
@@ -115,23 +131,26 @@ export function ReservationForm({
 
 export function ReservationActions({
 	formId,
-	form,
 	size,
 	className,
+	saving,
+	blocked,
+	onCancel,
 }: {
 	formId: string;
-	form: Form;
 	size: "default" | "lg";
 	className?: string | undefined;
+	saving: boolean;
+	blocked: boolean;
+	onCancel: () => void;
 }) {
-	const { saving } = form;
 	return (
 		<>
 			<Button
 				type="submit"
 				form={formId}
 				size={size}
-				disabled={saving || form.blocked}
+				disabled={saving || blocked}
 				className={className}
 			>
 				{saving && <Spinner aria-hidden />}
@@ -143,7 +162,7 @@ export function ReservationActions({
 				size={size}
 				disabled={saving}
 				className={className}
-				onClick={() => form.handleOpenChange(false)}
+				onClick={onCancel}
 			>
 				Cancelar
 			</Button>

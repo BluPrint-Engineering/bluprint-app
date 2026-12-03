@@ -1,5 +1,5 @@
 import { CircleCheck, Lock, X } from "lucide-react";
-import type { Ref } from "react";
+import type { ComponentProps, Ref } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -21,9 +21,9 @@ const CONSEQUENCES = [
 	},
 ];
 
-export function Consequences() {
+export function Consequences(props: ComponentProps<"div">) {
 	return (
-		<div className="grid gap-(--space-4)">
+		<div className="grid gap-(--space-4)" {...props}>
 			<p>A entrega fecha a obra de vez. Depois de confirmar:</p>
 			<ul className="grid gap-(--space-2)">
 				{CONSEQUENCES.map(({ Icon, text }) => (

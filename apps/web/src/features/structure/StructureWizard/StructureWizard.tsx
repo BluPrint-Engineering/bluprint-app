@@ -9,7 +9,7 @@ import { useSessionDraft } from "@/features/auth";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { reservationDraft } from "../../projects/api";
-import { ChangeReservationDialog } from "../../projects/components/ChangeReservationDialog";
+import { ChangeReservationDialog } from "../../projects/components/ChangeReservation/ChangeReservationDialog";
 import {
 	disciplinesQueryOptions,
 	typologiesQueryOptions,

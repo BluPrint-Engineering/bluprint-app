@@ -4,19 +4,22 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
 import { firstLoadState } from "@/lib/firstLoadState";
-import { organizationUnitsQueryOptions } from "../../account/api";
+import { organizationUnitsQueryOptions } from "../../../account/api";
 import {
 	availableUnitsOf,
 	isProjectDelivered,
+	isReservationRefusal,
 	reservationDraft,
 	useChangeReservationMutation,
 	usedUnitsOf,
-} from "../api";
-import { plural } from "./plural";
+} from "../../api";
+import { plural } from "../plural";
 import {
 	aboveFreeMessage,
 	belowUsedMessage,
+	freeAfter,
 	parseUnits,
+	remainingIn,
 	reservationError,
 } from "./reservationForm";
 
@@ -105,21 +108,22 @@ export function useChangeReservationForm(options: Options) {
 	const invalid = reservationError(figures, wanted);
 	const blocked = wanted === undefined || free === undefined || !!invalid;
 
+	const changed = wanted !== undefined && wanted !== reserved;
 	return {
-		units,
-		change,
-		figures,
 		free,
 		used,
-		reserved,
-		unitsFailed,
 		saving,
-		typed,
-		wanted,
 		blocked,
+		unitsFailed,
+		typed,
 		error: refused ?? (touched ? invalid : undefined),
-		changed: wanted !== undefined && wanted !== reserved,
-		setTouched,
+		saveFailed: change.isError && !isReservationRefusal(change.error),
+		remaining: remainingIn(figures, wanted),
+		remainingBefore: changed ? reserved - used : undefined,
+		freeAfter: freeAfter(figures, wanted),
+		freeBefore: changed ? free : undefined,
+		retryUnits: () => units.refetch(),
+		touch: () => setTouched(true),
 		type(value: string) {
 			setRefused(undefined);
 			setTyped(value.replace(/\D/g, ""));
