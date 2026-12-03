@@ -93,12 +93,14 @@ export function useLocationCheck({
 	draft,
 	existing,
 	projectDisciplines,
+	named,
 	onPreview,
 }: {
 	plan: Plan;
 	draft: WizardDraft;
 	existing: readonly Typology[];
 	projectDisciplines: readonly DisciplineDefaults[];
+	named: boolean;
 	onPreview: boolean;
 }): LocationChecks {
 	const router = useRouter();
@@ -132,6 +134,7 @@ export function useLocationCheck({
 				disciplines,
 				draft.adjustments,
 			),
+			named,
 		});
 		return (
 			check && {
@@ -140,7 +143,7 @@ export function useLocationCheck({
 				unit: receiver[0]?.type === "unit",
 			}
 		);
-	}, [onPreview, requested, plan, draft, existing, projectDisciplines]);
+	}, [onPreview, requested, plan, draft, existing, projectDisciplines, named]);
 
 	useEffect(() => {
 		if (onPreview || requested === undefined) return;

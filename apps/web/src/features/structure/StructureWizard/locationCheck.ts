@@ -82,6 +82,7 @@ export function locationCheck({
 	existingTypologies,
 	disciplines,
 	linkedDisciplines,
+	named,
 }: {
 	address: string;
 	plan: Plan;
@@ -89,11 +90,12 @@ export function locationCheck({
 	existingTypologies: readonly Typology[];
 	disciplines: readonly { id: string; name: string }[];
 	linkedDisciplines: ReadonlyMap<string, readonly string[]>;
+	named: boolean;
 }): LocationCheck | undefined {
 	const found = findLocation(plan, address);
 	if (!found) return undefined;
 	const { location } = found;
-	const single = !draft.extend && draft.towers.length === 1;
+	const single = draft.extend ? !named : draft.towers.length === 1;
 	const floor =
 		found.kind === "unit" || found.kind === "floorArea"
 			? found.floor

@@ -61,6 +61,7 @@ const check = (address: string) =>
 		existingTypologies: [],
 		disciplines,
 		linkedDisciplines: new Map([[address, ["h", "e", "p"]]]),
+		named: false,
 	});
 
 test("describes a unit and the destinations for every editable row", () => {
@@ -188,6 +189,7 @@ test.each([false, true])(
 			existingTypologies: [],
 			disciplines: [],
 			linkedDisciplines: new Map(),
+			named: false,
 		});
 		expect(result?.typology).toEqual({
 			value: "Sem tipologia.",
@@ -224,6 +226,7 @@ test("an existing typology displays its rooms without an edit link", () => {
 		existingTypologies: existing,
 		disciplines: [],
 		linkedDisciplines: new Map(),
+		named: false,
 	});
 	expect(result?.typology.value).toBe("Tipo existente");
 	expect(result?.rooms).toEqual({ value: ["Quarto"] });
@@ -238,6 +241,7 @@ test("a single tower is omitted from the path and range link", () => {
 		existingTypologies: [],
 		disciplines: [],
 		linkedDisciplines: new Map(),
+		named: false,
 	};
 	expect(
 		locationCheck({ ...args, address: "tower:tower-0:floor:2:unit:1" })?.path,
@@ -271,53 +275,75 @@ test("an address absent from the plan has no check", () => {
 	expect(check("tower:tower-0:floor:2:unit:99")).toBeUndefined();
 });
 
-test("an extended tower keeps its name in the path and the links", () => {
-	const extended = {
-		...draftOf({
-			first: "17",
-			last: "17",
-			finals: "01",
-			ground: false,
-			hall: true,
-		}),
-		extend: { towerId: "tower-b" },
-	};
-	const extendedPlan = buildPlan(extended, (key) => key, {
-		name: "Torre B",
+test.each([
+	{
+		project: "several towers",
 		named: true,
-		numbering: "digits",
-		takenFloors: [],
-		takenUnits: [],
-		storedFloors: [],
-	});
-	const args = {
-		plan: extendedPlan,
-		draft: extended,
-		existingTypologies: [],
-		disciplines: [],
-		linkedDisciplines: new Map(),
-	};
-	expect(
-		locationCheck({ ...args, address: "tower:tower-0:floor:17:unit:1" })?.path,
-	).toEqual({
-		value: "Torre B › 17º andar › 1701",
-		link: {
-			text: "Mudar na faixa 1 da Torre B",
-			target: {
-				section: "towers",
-				kind: "range",
-				tower: "tower-0",
-				range: "range-0-0",
+		unit: "Torre B › 17º andar › 1701",
+		range: "Mudar na faixa 1 da Torre B",
+		hall: "Torre B › 17º andar › Hall",
+		tower: "Mudar na Torre B",
+	},
+	{
+		project: "a single tower",
+		named: false,
+		unit: "17º andar › 1701",
+		range: "Mudar na faixa 1",
+		hall: "17º andar › Hall",
+		tower: "Mudar na torre",
+	},
+])(
+	"an extended tower of a project with $project shows its name in the path and links only when the project names it",
+	({ named, unit, range, hall, tower }) => {
+		const extended = {
+			...draftOf({
+				first: "17",
+				last: "17",
+				finals: "01",
+				ground: false,
+				hall: true,
+			}),
+			extend: { towerId: "tower-b" },
+		};
+		const extendedPlan = buildPlan(extended, (key) => key, {
+			name: "Torre B",
+			named,
+			numbering: "digits",
+			takenFloors: [],
+			takenUnits: [],
+			storedFloors: [],
+		});
+		const args = {
+			plan: extendedPlan,
+			draft: extended,
+			existingTypologies: [],
+			disciplines: [],
+			linkedDisciplines: new Map(),
+			named,
+		};
+		expect(
+			locationCheck({ ...args, address: "tower:tower-0:floor:17:unit:1" })
+				?.path,
+		).toEqual({
+			value: unit,
+			link: {
+				text: range,
+				target: {
+					section: "towers",
+					kind: "range",
+					tower: "tower-0",
+					range: "range-0-0",
+				},
 			},
-		},
-	});
-	expect(
-		locationCheck({ ...args, address: "tower:tower-0:floor:17:hall" })?.path,
-	).toEqual({
-		value: "Torre B › 17º andar › Hall",
-		link: {
-			text: "Mudar na Torre B",
-			target: { section: "towers", kind: "tower", tower: "tower-0" },
-		},
-	});
-});
+		});
+		expect(
+			locationCheck({ ...args, address: "tower:tower-0:floor:17:hall" })?.path,
+		).toEqual({
+			value: hall,
+			link: {
+				text: tower,
+				target: { section: "towers", kind: "tower", tower: "tower-0" },
+			},
+		});
+	},
+);

@@ -107,6 +107,7 @@ export function StructureWizard({
 		draft,
 		existing,
 		projectDisciplines,
+		named,
 		onPreview: desktop || wizardStep.step === steps.length - 1,
 	});
 	const submit = useStructureSubmit({
