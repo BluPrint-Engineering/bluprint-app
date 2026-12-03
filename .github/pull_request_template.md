@@ -6,4 +6,4 @@ Closes #
 
 ## Captures
 
-<!-- No interface change? Write n/a on this line. -->
+<!-- No interface change? Write n/a on this line. A screen change's images come from the pipeline's evidence. -->

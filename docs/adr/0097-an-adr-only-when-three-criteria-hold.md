@@ -2,7 +2,7 @@
 
 Agents were told that every decision ships with a new ADR, in the same pull request as the code. That produced 95 ADRs, 32 of them amending or replacing another. The domain-modeling skill already required all three of these, and this adopts that bar: hard to reverse, surprising without context, and the result of a real trade-off. Anything else goes in the commit body.
 
-A rule a tool can check becomes that tool. The screen checks leave the pull request checklist and go to the pipeline reviewer. ESLint refuses a type-only import of a `*.dto` file. The pipeline's test step attaches captures, so an agent no longer uploads them with `gh --attach`.
+A rule a tool can check becomes that tool. The screen checks leave the pull request checklist and go to the pipeline reviewer. ESLint refuses a type-only import of a `*.dto` file. The pipeline attaches captures of the journeys it writes, so an agent no longer uploads them with `gh --attach`. Steps 1 and 2 in `.claude/rules/web.md` are the author's check before pushing.
 
 Supersedes the upload-by-hand consequence of [0075](0075-pr-captures-from-the-verify-skill.md). Captures still come from the verify driver.
 
