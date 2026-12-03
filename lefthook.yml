@@ -51,5 +51,5 @@ commit-msg:
     - name: conventional-commits
       env: *commit_types
       run: |
-        head -n1 {1} | grep -qE "^($COMMIT_TYPES)(\([a-z0-9-]+\))?!?: .+|^(Merge|Revert|fixup!|squash!|amend!)" \
+        head -n1 "{1}" | grep -qE "^($COMMIT_TYPES)(\([a-z0-9-]+\))?!?: .+|^(Merge|Revert|fixup!|squash!|amend!)" \
           || { echo "Commit subject must be Conventional Commits: type(scope): subject — see docs/ARCHITECTURE.md"; exit 1; }
