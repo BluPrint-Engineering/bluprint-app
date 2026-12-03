@@ -1,8 +1,6 @@
 import {
 	type CreateStructureRequest,
 	createStructureSchema,
-	MAX_ROOMS_PER_LOCATION,
-	MAX_UNITS_PER_FLOOR,
 } from "@bluprint/shared";
 
 const id = (n: number) =>
@@ -182,15 +180,13 @@ describe("createStructureSchema refusals", () => {
 			request({
 				locations: [
 					location({
-						rooms: Array.from({ length: MAX_ROOMS_PER_LOCATION + 1 }, (_, n) =>
-							room(n),
-						),
+						rooms: Array.from({ length: 201 }, (_, n) => room(n)),
 					}),
 				],
 			}),
 			{
 				path: "locations.0.rooms",
-				message: `A location takes at most ${MAX_ROOMS_PER_LOCATION} rooms per request.`,
+				message: "A location takes at most 200 rooms per request.",
 			},
 		],
 		[
@@ -287,20 +283,83 @@ describe("createStructureSchema refusals", () => {
 		[
 			"a floor takes more units than the limit",
 			request({
-				locations: Array.from({ length: MAX_UNITS_PER_FLOOR + 1 }, (_, n) =>
+				locations: Array.from({ length: 31 }, (_, n) =>
 					location({ id: id(1000 + n), name: `U${n}` }),
 				),
 			}),
 			{
-				path: `locations.${MAX_UNITS_PER_FLOOR}.parentId`,
-				message: `A floor takes at most ${MAX_UNITS_PER_FLOOR} units per request.`,
+				path: "locations.30.parentId",
+				message: "A floor takes at most 30 units per request.",
+			},
+		],
+		[
+			"two typologies share a room id",
+			request({
+				typologies: [
+					typology(),
+					typology({
+						id: id(5),
+						name: "Studio",
+						rooms: [{ id: TYPOLOGY_ROOM, name: "Kitchen" }],
+					}),
+				],
+			}),
+			{
+				path: "typologies.1.rooms.0.id",
+				message: "Two rooms in the request share an id.",
+			},
+		],
+		[
+			"a location lists a room name twice, ignoring accents",
+			request({
+				locations: [
+					location({
+						rooms: [room(1, { name: "Cozinha" }), room(2, { name: "cozínha" })],
+					}),
+				],
+			}),
+			{
+				path: "locations.0.rooms.1.name",
+				message: "A location lists the same room name twice.",
+			},
+		],
+		[
+			"a room is renamed without naming its typology room",
+			request({
+				typologies: [typology()],
+				locations: [
+					location({
+						typologyId: TYPOLOGY,
+						rooms: [room(1, { renamed: true })],
+					}),
+				],
+			}),
+			{
+				path: "locations.0.rooms.0.typologyRoomId",
+				message:
+					"A room that follows the typology needs a location that follows one.",
+			},
+		],
+		[
+			"two rooms keep the same room of the typology",
+			request({
+				typologies: [typology()],
+				locations: [
+					location({
+						typologyId: TYPOLOGY,
+						rooms: [
+							room(1, { typologyRoomId: TYPOLOGY_ROOM }),
+							room(2, { typologyRoomId: TYPOLOGY_ROOM }),
+						],
+					}),
+				],
+			}),
+			{
+				path: "locations.0.rooms.1.typologyRoomId",
+				message: "A room of the typology is either kept or taken out, once.",
 			},
 		],
 	];
-
-	it("covers the 18 rules", () => {
-		expect(refusals).toHaveLength(18);
-	});
 
 	it.each(refusals)("refuses when %s", (_name, input, expected) => {
 		expect(issuesOf(input)).toEqual([expected]);
@@ -329,7 +388,7 @@ describe("createStructureSchema acceptances", () => {
 		expect(
 			issuesOf(
 				request({
-					locations: Array.from({ length: MAX_UNITS_PER_FLOOR }, (_, n) =>
+					locations: Array.from({ length: 30 }, (_, n) =>
 						location({ id: id(1000 + n), name: `U${n}` }),
 					),
 				}),
@@ -337,23 +396,41 @@ describe("createStructureSchema acceptances", () => {
 		).toEqual([]);
 	});
 
-	it("exempts a copy from the unit and room limits", () => {
+	it("accepts exactly 200 rooms in one location", () => {
+		expect(
+			issuesOf(
+				request({
+					locations: [
+						location({
+							rooms: Array.from({ length: 200 }, (_, n) => room(n)),
+						}),
+					],
+				}),
+			),
+		).toEqual([]);
+	});
+
+	it("exempts a copy from the 30 units per floor limit", () => {
 		expect(
 			issuesOf(
 				request({
 					copy: true,
-					locations: Array.from({ length: MAX_UNITS_PER_FLOOR + 1 }, (_, n) =>
-						location({
-							id: id(1000 + n),
-							name: `U${n}`,
-							rooms:
-								n === 0
-									? Array.from({ length: MAX_ROOMS_PER_LOCATION + 1 }, (_, r) =>
-											room(r),
-										)
-									: undefined,
-						}),
+					locations: Array.from({ length: 31 }, (_, n) =>
+						location({ id: id(1000 + n), name: `U${n}` }),
 					),
+				}),
+			),
+		).toEqual([]);
+	});
+
+	it("exempts a copy from the 200 rooms per location limit", () => {
+		expect(
+			issuesOf(
+				request({
+					copy: true,
+					locations: [
+						location({ rooms: Array.from({ length: 201 }, (_, n) => room(n)) }),
+					],
 				}),
 			),
 		).toEqual([]);

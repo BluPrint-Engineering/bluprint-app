@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { NewLocation } from "./create-structure.js";
+import type { NewLocation, NewLocationRoom } from "./create-structure.js";
 import { refuse } from "./create-structure-request-rules.js";
 import { followsTypologies } from "./location-type.js";
 
@@ -8,21 +8,34 @@ type Ctx = z.core.$RefinementCtx;
 export const MAX_UNITS_PER_FLOOR = 30;
 export const MAX_ROOMS_PER_LOCATION = 200;
 
-export const refuseTypologyOnWrongKind = (
+export const refuseTypologyOnUnsupportedKind = (
+	ctx: Ctx,
+	entry: NewLocation,
+	index: number,
+) => {
+	if (entry.typologyId !== undefined && !followsTypologies(entry.type)) {
+		refuse(
+			ctx,
+			["locations", index, "typologyId"],
+			"Only a unit or a common area follows a typology.",
+		);
+	}
+};
+
+export const refuseTypologyOfOtherKind = (
 	ctx: Ctx,
 	entry: NewLocation,
 	index: number,
 	requestedKinds: Map<string, string>,
 ) => {
-	if (entry.typologyId === undefined) return;
-	const path = ["locations", index, "typologyId"];
-	if (!followsTypologies(entry.type)) {
-		refuse(ctx, path, "Only a unit or a common area follows a typology.");
-		return;
-	}
+	if (entry.typologyId === undefined || !followsTypologies(entry.type)) return;
 	const requestedKind = requestedKinds.get(entry.typologyId);
 	if (requestedKind !== undefined && requestedKind !== entry.type) {
-		refuse(ctx, path, "A location follows a typology of its own kind.");
+		refuse(
+			ctx,
+			["locations", index, "typologyId"],
+			"A location follows a typology of its own kind.",
+		);
 	}
 };
 
@@ -107,80 +120,75 @@ export const refuseRepeatedLocationDiscipline = (
 
 export const refuseRepeatedLocationRoomId = (
 	ctx: Ctx,
-	entry: NewLocation,
+	roomId: string,
 	index: number,
-	seenRoomIds: Set<string>,
+	roomIndex: number,
+	seen: Set<string>,
 ) => {
-	entry.rooms?.forEach((room, roomIndex) => {
-		if (seenRoomIds.has(room.id)) {
-			refuse(
-				ctx,
-				["locations", index, "rooms", roomIndex, "id"],
-				"Two rooms in the request share an id.",
-			);
-		}
-		seenRoomIds.add(room.id);
-	});
+	if (seen.has(roomId)) {
+		refuse(
+			ctx,
+			["locations", index, "rooms", roomIndex, "id"],
+			"Two rooms in the request share an id.",
+		);
+	}
+	seen.add(roomId);
 };
 
 export const refuseRepeatedLocationRoomName = (
 	ctx: Ctx,
-	entry: NewLocation,
+	comparableName: string,
 	index: number,
-	comparable: (name: string) => string,
+	roomIndex: number,
+	seen: Set<string>,
 ) => {
-	const seen = new Set<string>();
-	entry.rooms?.forEach((room, roomIndex) => {
-		const name = comparable(room.name);
-		if (seen.has(name)) {
-			refuse(
-				ctx,
-				["locations", index, "rooms", roomIndex, "name"],
-				"A location lists the same room name twice.",
-			);
-		}
-		seen.add(name);
-	});
+	if (seen.has(comparableName)) {
+		refuse(
+			ctx,
+			["locations", index, "rooms", roomIndex, "name"],
+			"A location lists the same room name twice.",
+		);
+	}
+	seen.add(comparableName);
 };
 
 export const refuseTypologyRoomWithoutTypology = (
 	ctx: Ctx,
 	entry: NewLocation,
+	room: NewLocationRoom,
 	index: number,
+	roomIndex: number,
 ) => {
-	entry.rooms?.forEach((room, roomIndex) => {
-		const fromType = room.typologyRoomId !== undefined;
-		if (
-			(room.renamed && !fromType) ||
-			(fromType && entry.typologyId === undefined)
-		) {
-			refuse(
-				ctx,
-				["locations", index, "rooms", roomIndex, "typologyRoomId"],
-				"A room that follows the typology needs a location that follows one.",
-			);
-		}
-	});
+	const fromType = room.typologyRoomId !== undefined;
+	if (
+		(room.renamed && !fromType) ||
+		(fromType && entry.typologyId === undefined)
+	) {
+		refuse(
+			ctx,
+			["locations", index, "rooms", roomIndex, "typologyRoomId"],
+			"A room that follows the typology needs a location that follows one.",
+		);
+	}
 };
 
 export const refuseTypologyRoomKeptAndTaken = (
 	ctx: Ctx,
-	entry: NewLocation,
+	room: NewLocationRoom,
 	index: number,
+	roomIndex: number,
+	taken: Set<string>,
+	kept: Set<string>,
 ) => {
-	const taken = new Set(entry.droppedRooms);
-	const kept = new Set<string>();
-	entry.rooms?.forEach((room, roomIndex) => {
-		if (room.typologyRoomId === undefined) return;
-		if (kept.has(room.typologyRoomId) || taken.has(room.typologyRoomId)) {
-			refuse(
-				ctx,
-				["locations", index, "rooms", roomIndex, "typologyRoomId"],
-				"A room of the typology is either kept or taken out, once.",
-			);
-		}
-		kept.add(room.typologyRoomId);
-	});
+	if (room.typologyRoomId === undefined) return;
+	if (kept.has(room.typologyRoomId) || taken.has(room.typologyRoomId)) {
+		refuse(
+			ctx,
+			["locations", index, "rooms", roomIndex, "typologyRoomId"],
+			"A room of the typology is either kept or taken out, once.",
+		);
+	}
+	kept.add(room.typologyRoomId);
 };
 
 export const refuseRepeatedDroppedRoom = (

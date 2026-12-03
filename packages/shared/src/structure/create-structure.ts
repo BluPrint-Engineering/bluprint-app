@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { type RefinementCtx, z } from "zod";
 import { createDisciplineSchema } from "../disciplines/create-discipline.js";
 import { MAX_EXTRA_DISCIPLINES } from "../disciplines/discipline-colors.js";
 import {
@@ -13,7 +13,8 @@ import {
 	refuseRoomsOnWrongKind,
 	refuseTooManyRooms,
 	refuseTooManyUnitsPerFloor,
-	refuseTypologyOnWrongKind,
+	refuseTypologyOfOtherKind,
+	refuseTypologyOnUnsupportedKind,
 	refuseTypologyRoomKeptAndTaken,
 	refuseTypologyRoomWithoutTypology,
 } from "./create-structure-location-rules.js";
@@ -183,32 +184,80 @@ export const createStructureSchema = z
 			}),
 	})
 	.superRefine(({ locations, typologies, copy, disciplines }, ctx) => {
-		refuseRepeatedDisciplineId(ctx, disciplines);
-		refuseRepeatedTypologyId(ctx, typologies);
-		refuseRepeatedTypologyRoomId(ctx, typologies);
-		refuseRepeatedTypologyRoomName(ctx, typologies, comparableRoomName);
-		refuseRepeatedLocationId(ctx, locations);
+		const seenDisciplines = new Set<string>();
+		disciplines.forEach(({ id }, index) => {
+			refuseRepeatedDisciplineId(ctx, id, index, seenDisciplines);
+		});
+		refuseTypologies(ctx, typologies);
 
 		const requestedKinds = new Map(
 			typologies.map(({ id, locationType }) => [id, locationType]),
 		);
+		const seenLocations = new Set<string>();
 		const seenRoomIds = new Set<string>();
 		const unitsPerFloor = new Map<string, number>();
 		locations.forEach((entry, index) => {
-			refuseTypologyOnWrongKind(ctx, entry, index, requestedKinds);
+			refuseRepeatedLocationId(ctx, entry.id, index, seenLocations);
+			refuseTypologyOnUnsupportedKind(ctx, entry, index);
+			refuseTypologyOfOtherKind(ctx, entry, index, requestedKinds);
 			refuseRoomsOnWrongKind(ctx, entry, index);
 			refuseDroppedRoomsWithoutTypology(ctx, entry, index);
 			refuseDroppedRoomsWithoutRooms(ctx, entry, index);
 			refuseTooManyRooms(ctx, entry, index, copy);
 			refuseRepeatedLocationDiscipline(ctx, entry, index);
-			refuseRepeatedLocationRoomId(ctx, entry, index, seenRoomIds);
-			refuseRepeatedLocationRoomName(ctx, entry, index, comparableRoomName);
-			refuseTypologyRoomWithoutTypology(ctx, entry, index);
-			refuseTypologyRoomKeptAndTaken(ctx, entry, index);
+			refuseLocationRooms(ctx, entry, index, seenRoomIds);
 			refuseRepeatedDroppedRoom(ctx, entry, index);
 			refuseTooManyUnitsPerFloor(ctx, entry, index, copy, unitsPerFloor);
 		});
 	});
+
+function refuseTypologies(ctx: RefinementCtx, typologies: NewTypology[]) {
+	const seenTypologies = new Set<string>();
+	const seenRooms = new Set<string>();
+	typologies.forEach((typology, typeIndex) => {
+		refuseRepeatedTypologyId(ctx, typology.id, typeIndex, seenTypologies);
+		const roomNames = new Set<string>();
+		typology.rooms.forEach((room, roomIndex) => {
+			refuseRepeatedTypologyRoomId(
+				ctx,
+				room.id,
+				typeIndex,
+				roomIndex,
+				seenRooms,
+			);
+			refuseRepeatedTypologyRoomName(
+				ctx,
+				comparableRoomName(room.name),
+				typeIndex,
+				roomIndex,
+				roomNames,
+			);
+		});
+	});
+}
+
+function refuseLocationRooms(
+	ctx: RefinementCtx,
+	entry: NewLocation,
+	index: number,
+	seenRoomIds: Set<string>,
+) {
+	const taken = new Set(entry.droppedRooms);
+	const roomNames = new Set<string>();
+	const kept = new Set<string>();
+	entry.rooms?.forEach((room, roomIndex) => {
+		refuseRepeatedLocationRoomId(ctx, room.id, index, roomIndex, seenRoomIds);
+		refuseRepeatedLocationRoomName(
+			ctx,
+			comparableRoomName(room.name),
+			index,
+			roomIndex,
+			roomNames,
+		);
+		refuseTypologyRoomWithoutTypology(ctx, entry, room, index, roomIndex);
+		refuseTypologyRoomKeptAndTaken(ctx, room, index, roomIndex, taken, kept);
+	});
+}
 
 export const createStructureResultSchema = z.object({
 	counts: structureCountsSchema.meta({

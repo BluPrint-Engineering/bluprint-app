@@ -1,5 +1,4 @@
 import type { z } from "zod";
-import type { NewLocation, NewTypology } from "./create-structure.js";
 
 type Ctx = z.core.$RefinementCtx;
 
@@ -13,91 +12,82 @@ export const refuse = (
 
 export const refuseRepeatedDisciplineId = (
 	ctx: Ctx,
-	disciplines: { id: string }[],
+	id: string,
+	index: number,
+	seen: Set<string>,
 ) => {
-	const seen = new Set<string>();
-	disciplines.forEach(({ id }, index) => {
-		if (seen.has(id)) {
-			refuse(
-				ctx,
-				["disciplines", index, "id"],
-				"Two disciplines in the request share an id.",
-			);
-		}
-		seen.add(id);
-	});
+	if (seen.has(id)) {
+		refuse(
+			ctx,
+			["disciplines", index, "id"],
+			"Two disciplines in the request share an id.",
+		);
+	}
+	seen.add(id);
 };
 
 export const refuseRepeatedTypologyId = (
 	ctx: Ctx,
-	typologies: NewTypology[],
+	id: string,
+	typeIndex: number,
+	seen: Set<string>,
 ) => {
-	const seen = new Set<string>();
-	typologies.forEach(({ id }, index) => {
-		if (seen.has(id)) {
-			refuse(
-				ctx,
-				["typologies", index, "id"],
-				"Two typologies in the request share an id.",
-			);
-		}
-		seen.add(id);
-	});
+	if (seen.has(id)) {
+		refuse(
+			ctx,
+			["typologies", typeIndex, "id"],
+			"Two typologies in the request share an id.",
+		);
+	}
+	seen.add(id);
 };
 
 export const refuseRepeatedTypologyRoomId = (
 	ctx: Ctx,
-	typologies: NewTypology[],
+	id: string,
+	typeIndex: number,
+	roomIndex: number,
+	seen: Set<string>,
 ) => {
-	const seen = new Set<string>();
-	typologies.forEach((typology, typeIndex) => {
-		typology.rooms.forEach((room, roomIndex) => {
-			if (seen.has(room.id)) {
-				refuse(
-					ctx,
-					["typologies", typeIndex, "rooms", roomIndex, "id"],
-					"Two rooms in the request share an id.",
-				);
-			}
-			seen.add(room.id);
-		});
-	});
+	if (seen.has(id)) {
+		refuse(
+			ctx,
+			["typologies", typeIndex, "rooms", roomIndex, "id"],
+			"Two rooms in the request share an id.",
+		);
+	}
+	seen.add(id);
 };
 
 export const refuseRepeatedTypologyRoomName = (
 	ctx: Ctx,
-	typologies: NewTypology[],
-	comparable: (name: string) => string,
+	comparableName: string,
+	typeIndex: number,
+	roomIndex: number,
+	seen: Set<string>,
 ) => {
-	typologies.forEach((typology, typeIndex) => {
-		const seen = new Set<string>();
-		typology.rooms.forEach((room, roomIndex) => {
-			const name = comparable(room.name);
-			if (seen.has(name)) {
-				refuse(
-					ctx,
-					["typologies", typeIndex, "rooms", roomIndex, "name"],
-					"A typology lists the same room name twice.",
-				);
-			}
-			seen.add(name);
-		});
-	});
+	if (seen.has(comparableName)) {
+		refuse(
+			ctx,
+			["typologies", typeIndex, "rooms", roomIndex, "name"],
+			"A typology lists the same room name twice.",
+		);
+	}
+	seen.add(comparableName);
 };
 
 export const refuseRepeatedLocationId = (
 	ctx: Ctx,
-	locations: NewLocation[],
+	id: string,
+	index: number,
+	seen: Set<string>,
 ) => {
-	const seen = new Set<string>();
-	locations.forEach(({ id }, index) => {
-		if (seen.has(id)) {
-			refuse(
-				ctx,
-				["locations", index, "id"],
-				"Two locations in the request share an id.",
-			);
-		}
-		seen.add(id);
-	});
+	if (seen.has(id)) {
+		refuse(
+			ctx,
+			["locations", index, "id"],
+			"Two locations in the request share an id.",
+		);
+	}
+	seen.add(id);
 };
