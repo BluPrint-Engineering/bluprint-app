@@ -128,9 +128,10 @@ const disciplines: WizardStep = {
 	title: "Disciplinas",
 	describe: () =>
 		"Unidades e áreas comuns novas começam com as disciplinas que valem na obra toda. Andares e torres começam só com Hidráulica e Elétrica. Geral não entra na lista.",
-	render: ({ draft, edit, disciplines, catalog }) => (
+	render: ({ draft, errors, edit, disciplines, catalog }) => (
 		<DisciplinesStep
 			draft={draft}
+			errors={errors}
 			edit={edit}
 			disciplines={disciplines}
 			catalog={catalog}

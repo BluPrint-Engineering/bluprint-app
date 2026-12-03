@@ -3,6 +3,7 @@ import {
 	sameLocationName,
 	sameRoomName,
 } from "@bluprint/shared";
+import { DISCIPLINE_LIMIT_TEXT } from "../components/NewDisciplineDialog";
 import { blockedRules } from "./assignmentRules";
 import {
 	floorNumber,
@@ -38,6 +39,10 @@ export type RuleField = "towers" | "finals";
 export const typologyFieldId = (key: string) => `${key}-name`;
 
 export const ruleFieldId = (key: string, field: RuleField) => `${key}-${field}`;
+
+export const disciplineFieldId = (id: string) => `discipline-${id}`;
+
+export const DISCIPLINE_LIMIT_ID = "disciplines-limit";
 
 export type DraftErrors = Partial<Record<string, string>>;
 
@@ -231,6 +236,24 @@ export function typologyNameTakenErrors(
 	return errors;
 }
 
+export function disciplineNameTakenErrors(
+	draft: WizardDraft,
+	name: string,
+): DraftErrors {
+	const errors: DraftErrors = {};
+	for (const discipline of draft.disciplines) {
+		if (sameRoomName(name, discipline.name)) {
+			errors[disciplineFieldId(discipline.id)] =
+				`${name} já existe nesta obra.`;
+		}
+	}
+	return errors;
+}
+
+export const disciplineLimitErrors = (): DraftErrors => ({
+	[DISCIPLINE_LIMIT_ID]: DISCIPLINE_LIMIT_TEXT,
+});
+
 export type DraftSection = "towers" | "areas" | "types" | "disciplines";
 
 export function firstInvalidField(
@@ -265,6 +288,11 @@ export function firstInvalidField(
 				section: "types" as const,
 			})),
 		),
+		{ id: DISCIPLINE_LIMIT_ID, section: "disciplines" as const },
+		...draft.disciplines.map((discipline) => ({
+			id: disciplineFieldId(discipline.id),
+			section: "disciplines" as const,
+		})),
 	];
 	const found = fields.find(
 		(field) => errors[field.error ?? field.id] !== undefined,

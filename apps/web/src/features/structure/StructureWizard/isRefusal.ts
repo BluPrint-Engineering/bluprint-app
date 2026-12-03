@@ -1,4 +1,5 @@
 import {
+	DISCIPLINE_LIMIT_REACHED,
 	DISCIPLINE_NAME_TAKEN,
 	LOCATION_NAME_TAKEN,
 	NO_UNITS_LEFT,
@@ -19,6 +20,7 @@ export function isRefusal(error: unknown): boolean {
 			TYPOLOGY_NAME_TAKEN,
 			ROOM_NAME_TAKEN,
 			DISCIPLINE_NAME_TAKEN,
+			DISCIPLINE_LIMIT_REACHED,
 			PROJECT_DELIVERED,
 		].includes(error.problem.code)
 	);

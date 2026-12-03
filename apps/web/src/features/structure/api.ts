@@ -178,6 +178,11 @@ function useStructureCreation<Variables>(
 					queryKey: typologiesQueryOptions(projectId).queryKey,
 				});
 			}
+			if (isDisciplineRefusal(error)) {
+				return queryClient.invalidateQueries({
+					queryKey: disciplinesQueryOptions(projectId).queryKey,
+				});
+			}
 		},
 	});
 }
@@ -501,6 +506,13 @@ export function isDisciplineLimitReached(error: unknown) {
 	);
 }
 
+export function isDisciplineRefusal(error: unknown) {
+	return (
+		disciplineNameTakenOf(error) !== undefined ||
+		isDisciplineLimitReached(error)
+	);
+}
+
 export function useCreateDisciplineMutation(projectId: string) {
 	const queryClient = useQueryClient();
 	const catalogKey = disciplinesQueryOptions(projectId).queryKey;
@@ -533,10 +545,7 @@ export function useCreateDisciplineMutation(projectId: string) {
 					queryKey: projectQueryOptions(projectId).queryKey,
 				});
 			}
-			if (
-				disciplineNameTakenOf(error) !== undefined ||
-				isDisciplineLimitReached(error)
-			) {
+			if (isDisciplineRefusal(error)) {
 				return queryClient.invalidateQueries({ queryKey: catalogKey });
 			}
 		},
