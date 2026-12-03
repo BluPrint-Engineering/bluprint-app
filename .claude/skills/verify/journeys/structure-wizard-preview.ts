@@ -20,7 +20,7 @@ export default async function structureWizardPreview({ page, shot, expect, query
 	const preview = device === "phone" ? page.getByRole("main") : page.getByRole("complementary", { name: "Prévia" });
 	await expect(preview.getByText("Da torre", { exact: true })).toHaveCount(2);
 	await expect(preview.getByText("Da obra", { exact: true })).toBeVisible();
-	const areaTags = preview.locator("li").filter({ has: page.getByText(/^Da (torre|obra)$/) }).locator(":scope > span:last-child > span");
+	const areaTags = preview.locator("li").filter({ has: page.getByText(/^Da (torre|obra)$/) }).locator(":scope > span:last-child > button");
 	await expect(areaTags).toHaveCount(8);
 	expect(await areaTags.evaluateAll((tags) => tags.filter((tag) => tag.scrollWidth > tag.clientWidth).map((tag) => tag.textContent))).toEqual([]);
 	await shot("w7-preview");

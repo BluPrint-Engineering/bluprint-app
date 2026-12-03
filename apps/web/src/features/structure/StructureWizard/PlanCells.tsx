@@ -1,48 +1,72 @@
 import { cn } from "@/lib/utils";
 import type { PlanUnit } from "./buildPlan";
 
-const BLOCK =
-	"grid h-[34px] min-w-0 place-items-center overflow-hidden rounded-lg px-1 md:h-[22px] md:rounded-[4px] md:px-0.5";
+export interface CellProps {
+	address: string;
+	onPress: (address: string) => void;
+	marked: boolean;
+}
 
-export function UnitCell({ unit, added }: { unit: PlanUnit; added: boolean }) {
+export const cellId = (address: string) => `cell-${address}`;
+
+const BLOCK =
+	"h-11 min-w-0 cursor-pointer overflow-hidden rounded-md outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50 md:h-[26px] md:rounded-[5px]";
+
+export function UnitCell({
+	unit,
+	added,
+	address,
+	onPress,
+}: { unit: PlanUnit; added: boolean } & CellProps) {
 	return (
-		<span
+		<button
+			type="button"
+			id={cellId(address)}
 			title={
 				unit.conflict
 					? "Regras em conflito"
 					: (unit.typology ?? "Sem tipologia")
 			}
-			role="img"
 			aria-label={`${unit.name}, ${unit.conflict ? "regras em conflito" : (unit.typology ?? "sem tipologia")}`}
+			onClick={() => onPress(address)}
 			className={cn(
 				BLOCK,
-				"border font-mono text-[13px] font-medium md:text-[10px] md:font-normal",
+				"grid place-items-center border bg-card px-1 font-mono text-[13px] font-medium hover:bg-muted md:px-0.5 md:text-[11px] md:font-normal",
 				added ? "border-dashed border-primary" : "border-input",
 				unit.conflict && "border-destructive",
 			)}
 		>
 			{unit.name}
-		</span>
+		</button>
 	);
 }
 
 export function AreaCell({
-	children,
-	grow,
+	name,
+	typology,
+	shape = "column",
+	address,
+	onPress,
 }: {
-	children: string;
-	grow?: boolean;
-}) {
+	name: string;
+	typology: string | undefined;
+	shape?: "column" | "grow" | "tag";
+} & CellProps) {
 	return (
-		<span
-			title={children}
+		<button
+			type="button"
+			id={cellId(address)}
+			title={name}
+			aria-label={`${name}, ${typology ?? "sem tipologia"}`}
+			onClick={() => onPress(address)}
 			className={cn(
 				BLOCK,
-				"truncate bg-muted text-xs text-muted-foreground md:text-[10px]",
-				grow && "flex-1",
+				"block truncate bg-muted text-xs text-muted-foreground hover:text-foreground md:text-[11px]",
+				shape === "tag" ? "max-w-full px-3 md:px-2" : "px-1 md:px-0.5",
+				shape === "grow" && "flex-1",
 			)}
 		>
-			{children}
-		</span>
+			{name}
+		</button>
 	);
 }

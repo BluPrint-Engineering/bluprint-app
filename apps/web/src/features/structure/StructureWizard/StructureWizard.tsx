@@ -29,6 +29,7 @@ import { useAttempt } from "./useAttempt";
 import { useDraftStorage } from "./useDraftStorage";
 import { useGoToField } from "./useGoToField";
 import { useLeaveGuard } from "./useLeaveGuard";
+import { useLocationCheck } from "./useLocationCheck";
 import { usePlanPreview } from "./usePlanPreview";
 import { useStructureSubmit } from "./useStructureSubmit";
 import { useWizardDraft } from "./useWizardDraft";
@@ -100,6 +101,13 @@ export function StructureWizard({
 		createError: create.error,
 		extending,
 		projectDisciplines,
+	});
+	const checks = useLocationCheck({
+		plan: plan.preview,
+		draft,
+		existing,
+		projectDisciplines,
+		onPreview: desktop || wizardStep.step === steps.length - 1,
 	});
 	const submit = useStructureSubmit({
 		projectId: project.id,
@@ -183,6 +191,8 @@ export function StructureWizard({
 			facts,
 			extending,
 			failures: submit.failures,
+			checks,
+			goToField,
 			blocker,
 			createButton: heldNotice ? (
 				<div className="grid gap-(--space-3)">

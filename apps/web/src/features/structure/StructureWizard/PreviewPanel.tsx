@@ -1,6 +1,9 @@
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { cn } from "@/lib/utils";
 import { plural } from "../plural";
 import { nameTakenText } from "../reserveText";
+import { CheckAside, CheckDialog } from "./CheckPanel";
+import type { CellActions } from "./PlanFacade";
 import {
 	PreviewSummary,
 	PreviewTowers,
@@ -8,6 +11,8 @@ import {
 	UntypedAlert,
 } from "./Preview";
 import type { ExtendFacts } from "./towerNow";
+import type { GoToField } from "./useGoToField";
+import type { LocationChecks } from "./useLocationCheck";
 import type { PlanState } from "./usePlanPreview";
 import type { StructureSubmit } from "./useStructureSubmit";
 
@@ -18,6 +23,21 @@ export interface PreviewPanelProps {
 	failures: StructureSubmit["failures"];
 	blocker: React.ReactNode;
 	createButton: React.ReactNode;
+	checks: LocationChecks;
+	goToField: GoToField;
+}
+
+const cellsOf = (checks: LocationChecks): CellActions => ({
+	onPress: checks.open,
+	typologyName: checks.typologyName,
+});
+
+function TapHint() {
+	return (
+		<p className="flex min-h-9 items-center text-sm text-muted-foreground">
+			Toque para conferir.
+		</p>
+	);
 }
 
 function Failures({ failed, names }: StructureSubmit["failures"]) {
@@ -73,15 +93,33 @@ function PreviewStep({
 	facts,
 	extending,
 	failures,
-}: Pick<PreviewPanelProps, "plan" | "facts" | "extending" | "failures">) {
+	checks,
+	goToField,
+}: Pick<
+	PreviewPanelProps,
+	"plan" | "facts" | "extending" | "failures" | "checks" | "goToField"
+>) {
 	return (
 		<>
 			<PreviewBody plan={plan} facts={facts} extending={extending} />
 			{!plan.tooLarge && (
-				<PreviewTowers plan={plan.preview} extending={extending} />
+				<div className="grid gap-(--space-2)">
+					<TapHint />
+					<PreviewTowers
+						plan={plan.preview}
+						extending={extending}
+						cells={cellsOf(checks)}
+					/>
+				</div>
 			)}
 			<Failures {...failures} />
 			<Note extending={extending} />
+			<CheckDialog
+				check={checks.current}
+				onClose={checks.close}
+				goToField={goToField}
+				extending={extending}
+			/>
 		</>
 	);
 }
@@ -93,27 +131,51 @@ function PreviewAside({
 	failures,
 	blocker,
 	createButton,
+	checks,
+	goToField,
 }: PreviewPanelProps) {
+	const checking = checks.current !== undefined;
 	return (
 		<aside
-			aria-label="Prévia"
+			aria-label={checking ? "Conferência" : "Prévia"}
 			className="sticky top-6 rounded-xl bg-card shadow-(--ring-hairline)"
 		>
-			<div className="flex max-h-[calc(100dvh-48px)] flex-col gap-(--space-4) overflow-y-auto rounded-xl p-(--space-5)">
+			<div
+				inert={checking}
+				className={cn(
+					"flex max-h-[calc(100dvh-48px)] flex-col gap-(--space-4) overflow-y-auto rounded-xl p-(--space-5)",
+					checking && "invisible",
+				)}
+			>
 				<h2 className="text-lg font-semibold tracking-tight">Prévia</h2>
 				<PreviewBody plan={plan} facts={facts} extending={extending} />
 				<Failures {...failures} />
 				{blocker}
 				{createButton}
 				<Note extending={extending} />
-				<div className="grid h-45 basis-[content]">
-					<div className="min-h-0 overflow-y-auto border-t border-border pt-(--space-4) pr-1">
-						{!plan.tooLarge && (
-							<PreviewTowers plan={plan.preview} extending={extending} />
-						)}
-					</div>
+				<div className="grid h-45 basis-[content] grid-rows-[auto_minmax(0,1fr)] gap-(--space-2) border-t border-border pt-(--space-3)">
+					{!plan.tooLarge && (
+						<>
+							<TapHint />
+							<div className="min-h-0 overflow-y-auto pr-1">
+								<PreviewTowers
+									plan={plan.preview}
+									extending={extending}
+									cells={cellsOf(checks)}
+								/>
+							</div>
+						</>
+					)}
 				</div>
 			</div>
+			{checks.current && (
+				<CheckAside
+					check={checks.current}
+					onClose={checks.close}
+					goToField={goToField}
+					extending={extending}
+				/>
+			)}
 		</aside>
 	);
 }

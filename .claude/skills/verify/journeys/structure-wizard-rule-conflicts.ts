@@ -26,7 +26,7 @@ export default async function structureWizardRuleConflicts({ page, shot, expect,
 		await shot("w5b-rules-end", { screenOnly: true });
 		await page.getByRole("button", { name: "Continuar · Prévia" }).click();
 	}
-	await expect(page.getByRole("img", { name: "203, regras em conflito" })).toBeVisible();
+	await expect(page.getByRole("button", { name: "203, regras em conflito" })).toBeVisible();
 	await shot("w5b-preview");
 	if (phone) {
 		await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

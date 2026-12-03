@@ -15,6 +15,7 @@ import {
 interface WizardSearch {
 	tower?: string;
 	step?: number | undefined;
+	check?: string | undefined;
 }
 
 function towerParam(value: unknown): Pick<WizardSearch, "tower"> {
@@ -33,12 +34,23 @@ function stepParam(value: unknown): Pick<WizardSearch, "step"> {
 	};
 }
 
+function checkParam(value: unknown): Pick<WizardSearch, "check"> {
+	return {
+		check: typeof value === "string" && value !== "" ? value : undefined,
+	};
+}
+
 export const Route = createFileRoute(
 	"/_authenticated/projects/$projectId/structure/new",
 )({
-	validateSearch: ({ tower, step }: Record<string, unknown>): WizardSearch => ({
+	validateSearch: ({
+		tower,
+		step,
+		check,
+	}: Record<string, unknown>): WizardSearch => ({
 		...towerParam(tower),
 		...stepParam(step),
+		...checkParam(check),
 	}),
 	loaderDeps: ({ search: { tower } }) => ({ tower }),
 	beforeLoad: async ({ context, params, search, cause }) => {
