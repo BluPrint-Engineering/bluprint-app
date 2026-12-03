@@ -133,7 +133,7 @@ export function CheckAside(props: CheckPanelProps) {
 	return (
 		<div
 			{...PANEL_MARK}
-			className="absolute inset-0 overflow-y-auto rounded-xl bg-card"
+			className="absolute inset-0 overflow-y-auto rounded-xl"
 		>
 			<CheckContent {...props} dialog={false} />
 		</div>
