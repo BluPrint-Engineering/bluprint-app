@@ -1,19 +1,28 @@
 import { Plus } from "lucide-react";
 import type { Ref } from "react";
 import { Button } from "@/components/ui/button";
-import { GENERAL_NOTE } from "../disciplinesText";
+import {
+	BATCH_READ_FAILED,
+	BATCH_READING,
+	BATCH_TOUCH_NOTE,
+	GENERAL_NOTE,
+} from "../disciplinesText";
 import { CheckRow } from "./CheckRow";
 import { DISCIPLINE_LIMIT_TEXT } from "./NewDisciplineDialog";
+import type { TargetReading } from "./useTargetDisciplines";
 
-export interface ChecklistDiscipline {
+export interface ChecklistRow {
 	id: string;
 	name: string;
+	checked: boolean | "indeterminate";
+	detail?: string | undefined;
 }
 
 export function DisciplineChecklist({
 	label,
-	disciplines,
-	checked,
+	rows,
+	reading = "ready",
+	onRetry,
 	onToggle,
 	atLimit,
 	onNew,
@@ -21,31 +30,61 @@ export function DisciplineChecklist({
 	disabled = false,
 }: {
 	label: string;
-	disciplines: readonly ChecklistDiscipline[];
-	checked: ReadonlySet<string>;
-	onToggle: (disciplineId: string, next: boolean) => void;
+	rows: readonly ChecklistRow[];
+	reading?: TargetReading;
+	onRetry?: () => void;
+	onToggle: (disciplineId: string) => void;
 	atLimit: boolean;
 	onNew: () => void;
 	newRef?: Ref<HTMLButtonElement>;
 	disabled?: boolean;
 }) {
+	if (reading === "reading") {
+		return (
+			<p role="status" className="text-sm text-muted-foreground">
+				{BATCH_READING}
+			</p>
+		);
+	}
+	if (reading === "failed") {
+		return (
+			<div className="grid gap-(--space-3)">
+				<p className="text-sm text-pretty text-muted-foreground">
+					{BATCH_READ_FAILED}
+				</p>
+				<Button
+					type="button"
+					variant="outline"
+					size="lg"
+					className="max-md:w-full md:justify-self-start"
+					onClick={onRetry}
+				>
+					Tentar de novo
+				</Button>
+			</div>
+		);
+	}
 	return (
 		<div className="grid gap-(--space-3)">
 			<ul
 				aria-label={label}
 				className="overflow-hidden rounded-xl bg-card shadow-(--ring-hairline)"
 			>
-				{disciplines.map((discipline) => (
+				{rows.map(({ id, name, checked, detail }) => (
 					<CheckRow
-						key={discipline.id}
-						checked={checked.has(discipline.id)}
+						key={id}
+						checked={checked}
+						detail={detail}
 						disabled={disabled}
-						onCheckedChange={(next) => onToggle(discipline.id, next)}
+						onCheckedChange={() => onToggle(id)}
 					>
-						{discipline.name}
+						{name}
 					</CheckRow>
 				))}
 			</ul>
+			<p className="text-sm text-pretty text-muted-foreground">
+				{BATCH_TOUCH_NOTE}
+			</p>
 			{atLimit ? (
 				<p className="text-sm text-pretty text-muted-foreground">
 					{DISCIPLINE_LIMIT_TEXT}

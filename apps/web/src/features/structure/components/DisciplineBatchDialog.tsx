@@ -30,11 +30,13 @@ import {
 	NO_TOWER,
 } from "../disciplinesText";
 import { BatchPlaceSelects } from "./BatchPlaceSelects";
+import { useBatchChoices } from "./batchChoices";
 import { CheckRow } from "./CheckRow";
 import { DisciplineChecklist } from "./DisciplineChecklist";
 import { FormDialog } from "./FormDialog";
 import { NewDisciplineDialog } from "./NewDisciplineDialog";
 import { useCreateDiscipline } from "./useCreateDiscipline";
+import { useTargetDisciplines } from "./useTargetDisciplines";
 
 type Mode = "locations" | "floor" | "tower";
 type Problem = "gone" | "failed";
@@ -58,7 +60,7 @@ const placesOfTower = (tower: StructureTower) => [
 	...tower.commonAreas,
 ];
 
-function opening(from: LocationDetail, shown: readonly Discipline[]) {
+function opening(from: LocationDetail) {
 	const parent = from.ancestors.at(-1);
 	const onFloor = from.type === "floor" ? from : parent;
 	const floorId = onFloor?.type === "floor" ? onFloor.id : undefined;
@@ -74,17 +76,6 @@ function opening(from: LocationDetail, shown: readonly Discipline[]) {
 				? "tower"
 				: "locations";
 	const own = leaf && floorId === undefined;
-	const checked = new Set(
-		shown
-			.filter((discipline) =>
-				leaf
-					? from.disciplines.some(
-							({ id, applies }) => id === discipline.id && applies,
-						)
-					: discipline.type === "base" || discipline.appliesEverywhere,
-			)
-			.map(({ id }) => id),
-	);
 
 	return {
 		mode,
@@ -93,7 +84,6 @@ function opening(from: LocationDetail, shown: readonly Discipline[]) {
 		own,
 		chosen:
 			leaf && floorId !== undefined ? new Set([from.id]) : new Set<string>(),
-		checked,
 	};
 }
 
@@ -125,7 +115,7 @@ export function DisciplineBatchDialog({
 }) {
 	const formId = useId();
 	const modeId = useId();
-	const [start] = useState(() => opening(from, catalog.filter(isSpecific)));
+	const [start] = useState(() => opening(from));
 	const [known, setKnown] = useState<readonly Discipline[]>(catalog);
 	const [mode, setMode] = useState<Mode>(start.mode);
 	const [selected, setSelected] = useState({
@@ -134,7 +124,6 @@ export function DisciplineBatchDialog({
 	});
 	const [chosen, setChosen] = useState<ReadonlySet<string>>(start.chosen);
 	const [includeOwn, setIncludeOwn] = useState(start.own);
-	const [checked, setChecked] = useState<ReadonlySet<string>>(start.checked);
 	const [creating, setCreating] = useState(false);
 	const [problem, setProblem] = useState<Problem>();
 	const [pending, setPending] = useState(false);
@@ -142,14 +131,6 @@ export function DisciplineBatchDialog({
 	const newButton = useRef<HTMLButtonElement>(null);
 	const disciplineSection = useRef<HTMLDivElement>(null);
 	const apply = useApplyDisciplineBatchMutation(projectId);
-	const createDiscipline = useCreateDiscipline(projectId, {
-		onCreated: (created) => {
-			setKnown((current) => [...current, created]);
-			setChecked((current) => new Set(current).add(created.id));
-			setCreating(false);
-		},
-		onDelivered: () => setCreating(false),
-	});
 
 	const shown = known.filter(isSpecific);
 	const { towers } = structure;
@@ -165,6 +146,18 @@ export function DisciplineBatchDialog({
 			...towers.flatMap(({ commonAreas }) => commonAreas),
 		].some(({ id }) => id === from.id);
 
+	const targetIds = ((): string[] => {
+		if (mode === "floor") return places.map(({ id }) => id);
+		if (mode === "tower") {
+			return tower ? placesOfTower(tower).map(({ id }) => id) : [];
+		}
+		return [
+			...(ownRow && includeOwn ? [from.id] : []),
+			...markedPlaces.map(({ id }) => id),
+		];
+	})();
+	const count = targetIds.length;
+
 	const target = ((): DisciplineBatch["target"] | undefined => {
 		if (mode === "floor") {
 			return floor && { type: "floor", locationId: floor.id };
@@ -172,20 +165,23 @@ export function DisciplineBatchDialog({
 		if (mode === "tower") {
 			return tower && { type: "tower", locationId: tower.id };
 		}
-		const locationIds = [
-			...(ownRow && includeOwn ? [from.id] : []),
-			...markedPlaces.map(({ id }) => id),
-		];
-		return locationIds.length > 0
-			? { type: "locations", locationIds }
+		return count > 0
+			? { type: "locations", locationIds: targetIds }
 			: undefined;
 	})();
 
-	const count = ((): number => {
-		if (mode === "floor") return places.length;
-		if (mode === "tower") return tower ? placesOfTower(tower).length : 0;
-		return markedPlaces.length + (ownRow && includeOwn ? 1 : 0);
-	})();
+	const reading = useTargetDisciplines(projectId, tower?.id, targetIds, from);
+	const boxes = useBatchChoices(shown, reading.reach);
+	const changes = boxes.on.length + boxes.off.length;
+	const ready = reading.status === "ready" && count > 0 && changes > 0;
+	const createDiscipline = useCreateDiscipline(projectId, {
+		onCreated: (created) => {
+			setKnown((current) => [...current, created]);
+			boxes.turnOn(created.id);
+			setCreating(false);
+		},
+		onDelivered: () => setCreating(false),
+	});
 
 	function chooseTower(towerId: string) {
 		setSelected({
@@ -201,15 +197,15 @@ export function DisciplineBatchDialog({
 	}
 
 	async function submit() {
-		if (sending.current || !target || count === 0) return;
+		if (sending.current || !target || !ready) return;
 		sending.current = true;
 		setPending(true);
 		setProblem(undefined);
 		try {
 			const { locations } = await apply.mutateAsync({
 				target,
-				on: shown.filter(({ id }) => checked.has(id)).map(({ id }) => id),
-				off: shown.filter(({ id }) => !checked.has(id)).map(({ id }) => id),
+				on: boxes.on,
+				off: boxes.off,
 			});
 			toast.success(batchAppliedText(locations));
 			onClose();
@@ -231,7 +227,7 @@ export function DisciplineBatchDialog({
 				SubmitIcon={Check}
 				pendingLabel={BATCH_PENDING}
 				pending={pending}
-				submitDisabled={count === 0}
+				submitDisabled={!ready}
 				formId={formId}
 				onSubmit={() => void submit()}
 				onClose={onClose}
@@ -347,12 +343,11 @@ export function DisciplineBatchDialog({
 					<span className="text-sm font-medium">Disciplinas</span>
 					<DisciplineChecklist
 						label="Disciplinas do lote"
-						disciplines={shown}
-						checked={checked}
+						rows={boxes.rows}
+						reading={reading.status}
+						onRetry={reading.retry}
 						disabled={pending}
-						onToggle={(id, next) =>
-							setChecked((current) => toggle(current, id, next))
-						}
+						onToggle={boxes.toggle}
 						atLimit={
 							shown.filter(({ type }) => type === "extra").length >=
 							MAX_EXTRA_DISCIPLINES

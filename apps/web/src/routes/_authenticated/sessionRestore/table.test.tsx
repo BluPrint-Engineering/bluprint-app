@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { rememberFailedSubmission } from "@/features/auth";
@@ -185,6 +185,11 @@ describe("a discipline batch lost to an expired session", () => {
 				).toBeEnabled(),
 			);
 			await open();
+			await userEvent.click(
+				await within(
+					await screen.findByRole("dialog", { name: "Disciplinas em lote" }),
+				).findByRole("checkbox", { name: "Hidráulica" }),
+			);
 			page.server.expireNextWrite();
 			await userEvent.click(
 				await screen.findByRole("button", {

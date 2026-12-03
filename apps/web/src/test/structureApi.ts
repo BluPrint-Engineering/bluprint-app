@@ -6,6 +6,7 @@ import {
 	type Discipline,
 	type DisciplineBatch,
 	type DroppedRoom,
+	disciplineApplies,
 	EXTRA_DISCIPLINE_COLORS,
 	LOCATION_NOT_FOUND,
 	type LocationDetail,
@@ -870,6 +871,52 @@ export const baseCatalog = () => [
 	catalogDiscipline("Elétrica", { type: "base" }),
 ];
 
+function leavesUnder(
+	structure: Structure,
+	id: string,
+): (Named & { type: LocationRef["type"] })[] {
+	const nodes = everyNode(structure);
+	const isLeaf = (node: { type: LocationRef["type"] }) =>
+		node.type === "unit" || node.type === "common_area";
+	const leaf = nodes.find((node) => node.id === id && isLeaf(node));
+	if (leaf) return [leaf];
+	const isTower = structure.towers.some((t) => t.id === id);
+	const reached = new Set(
+		batchTargets(structure, {
+			type: isTower ? "tower" : "floor",
+			locationId: id,
+		}),
+	);
+	return nodes.filter((node) => reached.has(node.id));
+}
+
+function subtreeDisciplines(
+	structure: Structure,
+	details: Record<string, Partial<LocationDetail>>,
+	catalog: readonly Discipline[],
+	id: string,
+) {
+	const leaves = leavesUnder(structure, id);
+	return {
+		disciplines: catalog
+			.filter(({ type }) => type !== "general")
+			.map((discipline) => ({
+				id: discipline.id,
+				locationIds: leaves
+					.filter((leaf) =>
+						disciplineApplies(
+							leaf.type,
+							discipline,
+							details[leaf.id]?.disciplines?.find(
+								(each) => each.id === discipline.id,
+							)?.applies ?? null,
+						),
+					)
+					.map((leaf) => leaf.id),
+			})),
+	};
+}
+
 export function catalogApi(
 	projectId: string,
 	structure: Structure,
@@ -884,7 +931,16 @@ export function catalogApi(
 ) {
 	const created: CreateDiscipline[] = [];
 	const path = `/api/projects/${projectId}/disciplines`;
+	const subtree = new RegExp(
+		`^/api/projects/${projectId}/locations/([^/]+)/subtree-disciplines$`,
+	);
 	const handler: ApiHandler = (url, init) => {
+		const read = subtree.exec(url.pathname);
+		if (read && (init?.method ?? "GET") === "GET") {
+			return json(
+				subtreeDisciplines(structure, details, catalog, read[1] ?? ""),
+			);
+		}
 		if (url.pathname !== path) return undefined;
 		if ((init?.method ?? "GET") === "GET") return json({ items: catalog });
 		if (init?.method !== "POST") return undefined;

@@ -153,11 +153,17 @@ const select = (name: "Torre" | "Andar") =>
 	inside().getByRole("combobox", { name });
 
 async function toggle(...names: string[]) {
-	for (const name of names) await user.click(box(name));
+	for (const name of names) {
+		await user.click(await inside().findByRole("checkbox", { name }));
+	}
 }
+
+const disciplinesRead = () =>
+	inside().findByRole("list", { name: "Disciplinas do lote" });
 
 async function openFromCard() {
 	await user.click(cardButton());
+	await disciplinesRead();
 	return dialog();
 }
 
@@ -166,8 +172,13 @@ async function openFromMenu(menu: string) {
 	await user.click(
 		await screen.findByRole("menuitem", { name: "Disciplinas em lote" }),
 	);
+	await disciplinesRead();
 	return dialog();
 }
+
+const detailOf = (name: string) =>
+	document.getElementById(box(name).getAttribute("aria-describedby") ?? "")
+		?.textContent;
 
 const checkedNames = () =>
 	within(dialog())
@@ -204,7 +215,7 @@ describe("how the batch opens", () => {
 			inside().getByText("Geral vale em todo local e não entra na lista."),
 		).toBeVisible();
 		expect(applyButton()).toHaveTextContent("Aplicar a 1 local");
-		expect(applyButton()).toBeEnabled();
+		expect(applyButton()).toBeDisabled();
 	});
 
 	test("from a common area of a floor, opens on Locais with it marked", async () => {
@@ -222,7 +233,7 @@ describe("how the batch opens", () => {
 		]);
 	});
 
-	test("from a floor, opens on Um andar at that floor with the whole-project disciplines marked", async () => {
+	test("from a floor, opens on Um andar at that floor with each box as its units and common areas have it", async () => {
 		const server = serverFor();
 		await open(server, server.second.id, "2º andar");
 
@@ -230,7 +241,11 @@ describe("how the batch opens", () => {
 
 		expect(mode("Um andar")).toBeChecked();
 		expect(select("Andar")).toHaveValue(server.second.id);
-		expect(checkedNames()).toEqual(["Hidráulica", "Elétrica", "Pintura"]);
+		expect(checkedNames()).toEqual(["Hidráulica", "Elétrica"]);
+		expect(box("Pintura")).toBePartiallyChecked();
+		expect(detailOf("Pintura")).toBe("Ligada em 3 de 4 locais.");
+		expect(box("Gesso")).toBePartiallyChecked();
+		expect(detailOf("Gesso")).toBe("Ligada em 1 de 4 locais.");
 		expect(
 			inside().getByText(
 				"O lote muda as unidades e áreas comuns dali. A lista do próprio andar ou torre não muda.",
@@ -246,7 +261,8 @@ describe("how the batch opens", () => {
 		await openFromCard();
 
 		expect(mode("Uma torre")).toBeChecked();
-		expect(checkedNames()).toEqual(["Hidráulica", "Elétrica", "Pintura"]);
+		expect(checkedNames()).toEqual(["Hidráulica", "Elétrica"]);
+		expect(detailOf("Pintura")).toBe("Ligada em 5 de 6 locais.");
 		expect(applyButton()).toHaveTextContent("Aplicar a 6 locais");
 	});
 
@@ -279,7 +295,9 @@ describe("how the batch opens", () => {
 		expect(box("Salão · este local")).toBeChecked();
 		expect(select("Andar")).toHaveValue(server.second.id);
 	});
+});
 
+describe("choosing the tower and the floor", () => {
 	test("offers a tower choice only when the project has more than one", async () => {
 		const server = serverFor({ secondTower: true });
 		await open(server, server.unit201.id, "201");
@@ -318,6 +336,88 @@ describe("how the batch opens", () => {
 			inside().getByText("Este andar não tem unidade nem área comum."),
 		).toBeVisible();
 		expect(applyButton()).toBeDisabled();
+	});
+});
+
+describe("what the batch shows, read from the server, after the ruling that it changes only what the person touched (ADR 0099)", () => {
+	const isSubtreeRead = (url: URL) =>
+		url.pathname.endsWith("/subtree-disciplines");
+
+	test("says it is reading and keeps Aplicar off until the units and common areas are read", async () => {
+		let release: () => void = () => {};
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		const server = serverFor();
+		const slow: ApiHandler = (url, init) => {
+			const reply = server.handler(url, init);
+			return isSubtreeRead(url) && reply ? held.then(() => reply) : reply;
+		};
+		stubApi(signedIn, { api: slow });
+		renderAt(`/projects/${OBRA.id}/locations/${server.second.id}`);
+		await screen.findByRole("heading", { level: 1, name: "2º andar" });
+		await waitFor(() => expect(cardButton()).toBeEnabled());
+
+		await user.click(cardButton());
+
+		expect(inside().getByRole("status")).toHaveTextContent(
+			"Lendo as disciplinas dos locais…",
+		);
+		expect(inside().queryByRole("checkbox")).toBeNull();
+		expect(applyButton()).toBeDisabled();
+		release();
+		expect(await disciplinesRead()).toBeVisible();
+		expect(box("Pintura")).toBePartiallyChecked();
+	});
+
+	test("tells the read failed and reads again on Tentar de novo", async () => {
+		const server = serverFor();
+		let reads = 0;
+		const failing: ApiHandler = (url, init) => {
+			if (isSubtreeRead(url)) {
+				reads += 1;
+				if (reads <= 4) return Promise.reject(new TypeError("Failed to fetch"));
+			}
+			return server.handler(url, init);
+		};
+		stubApi(signedIn, { api: failing });
+		renderAt(`/projects/${OBRA.id}/locations/${server.second.id}`);
+		await screen.findByRole("heading", { level: 1, name: "2º andar" });
+		await waitFor(() => expect(cardButton()).toBeEnabled());
+		await user.click(cardButton());
+
+		expect(
+			await inside().findByText(
+				"Não deu para ler as disciplinas destes locais. Confira a conexão e tente de novo.",
+			),
+		).toBeVisible();
+		expect(applyButton()).toBeDisabled();
+
+		await user.click(inside().getByRole("button", { name: "Tentar de novo" }));
+
+		expect(await disciplinesRead()).toBeVisible();
+		expect(box("Pintura")).toBePartiallyChecked();
+	});
+
+	test("rereads the boxes the person did not touch when the floor changes, and keeps the ones touched", async () => {
+		const server = serverFor();
+		await open(server, server.second.id, "2º andar");
+		await openFromCard();
+		await toggle("Gesso");
+
+		await user.selectOptions(select("Andar"), server.third.id);
+
+		expect(box("Pintura")).toBeChecked();
+		expect(box("Gesso")).toBeChecked();
+		await user.click(applyButton());
+		await screen.findByText("Disciplinas aplicadas a 1 local.");
+		expect(server.received).toEqual([
+			{
+				target: { type: "floor", locationId: server.third.id },
+				on: [server.idOf("Gesso")],
+				off: [],
+			},
+		]);
 	});
 });
 
@@ -360,12 +460,12 @@ describe("where the batch is offered", () => {
 });
 
 describe("what the batch sends", () => {
-	test("sends a floor with the boxes as on and off, and tells the number the server answered", async () => {
+	test("sends a floor with only the disciplines the person touched, and tells the number the server answered", async () => {
 		const server = serverFor();
 		await open(server, server.second.id, "2º andar");
 		await openFromCard();
 
-		await toggle("Hidráulica", "Pintura");
+		await toggle("Hidráulica", "Pintura", "Pintura");
 		server.second.units.push({
 			id: "0190b000-0000-7000-8000-00000000f204",
 			name: "204",
@@ -381,12 +481,8 @@ describe("what the batch sends", () => {
 		expect(server.received).toEqual([
 			{
 				target: { type: "floor", locationId: server.second.id },
-				on: [server.idOf("Elétrica")],
-				off: [
-					server.idOf("Hidráulica"),
-					server.idOf("Pintura"),
-					server.idOf("Gesso"),
-				],
+				on: [],
+				off: [server.idOf("Hidráulica"), server.idOf("Pintura")],
 			},
 		]);
 		expect(
@@ -408,12 +504,7 @@ describe("what the batch sends", () => {
 		expect(server.received).toEqual([
 			{
 				target: { type: "tower", locationId: server.towerA.id },
-				on: [
-					server.idOf("Hidráulica"),
-					server.idOf("Elétrica"),
-					server.idOf("Pintura"),
-					server.idOf("Gesso"),
-				],
+				on: [server.idOf("Gesso")],
 				off: [],
 			},
 		]);
@@ -438,8 +529,8 @@ describe("what the batch sends", () => {
 					type: "locations",
 					locationIds: [server.unit201.id, server.unit202.id],
 				},
-				on: [server.idOf("Elétrica"), server.idOf("Gesso")],
-				off: [server.idOf("Hidráulica"), server.idOf("Pintura")],
+				on: [],
+				off: [server.idOf("Hidráulica")],
 			},
 		]);
 		expect(await screen.findByText("2 de 4")).toBeInTheDocument();
@@ -453,7 +544,7 @@ describe("what the batch sends", () => {
 		await open(server, server.garagem.id, "Garagem");
 		await openFromCard();
 
-		await toggle("Hall");
+		await toggle("Hall", "Gesso");
 		await user.click(applyButton());
 		await screen.findByText("Disciplinas aplicadas a 2 locais.");
 
@@ -464,26 +555,23 @@ describe("what the batch sends", () => {
 		});
 	});
 
-	test("names only the disciplines the dialog showed when another person creates one meanwhile", async () => {
+	test("names only the discipline the person touched when another person creates one meanwhile", async () => {
 		const server = serverFor();
 		await open(server, server.second.id, "2º andar");
 		await openFromCard();
 
+		await toggle("Pintura");
 		server.catalog.push(catalogDiscipline("Gesso cartonado"));
 		focusManager.setFocused(false);
 		focusManager.setFocused(true);
 		await user.click(applyButton());
 		await screen.findByText("Disciplinas aplicadas a 4 locais.");
 
-		const sent = nth(server.received, 0);
-		expect([...sent.on, ...sent.off].sort()).toEqual(
-			[
-				server.idOf("Hidráulica"),
-				server.idOf("Elétrica"),
-				server.idOf("Pintura"),
-				server.idOf("Gesso"),
-			].sort(),
-		);
+		expect(nth(server.received, 0)).toEqual({
+			target: { type: "floor", locationId: server.second.id },
+			on: [server.idOf("Pintura")],
+			off: [],
+		});
 	});
 
 	test("sends once when Aplicar is tapped twice, showing Aplicando…", async () => {
@@ -502,6 +590,7 @@ describe("what the batch sends", () => {
 		await screen.findByRole("heading", { level: 1, name: "2º andar" });
 		await waitFor(() => expect(cardButton()).toBeEnabled());
 		await openFromCard();
+		await toggle("Hidráulica");
 
 		await user.dblClick(applyButton());
 
@@ -518,7 +607,7 @@ describe("what the batch refuses", () => {
 		const server = serverFor();
 		await open(server, server.unit201.id, "201");
 		await openFromCard();
-		await toggle("202", "203");
+		await toggle("202", "203", "Hidráulica");
 		expect(applyButton()).toHaveTextContent("Aplicar a 3 locais");
 
 		server.second.units.splice(1, 1);
@@ -542,7 +631,7 @@ describe("what the batch refuses", () => {
 		const server = serverFor();
 		await open(server, server.garagem.id, "Garagem");
 		await openFromCard();
-		await toggle("Hall");
+		await toggle("Hall", "Gesso");
 		expect(applyButton()).toHaveTextContent("Aplicar a 2 locais");
 
 		server.structure.commonAreas.splice(0, 1);
@@ -582,7 +671,7 @@ describe("what the batch refuses", () => {
 		await screen.findByRole("heading", { level: 1, name: "201" });
 		await waitFor(() => expect(cardButton()).toBeEnabled());
 		await openFromCard();
-		await toggle("202");
+		await toggle("202", "Pintura");
 
 		await user.click(applyButton());
 
@@ -594,7 +683,7 @@ describe("what the batch refuses", () => {
 			"202",
 			"Hidráulica",
 			"Elétrica",
-			"Gesso",
+			"Pintura",
 		]);
 		expect(applyButton()).toBeEnabled();
 
@@ -620,6 +709,7 @@ describe("what the batch refuses", () => {
 		});
 		await open(server, server.second.id, "2º andar");
 		await openFromCard();
+		await toggle("Hidráulica");
 
 		await user.click(applyButton());
 
@@ -645,7 +735,7 @@ describe("creating a discipline from inside the batch", () => {
 			"Tinta",
 		);
 		await user.click(
-			within(creating).getByRole("radio", { name: "Na obra toda" }),
+			within(creating).getByRole("radio", { name: "Só onde for ligada" }),
 		);
 		await user.click(within(creating).getByRole("button", { name: "Criar" }));
 
@@ -656,13 +746,7 @@ describe("creating a discipline from inside the batch", () => {
 			).not.toBeInTheDocument(),
 		);
 		expect(mode("Locais")).toBeChecked();
-		expect(checkedNames()).toEqual([
-			"201",
-			"202",
-			"Elétrica",
-			"Gesso",
-			"Tinta",
-		]);
+		expect(checkedNames()).toEqual(["201", "202", "Elétrica", "Tinta"]);
 		expect(applyButton()).toHaveTextContent("Aplicar a 2 locais");
 		await waitFor(() =>
 			expect(
@@ -672,11 +756,14 @@ describe("creating a discipline from inside the batch", () => {
 
 		await user.click(applyButton());
 		await screen.findByText("Disciplinas aplicadas a 2 locais.");
-		const sent = nth(server.received, 0);
-		expect(sent.on).toContain(
-			server.catalog.find((d) => d.name === "Tinta")?.id,
-		);
-		expect(server.catalog.map(({ name }) => name)).toContain("Tinta");
+		expect(nth(server.received, 0)).toEqual({
+			target: {
+				type: "locations",
+				locationIds: [server.unit201.id, server.unit202.id],
+			},
+			on: [server.idOf("Tinta")],
+			off: [server.idOf("Hidráulica")],
+		});
 	});
 
 	test("comes back without losing anything when the creation is cancelled", async () => {
@@ -702,7 +789,7 @@ describe("creating a discipline from inside the batch", () => {
 		expect(
 			within(hiddenDialog()).getByRole("radio", { name: "Um andar" }),
 		).toBeChecked();
-		expect(checkedNames()).toEqual(["Hidráulica", "Elétrica"]);
+		expect(checkedNames()).toEqual(["Hidráulica", "Elétrica", "Pintura"]);
 		await waitFor(() =>
 			expect(
 				inside().getByRole("button", { name: "Nova disciplina" }),
@@ -823,6 +910,7 @@ describe("the focus after the batch closes", () => {
 			await waitFor(() => expect(opener()).toHaveFocus());
 
 			await reopen();
+			await toggle("Hidráulica");
 			await user.click(applyButton());
 			await screen.findByText(/^Disciplinas aplicadas a \d+ (local|locais)\.$/);
 			await waitFor(() => expect(opener()).toHaveFocus());

@@ -1,6 +1,6 @@
 import type { CreateDiscipline, Discipline } from "@bluprint/shared";
 import { Check } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
 	BATCH_PENDING,
@@ -15,10 +15,13 @@ import {
 	NO_TOWER,
 } from "../disciplinesText";
 import {
+	type DisciplineAdjustment,
 	type DisciplineLocation,
+	disciplinesByLocation,
 	resolveTarget,
 } from "../StructureWizard/disciplineAdjustments";
 import { BatchPlaceSelects } from "./BatchPlaceSelects";
+import { useBatchChoices } from "./batchChoices";
 import { DisciplineChecklist } from "./DisciplineChecklist";
 import { FormDialog } from "./FormDialog";
 import {
@@ -53,26 +56,13 @@ type Mode = "marked" | "floor" | "tower";
 
 const isSpecific = ({ type }: DraftBatchDiscipline) => type !== "general";
 
-const startsChecked = ({ type, appliesEverywhere }: DraftBatchDiscipline) =>
-	type === "base" || appliesEverywhere;
-
 const isMode = (value: string): value is Mode =>
 	value === "marked" || value === "floor" || value === "tower";
-
-function toggle(
-	set: ReadonlySet<string>,
-	id: string,
-	next: boolean,
-): ReadonlySet<string> {
-	const copy = new Set(set);
-	if (next) copy.add(id);
-	else copy.delete(id);
-	return copy;
-}
 
 export function DraftDisciplineBatchDialog({
 	towers,
 	locations,
+	adjustments,
 	disciplines,
 	limitReached,
 	marked = [],
@@ -83,6 +73,7 @@ export function DraftDisciplineBatchDialog({
 }: {
 	towers: readonly DraftBatchTower[];
 	locations: readonly DisciplineLocation[];
+	adjustments: readonly DisciplineAdjustment[];
 	disciplines: readonly DraftBatchDiscipline[];
 	limitReached: boolean;
 	marked?: readonly string[] | undefined;
@@ -105,15 +96,6 @@ export function DraftDisciplineBatchDialog({
 		towerKey?: string | undefined;
 		floorId?: string | undefined;
 	}>({});
-	const [checked, setChecked] = useState<ReadonlySet<string>>(
-		() =>
-			new Set(
-				disciplines
-					.filter(isSpecific)
-					.filter(startsChecked)
-					.map(({ id }) => id),
-			),
-	);
 	const [creating, setCreating] = useState(false);
 	const newButton = useRef<HTMLButtonElement>(null);
 	const disciplineSection = useRef<HTMLDivElement>(null);
@@ -145,14 +127,25 @@ export function DraftDisciplineBatchDialog({
 		return { target, addresses: resolveTarget(locations, target) };
 	})();
 	const count = reached?.addresses.length ?? 0;
+	const disciplinesAt = useMemo(
+		() => disciplinesByLocation(locations, disciplines, adjustments),
+		[locations, disciplines, adjustments],
+	);
+	const boxes = useBatchChoices(shown, (id) => ({
+		on: (reached?.addresses ?? []).filter((address) =>
+			disciplinesAt.get(address)?.includes(id),
+		).length,
+		of: count,
+	}));
+	const changes = boxes.on.length + boxes.off.length;
 
 	function apply() {
-		if (!reached || count === 0) return;
+		if (!reached || count === 0 || changes === 0) return;
 		onApply({
 			target: reached.target,
 			addresses: reached.addresses,
-			on: shown.filter(({ id }) => checked.has(id)).map(({ id }) => id),
-			off: shown.filter(({ id }) => !checked.has(id)).map(({ id }) => id),
+			on: boxes.on,
+			off: boxes.off,
 		});
 		onClose();
 	}
@@ -160,7 +153,7 @@ export function DraftDisciplineBatchDialog({
 	async function create(discipline: CreateDiscipline) {
 		const refusal = await onCreateDiscipline(discipline);
 		if (refusal) return refusal;
-		setChecked((current) => new Set(current).add(discipline.id));
+		boxes.turnOn(discipline.id);
 		setCreating(false);
 		return undefined;
 	}
@@ -181,7 +174,7 @@ export function DraftDisciplineBatchDialog({
 				SubmitIcon={Check}
 				pendingLabel={BATCH_PENDING}
 				pending={false}
-				submitDisabled={count === 0}
+				submitDisabled={count === 0 || changes === 0}
 				formId={formId}
 				onSubmit={apply}
 				onClose={onClose}
@@ -261,11 +254,8 @@ export function DraftDisciplineBatchDialog({
 					<span className="text-sm font-medium">Disciplinas</span>
 					<DisciplineChecklist
 						label="Disciplinas do lote"
-						disciplines={shown}
-						checked={checked}
-						onToggle={(id, next) =>
-							setChecked((current) => toggle(current, id, next))
-						}
+						rows={boxes.rows}
+						onToggle={boxes.toggle}
 						atLimit={limitReached}
 						onNew={() => setCreating(true)}
 						newRef={newButton}

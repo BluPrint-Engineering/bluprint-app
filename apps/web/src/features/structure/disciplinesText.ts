@@ -48,6 +48,14 @@ export const EMPTY_TOWER = "Esta torre não tem unidade nem área comum.";
 export const BATCH_GONE_TEXT =
 	"Um dos locais marcados não existe mais. Confira a lista e aplique de novo.";
 export const BATCH_FAILED_TEXT = "Confira a conexão e tente de novo.";
+export const BATCH_TOUCH_NOTE =
+	"O lote muda só as disciplinas que você tocar. As outras ficam como estão em cada local.";
+export const BATCH_READING = "Lendo as disciplinas dos locais…";
+export const BATCH_READ_FAILED =
+	"Não deu para ler as disciplinas destes locais. Confira a conexão e tente de novo.";
+
+export const batchMixedText = (on: number, of: number) =>
+	`Ligada em ${on} de ${of} locais.`;
 
 export const batchApplyLabel = (count: number) =>
 	count === 0

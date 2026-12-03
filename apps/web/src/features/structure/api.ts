@@ -28,6 +28,7 @@ import {
 	type Structure,
 	type SubtreeRooms,
 	structureSchema,
+	subtreeDisciplinesSchema,
 	subtreeRoomsSchema,
 	TYPOLOGY_CHANGED,
 	TYPOLOGY_IN_USE,
@@ -229,6 +230,29 @@ export function subtreeRoomsQueryOptions(
 				subtreeRoomsSchema,
 			),
 		staleTime: 0,
+		retry: retryUnlessNotFound,
+	});
+}
+
+export function subtreeDisciplinesQueryOptions(
+	projectId: string,
+	locationId: string,
+) {
+	return queryOptions({
+		queryKey: [
+			"structure",
+			projectId,
+			"location",
+			locationId,
+			"subtree-disciplines",
+		],
+		queryFn: () =>
+			apiFetch(
+				`/projects/${projectId}/locations/${locationId}/subtree-disciplines`,
+				subtreeDisciplinesSchema,
+			),
+		staleTime: 0,
+		gcTime: 0,
 		retry: retryUnlessNotFound,
 	});
 }

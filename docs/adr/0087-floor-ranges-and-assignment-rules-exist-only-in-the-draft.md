@@ -1,5 +1,7 @@
 # Floor ranges and assignment rules exist only in the draft, and the browser places the floors it adds
 
+Its discipline adjustment, which named every discipline the dialog showed, is superseded by [0099](0099-a-discipline-batch-names-only-what-the-person-touched.md): an adjustment names only the disciplines the person touched. The rest stands.
+
 The team sets a tower up as floor ranges with their stacks, gives typologies by rule across towers, and adjusts disciplines before anything is saved. The server keeps knowing only locations ([0082](0082-the-structure-draft-lives-in-the-browser.md)), so every rule below lives in the browser, in one function that turns the draft into the list of locations for setting up and for adding floors.
 
 A floor range is a first floor, a last floor and its stacks. The stacks are always the interval from the lowest to the highest one typed: `01, 04` is 01 to 04. A range may instead be marked as having no units, for a leisure or laundry floor; a range with neither is an error. A numbered floor exists only inside a range, two ranges of a tower never share a floor, and a tower with an invalid range generates nothing and counts nothing. Switching between numbers and letters converts the typed stacks by position; letters run from A to Z.

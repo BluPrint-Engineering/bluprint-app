@@ -29,7 +29,7 @@ export default async function structureWizardAdjustments({ page, shot, expect, q
 	await batch.getByRole("button", { name: "Aplicar a 3 locais" }).click();
 	await expect(batch).toBeHidden();
 	await expect(page.getByText("2º andar, Torre A · 3 locais")).toBeVisible();
-	await expect(page.getByText("Liga Elétrica. Desliga Hidráulica.")).toBeVisible();
+	await expect(page.getByText("Desliga Hidráulica.", { exact: true })).toBeVisible();
 	await capture("adjustment-row");
 	await page.route("**/api/projects/*/disciplines", (route) => route.abort());
 	await page.reload();
