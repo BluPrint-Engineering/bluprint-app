@@ -85,6 +85,7 @@ export function renderAt(path: string, { browserHistory = false } = {}) {
 			? {}
 			: { history: createMemoryHistory({ initialEntries: [path] }) },
 	);
+	router.options.defaultPendingMinMs = 0;
 	queryClient.setDefaultOptions({ queries: { retryDelay: 0 } });
 	render(
 		<QueryClientProvider client={queryClient}>
