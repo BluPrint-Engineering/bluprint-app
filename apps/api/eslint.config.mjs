@@ -48,6 +48,24 @@ export default tseslint.config(
 			"@typescript-eslint/no-unused-vars": "off",
 			// see docs/adr/0048-hooks-enforce-agent-guardrails.md
 			"jsdoc/informative-docs": "error",
+			"max-lines": [
+				"warn",
+				{ max: 300, skipBlankLines: true, skipComments: false },
+			],
+			"max-lines-per-function": [
+				"warn",
+				{ max: 80, skipBlankLines: true, skipComments: false, IIFEs: true },
+			],
+		},
+	},
+	{
+		files: ["**/*.spec.ts", "**/*.int-spec.ts", "test/**"],
+		rules: {
+			"max-lines": [
+				"warn",
+				{ max: 500, skipBlankLines: true, skipComments: false },
+			],
+			"max-lines-per-function": "off",
 		},
 	},
 	{

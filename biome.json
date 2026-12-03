@@ -26,17 +26,41 @@
 			"style": {
 				"noExcessiveLinesPerFile": {
 					"level": "warn",
-					"options": { "maxLines": 400, "skipBlankLines": true }
+					"options": { "maxLines": 300, "skipBlankLines": true }
 				}
 			},
 			"complexity": {
 				"noExcessiveLinesPerFunction": {
 					"level": "warn",
-					"options": { "maxLines": 100, "skipBlankLines": true }
+					"options": { "maxLines": 80, "skipBlankLines": true }
 				}
 			}
 		}
 	},
+	"overrides": [
+		{
+			"includes": [
+				"**/*.test.ts",
+				"**/*.test.tsx",
+				"**/*.spec.ts",
+				"apps/web/src/test/**",
+				"apps/e2e/**"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noExcessiveLinesPerFile": {
+							"level": "warn",
+							"options": { "maxLines": 500, "skipBlankLines": true }
+						}
+					},
+					"complexity": {
+						"noExcessiveLinesPerFunction": "off"
+					}
+				}
+			}
+		}
+	],
 	"assist": {
 		"actions": {
 			"source": {

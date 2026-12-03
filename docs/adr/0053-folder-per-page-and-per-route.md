@@ -6,7 +6,7 @@ The flat layout mixes three kinds of file in one folder once a feature has two p
 
 ## Consequences
 
-- **A file climbs one level only when a second consumer needs it**: from a page folder to `features/<x>/components/` when a second page does, from there to `components/` when a second feature does.
+- **A file climbs one level only when a second consumer needs it**: from a page folder to `features/<x>/components/` when a second page does, from there to `components/` when a second feature does. Where `docs/ARCHITECTURE.md` adds subject folders and `api/<subject>.ts`, it supersedes the flat `components/` and single `api.ts` this decision describes.
 - **Many editor tabs read `route.tsx`.** Search by folder (`login/route`). The page file is named after its export (`LoginPage/LoginPage.tsx`), so pages don't add to it.
 - **`index.tsx` in `routes/` means an index route**, never "the file of this folder". `login/index.tsx` would be the route `/login/`, with a different route id.
 - Route ids are unchanged by the move (`/login`, `/_authenticated`), so no `createFileRoute` or `Link` changes. Only `routeTree.gen.ts`'s import paths and identifiers change.
