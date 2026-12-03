@@ -32,9 +32,14 @@ const cellsOf = (checks: LocationChecks): CellActions => ({
 	typologyName: checks.typologyName,
 });
 
-function TapHint() {
+function TapHint({ className }: { className?: string }) {
 	return (
-		<p className="flex min-h-9 items-center text-sm text-muted-foreground">
+		<p
+			className={cn(
+				"flex min-h-9 items-center text-sm text-muted-foreground",
+				className,
+			)}
+		>
 			Toque para conferir.
 		</p>
 	);
@@ -153,19 +158,19 @@ function PreviewAside({
 				{blocker}
 				{createButton}
 				<Note extending={extending} />
-				<div className="grid h-45 basis-[content] grid-rows-[auto_minmax(0,1fr)] gap-(--space-2) border-t border-border pt-(--space-3)">
-					{!plan.tooLarge && (
-						<>
-							<TapHint />
-							<div className="min-h-0 overflow-y-auto pr-1">
+				<div className="grid h-45 basis-[content]">
+					<div className="min-h-0 scroll-pt-9 overflow-y-auto border-t border-border pr-1">
+						{!plan.tooLarge && (
+							<>
+								<TapHint className="sticky top-0 z-10 bg-card" />
 								<PreviewTowers
 									plan={plan.preview}
 									extending={extending}
 									cells={cellsOf(checks)}
 								/>
-							</div>
-						</>
-					)}
+							</>
+						)}
+					</div>
 				</div>
 			</div>
 			{checks.current && (
