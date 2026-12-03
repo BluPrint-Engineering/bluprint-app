@@ -24,7 +24,7 @@ Most of the product is specified but not built, so the code will not always tell
 - **Same PR, same doc.** A changed product rule updates `docs/requisitos.md` in the PR that changes the code. A decision gets an ADR only when it is hard to reverse, surprising without context and the result of a real trade-off; anything else goes in the commit body.
 
 - **Tests.** A test you add or edit must fail once against code that breaks its intent, then pass **3 times in a row** with no retry. Run only those files, not the suite, for the repeats. This replaces any higher repeat count a tool or skill asks for: session-restore tests take over a minute each, so 10 repeats cost an hour.
-- **File and function size.** Biome warns above 400 lines per file and 100 per function (blank lines skipped). Do not add a warning in code you touch; split by responsibility first. The rule becomes an error after the existing oversized files are split.
+- **File and function size.** Biome and the API's ESLint warn above 300 lines per file and 80 per function in code, and above 500 lines per file in tests, test helpers and e2e (no per-function limit there); blank lines skipped. Do not add a warning in code you touch; split by responsibility first. The rule becomes an error after the existing oversized files are split. Folders follow the same split: `docs/ARCHITECTURE.md`, section 1.
 
 ## Commands
 

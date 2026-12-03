@@ -31,8 +31,8 @@ The Cloudflare Pages Function that answers `/api/*` in production: `api/[[path]]
 ### `apps/web/src`
 
 ```
-routes/          TanStack Router file-based route tree, one folder per route: <segment>/route.tsx + route.test.tsx
-features/<x>/    everything that belongs to ONE feature: api.ts, what its pages share in components/; barrel at the root
+routes/          TanStack Router file-based route tree, one folder per route: <segment>/route.tsx + route.<subject>.test.tsx per subject
+features/<x>/    everything that belongs to ONE feature: api.ts (api/<subject>.ts once large), what its pages share in a folder per subject; barrel at the root
 features/<x>/<Page>/  one page: <Page>.tsx, its test, and what only that page uses
 components/ui/   shadcn/ui, added by the CLI then adjusted to the design system's tokens
 components/      reusable components used by 2+ features
@@ -43,8 +43,9 @@ styles/          globals.css: Tailwind and theme tokens
 
 - **A route file is thin**: `validateSearch`, `loader`, `beforeLoad` (auth guard) and `errorComponent` live there; rendering is imported from `features/`. `routes/` includes `__root.tsx` and layout routes, whose UI, when they have one, comes from `features/` too. A route with children keeps its `route.tsx` in the same folder as them; `index.tsx` is only ever an index route ([0053](adr/0053-folder-per-page-and-per-route.md)).
 - **No product route lives at `/`**: it redirects to `/projects` and stays free for a future landing page. Every screen after login sits under the `_authenticated` layout, which draws the header with the account menu.
-- **A file climbs one level only when a second consumer needs it**: from `features/<x>/<Page>/` to `features/<x>/components/` when a second page does, and from there to `components/` when a second feature does, never before; that is what keeps everything in `components/` reusable by definition.
-- **API calls and TanStack Query hooks** live in `features/<x>/api.ts`, using `queryOptions` and `apiFetch` from `src/lib/api.ts`.
+- **A file climbs one level only when a second consumer needs it**: from `features/<x>/<Page>/` to the feature when a second page does, and from there to `components/` when a second feature does, never before; that is what keeps everything in `components/` reusable by definition. Within a feature, sharing is by subject first: what two pages share about one subject goes in that subject's folder (`features/<x>/typologies/`), and `features/<x>/components/` keeps only generic pieces no subject owns.
+- **A folder holds one subject**: inside `features/<x>/` and inside a page folder, a subject with two or more files gets its own subfolder, code and its tests together (`features/structure/typologies/`, `StructureWizard/steps/`). A lone file stays where its one consumer is. A component with distinct responsibilities, or a function above the size limits, splits into files of its own, one component per file.
+- **API calls and TanStack Query hooks** live in `features/<x>/api.ts`, using `queryOptions` and `apiFetch` from `src/lib/api.ts`. Once `api.ts` outgrows the size limit it becomes `api/<subject>.ts`, one file per subject and no barrel; importers name the subject file. A route's tests are named after the subject they cover (`route.typologies.test.tsx`), one file per subject; a route with a single subject keeps `route.test.tsx`.
 - **A type or schema moves to `packages/shared` when the web app and the API must agree on it** (a request/response contract, a domain enum). A form's validation schema stays in its feature.
 - `index.html` is the entry point Vite processes, not a static asset.
 
@@ -67,7 +68,7 @@ utils/           pure functions, no state or I/O
 ```
 
 - **The module is the unit of organization, not the layer**: `controllers/` and `services/` at the root spread one domain over three places.
-- **A responsibility inside a domain gets a subfolder once it has two or more files**, code and its tests together (`auth/password-policy/`); a lone file stays at the domain root. The domain's controller, service, repository and module stay at the root. A helper one domain uses belongs in that domain, not in `utils/`.
+- **A responsibility inside a domain gets a subfolder once it has two or more files**, code and its tests together (`auth/password-policy/`); a lone file stays at the domain root. The domain's controller, service, repository and module stay at the root. A helper one domain uses belongs in that domain, not in `utils/`. A domain that serves several subjects with their own controller, service and repository (`structure/`, `disciplines/`) moves each secondary subject, with its `dto/`, into a subfolder (`structure/rooms/`, `structure/typologies/`), and the module lists them; the primary controller stays at the root.
 - **Controller** declares the route, validates input through a DTO and calls the service. **Service** holds business logic and never touches Express. **Repository** holds all database access as an injectable class reading the current transaction from CLS, so a `@Transactional()` service method puts every repository call in one transaction ([0051](adr/0051-transaction-aware-repositories-via-cls.md)). `DatabaseModule` is `@Global()`, exports Drizzle under the `DATABASE` token and checks the connection at boot ([0006](adr/0006-database-check-at-boot.md)).
 - **Contracts**: request DTOs wrap shared schemas ([0003](adr/0003-shared-zod-via-nestjs-zod.md)); every route declares a response DTO ([0004](adr/0004-response-dto-on-every-route.md)); every error is RFC 9457 problem details with a stable `code`, thrown as `ProblemException` ([0047](adr/0047-errors-are-rfc-9457-problem-details.md)). Conventions and gotchas: `.claude/rules/api.md`.
 - **`lib/` vs `utils/`**: `lib/` *is* something (state or I/O), `utils/` is pure and testable without mocks. Only what another module injects becomes `@Injectable()`.
@@ -75,6 +76,8 @@ utils/           pure functions, no state or I/O
 ### `packages/shared/src`
 
 One folder per domain with its `index.ts` (`health/`, `projects/`) and one file per contract, named after the DTO that consumes it minus `.dto` (`health/health-query.ts` backs `apps/api/src/health/dto/health-query.dto.ts`). What crosses domains sits at the root (`roles.ts`). Never a folder per kind (`requests/`, `responses/`). Every consumer imports from `@bluprint/shared`, so moving a file inside the package changes no import outside it.
+
+**Size limits** (Biome for web, shared and e2e; ESLint for the API), as warnings until the oversized files are split: code 300 lines per file and 80 per function; tests, test helpers and e2e 500 lines per file with no per-function limit; blank lines skipped. A file that grows past them splits by subject, never by arbitrary halves.
 
 ## 2. High-Level System Diagram
 
