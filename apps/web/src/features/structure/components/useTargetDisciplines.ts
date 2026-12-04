@@ -1,5 +1,6 @@
 import type { LocationDetail } from "@bluprint/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { locationQueryOptions, subtreeDisciplinesQueryOptions } from "../api";
 import type { Reach } from "./batchChoices";
 
@@ -12,6 +13,7 @@ export function useTargetDisciplines(
 	from: LocationDetail,
 ) {
 	const queryClient = useQueryClient();
+	const [createdAt, setCreatedAt] = useState(0);
 	const ownLeaf =
 		from.type === "unit" || from.type === "common_area" ? from.id : undefined;
 	const needsRead = targetIds.some((id) => id !== ownLeaf);
@@ -39,10 +41,11 @@ export function useTargetDisciplines(
 		...(needsRead && read.isError ? [read] : []),
 		...(ownCounts && own.isError ? [own] : []),
 	];
+	const ownOutdated = ownCounts && own.dataUpdatedAt < createdAt;
 	const status: TargetReading =
 		failed.length > 0
 			? "failed"
-			: needsRead && !read.data
+			: (needsRead && !read.data) || ownOutdated
 				? "reading"
 				: "ready";
 
@@ -51,14 +54,16 @@ export function useTargetDisciplines(
 		retry: () => {
 			for (const query of failed) void query.refetch();
 		},
-		refreshed: () =>
-			Promise.all([
+		refreshed: () => {
+			setCreatedAt(Date.now());
+			return Promise.all([
 				queryClient.resetQueries({ queryKey: subtree.queryKey, exact: true }),
 				queryClient.refetchQueries(
 					{ queryKey: location.queryKey, exact: true, type: "active" },
 					{ cancelRefetch: false },
 				),
-			]),
+			]);
+		},
 		reach: (disciplineId: string): Reach => ({
 			on: targetIds.filter((id) => appliesAt(disciplineId, id)).length,
 			of: targetIds.length,
