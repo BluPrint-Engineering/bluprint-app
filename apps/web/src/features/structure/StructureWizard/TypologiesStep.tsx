@@ -25,6 +25,7 @@ import {
 	takenTypologyNames,
 	usedRoomNames,
 } from "./typologyCatalog";
+import { FOCUS_BLOCK, FOCUS_CARD } from "./useGoToField";
 import {
 	type DraftErrors,
 	type TypologyDraft,
@@ -59,6 +60,7 @@ const GROUPS = [
 }[];
 
 export const typologyCardId = (key: string) => `${key}-card`;
+export const RULES_ID = "assignment-rules";
 
 function ExistingTypologyCard({
 	typology,
@@ -73,7 +75,10 @@ function ExistingTypologyCard({
 		<div
 			id={typologyCardId(typology.key)}
 			tabIndex={-1}
-			className="grid content-start gap-(--space-3) rounded-lg bg-background p-(--space-4) shadow-(--ring-hairline) outline-none focus-visible:shadow-(--shadow-focus)"
+			className={cn(
+				"grid content-start gap-(--space-3) rounded-lg bg-background p-(--space-4) shadow-(--ring-hairline)",
+				FOCUS_CARD,
+			)}
 		>
 			<div className="flex items-baseline justify-between gap-(--space-2)">
 				<span className="font-semibold [overflow-wrap:anywhere]">
@@ -132,7 +137,10 @@ function TypologyCard({
 		<div
 			id={typologyCardId(typology.key)}
 			tabIndex={-1}
-			className="grid content-start gap-(--space-3) rounded-lg bg-background p-(--space-4) shadow-(--ring-hairline) outline-none focus-visible:shadow-(--shadow-focus)"
+			className={cn(
+				"grid content-start gap-(--space-3) rounded-lg bg-background p-(--space-4) shadow-(--ring-hairline)",
+				FOCUS_CARD,
+			)}
 		>
 			<div className="flex items-end gap-(--space-2)">
 				<Field data-invalid={error !== undefined} className="min-w-0 flex-1">
@@ -350,7 +358,11 @@ export function TypologiesStep({
 					</section>
 				);
 			})}
-			<div className="grid gap-(--space-3)">
+			<div
+				id={RULES_ID}
+				tabIndex={-1}
+				className={cn("grid gap-(--space-3)", FOCUS_BLOCK)}
+			>
 				<div className="grid gap-(--space-1)">
 					<span className="font-medium">Onde se aplica</span>
 					<p className="text-sm text-pretty text-muted-foreground">

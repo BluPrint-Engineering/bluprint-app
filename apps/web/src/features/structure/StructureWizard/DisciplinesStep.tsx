@@ -1,11 +1,15 @@
 import { CircleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { cn } from "@/lib/utils";
 import { AdjustmentList } from "./AdjustmentList";
 import { type CatalogLoad, DisciplineList } from "./DisciplineList";
 import type { DisciplineDefaults } from "./disciplineAdjustments";
+import { FOCUS_BLOCK } from "./useGoToField";
 import type { Edit } from "./useWizardDraft";
 import type { DraftErrors, WizardDraft } from "./wizardDraft";
 import { DISCIPLINE_ALERT_ID } from "./wizardDraftValidation";
+
+export const DISCIPLINES_ID = "wizard-disciplines";
 
 export function DisciplinesStep({
 	draft,
@@ -22,7 +26,11 @@ export function DisciplinesStep({
 }) {
 	const alert = errors[DISCIPLINE_ALERT_ID];
 	return (
-		<div className="grid gap-(--space-5)">
+		<div
+			id={DISCIPLINES_ID}
+			tabIndex={-1}
+			className={cn("grid gap-(--space-5)", FOCUS_BLOCK)}
+		>
 			{alert && (
 				<Alert
 					variant="destructive"

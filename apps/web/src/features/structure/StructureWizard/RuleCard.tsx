@@ -14,6 +14,7 @@ import { SELECT } from "./fieldStyles";
 import { stackLabel } from "./floorRanges";
 import { RuleTowersMenu } from "./RuleTowersMenu";
 import type { CatalogTypology } from "./typologyCatalog";
+import { FOCUS_CARD } from "./useGoToField";
 import {
 	type RuleDraft,
 	type RuleField,
@@ -215,7 +216,8 @@ export function RuleCard({
 			tabIndex={-1}
 			aria-label={`Regra ${number}`}
 			className={cn(
-				"grid min-w-0 gap-(--space-3) rounded-lg bg-background p-(--space-4) shadow-(--ring-hairline) outline-none focus-visible:shadow-(--shadow-focus)",
+				"grid min-w-0 gap-(--space-3) rounded-lg bg-background p-(--space-4) shadow-(--ring-hairline)",
+				FOCUS_CARD,
 				conflicts.length > 0 && "ring-1 ring-destructive",
 			)}
 		>

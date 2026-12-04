@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { uuidV7 } from "@/lib/uuidV7";
 import { TypologyNameDialog } from "../ConfigurationSections/Typologies/TypologyNameDialog";
 import { AddTag } from "../components/Tags";
@@ -15,6 +16,7 @@ import {
 	takenTypologyNames,
 	typologyNameOf,
 } from "./typologyCatalog";
+import { FOCUS_BLOCK } from "./useGoToField";
 import {
 	type AreaDraft,
 	type DraftErrors,
@@ -29,6 +31,8 @@ import {
 import { nextAreaKey } from "./wizardDraftKeys";
 
 type Edit = (update: (draft: WizardDraft) => WizardDraft) => boolean;
+
+export const COMMON_AREAS_ID = "wizard-common-areas";
 
 export type FloorAreaInput = {
 	name: string;
@@ -259,7 +263,11 @@ export function CommonAreasStep({
 	}
 
 	return (
-		<div className="grid gap-(--space-5)">
+		<div
+			id={COMMON_AREAS_ID}
+			tabIndex={-1}
+			className={cn("grid gap-(--space-5)", FOCUS_BLOCK)}
+		>
 			{!draft.extend && (
 				<Group
 					title="Da obra"

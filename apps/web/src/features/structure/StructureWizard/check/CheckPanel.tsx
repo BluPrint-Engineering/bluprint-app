@@ -1,3 +1,4 @@
+import { useRouter } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { useState } from "react";
 import { BackLink } from "@/components/PageBand";
@@ -10,7 +11,14 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { RoomList } from "../../components/RoomList";
+import { COMMON_AREAS_ID } from "../CommonAreasStep";
+import { DISCIPLINES_ID } from "../DisciplinesStep";
+import { ruleCardId } from "../RuleCard";
+import { rangeCardId, towerCardId } from "../TowersStep";
+import { RULES_ID, typologyCardId } from "../TypologiesStep";
 import type { GoToField } from "../useGoToField";
+import { stepOfSection, wizardSteps } from "../wizardSteps";
+import type { LocationCheck } from "./locationCheck";
 import {
 	CHECK_ATTRIBUTE,
 	CHECK_TITLE_ATTRIBUTE,
@@ -27,11 +35,54 @@ export interface CheckPanelProps {
 const PANEL_MARK = { [CHECK_ATTRIBUTE]: "" };
 const TITLE_MARK = { [CHECK_TITLE_ATTRIBUTE]: "" };
 
+type Link = NonNullable<LocationCheck["path"]["link"]>;
+type Target = Link["target"];
+
+function targetId(target: Target): string {
+	switch (target.kind) {
+		case "range":
+			return rangeCardId(target.range);
+		case "tower":
+			return towerCardId(target.tower);
+		case "rule":
+			return ruleCardId(target.rule);
+		case "rules":
+			return RULES_ID;
+		case "typology":
+			return typologyCardId(target.typology);
+		case "step":
+			return target.section === "areas" ? COMMON_AREAS_ID : DISCIPLINES_ID;
+	}
+}
+
+function useFollow({
+	onClose,
+	goToField,
+}: Pick<CheckPanelProps, "onClose" | "goToField">) {
+	const router = useRouter();
+	return (target: Target) => {
+		if (router.state.location.search.check === undefined) return;
+		const closed = new Promise<void>((resolve) => {
+			const stop = router.subscribe("onRendered", () => {
+				if (router.state.location.search.check !== undefined) return;
+				stop();
+				resolve();
+			});
+		});
+		onClose();
+		void closed.then(() =>
+			goToField(target.section, targetId(target), { highlight: true }),
+		);
+	};
+}
+
 function Row({
 	label,
+	link,
 	children,
 }: {
 	label: string;
+	link?: React.ReactNode;
 	children: React.ReactNode;
 }) {
 	return (
@@ -40,6 +91,7 @@ function Row({
 			<dd className="text-base text-pretty [overflow-wrap:anywhere]">
 				{children}
 			</dd>
+			{link}
 		</div>
 	);
 }
@@ -47,11 +99,33 @@ function Row({
 function CheckContent({
 	check,
 	onClose,
+	goToField,
+	extending,
 	dialog,
 }: CheckPanelProps & { dialog: boolean }) {
 	const Title = dialog ? DialogTitle : "h2";
 	const Subtitle = dialog ? DialogDescription : "p";
 	const { rooms } = check;
+	const follow = useFollow({ onClose, goToField });
+	const linkOf = (link: Link | undefined) => {
+		if (!link) return undefined;
+		const step = dialog
+			? ` · passo ${stepOfSection(wizardSteps(extending), link.target.section) + 1}`
+			: "";
+		return (
+			<dd>
+				<Button
+					type="button"
+					variant="link"
+					className="h-auto min-h-(--tap-min) justify-start px-0 text-left whitespace-normal"
+					onClick={() => follow(link.target)}
+				>
+					{link.text}
+					{step}
+				</Button>
+			</dd>
+		);
+	};
 	return (
 		<>
 			<div
@@ -107,9 +181,13 @@ function CheckContent({
 					</Subtitle>
 				</div>
 				<dl className="grid">
-					<Row label="Caminho">{check.path.value}</Row>
-					<Row label="Tipologia">{check.typology.value}</Row>
-					<Row label="Cômodos">
+					<Row label="Caminho" link={linkOf(check.path.link)}>
+						{check.path.value}
+					</Row>
+					<Row label="Tipologia" link={linkOf(check.typology.link)}>
+						{check.typology.value}
+					</Row>
+					<Row label="Cômodos" link={linkOf(rooms.link)}>
 						{typeof rooms.value === "string" ? (
 							rooms.value
 						) : (
@@ -121,7 +199,9 @@ function CheckContent({
 							/>
 						)}
 					</Row>
-					<Row label="Disciplinas">{check.disciplines.value}</Row>
+					<Row label="Disciplinas" link={linkOf(check.disciplines.link)}>
+						{check.disciplines.value}
+					</Row>
 					<Row label="Reserva">{check.reservation.value}</Row>
 				</dl>
 			</div>
