@@ -1,4 +1,4 @@
-const DRAFT_PREFIX = "bluprint.structure-draft.";
+const SETTLE_LIMIT_MS = 5_000;
 
 const unpaintedFacadeRowsOnScreen = (preview) =>
 	preview
@@ -14,8 +14,23 @@ const unpaintedFacadeRowsOnScreen = (preview) =>
 
 function toolkit({ page, shot: rawShot, note, expect, query, device }) {
 	const phone = device === "phone";
-	const settle = () =>
-		page.evaluate(() => Promise.allSettled(document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity).map((animation) => animation.finished)));
+	const settle = async () => {
+		const unfinished = await page.evaluate(async (limit) => {
+			const finite = document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity);
+			const finished = Promise.allSettled(finite.map((animation) => animation.finished)).then(() => []);
+			const late = new Promise((resolve) => setTimeout(resolve, limit)).then(() =>
+				finite
+					.filter((animation) => animation.playState === "running" || animation.playState === "paused")
+					.map((animation) => {
+						const target = animation.effect?.target;
+						const slot = target?.dataset?.slot ? `[data-slot=${target.dataset.slot}]` : "";
+						return `${animation.animationName ?? animation.transitionProperty ?? "animation"} ${animation.playState} on ${target ? target.tagName.toLowerCase() + slot : "no target"}`;
+					}),
+			);
+			return Promise.race([finished, late]);
+		}, SETTLE_LIMIT_MS);
+		if (unfinished.length > 0) note(`animations still unfinished after ${SETTLE_LIMIT_MS} ms, capturing anyway: ${unfinished.join("; ")}`);
+	};
 	const shot = async (name, options) => {
 		await settle();
 		return rawShot(name, options);
@@ -53,19 +68,15 @@ function toolkit({ page, shot: rawShot, note, expect, query, device }) {
 	const projectId = async (name, org = "Construtora Horizonte") =>
 		(await query("SELECT p.id FROM project p JOIN organization o ON o.id = p.organization_id WHERE p.name = $1 AND o.name = $2", [name, org]))[0].id;
 	const towerId = async (project, name) => (await query("SELECT id FROM location WHERE project_id = $1 AND type = 'tower' AND name = $2", [project, name]))[0].id;
-	const dropDrafts = async () => {
-		await page.goto("/projects");
-		await page.evaluate((prefix) => {
-			for (const key of Object.keys(localStorage)) if (key.startsWith(prefix)) localStorage.removeItem(key);
-		}, DRAFT_PREFIX);
+	const leave = async (withDraft = true) => {
+		await page.getByRole("link", { name: "BluPrint, obras", exact: true }).click();
+		if (withDraft) await page.getByRole("alertdialog", { name: "Descartar o que você montou?" }).getByRole("button", { name: "Descartar", exact: true }).click();
+		await expect(page).toHaveURL("/projects");
 	};
-	const openWizard = async (project, search = "") => {
-		await dropDrafts();
-		await page.goto(`/projects/${project}/structure/new${search}`);
-	};
+	const openWizard = (project, search = "") => page.goto(`/projects/${project}/structure/new${search}`);
 	const previewPane = () => (phone ? page.getByRole("main") : page.getByRole("complementary", { name: "Prévia" }));
 	const checkOf = (name) => (phone ? page.getByRole("dialog", { name }) : page.getByRole("complementary", { name: "Conferência" }));
-	return { page, note, expect, query, phone, settle, shot, endOfStep, capture, continueTo, backTo, field, fillRange, addArea, addRoom, projectId, towerId, dropDrafts, openWizard, previewPane, checkOf };
+	return { page, note, expect, query, phone, settle, shot, endOfStep, capture, continueTo, backTo, field, fillRange, addArea, addRoom, projectId, towerId, leave, openWizard, previewPane, checkOf };
 }
 
 async function reserveOverForAdminWithoutUnits({ page, expect, capture, continueTo, fillRange, projectId }) {
@@ -84,7 +95,7 @@ async function reserveOverForAdminWithoutUnits({ page, expect, capture, continue
 	await capture("w10b-reserve-over-admin");
 }
 
-async function ruleTowers({ page, expect, shot, endOfStep, capture, continueTo, backTo, field, fillRange, projectId, openWizard }) {
+async function ruleTowers({ page, expect, shot, endOfStep, capture, continueTo, backTo, field, fillRange, projectId, leave, openWizard }) {
 	const rule = page.getByRole("group", { name: "Regra 1" });
 	const towersButton = rule.getByRole("button", { name: "Torres da regra 1" });
 	const menu = page.getByRole("menu", { name: "Torres da regra 1" });
@@ -148,9 +159,10 @@ async function ruleTowers({ page, expect, shot, endOfStep, capture, continueTo, 
 	await expect(rule.getByText("Escolha ao menos uma torre.")).toBeVisible();
 	await expect(rule.getByText("0 unidades")).toBeVisible();
 	await capture("w5d-no-tower");
+	await leave();
 }
 
-async function ruleConflicts({ page, expect, capture, continueTo, fillRange, projectId, openWizard }) {
+async function ruleConflicts({ page, expect, capture, continueTo, fillRange, projectId, leave, openWizard }) {
 	await openWizard(await projectId("Edifício Pátio Central"));
 	await fillRange({ first: "2", last: "10", finals: "01, 04" });
 	await continueTo("Áreas comuns", "Tipologias");
@@ -169,9 +181,10 @@ async function ruleConflicts({ page, expect, capture, continueTo, fillRange, pro
 	await continueTo("Disciplinas", "Prévia");
 	await expect(page.getByRole("button", { name: "203, regras em conflito" })).toBeVisible();
 	await capture("w5b-preview");
+	await leave();
 }
 
-async function previewAreas({ page, expect, phone, capture, continueTo, fillRange, addArea, projectId, openWizard, previewPane }) {
+async function previewAreas({ page, expect, phone, capture, continueTo, fillRange, addArea, projectId, leave, openWizard, previewPane }) {
 	await openWizard(await projectId(phone ? "Galpão Logístico Sul" : "Villa Toscana"));
 	await fillRange({ first: "1", last: "2", finals: "01, 02" });
 	await page.getByRole("button", { name: "Uma torre a mais" }).click();
@@ -186,9 +199,10 @@ async function previewAreas({ page, expect, phone, capture, continueTo, fillRang
 	await expect(areaTags).toHaveCount(8);
 	expect(await areaTags.evaluateAll((tags) => tags.filter((tag) => tag.scrollWidth > tag.clientWidth).map((tag) => tag.textContent))).toEqual([]);
 	await capture("w7-preview");
+	await leave();
 }
 
-async function disciplinesStep({ page, expect, phone, capture, continueTo, field, fillRange, projectId, towerId, openWizard }) {
+async function disciplinesStep({ page, expect, phone, capture, continueTo, field, fillRange, projectId, towerId, leave, openWizard }) {
 	const listed = async (name) => {
 		await expect(page.getByText("Hidráulica", { exact: true })).toBeVisible();
 		await capture(name);
@@ -199,6 +213,7 @@ async function disciplinesStep({ page, expect, phone, capture, continueTo, field
 		await continueTo("Áreas comuns", "Tipologias", "Disciplinas");
 	}
 	await listed("mount-disciplines");
+	await leave(phone);
 	const jardins = await projectId("Residencial Jardins");
 	await openWizard(jardins, `?tower=${await towerId(jardins, "Torre B")}`);
 	if (phone) {
@@ -209,9 +224,10 @@ async function disciplinesStep({ page, expect, phone, capture, continueTo, field
 		await continueTo("Disciplinas");
 	} else await page.getByRole("heading", { name: "Disciplinas", exact: true }).scrollIntoViewIfNeeded();
 	await listed("add-floors-disciplines");
+	await leave(phone);
 }
 
-async function newDiscipline({ page, expect, phone, shot, capture, continueTo, fillRange, projectId, openWizard }) {
+async function newDiscipline({ page, expect, phone, shot, capture, continueTo, fillRange, projectId, leave, openWizard }) {
 	await openWizard(await projectId("Residencial Jequitibá"));
 	if (phone) {
 		await fillRange({ first: "1", last: "2", finals: "01" });
@@ -274,9 +290,10 @@ async function newDiscipline({ page, expect, phone, shot, capture, continueTo, f
 	await expect(newButton).toBeFocused();
 	page.off("request", sent);
 	expect(requests).toEqual([]);
+	await leave();
 }
 
-async function adjustments({ page, expect, phone, shot, capture, continueTo, fillRange, projectId, openWizard }) {
+async function adjustments({ page, expect, phone, shot, capture, continueTo, fillRange, projectId, leave, openWizard }) {
 	await openWizard(await projectId("Residencial Jequitibá"));
 	await fillRange({ first: "1", last: "3", finals: "01, 02" });
 	await page.getByRole("checkbox", { name: "Hall em cada andar" }).check();
@@ -308,6 +325,7 @@ async function adjustments({ page, expect, phone, shot, capture, continueTo, fil
 	await expect(page.getByText("Não foi possível carregar as disciplinas. Confira sua conexão e tente de novo.").last()).toBeVisible({ timeout: 30_000 });
 	await capture("held-failure");
 	await page.unroute("**/api/projects/*/disciplines");
+	await leave();
 }
 
 async function fillCheckDraft({ page, continueTo, fillRange, addArea, addRoom }, { last, towerArea }) {
@@ -327,7 +345,7 @@ async function fillCheckDraft({ page, continueTo, fillRange, addArea, addRoom },
 }
 
 async function check(kit) {
-	const { page, expect, phone, shot, capture, projectId, openWizard, previewPane, checkOf } = kit;
+	const { page, expect, phone, shot, capture, projectId, leave, openWizard, previewPane, checkOf } = kit;
 	await openWizard(await projectId("Villa Toscana"));
 	await fillCheckDraft(kit, { last: "4", towerArea: "Salão de festas" });
 	const preview = previewPane();
@@ -389,10 +407,11 @@ async function check(kit) {
 	await expect(garage).toBeFocused();
 	if (!phone) expect(garageScroll.box).toBeGreaterThan(0);
 	expect(await scrollOf(garage)).toEqual(garageScroll);
+	await leave();
 }
 
 async function checkLinks(kit) {
-	const { page, expect, phone, settle, shot, projectId, openWizard, previewPane, checkOf } = kit;
+	const { page, expect, phone, settle, shot, projectId, leave, openWizard, previewPane, checkOf } = kit;
 	await openWizard(await projectId("Villa Toscana"));
 	await fillCheckDraft(kit, { last: "3" });
 	const preview = previewPane();
@@ -552,6 +571,7 @@ async function checkLinks(kit) {
 	if (phone) await back();
 	const conflict = towerA.getByRole("button", { name: "201, regras em conflito" });
 	await follow({ from: "201", open: conflict, link: "Mudar em Onde se aplica", step: 3, title: "Tipologias", target: rulesBlock });
+	await leave();
 }
 
 async function marking({ page, expect, query, phone, settle, shot, capture, continueTo, fillRange, addArea, projectId, openWizard, previewPane }) {
@@ -744,12 +764,11 @@ async function disciplineRefusals({ page, expect, query, phone, capture, continu
 	expect(await unitsOf()).toBe(3);
 }
 
-async function oneTower({ page, expect, query, phone, shot, capture, continueTo, backTo, field, fillRange, addArea, addRoom, projectId, dropDrafts }) {
+async function oneTower({ page, expect, query, phone, shot, capture, continueTo, backTo, field, fillRange, addArea, addRoom, projectId }) {
 	const range = (n) => page.getByRole("region", { name: `Faixa ${n}` });
 	const name = phone ? "Galpão Logístico Sul" : "Villa Toscana";
 	const reserve = phone ? 20 : 40;
 	const target = await projectId(name);
-	await dropDrafts();
 	await page.goto(`/projects/${target}`);
 	await page.getByRole("link", { name: "Montar estrutura" }).click();
 	await expect(page).toHaveURL(`/projects/${target}/structure/new`);
