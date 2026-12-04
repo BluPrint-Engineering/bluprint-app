@@ -260,7 +260,7 @@ function PreviewAside({
 				{createButton}
 				<Note extending={extending} />
 				<div className="grid h-45 basis-[content]">
-					<div className="min-h-0 scroll-pt-10 overflow-y-auto border-t border-border pr-1">
+					<div className="min-h-0 scroll-pt-11 overflow-y-auto border-t border-border pr-1">
 						{!plan.tooLarge && (
 							<>
 								<MarkBar
