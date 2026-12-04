@@ -16,7 +16,7 @@ Requirements: RF-404
 - **The Local dialog says when it is reading and when the read failed**, with "Tentar de novo"; Aplicar stays off meanwhile. A batch opened on a unit or common area alone needs no read, because its own location already carries its list.
 - **A discipline created inside the batch is ticked and named as on**, unless the locations already have it everywhere.
 - **After a discipline is created inside the Local batch, the boxes wait for the locations to be read again**, so its box and every other one show what the locations have after the creation, never the state before it. The batch comes back at once and says it is reading, with Cancelar on and Aplicar off, until the location it was opened from and the tower are read again, through a lost connection and a batch closed and opened again; a read that fails says so. Creating a discipline, inside the batch or from the page's Nova disciplina, drops every tower read of the project, one still on its way included, so any floor or tower shown afterward waits for a new one.
-- **A read that has landed is dropped as soon as the dialog closes**, so the next batch never shows a state older than the one on screen. A read still on its way keeps running after the dialog closes and the batch opened again waits for it, unless a discipline created meanwhile dropped it.
+- **The read is dropped as soon as the dialog closes, one still on its way included**: its request is cancelled, so the next batch reads again and never shows a state older than a change made in between, such as a discipline turned off on a unit's page or a batch applied.
 
 ## Considered Options
 

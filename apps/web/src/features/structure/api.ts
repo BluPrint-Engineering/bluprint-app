@@ -252,10 +252,12 @@ export function subtreeDisciplinesQueryOptions(
 			locationId,
 			SUBTREE_DISCIPLINES,
 		],
-		queryFn: () =>
+		// TanStack Query drops a read still on its way when its last observer leaves only if the query function takes the signal
+		queryFn: ({ signal }) =>
 			apiFetch(
 				`/projects/${projectId}/locations/${locationId}/subtree-disciplines`,
 				subtreeDisciplinesSchema,
+				{ signal },
 			),
 		staleTime: 0,
 		gcTime: 0,
