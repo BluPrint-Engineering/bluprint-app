@@ -16,7 +16,7 @@ import request from "supertest";
 import { configureApp, nestApplicationOptions } from "../app";
 import { AppModule } from "../app.module";
 import { DATABASE, Database } from "../db/database.module";
-import { license, project, projectMember, user } from "../db/schema";
+import { license, member, project, projectMember, user } from "../db/schema";
 import { location } from "../structure/location.entity";
 import {
 	joinOrganization,
@@ -105,6 +105,16 @@ async function seedUnits(projectId: string, count: number, commonAreas = 0) {
 			position: at + 1,
 		})),
 	);
+}
+
+async function roleOf(person: Person) {
+	const found = await db.query.member.findFirst({
+		where: and(
+			eq(member.userId, person.userId),
+			eq(member.organizationId, organizationId),
+		),
+	});
+	return found?.role;
 }
 
 function change(person: Person, items: unknown) {
@@ -242,9 +252,11 @@ describe("GET /api/organization/units/reservations", () => {
 	});
 
 	test.each([
-		["a manager", () => manager],
-		["an assistant", () => assistant],
-	])("refuses %s with 403", async (_who, person) => {
+		["a manager", () => manager, "manager"],
+		["an assistant", () => assistant, "assistant"],
+	])("refuses %s with 403", async (_who, person, role) => {
+		expect(await roleOf(person())).toBe(role);
+
 		const res = await person().agent.get(RESERVATIONS);
 
 		expect(res.status).toBe(403);
@@ -411,9 +423,11 @@ describe("PATCH /api/organization/units/reservations", () => {
 	});
 
 	test.each([
-		["a manager", () => manager],
-		["an assistant", () => assistant],
-	])("refuses %s with 403 and changes nothing", async (_who, person) => {
+		["a manager", () => manager, "manager"],
+		["an assistant", () => assistant, "assistant"],
+	])("refuses %s with 403 and changes nothing", async (_who, person, role) => {
+		expect(await roleOf(person())).toBe(role);
+
 		const res = await change(person(), [{ projectId: aurora, reserved: 200 }]);
 
 		expect(res.status).toBe(403);
