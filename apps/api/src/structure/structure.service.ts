@@ -24,6 +24,7 @@ import { nameKey } from "./location-names";
 import type { LocationRow, PlacedLocation } from "./location-row";
 import { planInsertion, planMove } from "./sibling-order";
 import { planCreation } from "./plan-creation";
+import { namingRefusedDiscipline } from "./refused-discipline";
 import { buildStructure } from "./structure-tree";
 import { StructureRepository } from "./structure.repository";
 import { TypologiesRepository } from "./typologies/typologies.repository";
@@ -86,7 +87,11 @@ export class StructureService {
 
 		await this.units.assertAvailable(projectId, newUsed);
 		for (const discipline of request.disciplines) {
-			await this.disciplines.addExtra(projectId, discipline);
+			await this.disciplines
+				.addExtra(projectId, discipline)
+				.catch((error: unknown) => {
+					throw namingRefusedDiscipline(error, discipline.id);
+				});
 		}
 		await this.typologies.insertAll(projectId, freshTypologies);
 		await this.locations.insertAll(

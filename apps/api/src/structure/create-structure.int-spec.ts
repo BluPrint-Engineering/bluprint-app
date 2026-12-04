@@ -2227,9 +2227,11 @@ describe("POST /api/projects/:id/structure with disciplines", () => {
 			locations: [site().tower],
 		});
 		const fresh = await projectWithCatalog();
+		const refusedId = randomUUID();
 		const nameTaken = await send(fresh, {
 			disciplines: [
-				{ id: randomUUID(), name: "hidraulica", appliesEverywhere: true },
+				{ id: randomUUID(), name: "Gesso", appliesEverywhere: true },
+				{ id: refusedId, name: "hidraulica", appliesEverywhere: true },
 			],
 			locations: [site().tower],
 		});
@@ -2247,7 +2249,11 @@ describe("POST /api/projects/:id/structure with disciplines", () => {
 		expect(full.status).toBe(409);
 		expect(problemOf(full.body).code).toBe(DISCIPLINE_LIMIT_REACHED);
 		expect(nameTaken.status).toBe(409);
-		expect(problemOf(nameTaken.body).code).toBe(DISCIPLINE_NAME_TAKEN);
+		expect(problemOf(nameTaken.body)).toMatchObject({
+			code: DISCIPLINE_NAME_TAKEN,
+			name: "Hidráulica",
+			disciplineId: refusedId,
+		});
 		expect(idTaken.status).toBe(409);
 		expect(problemOf(idTaken.body).code).toBe(DISCIPLINE_ID_TAKEN);
 		expect(await countLocations(projectId)).toBe(0);

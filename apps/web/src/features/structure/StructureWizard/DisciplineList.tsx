@@ -1,5 +1,5 @@
 import { MAX_EXTRA_DISCIPLINES } from "@bluprint/shared";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,13 +10,15 @@ import {
 	DISCIPLINE_LIMIT_TEXT,
 	NewDisciplineDialog,
 } from "../components/NewDisciplineDialog";
+import { DisciplineRow } from "./DisciplineRow";
 import {
 	type DisciplineDefaults,
 	listedDisciplines,
 } from "./disciplineAdjustments";
 import type { Edit } from "./useWizardDraft";
-import type { WizardDraft } from "./wizardDraft";
+import type { DraftErrors, WizardDraft } from "./wizardDraft";
 import { withNewDiscipline, withoutDiscipline } from "./wizardDraftDisciplines";
+import { disciplineFieldId } from "./wizardDraftValidation";
 
 export interface CatalogLoad {
 	state: "loading" | "failed" | "offline" | undefined;
@@ -25,11 +27,13 @@ export interface CatalogLoad {
 
 export function DisciplineList({
 	draft,
+	errors,
 	edit,
 	disciplines,
 	catalog,
 }: {
 	draft: WizardDraft;
+	errors: DraftErrors;
 	edit: Edit;
 	disciplines: readonly DisciplineDefaults[];
 	catalog: CatalogLoad;
@@ -47,6 +51,11 @@ export function DisciplineList({
 	useEffect(() => {
 		if (removals > 0) (opener.current ?? section.current)?.focus();
 	}, [removals]);
+	const remove = (id: string) => {
+		if (edit((current) => withoutDiscipline(current, id))) {
+			setRemovals((count) => count + 1);
+		}
+	};
 
 	return (
 		<section
@@ -67,45 +76,19 @@ export function DisciplineList({
 			)}
 			{listed.length > 0 && (
 				<ul className="divide-y divide-border rounded-lg border border-border">
-					{listed.map((discipline) => (
-						<li
-							key={discipline.id}
-							className="flex items-center justify-between gap-(--space-3) p-(--space-3)"
-						>
-							<div>
-								<p className="font-medium">{discipline.name}</p>
-								<p className="text-sm text-muted-foreground">
-									{discipline.appliesEverywhere
-										? "Na obra toda"
-										: "Só onde for ligada"}
-								</p>
-							</div>
-							{discipline.type === "base" && (
-								<span className="rounded-full bg-muted px-(--space-2) py-1 text-xs font-medium">
-									Padrão
-								</span>
-							)}
-							{inDraft.has(discipline.id) && (
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon"
-									aria-label={`Tirar a disciplina ${discipline.name}`}
-									onClick={() => {
-										if (
-											edit((current) =>
-												withoutDiscipline(current, discipline.id),
-											)
-										) {
-											setRemovals((count) => count + 1);
-										}
-									}}
-								>
-									<X className="size-5" aria-hidden="true" />
-								</Button>
-							)}
-						</li>
-					))}
+					{listed.map((discipline) => {
+						const drafted = inDraft.has(discipline.id);
+						return (
+							<DisciplineRow
+								key={discipline.id}
+								discipline={discipline}
+								error={
+									drafted ? errors[disciplineFieldId(discipline.id)] : undefined
+								}
+								onRemove={drafted ? () => remove(discipline.id) : undefined}
+							/>
+						);
+					})}
 				</ul>
 			)}
 			{catalog.state === undefined &&

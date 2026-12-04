@@ -1,7 +1,14 @@
 import type { StructureCounts } from "@bluprint/shared";
 import { useEffect, useRef, useState } from "react";
 import { availableUnitsOf } from "../../projects/api";
-import { namesTakenOf, typologyNamesTakenOf } from "../api";
+import {
+	disciplineNameTakenOf,
+	isDisciplineLimitReached,
+	isDisciplineRefusal,
+	namesTakenOf,
+	refusedDisciplineIdOf,
+	typologyNamesTakenOf,
+} from "../api";
 import { writeStructureDraft } from "../structureDraftStore";
 import { useFinishAttempt } from "./attemptCheck";
 import { buildPlan } from "./buildPlan";
@@ -15,12 +22,36 @@ import type { GoToField } from "./useGoToField";
 import type { PlanState } from "./usePlanPreview";
 import type { WizardDraftState } from "./useWizardDraft";
 import {
+	type DraftErrors,
 	firstInvalidField,
 	STRUCTURE_DRAFT_VERSION,
 	storeWizardDraft,
 	typologyNameTakenErrors,
 	validateDraft,
+	type WizardDraft,
 } from "./wizardDraft";
+import {
+	disciplineLimitErrors,
+	disciplineNameTakenErrors,
+	keptDisciplineRefusals,
+} from "./wizardDraftValidation";
+
+function refusedFields(
+	draft: WizardDraft,
+	error: unknown,
+): DraftErrors | undefined {
+	const typologies = typologyNamesTakenOf(error);
+	if (typologies) return typologyNameTakenErrors(draft, typologies);
+	const discipline = disciplineNameTakenOf(error);
+	if (discipline !== undefined) {
+		return disciplineNameTakenErrors(
+			draft,
+			discipline,
+			refusedDisciplineIdOf(error),
+		);
+	}
+	return isDisciplineLimitReached(error) ? disciplineLimitErrors() : undefined;
+}
 
 export function useStructureSubmit({
 	projectId,
@@ -52,27 +83,25 @@ export function useStructureSubmit({
 	const { submission, setSubmission, create } = attempt;
 	const finish = useFinishAttempt(projectId, key);
 
-	const refusedNames = typologyNamesTakenOf(create.error);
-	const appliedTaken = useRef("");
+	const applied = useRef<unknown>(null);
 	useEffect(() => {
-		if (!refusedNames) {
-			appliedTaken.current = "";
-			return;
-		}
-		const taken = refusedNames.join("\0");
-		if (taken === appliedTaken.current) return;
-		appliedTaken.current = taken;
-		const found = typologyNameTakenErrors(draft, refusedNames);
+		if (create.error === applied.current) return;
+		applied.current = create.error;
+		const found = refusedFields(draft, create.error);
+		if (!found) return;
 		form.setErrors((current) => ({ ...current, ...found }));
 		const first = firstInvalidField(draft, found);
 		if (!first) return;
 		goToField(first.section, first.id);
-	}, [refusedNames, draft, goToField, form.setErrors]);
+	}, [create.error, draft, goToField, form.setErrors]);
 
 	function validate(): boolean {
 		const found = validateDraft(draft, facts, existingNames);
 		const first = firstInvalidField(draft, found);
-		form.setErrors(found);
+		form.setErrors((current) => ({
+			...found,
+			...keptDisciplineRefusals(current, draft, draft),
+		}));
 		if (first === undefined) return true;
 		goToField(first.section, first.id);
 		return false;
@@ -174,7 +203,8 @@ export function useStructureSubmit({
 		submission === "editing" &&
 		create.isError &&
 		names === undefined &&
-		refusedNames === undefined &&
+		typologyNamesTakenOf(create.error) === undefined &&
+		!isDisciplineRefusal(create.error) &&
 		availableUnitsOf(create.error) === undefined;
 
 	return {

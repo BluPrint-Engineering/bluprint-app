@@ -3,6 +3,7 @@ import {
 	sameLocationName,
 	sameRoomName,
 } from "@bluprint/shared";
+import { DISCIPLINE_LIMIT_TEXT } from "../components/NewDisciplineDialog";
 import { blockedRules } from "./assignmentRules";
 import {
 	floorNumber,
@@ -38,6 +39,10 @@ export type RuleField = "towers" | "finals";
 export const typologyFieldId = (key: string) => `${key}-name`;
 
 export const ruleFieldId = (key: string, field: RuleField) => `${key}-${field}`;
+
+export const disciplineFieldId = (id: string) => `discipline-${id}`;
+
+export const DISCIPLINE_ALERT_ID = "disciplines-alert";
 
 export type DraftErrors = Partial<Record<string, string>>;
 
@@ -231,6 +236,44 @@ export function typologyNameTakenErrors(
 	return errors;
 }
 
+export function disciplineNameTakenErrors(
+	draft: WizardDraft,
+	name: string,
+	disciplineId: string | undefined,
+): DraftErrors {
+	const message = `${name} já existe nesta obra.`;
+	// The row comes from the refused id, never from the name: the API folds letters such as Æ that the browser keeps.
+	// A refusal that names no draft row, as from an API without disciplineId, still shows in the step alert.
+	const refused = draft.disciplines.find(({ id }) => id === disciplineId);
+	return refused
+		? { [disciplineFieldId(refused.id)]: message }
+		: { [DISCIPLINE_ALERT_ID]: message };
+}
+
+export const disciplineLimitErrors = (): DraftErrors => ({
+	[DISCIPLINE_ALERT_ID]: DISCIPLINE_LIMIT_TEXT,
+});
+
+export function keptDisciplineRefusals(
+	errors: DraftErrors,
+	before: WizardDraft,
+	after: WizardDraft,
+): DraftErrors {
+	const names = new Map(after.disciplines.map((d) => [d.id, d.name]));
+	const kept: DraftErrors = {};
+	for (const discipline of before.disciplines) {
+		const field = disciplineFieldId(discipline.id);
+		if (names.get(discipline.id) === discipline.name && errors[field]) {
+			kept[field] = errors[field];
+		}
+	}
+	const removed = before.disciplines.some((d) => !names.has(d.id));
+	if (!removed && errors[DISCIPLINE_ALERT_ID]) {
+		kept[DISCIPLINE_ALERT_ID] = errors[DISCIPLINE_ALERT_ID];
+	}
+	return kept;
+}
+
 export type DraftSection = "towers" | "areas" | "types" | "disciplines";
 
 export function firstInvalidField(
@@ -265,6 +308,11 @@ export function firstInvalidField(
 				section: "types" as const,
 			})),
 		),
+		{ id: DISCIPLINE_ALERT_ID, section: "disciplines" as const },
+		...draft.disciplines.map((discipline) => ({
+			id: disciplineFieldId(discipline.id),
+			section: "disciplines" as const,
+		})),
 	];
 	const found = fields.find(
 		(field) => errors[field.error ?? field.id] !== undefined,

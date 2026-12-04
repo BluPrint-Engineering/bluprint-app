@@ -178,6 +178,12 @@ function useStructureCreation<Variables>(
 					queryKey: typologiesQueryOptions(projectId).queryKey,
 				});
 			}
+			if (isDisciplineRefusal(error)) {
+				// TanStack Query keeps the mutation pending until a promise returned here settles.
+				void queryClient.invalidateQueries({
+					queryKey: disciplinesQueryOptions(projectId).queryKey,
+				});
+			}
 		},
 	});
 }
@@ -494,10 +500,24 @@ export function disciplineNameTakenOf(error: unknown): string | undefined {
 		: undefined;
 }
 
+export function refusedDisciplineIdOf(error: unknown): string | undefined {
+	return error instanceof ApiError &&
+		error.problem?.code === DISCIPLINE_NAME_TAKEN
+		? error.problem.disciplineId
+		: undefined;
+}
+
 export function isDisciplineLimitReached(error: unknown) {
 	return (
 		error instanceof ApiError &&
 		error.problem?.code === DISCIPLINE_LIMIT_REACHED
+	);
+}
+
+export function isDisciplineRefusal(error: unknown) {
+	return (
+		disciplineNameTakenOf(error) !== undefined ||
+		isDisciplineLimitReached(error)
 	);
 }
 
@@ -533,10 +553,7 @@ export function useCreateDisciplineMutation(projectId: string) {
 					queryKey: projectQueryOptions(projectId).queryKey,
 				});
 			}
-			if (
-				disciplineNameTakenOf(error) !== undefined ||
-				isDisciplineLimitReached(error)
-			) {
+			if (isDisciplineRefusal(error)) {
 				return queryClient.invalidateQueries({ queryKey: catalogKey });
 			}
 		},
