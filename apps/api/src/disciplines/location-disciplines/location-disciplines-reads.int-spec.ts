@@ -1,7 +1,4 @@
-import { and, eq } from "drizzle-orm";
-import { locationDiscipline } from "../../db/schema";
 import {
-	db,
 	admin,
 	createSite,
 	addUnit,
@@ -155,53 +152,8 @@ describe("what each location reads", () => {
 		});
 		expect(fresh["201"]).toEqual(fresh["202"]);
 	});
-
-	test("stores an exception only where the request differs from the default", async () => {
-		const site = await createSite();
-		const hidraulica = await disciplineIdOf(site.projectId, "Hidráulica");
-		const stored = () =>
-			db
-				.select()
-				.from(locationDiscipline)
-				.where(eq(locationDiscipline.projectId, site.projectId));
-
-		await toggle(admin, site, site.u201, hidraulica, true);
-		expect(await stored()).toEqual([]);
-
-		await toggle(admin, site, site.u201, hidraulica, false);
-		expect(await stored()).toEqual([
-			{
-				locationId: site.u201,
-				disciplineId: hidraulica,
-				projectId: site.projectId,
-				applies: false,
-			},
-		]);
-
-		await toggle(admin, site, site.u201, hidraulica, true);
-		expect(await stored()).toEqual([]);
-	});
-
-	test("turning on a discipline off by default and off again leaves no exception", async () => {
-		const site = await createSite();
-		const piscina = await createDiscipline(site, "Piscina", false);
-
-		await toggle(admin, site, site.u201, piscina, true);
-		await toggle(admin, site, site.u201, piscina, false);
-
-		expect(
-			await db
-				.select()
-				.from(locationDiscipline)
-				.where(
-					and(
-						eq(locationDiscipline.locationId, site.u201),
-						eq(locationDiscipline.disciplineId, piscina),
-					),
-				),
-		).toEqual([]);
-	});
 });
+
 describe("a location in a project that has no such discipline", () => {
 	test("never leaks another project's catalog into a location read", async () => {
 		const site = await createSite();

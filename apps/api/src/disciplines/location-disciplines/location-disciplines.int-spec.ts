@@ -8,6 +8,7 @@ import {
 	assistant,
 	outsider,
 	createSite,
+	createDiscipline,
 	disciplineIdOf,
 	readDisciplines,
 	toggle,
@@ -204,6 +205,63 @@ describe("PUT /api/projects/:id/locations/:locationId/disciplines/:disciplineId"
 
 		await reset();
 		await toggle(admin, site, site.u201, geral, false);
+		expect(await activity()).toBe(before.getTime());
 		expect(await used()).toBe(before.getTime());
+	});
+});
+
+describe("what each location reads", () => {
+	test("stores an exception only where the request differs from the default", async () => {
+		const site = await createSite();
+		const hidraulica = await disciplineIdOf(site.projectId, "Hidráulica");
+		const stored = () =>
+			db
+				.select()
+				.from(locationDiscipline)
+				.where(eq(locationDiscipline.projectId, site.projectId));
+
+		await toggle(admin, site, site.u201, hidraulica, true);
+		expect(await stored()).toEqual([]);
+
+		await toggle(admin, site, site.u201, hidraulica, false);
+		expect(await stored()).toEqual([
+			{
+				locationId: site.u201,
+				disciplineId: hidraulica,
+				projectId: site.projectId,
+				applies: false,
+			},
+		]);
+
+		await toggle(admin, site, site.u201, hidraulica, true);
+		expect(await stored()).toEqual([]);
+	});
+
+	test("turning on a discipline off by default and off again leaves no exception", async () => {
+		const site = await createSite();
+		const piscina = await createDiscipline(site, "Piscina", false);
+		const stored = () =>
+			db
+				.select()
+				.from(locationDiscipline)
+				.where(
+					and(
+						eq(locationDiscipline.locationId, site.u201),
+						eq(locationDiscipline.disciplineId, piscina),
+					),
+				);
+
+		await toggle(admin, site, site.u201, piscina, true);
+		expect(await stored()).toEqual([
+			{
+				locationId: site.u201,
+				disciplineId: piscina,
+				projectId: site.projectId,
+				applies: true,
+			},
+		]);
+
+		await toggle(admin, site, site.u201, piscina, false);
+		expect(await stored()).toEqual([]);
 	});
 });
