@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { Server } from "node:http";
 import {
 	PROJECT_NOT_FOUND,
@@ -22,11 +21,7 @@ import {
 import { location } from "../location.entity";
 import { room } from "../rooms/room.entity";
 import { typology, typologyRoom } from "./typology.entity";
-
-const SIGN_UP = "/api/auth/sign-up/email";
-const PASSWORD = "senha-de-obra-123";
-
-type Person = { userId: string; agent: ReturnType<typeof request.agent> };
+import { organizationOf, Person, signUp } from "../../../test/auth-support";
 
 let app: INestApplication;
 let server: Server;
@@ -40,21 +35,6 @@ let outsiderProjectId: string;
 
 const roomNamesPath = (id: string) => `/api/projects/${id}/room-names`;
 
-async function signUp(name: string): Promise<Person> {
-	const agent = request.agent(server);
-	const res = await agent
-		.post(SIGN_UP)
-		.send({ email: `${randomUUID()}@example.com`, password: PASSWORD, name });
-	return { userId: (res.body as { user: { id: string } }).user.id, agent };
-}
-
-async function organizationOf(userId: string): Promise<string> {
-	const found = await db.query.member.findFirst({
-		where: eq(member.userId, userId),
-	});
-	return found!.organizationId;
-}
-
 beforeAll(async () => {
 	const moduleRef = await Test.createTestingModule({
 		imports: [AppModule],
@@ -67,16 +47,16 @@ beforeAll(async () => {
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
 
-	const admin = await signUp("Admin da Construtora");
-	manager = await signUp("Gerente Vinculada");
-	unlinked = await signUp("Gerente Sem Vínculo");
-	outsider = await signUp("Pessoa de Outra Construtora");
+	const admin = await signUp(server, "Admin da Construtora");
+	manager = await signUp(server, "Gerente Vinculada");
+	unlinked = await signUp(server, "Gerente Sem Vínculo");
+	outsider = await signUp(server, "Pessoa de Outra Construtora");
 
-	const organizationId = await organizationOf(admin.userId);
+	const organizationId = await organizationOf(db, admin.userId);
 	for (const person of [manager, unlinked]) {
 		await db
 			.delete(organization)
-			.where(eq(organization.id, await organizationOf(person.userId)));
+			.where(eq(organization.id, await organizationOf(db, person.userId)));
 		await db
 			.insert(member)
 			.values({ organizationId, userId: person.userId, role: "manager" });
@@ -99,7 +79,7 @@ beforeAll(async () => {
 	const [outsiderProject] = await db
 		.insert(project)
 		.values({
-			organizationId: await organizationOf(outsider.userId),
+			organizationId: await organizationOf(db, outsider.userId),
 			name: "Casa Moinhos",
 		})
 		.returning({ id: project.id });

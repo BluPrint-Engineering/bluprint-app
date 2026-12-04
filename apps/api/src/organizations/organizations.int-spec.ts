@@ -1,7 +1,5 @@
-import { randomUUID } from "node:crypto";
 import { Server } from "node:http";
 import {
-	type DefaultRole,
 	organizationSchema,
 	organizationUnitsSchema,
 	problemDetailsSchema,
@@ -15,15 +13,18 @@ import { AppModule } from "../app.module";
 import { DATABASE, Database } from "../db/database.module";
 import {
 	license,
-	member,
 	organization,
 	project,
 	projectMember,
 	user,
 } from "../db/schema";
+import {
+	joinOrganization,
+	organizationOf,
+	Person,
+	signUp,
+} from "../../test/auth-support";
 
-const SIGN_UP = "/api/auth/sign-up/email";
-const PASSWORD = "senha-de-obra-123";
 const ORGANIZATION = "/api/organization";
 const UNITS = "/api/organization/units";
 
@@ -31,41 +32,18 @@ let app: INestApplication;
 let server: Server;
 let db: Database;
 
-type Caller = { userId: string; agent: ReturnType<typeof request.agent> };
-
-let admin: Caller;
-let manager: Caller;
-let assistant: Caller;
-let orphan: Caller;
+let admin: Person;
+let manager: Person;
+let assistant: Person;
+let orphan: Person;
 
 let organizationId: string;
-
-async function signUp(name: string): Promise<Caller> {
-	const agent = request.agent(server);
-	const res = await agent
-		.post(SIGN_UP)
-		.send({ email: `${randomUUID()}@example.com`, password: PASSWORD, name });
-	const userId = (res.body as { user: { id: string } }).user.id;
-	return { userId, agent };
-}
-
-async function organizationOf(userId: string): Promise<string> {
-	const found = await db.query.member.findFirst({
-		where: eq(member.userId, userId),
-	});
-	return found!.organizationId;
-}
 
 // TODO(#11): sign-up gives everyone an organization of their own; drop it to leave one membership (ADR 0012)
 async function dropScaffoldOrganization(userId: string): Promise<void> {
 	await db
 		.delete(organization)
-		.where(eq(organization.id, await organizationOf(userId)));
-}
-
-async function joinAs(userId: string, role: DefaultRole): Promise<void> {
-	await dropScaffoldOrganization(userId);
-	await db.insert(member).values({ organizationId, userId, role });
+		.where(eq(organization.id, await organizationOf(db, userId)));
 }
 
 beforeAll(async () => {
@@ -80,18 +58,18 @@ beforeAll(async () => {
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
 
-	admin = await signUp("Admin da Construtora");
-	manager = await signUp("Gerente de Obra");
-	assistant = await signUp("Assistente de Obra");
-	orphan = await signUp("Suporte Sem Construtora");
+	admin = await signUp(server, "Admin da Construtora");
+	manager = await signUp(server, "Gerente de Obra");
+	assistant = await signUp(server, "Assistente de Obra");
+	orphan = await signUp(server, "Suporte Sem Construtora");
 
-	organizationId = await organizationOf(admin.userId);
+	organizationId = await organizationOf(db, admin.userId);
 	await db
 		.update(organization)
 		.set({ name: "Construtora Horizonte" })
 		.where(eq(organization.id, organizationId));
-	await joinAs(manager.userId, "manager");
-	await joinAs(assistant.userId, "assistant");
+	await joinOrganization(db, manager, organizationId, "manager");
+	await joinOrganization(db, assistant, organizationId, "assistant");
 	await dropScaffoldOrganization(orphan.userId);
 });
 
@@ -193,7 +171,7 @@ describe("GET /api/organization/units", () => {
 	});
 
 	test("counts only the caller's own organization", async () => {
-		const other = await signUp("Admin de Outra Construtora");
+		const other = await signUp(server, "Admin de Outra Construtora");
 		try {
 			const res = await other.agent.get(UNITS);
 
@@ -206,7 +184,7 @@ describe("GET /api/organization/units", () => {
 		} finally {
 			await db
 				.delete(organization)
-				.where(eq(organization.id, await organizationOf(other.userId)));
+				.where(eq(organization.id, await organizationOf(db, other.userId)));
 			await db.delete(user).where(eq(user.id, other.userId));
 		}
 	});

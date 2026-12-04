@@ -20,24 +20,19 @@ import { configureApp, nestApplicationOptions } from "../app";
 import { AppModule } from "../app.module";
 import { ProblemException } from "../common/problems/problem.exception";
 import { DATABASE, Database, DatabaseAdapter } from "../db/database.module";
-import {
-	license,
-	member,
-	organization,
-	project,
-	projectMember,
-	user,
-} from "../db/schema";
+import { license, project, projectMember, user } from "../db/schema";
 import { location } from "../structure/location.entity";
 import { UnitsService } from "../units/units.service";
+import {
+	joinOrganization,
+	organizationOf,
+	Person,
+	signUp,
+} from "../../test/auth-support";
 
-const SIGN_UP = "/api/auth/sign-up/email";
-const PASSWORD = "senha-de-obra-123";
 const PROJECTS = "/api/projects";
 const ORGANIZATION_UNITS = "/api/organization/units";
 const RESERVATIONS = "/api/organization/units/reservations";
-
-type Person = { userId: string; agent: ReturnType<typeof request.agent> };
 
 let app: INestApplication;
 let server: Server;
@@ -58,34 +53,6 @@ let alreadyDelivered: string;
 let floorId: string;
 
 const deliveryPath = (id: string) => `${PROJECTS}/${id}/delivery`;
-
-async function signUp(name: string): Promise<Person> {
-	const agent = request.agent(server);
-	const res = await agent
-		.post(SIGN_UP)
-		.send({ email: `${randomUUID()}@example.com`, password: PASSWORD, name });
-	return { userId: (res.body as { user: { id: string } }).user.id, agent };
-}
-
-async function organizationOf(userId: string): Promise<string> {
-	const found = await db.query.member.findFirst({
-		where: eq(member.userId, userId),
-	});
-	return found!.organizationId;
-}
-
-async function joinAs(
-	person: Person,
-	organizationId: string,
-	role: "manager" | "assistant",
-) {
-	await db
-		.delete(organization)
-		.where(eq(organization.id, await organizationOf(person.userId)));
-	await db
-		.insert(member)
-		.values({ organizationId, userId: person.userId, role });
-}
 
 async function rowOf(projectId: string) {
 	const found = await db.query.project.findFirst({
@@ -186,16 +153,16 @@ beforeAll(async () => {
 	txHost = app.get<TransactionHost<DatabaseAdapter>>(TransactionHost);
 	units = app.get(UnitsService);
 
-	admin = await signUp("Admin da Construtora");
-	manager = await signUp("Rafael Souza");
-	assistant = await signUp("Assistente de Obra");
-	unlinked = await signUp("Gerente Sem Vínculo");
-	outsider = await signUp("Admin de Outra Construtora");
+	admin = await signUp(server, "Admin da Construtora");
+	manager = await signUp(server, "Rafael Souza");
+	assistant = await signUp(server, "Assistente de Obra");
+	unlinked = await signUp(server, "Gerente Sem Vínculo");
+	outsider = await signUp(server, "Admin de Outra Construtora");
 
-	organizationId = await organizationOf(admin.userId);
-	await joinAs(manager, organizationId, "manager");
-	await joinAs(assistant, organizationId, "assistant");
-	await joinAs(unlinked, organizationId, "manager");
+	organizationId = await organizationOf(db, admin.userId);
+	await joinOrganization(db, manager, organizationId, "manager");
+	await joinOrganization(db, assistant, organizationId, "assistant");
+	await joinOrganization(db, unlinked, organizationId, "manager");
 
 	await db.delete(license).where(eq(license.organizationId, organizationId));
 	await db.insert(license).values({ organizationId, units: 600 });

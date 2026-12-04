@@ -16,22 +16,17 @@ import request from "supertest";
 import { configureApp, nestApplicationOptions } from "../app";
 import { AppModule } from "../app.module";
 import { DATABASE, Database } from "../db/database.module";
-import {
-	license,
-	member,
-	organization,
-	project,
-	projectMember,
-	user,
-} from "../db/schema";
+import { license, member, project, projectMember, user } from "../db/schema";
 import { location } from "../structure/location.entity";
+import {
+	joinOrganization,
+	organizationOf,
+	Person,
+	signUp,
+} from "../../test/auth-support";
 
-const SIGN_UP = "/api/auth/sign-up/email";
-const PASSWORD = "senha-de-obra-123";
 const RESERVATIONS = "/api/organization/units/reservations";
 const RACE_PROJECT = "Galpão da Corrida de Reservas";
-
-type Person = { userId: string; agent: ReturnType<typeof request.agent> };
 
 let app: INestApplication;
 let server: Server;
@@ -49,34 +44,6 @@ let jardins: string;
 let atlantica: string;
 let entregue: string;
 let foreign: string;
-
-async function signUp(name: string): Promise<Person> {
-	const agent = request.agent(server);
-	const res = await agent
-		.post(SIGN_UP)
-		.send({ email: `${randomUUID()}@example.com`, password: PASSWORD, name });
-	return { userId: (res.body as { user: { id: string } }).user.id, agent };
-}
-
-async function organizationOf(userId: string): Promise<string> {
-	const found = await db.query.member.findFirst({
-		where: eq(member.userId, userId),
-	});
-	return found!.organizationId;
-}
-
-async function joinAs(
-	person: Person,
-	organizationId: string,
-	role: "manager" | "assistant",
-) {
-	await db
-		.delete(organization)
-		.where(eq(organization.id, await organizationOf(person.userId)));
-	await db
-		.insert(member)
-		.values({ organizationId, userId: person.userId, role });
-}
 
 async function reservedOf(projectId: string): Promise<number> {
 	const found = await db.query.project.findFirst({
@@ -140,6 +107,16 @@ async function seedUnits(projectId: string, count: number, commonAreas = 0) {
 	);
 }
 
+async function roleOf(person: Person) {
+	const found = await db.query.member.findFirst({
+		where: and(
+			eq(member.userId, person.userId),
+			eq(member.organizationId, organizationId),
+		),
+	});
+	return found?.role;
+}
+
 function change(person: Person, items: unknown) {
 	return person.agent.patch(RESERVATIONS).send({ items });
 }
@@ -156,15 +133,15 @@ beforeAll(async () => {
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
 
-	admin = await signUp("Admin da Construtora");
-	manager = await signUp("Gerente de Obra");
-	assistant = await signUp("Assistente de Obra");
-	outsider = await signUp("Admin de Outra Construtora");
+	admin = await signUp(server, "Admin da Construtora");
+	manager = await signUp(server, "Gerente de Obra");
+	assistant = await signUp(server, "Assistente de Obra");
+	outsider = await signUp(server, "Admin de Outra Construtora");
 
-	organizationId = await organizationOf(admin.userId);
-	otherOrganizationId = await organizationOf(outsider.userId);
-	await joinAs(manager, organizationId, "manager");
-	await joinAs(assistant, organizationId, "assistant");
+	organizationId = await organizationOf(db, admin.userId);
+	otherOrganizationId = await organizationOf(db, outsider.userId);
+	await joinOrganization(db, manager, organizationId, "manager");
+	await joinOrganization(db, assistant, organizationId, "assistant");
 
 	await db.delete(license).where(eq(license.organizationId, organizationId));
 	await db.insert(license).values({ organizationId, units: 2000 });
@@ -275,9 +252,11 @@ describe("GET /api/organization/units/reservations", () => {
 	});
 
 	test.each([
-		["a manager", () => manager],
-		["an assistant", () => assistant],
-	])("refuses %s with 403", async (_who, person) => {
+		["a manager", () => manager, "manager"],
+		["an assistant", () => assistant, "assistant"],
+	])("refuses %s with 403", async (_who, person, role) => {
+		expect(await roleOf(person())).toBe(role);
+
 		const res = await person().agent.get(RESERVATIONS);
 
 		expect(res.status).toBe(403);
@@ -444,9 +423,11 @@ describe("PATCH /api/organization/units/reservations", () => {
 	});
 
 	test.each([
-		["a manager", () => manager],
-		["an assistant", () => assistant],
-	])("refuses %s with 403 and changes nothing", async (_who, person) => {
+		["a manager", () => manager, "manager"],
+		["an assistant", () => assistant, "assistant"],
+	])("refuses %s with 403 and changes nothing", async (_who, person, role) => {
+		expect(await roleOf(person())).toBe(role);
+
 		const res = await change(person(), [{ projectId: aurora, reserved: 200 }]);
 
 		expect(res.status).toBe(403);

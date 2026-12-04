@@ -22,9 +22,8 @@ import {
 	projectMember,
 	user,
 } from "../db/schema";
+import { organizationOf, signUp } from "../../test/auth-support";
 
-const SIGN_UP = "/api/auth/sign-up/email";
-const PASSWORD = "senha-de-obra-123";
 const PROJECTS = "/api/projects";
 
 let app: INestApplication;
@@ -63,22 +62,6 @@ const NAMES_ALPHABETICAL = [
 	"Última Etapa",
 ];
 
-async function signUp(name: string) {
-	const agent = request.agent(server);
-	const res = await agent
-		.post(SIGN_UP)
-		.send({ email: `${randomUUID()}@example.com`, password: PASSWORD, name });
-	const userId = (res.body as { user: { id: string } }).user.id;
-	return { userId, agent };
-}
-
-async function organizationOf(userId: string): Promise<string> {
-	const found = await db.query.member.findFirst({
-		where: eq(member.userId, userId),
-	});
-	return found!.organizationId;
-}
-
 beforeAll(async () => {
 	const moduleRef = await Test.createTestingModule({
 		imports: [AppModule],
@@ -91,13 +74,13 @@ beforeAll(async () => {
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
 
-	admin = await signUp("Admin da Construtora");
-	linked = await signUp("Gerente Vinculada");
-	unlinked = await signUp("Gerente Sem Vínculo");
-	outsider = await signUp("Pessoa de Outra Construtora");
-	paginated = await signUp("Admin com Muitas Obras");
+	admin = await signUp(server, "Admin da Construtora");
+	linked = await signUp(server, "Gerente Vinculada");
+	unlinked = await signUp(server, "Gerente Sem Vínculo");
+	outsider = await signUp(server, "Pessoa de Outra Construtora");
+	paginated = await signUp(server, "Admin com Muitas Obras");
 
-	const organizationId = await organizationOf(admin.userId);
+	const organizationId = await organizationOf(db, admin.userId);
 
 	const created = await db
 		.insert(project)
@@ -114,7 +97,7 @@ beforeAll(async () => {
 	for (const { userId } of [linked, unlinked]) {
 		await db
 			.delete(organization)
-			.where(eq(organization.id, await organizationOf(userId)));
+			.where(eq(organization.id, await organizationOf(db, userId)));
 	}
 
 	await db.insert(member).values({
@@ -139,7 +122,7 @@ beforeAll(async () => {
 		role: "manager",
 	});
 
-	const paginatedOrganization = await organizationOf(paginated.userId);
+	const paginatedOrganization = await organizationOf(db, paginated.userId);
 	const base = Date.UTC(2026, 0, 1);
 	const rows = await db
 		.insert(project)

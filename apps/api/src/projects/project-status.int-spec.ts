@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { Server } from "node:http";
 import {
 	problemDetailsSchema,
@@ -8,23 +7,18 @@ import {
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { eq } from "drizzle-orm";
-import request from "supertest";
 import { configureApp, nestApplicationOptions } from "../app";
 import { AppModule } from "../app.module";
 import { DATABASE, Database } from "../db/database.module";
+import { project, projectMember, user } from "../db/schema";
 import {
-	member,
-	organization,
-	project,
-	projectMember,
-	user,
-} from "../db/schema";
+	joinOrganization,
+	organizationOf,
+	Person,
+	signUp,
+} from "../../test/auth-support";
 
-const SIGN_UP = "/api/auth/sign-up/email";
-const PASSWORD = "senha-de-obra-123";
 const PROJECTS = "/api/projects";
-
-type Person = { userId: string; agent: ReturnType<typeof request.agent> };
 
 let app: INestApplication;
 let server: Server;
@@ -40,21 +34,6 @@ let activeTwo: string;
 let deliveredOne: string;
 let deliveredTwo: string;
 let deliveredThree: string;
-
-async function signUp(name: string): Promise<Person> {
-	const agent = request.agent(server);
-	const res = await agent
-		.post(SIGN_UP)
-		.send({ email: `${randomUUID()}@example.com`, password: PASSWORD, name });
-	return { userId: (res.body as { user: { id: string } }).user.id, agent };
-}
-
-async function organizationOf(userId: string): Promise<string> {
-	const found = await db.query.member.findFirst({
-		where: eq(member.userId, userId),
-	});
-	return found!.organizationId;
-}
 
 async function list(person: Person, query = "") {
 	const res = await person.agent.get(`${PROJECTS}?${query}`);
@@ -74,12 +53,12 @@ beforeAll(async () => {
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
 
-	admin = await signUp("Admin da Construtora");
-	manager = await signUp("Gerente Vinculada");
-	onlyDelivered = await signUp("Assistente da Obra Entregue");
-	outsider = await signUp("Admin de Outra Construtora");
+	admin = await signUp(server, "Admin da Construtora");
+	manager = await signUp(server, "Gerente Vinculada");
+	onlyDelivered = await signUp(server, "Assistente da Obra Entregue");
+	outsider = await signUp(server, "Admin de Outra Construtora");
 
-	const organizationId = await organizationOf(admin.userId);
+	const organizationId = await organizationOf(db, admin.userId);
 
 	const base = Date.UTC(2026, 0, 1);
 	const projects: { name: string; status: ProjectStatus }[] = [
@@ -102,13 +81,8 @@ beforeAll(async () => {
 	[activeOne, activeTwo, deliveredOne, deliveredTwo, deliveredThree] =
 		created.map((row) => row.id) as [string, string, string, string, string];
 
-	for (const { userId } of [manager, onlyDelivered]) {
-		await db
-			.delete(organization)
-			.where(eq(organization.id, await organizationOf(userId)));
-		await db
-			.insert(member)
-			.values({ organizationId, userId, role: "assistant" });
+	for (const person of [manager, onlyDelivered]) {
+		await joinOrganization(db, person, organizationId, "assistant");
 	}
 	await db.insert(projectMember).values([
 		{ projectId: activeOne, userId: manager.userId, role: "manager" },
@@ -121,7 +95,7 @@ beforeAll(async () => {
 	]);
 
 	await db.insert(project).values({
-		organizationId: await organizationOf(outsider.userId),
+		organizationId: await organizationOf(db, outsider.userId),
 		name: "Entregue de outra construtora",
 		status: "delivered",
 	});

@@ -9,7 +9,6 @@
 		"moduleResolution": "nodenext",
 		"noEmit": false,
 		"outDir": "./dist",
-		"rootDir": "./src",
 		"sourceMap": true,
 
 		"experimentalDecorators": true,
