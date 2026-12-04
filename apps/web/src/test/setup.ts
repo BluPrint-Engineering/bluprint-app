@@ -42,3 +42,10 @@ Element.prototype.scrollIntoView ??= () => {};
 
 installViewport();
 installIntersectionObserver();
+
+// sonner and vaul inject their CSS into document.head on import, after setup files run, so this has to run per test. Each style lookup behind a role query otherwise matches all their rules in jsdom; none sets display or visibility.
+beforeEach(() => {
+	for (const style of document.head.querySelectorAll("style")) {
+		style.remove();
+	}
+});
