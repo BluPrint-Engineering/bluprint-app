@@ -61,6 +61,7 @@ function useFollow({
 }: Pick<CheckPanelProps, "onClose" | "goToField">) {
 	const router = useRouter();
 	return (target: Target) => {
+		if (router.state.location.search.check === undefined) return;
 		const closed = new Promise<void>((resolve) => {
 			const stop = router.subscribe("onRendered", () => {
 				if (router.state.location.search.check !== undefined) return;

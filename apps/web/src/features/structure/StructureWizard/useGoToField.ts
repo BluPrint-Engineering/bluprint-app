@@ -64,10 +64,7 @@ export function useGoToField(
 			show();
 			return;
 		}
-		// A highlighted reveal comes from the check, which closes by going back
-		// in history: a frame later, the browser has restored that entry's
-		// scroll and a new step has scrolled to its top in this same commit;
-		// either would otherwise move the field out of view.
+		// The browser restores scroll after the check's history back, past this effect.
 		const frame = requestAnimationFrame(show);
 		return () => cancelAnimationFrame(frame);
 	}, [reveal, highlight]);

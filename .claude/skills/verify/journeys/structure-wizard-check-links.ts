@@ -133,6 +133,33 @@ export default async function structureWizardCheckLinks({ page, shot, expect, qu
 	await expect(page.locator(":focus")).toHaveAccessibleName("Faixa 1");
 	await back();
 
+	if (phone) {
+		const dialogAnimations = (run) =>
+			page.evaluate((method) => {
+				for (const element of document.querySelectorAll('[data-slot="dialog-content"], [data-slot="dialog-overlay"]')) {
+					for (const animation of element.getAnimations()) animation[method]();
+				}
+			}, run);
+		await unit.click();
+		const fading = checkOf("201");
+		const stale = fading.getByRole("button", { name: `Mudar na regra 1${passo(3)}` });
+		const at = await stale.boundingBox();
+		await stale.evaluate((element) => element.addEventListener("click", () => (window.staleLinkPressed = true)));
+		await fading.getByRole("button", { name: "Fechar a conferência" }).click();
+		await page.waitForFunction(() => document.querySelector('[data-slot="dialog-content"][data-state="closed"]') !== null, undefined, { polling: "raf" });
+		await dialogAnimations("pause");
+		await page.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2);
+		expect(await page.evaluate(() => window.staleLinkPressed)).toBe(true);
+		await dialogAnimations("finish");
+		await expect(page.getByRole("dialog")).toHaveCount(0);
+		await unit.click();
+		await checkOf("201").getByRole("button", { name: "Fechar a conferência" }).click();
+		await expect(page.getByRole("dialog")).toHaveCount(0);
+		await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+		await expect(page.getByText("Passo 5 de 5")).toBeVisible();
+		await expect(page.locator("[data-highlight]")).toHaveCount(0);
+	}
+
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	const still = await follow({ from: "201", open: unit, link: "Mudar na regra 1", step: 3, title: "Tipologias", target: (focused) => expect(focused).toHaveCSS("transition-duration", "0s") });
 	expect(still.boxShadow).toContain("rgb(0, 104, 240) 0px 0px 0px 2px");
