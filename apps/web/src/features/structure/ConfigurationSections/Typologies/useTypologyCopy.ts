@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
 import { useCopyTypologyMutation } from "../../api";
 import { plural } from "../../plural";
-import { type CopyTarget, copyRequest, keptCopyTarget } from "../copyTarget";
+import { type CopyTarget, copyRequest, keptCopyTarget } from "./copyTarget";
 
 export function useTypologyCopy(
 	projectId: string,

@@ -3,8 +3,6 @@ import { DraftTypologyNameDialog } from "./DraftTypologyNameDialog";
 import { ServerTypologyNameDialog } from "./ServerTypologyNameDialog";
 import type { NameDialogTarget } from "./typologyNameTarget";
 
-export type { NameDialogTarget };
-
 type TypologyNameDialogProps =
 	| {
 			projectId: string;

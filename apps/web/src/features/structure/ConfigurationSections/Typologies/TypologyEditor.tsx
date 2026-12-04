@@ -6,10 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { RoomList } from "../../components/RoomList";
 import { RoomSuggestField } from "../../components/RoomSuggestField";
-import { roomsTakenText } from "./typologyEditorDraft";
 import {
 	CHANGED_TEXT,
 	changedTitleText,
+	roomsTakenText,
 	saveFailedText,
 	unitsChangedText,
 } from "./typologySaveText";

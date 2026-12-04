@@ -61,3 +61,8 @@ export const CHANGED_TEXT =
 export function deletedByOtherText({ name }: Pick<Typology, "name">): string {
 	return `A ${name} foi excluída por outra pessoa.`;
 }
+
+export function roomsTakenText(names: string[]) {
+	const single = names.length === 1;
+	return `A tipologia não pode ter ${single ? "o cômodo" : "os cômodos"} ${names.join(", ")}: uma unidade já tem ${single ? "um cômodo com esse nome" : "cômodos com esses nomes"}. Renomeie ${single ? "o cômodo" : "os cômodos"} na unidade e tente de novo.`;
+}

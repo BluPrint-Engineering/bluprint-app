@@ -11,11 +11,11 @@ import { LockNote } from "@/components/LockNote";
 import { useSessionDraft } from "@/features/auth";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { typologiesQueryOptions } from "../../api";
-import { copyTargetOf } from "../copyTarget";
 import { SectionCard, SectionNote } from "../SectionCard";
 import { SectionFailure, SectionSkeleton } from "../SectionLoad";
 import { TYPOLOGIES_SECTION_ID } from "../sectionIds";
 import { CopyDialog } from "./CopyDialog";
+import { copyTargetOf } from "./copyTarget";
 import { NamingDialog } from "./NamingDialog";
 import { TypologyGroup } from "./TypologyGroup";
 import { TypologySearch } from "./TypologySearch";
@@ -129,7 +129,7 @@ export function TypologiesSection({ project }: { project: ProjectSummary }) {
 					{!editable && <LockNote>{LOCKED}</LockNote>}
 				</>
 			)}
-			{copy.copying && editable && (
+			{editable && (
 				<CopyDialog copy={copy} typologies={typologies} focus={focus} />
 			)}
 			{naming && (
