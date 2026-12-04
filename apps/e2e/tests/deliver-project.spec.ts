@@ -1,30 +1,22 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 
 const ADMIN_NAME = "Entrega Teste";
 const PROJECT_NAME = "Residencial Entrega";
 
-test.use({
-	storageState: { cookies: [], origins: [] },
-	extraHTTPHeaders: {
-		"x-forwarded-for": `10.${[...randomBytes(3)].join(".")}`,
-	},
-});
+test.use({ storageState: { cookies: [], origins: [] } });
 
 test("an admin delivers a project, and it stays closed after a reload", async ({
 	page,
 }) => {
-	await page.goto("/signup");
-	await page.getByLabel("Nome completo").fill(ADMIN_NAME);
-	await page.getByLabel("E-mail").fill(`entrega-${randomUUID()}@e2e.test`);
-	await page.getByLabel("Senha", { exact: true }).fill("tres-lajes-e-um-prumo");
-	await page
-		.getByRole("checkbox", {
-			name: "Aceito os termos de uso e a política de privacidade",
-		})
-		.click();
-	await page.getByRole("button", { name: "Criar conta" }).click();
-	await expect(page).toHaveURL("/projects");
+	const signedUp = await page.request.post("/api/auth/sign-up/email", {
+		data: {
+			name: ADMIN_NAME,
+			email: `entrega-${randomUUID()}@e2e.test`,
+			password: "tres-lajes-e-um-prumo",
+		},
+	});
+	expect(signedUp.ok()).toBe(true);
 
 	const projectId = randomUUID();
 	const created = await page.request.post("/api/projects", {
@@ -54,12 +46,13 @@ test("an admin delivers a project, and it stays closed after a reload", async ({
 		page.getByText(`Obra “${PROJECT_NAME}” entregue.`),
 	).toBeVisible();
 
+	const delivered = status.getByText(
+		new RegExp(`^Entregue em \\d{2}/\\d{2}/\\d{4} por ${ADMIN_NAME}\\.`),
+	);
+	await expect(delivered).toBeVisible();
+
 	await page.reload();
-	await expect(
-		status.getByText(
-			new RegExp(`^Entregue em \\d{2}/\\d{2}/\\d{4} por ${ADMIN_NAME}\\.`),
-		),
-	).toBeVisible();
+	await expect(delivered).toBeVisible();
 	await expect(
 		status.getByRole("button", { name: "Entregar obra" }),
 	).toHaveCount(0);
