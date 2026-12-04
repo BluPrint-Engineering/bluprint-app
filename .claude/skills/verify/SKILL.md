@@ -16,7 +16,7 @@ The feature map in [`features/README.md`](features/README.md) is the recipe book
 
 ## Check
 
-`bun .claude/skills/verify/scripts/instance.ts check [--out <dir>] [--journey <journey.ts>[@admin|admin-no-units|manager|assistant|none]]...` runs `up`, `doctor`, `drive.ts journeys/login.ts --as none`, then each `--journey` (signed in as the `@` role, `admin` by default), all on phone and desktop into one evidence dir, and `down`. It refuses to start when this checkout already runs an instance, and once it has started one it always runs `down`, also after a failure or a SIGINT, SIGTERM or SIGHUP (only SIGKILL leaves the instance up; run `down` then). Success prints one `ok` line per phase and the evidence directory; a failure prints the failing phase's full output and exits non-zero. Use it whenever a run ends with `down`: one boot proves sign-in and every journey the change needs. Use the steps below to keep an instance up while you write and iterate on a journey.
+`bun .claude/skills/verify/scripts/instance.ts check [--out <dir>] [--journey <journey.ts>[@admin|admin-no-units|manager|assistant|none]]...` runs `up`, `doctor`, `drive.ts journeys/login.ts --as none`, then each `--journey` (signed in as the `@` role, `admin` by default), all on phone and desktop into one evidence dir, and `down`. Every journey starts from the freshly seeded database on each device, because `drive.ts` reseeds before every device run: no journey sees what an earlier journey or the other device changed. It refuses to start when this checkout already runs an instance, and once it has started one it always runs `down`, also after a failure or a SIGINT, SIGTERM or SIGHUP (only SIGKILL leaves the instance up; run `down` then). Success prints one `ok` line per phase and the evidence directory; a failure prints the failing phase's full output and exits non-zero. Use it whenever a run ends with `down`: one boot proves sign-in and every journey the change needs. Use the steps below to keep an instance up while you write and iterate on a journey.
 
 ## Launch
 
@@ -57,7 +57,7 @@ A journey is a `.ts` file whose default export receives `{ page, context, shot, 
 - `query(sql, params)`: rows from the instance database, on a read-only connection, for proving side effects.
 - `accounts`: `ADMIN_EMAIL` (Ana, org admin), `NO_UNITS_ADMIN_EMAIL` (Igor, admin of Vértice with 0 free units), `MANAGER_EMAIL`/`MANAGER_NAME` (Carla, manager), `ASSISTANT_EMAIL`/`ASSISTANT_NAME` (Elisa, assistant), `SEED_PASSWORD`, from `apps/e2e/seed-account.ts`.
 
-`--as admin` (default), `--as admin-no-units` (Igor Pereira of Vértice, an admin whose organization has no free units), `--as manager` or `--as assistant` signs in through the real `/login` screen before the journey; `--as none` starts signed out. `--device phone` is WebKit as an iPhone 13 (390×664, the user's real device class), `--device desktop` is Chromium at 1280×720; the default `both` runs phone then desktop, each in a fresh browser.
+`--as admin` (default), `--as admin-no-units` (Igor Pereira of Vértice, an admin whose organization has no free units), `--as manager` or `--as assistant` signs in through the real `/login` screen before the journey; `--as none` starts signed out. `--device phone` is WebKit as an iPhone 13 (390×664, the user's real device class), `--device desktop` is Chromium at 1280×720; the default `both` runs phone then desktop, each in a fresh browser. Before each device run `drive.ts` reseeds the instance database from `apps/api/src/db/seed/fixture.ts` (a few seconds; the seed truncates first), so a journey needs no restore at its end and builds anything beyond the seed through the UI.
 
 Write throwaway journeys outside the repo (the evidence dir or the scratchpad) and import nothing: everything comes from the argument. Select by role and accessible name (`getByRole("button", { name: "Entrar" })`, `getByLabel("E-mail")`), the same handles `apps/e2e/tests/` uses; interface text is pt-BR. Wait on a web-first `expect`, never a fixed sleep. A shipped example that proves `auth-login`:
 
@@ -74,7 +74,7 @@ Each run writes to `--out <dir>` or, by default, `<tmp>/bluprint-verify/<slug>/e
 - `<journey>-<as>-<device>-NN-<name>.png`: each `shot`, in order.
 - `<journey>-<as>-<device>-video/*.webm`: the whole session, action by action.
 - `<journey>-<as>-<device>-trace.zip`: Playwright trace with DOM snapshots; open with `bunx playwright show-trace <file>` from `apps/e2e`.
-- `<journey>-<as>-<device>.log`: steps, console errors and warnings, page errors and every HTTP response ≥ 400.
+- `<journey>-<as>-<device>.log`: the reseed and its duration, steps, console errors and warnings, page errors and every HTTP response ≥ 400.
 
 Proof standards:
 

@@ -5,7 +5,7 @@ The maintained source for verifying BluPrint's user-facing behaviour. Read this 
 ## Baseline preconditions
 
 - An instance started by this run with `bun .claude/skills/verify/scripts/instance.ts up`, and `instance.ts doctor` printing no `FAIL`.
-- The seed from `apps/api/src/db/seed/fixture.ts`, freshly applied by `up`. Construtora Horizonte has 14 projects in progress and 3 delivered, five of them with structure (see [Project structure](./structure.md)); Ana Ribeiro (`ana@horizonte.test`, admin) sees all of them, Carla Mendes (`carla@horizonte.test`, manager) only those she belongs to; Elisa Rocha (`elisa@horizonte.test`, assistant) is on `Residencial Jardins` and `Edifício Aurora`. Every seeded password is `canteiro-de-obras-azul`.
+- The seed from `apps/api/src/db/seed/fixture.ts`, freshly applied by `drive.ts` before every device run. Construtora Horizonte has 14 projects in progress and 3 delivered, five of them with structure (see [Project structure](./structure.md)); Ana Ribeiro (`ana@horizonte.test`, admin) sees all of them, Carla Mendes (`carla@horizonte.test`, manager) only those she belongs to; Elisa Rocha (`elisa@horizonte.test`, assistant) is on `Residencial Jardins` and `Edifício Aurora`. Every seeded password is `canteiro-de-obras-azul`.
 - Never drive an instance this run did not start.
 
 ## Driving conventions
@@ -14,7 +14,7 @@ The maintained source for verifying BluPrint's user-facing behaviour. Read this 
 - Select by ARIA role and accessible name, or by label. Interface text is pt-BR; keep it verbatim, accents included.
 - Wait on web-first assertions (`await expect(locator).toBeVisible()`), never a fixed sleep.
 - Run every interface journey on `--device both`. The phone and desktop layouts differ: a feature file says where.
-- A mutation that changes seeded data (a new account, a sign-out) needs no restore: the next `up` reseeds.
+- A mutation that changes seeded data (a new account, a sign-out, a delivered project) needs no restore: the next device run starts from the seed again.
 
 ## Proof and skip reporting
 

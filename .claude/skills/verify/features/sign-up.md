@@ -30,4 +30,4 @@ Preconditions:
 
 - The breach check (HIBP) is off on the verify instance, so a pwned but policy-valid password is accepted here and refused in dev or production.
 - Sign-up shares the 5-per-minute-per-IP limit with sign-in.
-- An e-mail already used answers an error; reuse across runs only works after `down` and `up` reseed.
+- An e-mail already used answers an error within one device run; each device run starts from the seed, so a journey can reuse its e-mails across runs.

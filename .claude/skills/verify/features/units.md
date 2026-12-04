@@ -24,7 +24,7 @@ From the free units link on `/projects` the organization's admin opens `/units` 
 Preconditions:
 
 - `instance.ts doctor` prints no `FAIL`.
-- Run `.claude/skills/verify/journeys/units.ts` with `--as admin` and `--as manager`, each on `--device both`. The admin run moves 10 units between two projects per device and saves; the next `up` reseeds.
+- Run `.claude/skills/verify/journeys/units.ts` with `--as admin` and `--as manager`, each on `--device both`. The admin run moves 10 units between two projects and saves, on each device from the seed.
 
 - **Entry.** From `/projects`, click `page.getByRole("link", { name: "<free> unidades livres" })`; the URL becomes `/units`.
 - **Ready.** Read `/api/organization/units` and `/api/organization/units/reservations`; the figures show `contracted`, `reserved` and `free`, `Σ items.reserved + delivered.used` equals `reserved`, and each input `getByRole("textbox", { name: "Reserva de <name>" })` holds the saved reservation.
@@ -37,6 +37,5 @@ Preconditions:
 ## Gotchas
 
 - Read the numbers from the two API routes; do not hard-code the seed's.
-- Both devices run in one instance, so the second device starts from the first one's saved reservations: pick rows from the API, never by name.
 - `shot` grows the viewport to the page's scroll height. The desktop save footer is `sticky`, so it stays at the end of the list; the phone bar is `position: fixed`, so it sits at the bottom of that tall viewport, over the end of the page.
 - The unit tests and the journey need Postgres on `localhost:5432`; never start it from a journey.

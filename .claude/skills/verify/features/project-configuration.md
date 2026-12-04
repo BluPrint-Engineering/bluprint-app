@@ -33,7 +33,7 @@ From a project's home, `Configuração da obra` opens `/projects/<id>/configurat
 Preconditions:
 
 - `instance.ts doctor` prints no `FAIL`.
-- Run `.claude/skills/verify/journeys/project-configuration.ts` with `--as admin`, `--as manager` (Carla, manager of `Residencial Jardins` and of the delivered `Residencial Vila Nova`) and `--as assistant` (Elisa, assistant of `Residencial Jardins`), each on `--device both`. The admin and manager runs rename the project and rename it back, so they can repeat on one instance. The admin run delivers `Villa Toscana` on the phone and `Edifício Solar do Campo` on the desktop, and delivery is final: a second admin run on the same instance fails at that step, so `down` and `up` first.
+- Run `.claude/skills/verify/journeys/project-configuration.ts` with `--as admin`, `--as manager` (Carla, manager of `Residencial Jardins` and of the delivered `Residencial Vila Nova`) and `--as assistant` (Elisa, assistant of `Residencial Jardins`), each on `--device both`. The admin and manager runs rename the project and rename it back. The admin run delivers `Villa Toscana` on the phone and `Edifício Solar do Campo` on the desktop; delivery is final, and the reseed before the next device run undoes it.
 
 - **Entry.** `page.goto("/projects?q=Jardins")`, click the card, `page.getByRole("link", { name: "Configuração da obra" })` is visible; clicking it lands on `/projects/<uuid>/configuration`.
 - **Page.** `page.getByRole("heading", { level: 2, name: "Configuração" })`, `page.getByRole("region", { name: "Dados da obra" })` and `page.getByRole("region", { name: "Status da obra" })` are visible; `page.getByRole("navigation", { name: "Seções da configuração" })` is visible on the desktop and has no match on the phone.
@@ -55,5 +55,4 @@ Preconditions:
 - The back link is named `Início da obra` here and `Obras` on the home.
 - The list search box has the placeholder `Buscar obra`; the `Obras` back link returns to the unfiltered list.
 - The dialog is a `dialog` role on both devices (a sheet on the phone), so the same selectors work; its `Salvar` is outside the form element and tied to it by `form`.
-- Rename the project back, and set the reservation back, at the end of a journey: the second device run starts from the first one's data.
 - The first `Salvar` focus ring and the selected text in the field are the browser's, not a defect.

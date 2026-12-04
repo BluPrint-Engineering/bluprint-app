@@ -4,7 +4,7 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { describeError } from "../../../../scripts/worktree-core";
-import { EVIDENCE_ROOT, isGroupAlive, loadPg, loadPlaywright, loadSeedAccounts, readState, stamp } from "./lib";
+import { EVIDENCE_ROOT, isGroupAlive, loadPg, loadPlaywright, loadSeedAccounts, readState, reseed, stamp } from "./lib";
 
 const DEVICES = {
 	phone: { descriptor: "iPhone 13", browser: "webkit" },
@@ -63,6 +63,9 @@ for (const device of devices) {
 	const { descriptor, browser: browserName } = DEVICES[device];
 	const log = resolve(out, `${run}-${device}.log`);
 	const note = (line: string) => appendFileSync(log, `${new Date().toISOString()} ${line}\n`);
+	const reseedStarted = Date.now();
+	await reseed(state.databaseUrl).catch((error) => fail(describeError(error)));
+	note(`reseeded the database from the fixture in ${((Date.now() - reseedStarted) / 1000).toFixed(1)}s`);
 	const browser = await (browserName === "webkit" ? webkit : chromium).launch();
 	const context = await browser.newContext({
 		...descriptors[descriptor],

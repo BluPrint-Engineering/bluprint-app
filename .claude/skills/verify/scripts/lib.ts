@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
@@ -59,6 +59,25 @@ export async function loadPlaywright() {
 
 export async function loadSeedAccounts() {
 	return import(resolve(E2E_DIR, "seed-account.ts"));
+}
+
+export async function reseed(databaseUrl: string): Promise<void> {
+	const { SEED_PASSWORD } = await loadSeedAccounts();
+	const { exitCode, stdout, stderr } = await $`bun src/db/seed/seed.ts`
+		.cwd(resolve(REPO_ROOT, "apps/api"))
+		.env({
+			...process.env,
+			DATABASE_URL: databaseUrl,
+			SEED_PASSWORD,
+			BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET || randomBytes(32).toString("base64"),
+			NO_COLOR: "1",
+			FORCE_COLOR: "0",
+		})
+		.nothrow()
+		.quiet();
+	if (exitCode !== 0) {
+		throw new Error(`reseeding the database failed:\n${Bun.stripANSI(`${stdout}${stderr}`).trimEnd()}`);
+	}
 }
 
 export function readState(): InstanceState | undefined {
