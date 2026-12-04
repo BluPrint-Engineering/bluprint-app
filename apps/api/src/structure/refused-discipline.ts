@@ -8,3 +8,9 @@ export function namingRefusedDiscipline(error: unknown, disciplineId: string) {
 		? new ProblemException({ ...error.problem, disciplineId })
 		: error;
 }
+
+export function refuseNamedDiscipline(disciplineId: string) {
+	return (error: unknown): never => {
+		throw namingRefusedDiscipline(error, disciplineId);
+	};
+}

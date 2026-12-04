@@ -135,23 +135,10 @@ function assertRoomsFit(
 	}
 }
 
-export function planCreation(
-	{ typologies: requestedTypologies, locations: requested }: CreationRequest,
-	{
-		locations: inProject,
-		typologies: storedTypologies,
-		locationIdsElsewhere: takenElsewhere,
-		typologyIdsInUse,
-		typeRooms: storedTypeRooms,
-		roomIdsInUse,
-	}: CreationContext,
-): CreationPlan {
-	const stored = new Map(inProject.map((row) => [row.id, row]));
-	const freshTypologies = planTypologies(
-		requestedTypologies,
-		storedTypologies,
-		typologyIdsInUse,
-	);
+function typeRoomNamesOf(
+	storedTypeRooms: StoredTypeRoom[],
+	freshTypologies: NewTypology[],
+): Map<string, Map<string, string>> {
 	const typeRoomNames = new Map<string, Map<string, string>>();
 	const typeRooms = [
 		...storedTypeRooms,
@@ -164,13 +151,14 @@ export function planCreation(
 		names.set(id, name);
 		typeRoomNames.set(typologyId, names);
 	}
-	const typologyKinds = new Map(
-		[...freshTypologies, ...storedTypologies].map(({ id, locationType }) => [
-			id,
-			locationType,
-		]),
-	);
+	return typeRoomNames;
+}
 
+function assertLocationIdsFree(
+	requested: NewLocation[],
+	stored: ReadonlyMap<string, LocationRow>,
+	takenElsewhere: ReadonlySet<string>,
+): void {
 	for (const entry of requested) {
 		const existing = stored.get(entry.id);
 		if (
@@ -185,7 +173,13 @@ export function planCreation(
 			});
 		}
 	}
+}
 
+function placeRequested(
+	requested: NewLocation[],
+	stored: ReadonlyMap<string, LocationRow>,
+	typologyKinds: ReadonlyMap<string, NewLocation["type"]>,
+): Map<string, Pick<LocationRow, "type" | "parentId">> {
 	const known = new Map<string, Pick<LocationRow, "type" | "parentId">>(stored);
 	for (const entry of requested) {
 		if (entry.typologyId !== undefined) {
@@ -221,10 +215,14 @@ export function planCreation(
 		}
 		known.set(entry.id, entry);
 	}
+	return known;
+}
 
-	const fresh = requested.filter((entry) => !stored.has(entry.id));
-	for (const entry of fresh) assertRoomsFit(entry, typeRoomNames, roomIdsInUse);
-
+function assertFreshNamesFree(
+	fresh: NewLocation[],
+	inProject: LocationRow[],
+	known: ReadonlyMap<string, Pick<LocationRow, "type" | "parentId">>,
+): void {
 	const claimed = new Set(
 		inProject.map((row) => nameKey(row, row.name, known)),
 	);
@@ -242,19 +240,52 @@ export function planCreation(
 			names: [...clashes],
 		});
 	}
+}
 
+function countsOf(requested: NewLocation[]): StructureCounts {
 	const count = (type: NewLocation["type"]) =>
 		requested.filter((entry) => entry.type === type).length;
+	return {
+		towers: count("tower"),
+		floors: count("floor"),
+		units: count("unit"),
+		commonAreas: count("common_area"),
+	};
+}
 
+export function planCreation(
+	{ typologies: requestedTypologies, locations: requested }: CreationRequest,
+	{
+		locations: inProject,
+		typologies: storedTypologies,
+		locationIdsElsewhere: takenElsewhere,
+		typologyIdsInUse,
+		typeRooms: storedTypeRooms,
+		roomIdsInUse,
+	}: CreationContext,
+): CreationPlan {
+	const stored = new Map(inProject.map((row) => [row.id, row]));
+	const freshTypologies = planTypologies(
+		requestedTypologies,
+		storedTypologies,
+		typologyIdsInUse,
+	);
+	const typeRoomNames = typeRoomNamesOf(storedTypeRooms, freshTypologies);
+	const typologyKinds = new Map(
+		[...freshTypologies, ...storedTypologies].map(({ id, locationType }) => [
+			id,
+			locationType,
+		]),
+	);
+	assertLocationIdsFree(requested, stored, takenElsewhere);
+	const known = placeRequested(requested, stored, typologyKinds);
+	const fresh = requested.filter((entry) => !stored.has(entry.id));
+	for (const entry of fresh) assertRoomsFit(entry, typeRoomNames, roomIdsInUse);
+	assertFreshNamesFree(fresh, inProject, known);
 	return {
 		freshTypologies,
 		fresh,
 		newUsed: fresh.filter(({ type }) => usesReservation(type)).length,
-		counts: {
-			towers: count("tower"),
-			floors: count("floor"),
-			units: count("unit"),
-			commonAreas: count("common_area"),
-		},
+		counts: countsOf(requested),
 	};
 }

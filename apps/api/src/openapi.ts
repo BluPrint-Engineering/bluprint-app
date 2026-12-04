@@ -2,7 +2,7 @@ import { INestApplication } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { DocumentBuilder, getSchemaPath, SwaggerModule } from "@nestjs/swagger";
 import { cleanupOpenApiDoc } from "nestjs-zod";
-import { authPaths, authSchemas } from "./auth/auth.openapi";
+import { authPaths, authSchemas } from "./auth/openapi/auth.openapi";
 import { exampleFor } from "./common/problems/api-error-responses.decorator";
 import { PROBLEM_JSON } from "./common/problems/problem-details";
 import { ProblemDetailsDto } from "./common/problems/problem-details.dto";
@@ -99,7 +99,7 @@ export function setupApiDocs(app: INestApplication): void {
 			`${controllerKey.replace(/Controller$/, "").toLowerCase()}_${methodKey}`,
 	});
 
-	// The scanner never sees Better Auth's routes; auth.openapi.ts documents them by hand.
+	// The scanner never sees Better Auth's routes; auth/openapi/auth.openapi.ts documents them by hand.
 	document.paths = { ...document.paths, ...authPaths };
 	document.components = {
 		...document.components,
