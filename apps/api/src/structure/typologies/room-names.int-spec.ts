@@ -183,6 +183,8 @@ describe("GET /projects/:id/room-names", () => {
 	});
 
 	it("answers 401 without a session", async () => {
-		await request(server).get(roomNamesPath(projectId)).expect(401);
+		const res = await request(server).get(roomNamesPath(projectId)).expect(401);
+
+		expect(problemDetailsSchema.parse(res.body).code).toBe("UNAUTHORIZED");
 	});
 });

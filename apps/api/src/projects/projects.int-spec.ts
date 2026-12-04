@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Server } from "node:http";
 import {
+	NO_UNITS_LEFT,
 	PROJECT_NOT_FOUND,
 	problemDetailsSchema,
 	projectListSchema,
@@ -376,6 +377,7 @@ describe("GET /api/projects/:id", () => {
 		const { instance: _foreign, ...foreignProblem } =
 			problemDetailsSchema.parse(foreign.body);
 		expect(missingProblem).toEqual(foreignProblem);
+		expect(missingProblem.code).toBe(PROJECT_NOT_FOUND);
 	});
 
 	test("rejects an id that is not a UUID with a validation failure", async () => {
@@ -732,12 +734,14 @@ describe("GET /api/projects/managers", () => {
 		const res = await caller().agent.get(MANAGERS);
 
 		expect(res.status).toBe(403);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("FORBIDDEN");
 	});
 
 	test("refuses an anonymous caller", async () => {
 		const res = await request(server).get(MANAGERS);
 
 		expect(res.status).toBe(401);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("UNAUTHORIZED");
 	});
 });
 
@@ -868,34 +872,42 @@ describe("my recent use", () => {
 		);
 		const missing = randomUUID();
 
-		expect((await paginated.agent.get(`${PROJECTS}/${missing}`)).status).toBe(
-			404,
-		);
-		expect(
-			(
+		const refusals = [
+			[
+				await paginated.agent.get(`${PROJECTS}/${missing}`),
+				404,
+				PROJECT_NOT_FOUND,
+			],
+			[
 				await paginated.agent
 					.patch("/api/organization/units/reservations")
-					.send({ items: [{ projectId: missing, reserved: 1 }] })
-			).status,
-		).toBe(404);
-		expect(
-			(
+					.send({ items: [{ projectId: missing, reserved: 1 }] }),
+				404,
+				PROJECT_NOT_FOUND,
+			],
+			[
 				await paginated.agent
 					.patch("/api/organization/units/reservations")
 					.send({
 						items: [
 							{ projectId: paginatedIdsByActivity.at(-1)!, reserved: 10000 },
 						],
-					})
-			).status,
-		).toBe(409);
-		expect(
-			(
+					}),
+				409,
+				NO_UNITS_LEFT,
+			],
+			[
 				await linked.agent
 					.patch(`${PROJECTS}/${projectTwo}`)
-					.send({ name: "Torre Recusada" })
-			).status,
-		).toBe(403);
+					.send({ name: "Torre Recusada" }),
+				403,
+				"FORBIDDEN",
+			],
+		] as const;
+		for (const [res, status, code] of refusals) {
+			expect(res.status).toBe(status);
+			expect(problemDetailsSchema.parse(res.body).code).toBe(code);
+		}
 		expect(await ids(paginated.agent)).toEqual(paginatedIdsByActivity);
 		expect(await ids(linked.agent, "pageSize=100")).toEqual([
 			projectOne,

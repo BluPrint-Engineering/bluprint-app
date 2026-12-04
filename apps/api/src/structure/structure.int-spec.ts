@@ -395,12 +395,14 @@ describe("GET /api/projects/:id/structure", () => {
 		const res = await admin.agent.get(structurePath("not-a-uuid"));
 
 		expect(res.status).toBe(400);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("VALIDATION_FAILED");
 	});
 
 	test("requires a session", async () => {
 		const res = await request(server).get(structurePath(projectId));
 
 		expect(res.status).toBe(401);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("UNAUTHORIZED");
 	});
 });
 
@@ -562,6 +564,7 @@ describe("GET /api/projects/:id/locations/:locationId", () => {
 		const res = await admin.agent.get(locationPath(projectId, "not-a-uuid"));
 
 		expect(res.status).toBe(400);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("VALIDATION_FAILED");
 	});
 });
 
@@ -644,12 +647,14 @@ describe("GET /api/projects/:id/typologies", () => {
 		const res = await admin.agent.get(typologiesPath("not-a-uuid"));
 
 		expect(res.status).toBe(400);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("VALIDATION_FAILED");
 	});
 
 	test("requires a session", async () => {
 		const res = await request(server).get(typologiesPath(projectId));
 
 		expect(res.status).toBe(401);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("UNAUTHORIZED");
 	});
 });
 

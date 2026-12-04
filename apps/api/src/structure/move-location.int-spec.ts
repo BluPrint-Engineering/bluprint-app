@@ -457,6 +457,7 @@ describe("POST /api/projects/:id/locations/:locationId/move", () => {
 				.send({ direction: "up" });
 
 			expect(res.status).toBe(401);
+			expect(problemOf(res.body).code).toBe("UNAUTHORIZED");
 		});
 	});
 
@@ -485,6 +486,7 @@ describe("POST /api/projects/:id/locations/:locationId/move", () => {
 			.send(body);
 
 		expect(res.status).toBe(400);
+		expect(problemOf(res.body).code).toBe("VALIDATION_FAILED");
 	});
 
 	it("answers 409 PROJECT_DELIVERED to everyone and moves nothing", async () => {

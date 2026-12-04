@@ -279,6 +279,7 @@ describe("accent names across one project", () => {
 			rooms: [...roomsOf(typeB), { id: randomUUID(), name: "suite" }],
 		});
 		expect(repeated.status).toBe(400);
+		expect(problemOf(repeated).code).toBe("VALIDATION_FAILED");
 		expect(await typeOf(w, w.typeB)).toEqual(typeB);
 
 		await expect(
@@ -517,6 +518,7 @@ describe("POST /api/projects/:id/typologies", () => {
 			rooms: [...roomsOf(before), { id: randomUUID(), name: "suite" }],
 		});
 		expect(res.status).toBe(400);
+		expect(problemOf(res).code).toBe("VALIDATION_FAILED");
 		expect(await typeOf(w, w.typeB)).toEqual(before);
 	});
 
@@ -1063,7 +1065,9 @@ describe("PATCH /api/projects/:id/typologies/:typologyId", () => {
 		});
 
 		expect(empty.status).toBe(400);
+		expect(problemOf(empty).code).toBe("VALIDATION_FAILED");
 		expect(repeated.status).toBe(400);
+		expect(problemOf(repeated).code).toBe("VALIDATION_FAILED");
 	});
 
 	it("answers 404 TYPOLOGY_NOT_FOUND for a typology of another project", async () => {
@@ -1091,6 +1095,7 @@ describe("PATCH /api/projects/:id/typologies/:typologyId", () => {
 		expect(hidden.status).toBe(404);
 		expect(problemOf(hidden).code).toBe(PROJECT_NOT_FOUND);
 		expect(unseen.status).toBe(404);
+		expect(problemOf(unseen).code).toBe(PROJECT_NOT_FOUND);
 		expect(shut.status).toBe(409);
 		expect(problemOf(shut).code).toBe(PROJECT_DELIVERED);
 	});
@@ -1323,6 +1328,7 @@ describe("TYPOLOGY_CHANGED", () => {
 		const res = await send(w, w.typeB, { name: "Tipologia Z" });
 
 		expect(res.status).toBe(400);
+		expect(problemOf(res).code).toBe("VALIDATION_FAILED");
 		expect((await typeOf(w, w.typeB)).name).toBe("Tipologia B");
 	});
 });

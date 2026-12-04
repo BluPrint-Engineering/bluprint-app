@@ -90,6 +90,7 @@ describe("the proxy gate", () => {
 			.set("X-Proxy-Secret", "short");
 
 		expect(res.status).toBe(403);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("PROXY_REQUIRED");
 	});
 
 	test("lets the host health check through without the secret", async () => {
@@ -103,7 +104,9 @@ describe("the proxy gate", () => {
 		const child = await request(server).get("/api/health/anything");
 
 		expect(post.status).toBe(403);
+		expect(problemDetailsSchema.parse(post.body).code).toBe("PROXY_REQUIRED");
 		expect(child.status).toBe(403);
+		expect(problemDetailsSchema.parse(child.body).code).toBe("PROXY_REQUIRED");
 	});
 
 	test("answers a request that carries the secret", async () => {
@@ -124,6 +127,9 @@ describe("rate limit behind the gate", () => {
 			if (res.status === 429) limited = res;
 		}
 		expect(limited).toBeDefined();
+		expect(problemDetailsSchema.parse(limited?.body).code).toBe(
+			"TOO_MANY_REQUESTS",
+		);
 
 		const otherPerson = await signInFrom("203.0.113.2");
 

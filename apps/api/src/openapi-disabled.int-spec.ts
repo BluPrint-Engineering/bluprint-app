@@ -34,7 +34,9 @@ describe("with API_DOCS_ENABLED=false", () => {
 		const ui = await request(server).get("/api/docs");
 
 		expect(json.status).toBe(404);
+		expect(json.body).toMatchObject({ code: "NOT_FOUND" });
 		expect(ui.status).toBe(404);
+		expect(ui.body).toMatchObject({ code: "NOT_FOUND" });
 	});
 
 	test("keeps the rest of the API answering", async () => {

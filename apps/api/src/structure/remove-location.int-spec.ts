@@ -676,6 +676,7 @@ describe("DELETE /api/projects/:id/locations/:locationId", () => {
 			);
 
 			expect(res.status).toBe(401);
+			expect(problemOf(res.body).code).toBe("UNAUTHORIZED");
 			expect(await exists(a.tower.id)).toBe(true);
 		});
 	});
@@ -725,6 +726,7 @@ describe("DELETE /api/projects/:id/locations/:locationId", () => {
 		hasContent.mockRestore();
 		logged.mockRestore();
 		expect(res.status).toBe(500);
+		expect(problemOf(res.body).code).toBe("INTERNAL_SERVER_ERROR");
 		expect(await exists(a.tower.id)).toBe(true);
 		expect((await readStructure(projectId)).counts.units).toBe(8);
 	});

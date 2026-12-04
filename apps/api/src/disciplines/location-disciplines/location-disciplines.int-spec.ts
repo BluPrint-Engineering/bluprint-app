@@ -531,6 +531,7 @@ describe("PUT /api/projects/:id/locations/:locationId/disciplines/:disciplineId"
 			const res = await toggle(admin, site, site.u201, hidraulica, applies);
 
 			expect(res.status).toBe(400);
+			expect(res.body).toMatchObject({ code: "VALIDATION_FAILED" });
 		},
 	);
 

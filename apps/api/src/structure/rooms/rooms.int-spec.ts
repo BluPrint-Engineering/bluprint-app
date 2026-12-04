@@ -383,6 +383,7 @@ describe("POST /api/projects/:id/locations/:locationId/rooms", () => {
 				.post(path(w, `locations/${w.unitA1}/rooms`))
 				.send({ id: randomUUID(), name });
 			expect(res.status).toBe(400);
+			expect(problemOf(res).code).toBe("VALIDATION_FAILED");
 		}
 	});
 

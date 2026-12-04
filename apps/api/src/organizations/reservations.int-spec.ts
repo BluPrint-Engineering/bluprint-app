@@ -281,12 +281,14 @@ describe("GET /api/organization/units/reservations", () => {
 		const res = await person().agent.get(RESERVATIONS);
 
 		expect(res.status).toBe(403);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("FORBIDDEN");
 	});
 
 	test("refuses an anonymous caller", async () => {
 		const res = await request(server).get(RESERVATIONS);
 
 		expect(res.status).toBe(401);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("UNAUTHORIZED");
 	});
 });
 
@@ -344,6 +346,9 @@ describe("PATCH /api/organization/units/reservations", () => {
 		]);
 
 		expect(res.status).toBe(409);
+		expect(problemDetailsSchema.parse(res.body).code).toBe(
+			RESERVATION_BELOW_USED,
+		);
 		expect(await reservedOf(jardins)).toBe(400);
 		expect(await reservedOf(atlantica)).toBe(500);
 	});
@@ -434,6 +439,7 @@ describe("PATCH /api/organization/units/reservations", () => {
 		const res = await change(outsider, [{ projectId: aurora, reserved: 200 }]);
 
 		expect(res.status).toBe(404);
+		expect(problemDetailsSchema.parse(res.body).code).toBe(PROJECT_NOT_FOUND);
 		expect(await reservedOf(aurora)).toBe(300);
 	});
 
@@ -444,6 +450,7 @@ describe("PATCH /api/organization/units/reservations", () => {
 		const res = await change(person(), [{ projectId: aurora, reserved: 200 }]);
 
 		expect(res.status).toBe(403);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("FORBIDDEN");
 		expect(await reservedOf(aurora)).toBe(300);
 	});
 
@@ -453,6 +460,7 @@ describe("PATCH /api/organization/units/reservations", () => {
 			.send({ items: [{ projectId: aurora, reserved: 200 }] });
 
 		expect(res.status).toBe(401);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("UNAUTHORIZED");
 	});
 
 	test.each([
@@ -486,6 +494,7 @@ describe("PATCH /api/organization/units/reservations", () => {
 		]);
 
 		expect(res.status).toBe(400);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("VALIDATION_FAILED");
 		expect(await reservedOf(aurora)).toBe(300);
 	});
 
