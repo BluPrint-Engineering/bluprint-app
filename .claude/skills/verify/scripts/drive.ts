@@ -4,7 +4,7 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { describeError } from "../../../../scripts/worktree-core";
-import { EVIDENCE_ROOT, isGroupAlive, loadPg, loadPlaywright, loadSeedAccounts, readState, stamp } from "./lib";
+import { assertCheckoutE2eDatabase, EVIDENCE_ROOT, isGroupAlive, loadPg, loadPlaywright, loadSeedAccounts, readState, reseed, stamp } from "./lib";
 
 const DEVICES = {
 	phone: { descriptor: "iPhone 13", browser: "webkit" },
@@ -53,8 +53,13 @@ if (typeof journey !== "function") fail(`${journeyPath} must default-export an a
 const { chromium, webkit, devices: descriptors, expect } = await loadPlaywright();
 const accounts = await loadSeedAccounts();
 const { Client } = await loadPg();
+await assertCheckoutE2eDatabase(state.databaseUrl).catch((error) => fail(describeError(error)));
 const db = new Client({ connectionString: state.databaseUrl });
 await db.connect();
+const [{ locked }] = (await db.query("SELECT pg_try_advisory_lock(hashtext('bluprint-verify-drive')) AS locked")).rows;
+if (!locked) {
+	fail("another drive.ts is driving this instance (on its own or as a `check` phase), and reseeding would reset its data; wait for it to finish, then rerun.");
+}
 await db.query("SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY");
 const query = async (text: string, params: unknown[] = []) => (await db.query(text, params)).rows;
 
@@ -63,6 +68,9 @@ for (const device of devices) {
 	const { descriptor, browser: browserName } = DEVICES[device];
 	const log = resolve(out, `${run}-${device}.log`);
 	const note = (line: string) => appendFileSync(log, `${new Date().toISOString()} ${line}\n`);
+	const reseedStarted = Date.now();
+	await reseed(state.databaseUrl).catch((error) => fail(describeError(error)));
+	note(`reseeded the database from the fixture in ${((Date.now() - reseedStarted) / 1000).toFixed(1)}s`);
 	const browser = await (browserName === "webkit" ? webkit : chromium).launch();
 	const context = await browser.newContext({
 		...descriptors[descriptor],

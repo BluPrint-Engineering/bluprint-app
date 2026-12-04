@@ -21,7 +21,7 @@ From `/projects/new` the organization's admin creates a project: a name and how 
 Preconditions:
 
 - `instance.ts doctor` prints no `FAIL`.
-- Run `.claude/skills/verify/journeys/new-project.ts` with `--as admin` (Ana, creates `Casa Moinhos` reserving 12, so both devices fit in the seed's free units), `--as admin-no-units` (Igor of Vértice, proves `new-project-no-units`) and `--as manager` (proves `new-project-admin-only`), each on `--device both`. The admin run creates a project per device; the next `up` reseeds.
+- Run `.claude/skills/verify/journeys/new-project.ts` with `--as admin` (Ana, creates `Casa Moinhos` reserving 12), `--as admin-no-units` (Igor of Vértice, proves `new-project-no-units`) and `--as manager` (proves `new-project-admin-only`), each on `--device both`. The admin run creates the project on each device, each from the seed.
 
 - **Help.** `page.getByText("<free> livres na construtora. Dá para ajustar depois.")`; after `getByRole("textbox", { name: "Unidades reservadas" }).fill("1x2")` the field reads `12` and the help reads `Depois de criar, sobram <free - 12>.`.
 - **Validation.** `fill` a number above the free units with an empty name, click `Criar obra`: both messages show.

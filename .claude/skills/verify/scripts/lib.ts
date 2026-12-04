@@ -1,9 +1,9 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { $ } from "bun";
-import { slugFor } from "../../../../scripts/worktree-core";
+import { databasesFor, isLinkedWorktree, slugFor, worktreeRoot } from "../../../../scripts/worktree-core";
 
 export const REPO_ROOT = resolve(import.meta.dirname, "../../../..");
 export const E2E_DIR = resolve(REPO_ROOT, "apps/e2e");
@@ -59,6 +59,42 @@ export async function loadPlaywright() {
 
 export async function loadSeedAccounts() {
 	return import(resolve(E2E_DIR, "seed-account.ts"));
+}
+
+const MAIN_CHECKOUT_E2E_DATABASE = "bluprint_e2e";
+const LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+export async function assertCheckoutE2eDatabase(databaseUrl: string): Promise<void> {
+	const expected = (await isLinkedWorktree(REPO_ROOT))
+		? databasesFor(slugFor(await worktreeRoot(REPO_ROOT))).e2e
+		: MAIN_CHECKOUT_E2E_DATABASE;
+	const { hostname, pathname, search } = new URL(databaseUrl);
+	const database = decodeURIComponent(pathname.slice(1));
+	if (database !== expected || !LOCAL_HOSTNAMES.has(hostname) || search) {
+		throw new Error(
+			`refusing to seed ${database || "(no database)"} on ${hostname || "(no host)"}${search ? " with query parameters" : ""}: verify only seeds this checkout's E2E database, ${expected} on localhost, from a URL without query parameters. Check DATABASE_URL_E2E in the environment and .env.local.`,
+		);
+	}
+}
+
+export async function reseed(databaseUrl: string): Promise<void> {
+	await assertCheckoutE2eDatabase(databaseUrl);
+	const { SEED_PASSWORD } = await loadSeedAccounts();
+	const { exitCode, stdout, stderr } = await $`bun src/db/seed/seed.ts`
+		.cwd(resolve(REPO_ROOT, "apps/api"))
+		.env({
+			...process.env,
+			DATABASE_URL: databaseUrl,
+			SEED_PASSWORD,
+			BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET || randomBytes(32).toString("base64"),
+			NO_COLOR: "1",
+			FORCE_COLOR: "0",
+		})
+		.nothrow()
+		.quiet();
+	if (exitCode !== 0) {
+		throw new Error(`reseeding the database failed:\n${Bun.stripANSI(`${stdout}${stderr}`).trimEnd()}`);
+	}
 }
 
 export function readState(): InstanceState | undefined {
