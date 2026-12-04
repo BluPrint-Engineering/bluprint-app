@@ -3,13 +3,13 @@ import { Injectable } from "@nestjs/common";
 import { ProblemException } from "../../common/problems/problem.exception";
 import { LocationDisciplinesService } from "../../disciplines/location-disciplines.service";
 import { ProjectsService } from "../../projects/projects.service";
-import { StructureRepository } from "../structure.repository";
+import { LocationReadsRepository } from "../location-reads.repository";
 
 @Injectable()
 export class SubtreeDisciplinesService {
 	constructor(
 		private readonly projects: ProjectsService,
-		private readonly locations: StructureRepository,
+		private readonly reads: LocationReadsRepository,
 		private readonly locationDisciplines: LocationDisciplinesService,
 	) {}
 
@@ -20,7 +20,7 @@ export class SubtreeDisciplinesService {
 	): Promise<SubtreeDisciplines> {
 		await this.projects.findVisible(userId, projectId);
 
-		const subtree = await this.locations.listSubtree(projectId, locationId);
+		const subtree = await this.reads.listSubtree(projectId, locationId);
 		if (subtree.length === 0) {
 			throw new ProblemException({
 				status: 404,
