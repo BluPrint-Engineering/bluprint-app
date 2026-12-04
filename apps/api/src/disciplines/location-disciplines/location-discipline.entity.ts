@@ -5,8 +5,8 @@ import {
 	primaryKey,
 	uuid,
 } from "drizzle-orm/pg-core";
-import { location } from "../structure/location.entity";
-import { discipline } from "./discipline.entity";
+import { location } from "../../structure/location.entity";
+import { discipline } from "../discipline.entity";
 
 export const locationDiscipline = pgTable(
 	"location_discipline",

@@ -10,9 +10,9 @@ import {
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { ZodResponse } from "nestjs-zod";
-import { ApiErrorResponses } from "../common/problems/api-error-responses.decorator";
-import { ProjectParamsDto } from "../projects/dto/project-params.dto";
-import { ProjectUseInterceptor } from "../projects/project-use.interceptor";
+import { ApiErrorResponses } from "../../common/problems/api-error-responses.decorator";
+import { ProjectParamsDto } from "../../projects/dto/project-params.dto";
+import { ProjectUseInterceptor } from "../../projects/project-use.interceptor";
 import { DisciplineBatchResultDto } from "./dto/discipline-batch-result.dto";
 import { DisciplineBatchDto } from "./dto/discipline-batch.dto";
 import { DisciplineBatchesService } from "./discipline-batches.service";
