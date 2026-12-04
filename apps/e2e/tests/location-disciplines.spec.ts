@@ -90,7 +90,7 @@ const location = (site: Site, locationId: string) =>
 const box = (page: Page, name: string) =>
 	page.getByRole("checkbox", { name, exact: true });
 
-test("creates a discipline for the whole project, turns it off at a unit, applies a batch to the floor and finds the unit and the floor as expected", async ({
+test("creates a discipline for the whole project, turns it off at a unit, applies a floor batch that touches only Hidráulica, and the unit keeps Gesso off (ADR 0099)", async ({
 	page,
 }) => {
 	await signUp(page);
@@ -124,9 +124,12 @@ test("creates a discipline for the whole project, turns it off at a unit, applie
 	await expect(batch.getByRole("combobox", { name: "Andar" })).toHaveValue(
 		site.floor,
 	);
+	await expect(box(page, "Gesso")).toHaveAttribute("aria-checked", "mixed");
+	await expect(batch.getByText("Ligada em 3 de 4 locais.")).toBeVisible();
 	const apply = batch.getByRole("button", { name: "Aplicar a 4 locais" });
-	await expect(apply).toBeEnabled();
+	await expect(apply).toBeDisabled();
 	await batch.getByRole("checkbox", { name: "Hidráulica" }).click();
+	await expect(apply).toBeEnabled();
 	await apply.click();
 
 	await expect(
@@ -141,7 +144,7 @@ test("creates a discipline for the whole project, turns it off at a unit, applie
 	await page.goto(location(site, site.units["201"]));
 	await expect(box(page, "Hidráulica")).not.toBeChecked();
 	await expect(box(page, "Elétrica")).toBeChecked();
-	await expect(box(page, "Gesso")).toBeChecked();
+	await expect(box(page, "Gesso")).not.toBeChecked();
 
 	await page.goto(location(site, site.units["203"]));
 	await expect(box(page, "Hidráulica")).not.toBeChecked();

@@ -5,3 +5,4 @@ export * from "./discipline-batch.js";
 export * from "./discipline-colors.js";
 export * from "./discipline-errors.js";
 export * from "./location-disciplines.js";
+export * from "./subtree-disciplines.js";

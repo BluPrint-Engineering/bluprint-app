@@ -28,6 +28,7 @@ import {
 	type Structure,
 	type SubtreeRooms,
 	structureSchema,
+	subtreeDisciplinesSchema,
 	subtreeRoomsSchema,
 	TYPOLOGY_CHANGED,
 	TYPOLOGY_IN_USE,
@@ -41,6 +42,8 @@ import {
 } from "@bluprint/shared";
 import {
 	partialMatchKey,
+	type QueryClient,
+	type QueryKey,
 	queryOptions,
 	useMutation,
 	useQuery,
@@ -143,9 +146,12 @@ function useStructureCreation<Variables>(
 			void queryClient.invalidateQueries({ queryKey: ["projects"] });
 			void queryClient.invalidateQueries(organizationUnitsQueryOptions);
 			void queryClient.invalidateQueries({ queryKey: unitsKey });
+			readTowersAgain(queryClient, projectId);
 			return queryClient.invalidateQueries({
 				queryKey: ["structure", projectId],
-				predicate: ({ queryKey }) => !partialMatchKey(queryKey, unitsKey),
+				predicate: ({ queryKey }) =>
+					!partialMatchKey(queryKey, unitsKey) &&
+					!readsSubtreeDisciplines(queryKey),
 			});
 		},
 		onError: (error) => {
@@ -229,6 +235,43 @@ export function subtreeRoomsQueryOptions(
 				subtreeRoomsSchema,
 			),
 		staleTime: 0,
+		retry: retryUnlessNotFound,
+	});
+}
+
+const SUBTREE_DISCIPLINES = "subtree-disciplines";
+
+const readsSubtreeDisciplines = (queryKey: QueryKey) =>
+	queryKey.at(-1) === SUBTREE_DISCIPLINES;
+
+function readTowersAgain(queryClient: QueryClient, projectId: string) {
+	void queryClient.resetQueries({
+		queryKey: ["structure", projectId, "location"],
+		predicate: ({ queryKey }) => readsSubtreeDisciplines(queryKey),
+	});
+}
+
+export function subtreeDisciplinesQueryOptions(
+	projectId: string,
+	locationId: string,
+) {
+	return queryOptions({
+		queryKey: [
+			"structure",
+			projectId,
+			"location",
+			locationId,
+			SUBTREE_DISCIPLINES,
+		],
+		// TanStack Query drops a read still on its way when its last observer leaves only if the query function takes the signal
+		queryFn: ({ signal }) =>
+			apiFetch(
+				`/projects/${projectId}/locations/${locationId}/subtree-disciplines`,
+				subtreeDisciplinesSchema,
+				{ signal },
+			),
+		staleTime: 0,
+		gcTime: 0,
 		retry: retryUnlessNotFound,
 	});
 }
@@ -467,6 +510,7 @@ export function useSetLocationDisciplineMutation(
 				locationKey,
 				(current?: LocationDetail) => current && { ...current, disciplines },
 			);
+			readTowersAgain(queryClient, projectId);
 			void queryClient.invalidateQueries({ queryKey: ["projects"] });
 		},
 		onError: (error) => {
@@ -542,8 +586,10 @@ export function useCreateDisciplineMutation(projectId: string) {
 						: { items: [...catalog.items, created] }),
 			);
 			void queryClient.invalidateQueries({ queryKey: catalogKey });
+			readTowersAgain(queryClient, projectId);
 			void queryClient.invalidateQueries({
 				queryKey: ["structure", projectId, "location"],
+				predicate: ({ queryKey }) => !readsSubtreeDisciplines(queryKey),
 			});
 			void queryClient.invalidateQueries({ queryKey: ["projects"] });
 		},
@@ -797,6 +843,7 @@ export function useApplyDisciplineBatchMutation(projectId: string) {
 			void queryClient.invalidateQueries({ queryKey: ["projects"] });
 			return queryClient.invalidateQueries({
 				queryKey: ["structure", projectId, "location"],
+				predicate: ({ queryKey }) => !readsSubtreeDisciplines(queryKey),
 			});
 		},
 		onError: (error) => {

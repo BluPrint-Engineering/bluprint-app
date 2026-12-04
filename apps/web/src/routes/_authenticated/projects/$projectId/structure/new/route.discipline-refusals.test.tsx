@@ -326,9 +326,7 @@ const sentGesso = (sent: Pick<CreateStructureRequest, "disciplines">[]) =>
 async function expectRestored(adjustment: string) {
 	expect(await screen.findByText("Gesso")).toBeInTheDocument();
 	expect(await screen.findByText(adjustment)).toBeInTheDocument();
-	expect(
-		screen.getByText("Liga Elétrica e Gesso. Desliga Hidráulica."),
-	).toBeInTheDocument();
+	expect(screen.getByText("Desliga Hidráulica.")).toBeInTheDocument();
 	expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 }
 
@@ -427,15 +425,15 @@ test("taking a draft discipline out takes it out of the adjustment rows", async 
 	);
 	await describeTower("2", "01");
 	await createGesso();
-	await adjustFloor("2º andar", "Gesso");
-	expect(
-		screen.getByText("Liga Hidráulica e Elétrica. Desliga Gesso."),
-	).toBeInTheDocument();
+	await adjustFloor("2º andar", "Hidráulica", "Gesso");
+	expect(screen.getByText("Desliga Hidráulica e Gesso.")).toBeInTheDocument();
+	const gesso = storedDraft()?.draft.disciplines[0]?.id;
+	expect(storedDraft()?.draft.adjustments[0]?.off).toContain(gesso);
 
 	await takeOut("Gesso");
 
 	expect(screen.getByText("2º andar, Torre A · 1 local")).toBeInTheDocument();
-	expect(screen.getByText("Liga Hidráulica e Elétrica.")).toBeInTheDocument();
+	expect(screen.getByText("Desliga Hidráulica.")).toBeInTheDocument();
 	expect(screen.queryByText(/Gesso/)).not.toBeInTheDocument();
-	expect(storedDraft()?.draft.adjustments[0]?.off).toEqual([]);
+	expect(storedDraft()?.draft.adjustments[0]?.off).not.toContain(gesso);
 });

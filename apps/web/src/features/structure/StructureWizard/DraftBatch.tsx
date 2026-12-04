@@ -77,6 +77,7 @@ export function DraftBatch({
 		<DraftDisciplineBatchDialog
 			towers={towers}
 			locations={locations}
+			adjustments={draft.adjustments}
 			disciplines={disciplines}
 			limitReached={limitReached}
 			marked={marked}

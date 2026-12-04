@@ -182,9 +182,7 @@ test("an adjustment on the 2nd floor reaches 201, 202 and the Hall and shows as 
 	await describeTwoFloors();
 	await applyOnFloor("2º andar", "Hidráulica", "Pintura");
 	expect(screen.getByText("2º andar, Torre A · 3 locais")).toBeInTheDocument();
-	expect(
-		screen.getByText("Liga Elétrica. Desliga Hidráulica e Pintura."),
-	).toBeInTheDocument();
+	expect(screen.getByText("Desliga Hidráulica e Pintura.")).toBeInTheDocument();
 	await user.click(await createButton());
 	await waitFor(() => expect(api.sent).toHaveLength(1));
 	expect(disciplinesOf(api.sent, "201")).toEqual(OFF_PLUMBING_AND_PAINTING);
@@ -237,9 +235,7 @@ test("an adjustment on the tower leaves a common area of the works alone", async
 	const api = openWizard();
 	await applyOnTower("Pintura");
 	expect(screen.getByText("Torre única · 7 locais")).toBeInTheDocument();
-	expect(
-		screen.getByText("Liga Hidráulica e Elétrica. Desliga Pintura."),
-	).toBeInTheDocument();
+	expect(screen.getByText("Desliga Pintura.")).toBeInTheDocument();
 	await user.click(await createButton());
 	await waitFor(() => expect(api.sent).toHaveLength(1));
 	const off = [{ disciplineId: idOf("Pintura"), applies: false }];
@@ -251,7 +247,7 @@ test("taking an adjustment out undoes only what it did", async () => {
 	const api = openWizard();
 	await describeTwoFloors();
 	await applyOnFloor("2º andar", "Hidráulica", "Pintura");
-	await applyOnTower("Pintura");
+	await applyOnTower("Pintura", "Pintura");
 	expect(screen.getByText("Torre única · 7 locais")).toBeInTheDocument();
 	await user.click(
 		screen.getByRole("button", { name: "Tirar o ajuste de 2º andar, Torre A" }),
@@ -316,16 +312,16 @@ test("the button counts the locations it will reach", async () => {
 		inBatch().getByRole("combobox", { name: "Andar" }),
 		"1º andar",
 	);
-	expect(
-		inBatch().getByRole("button", { name: "Aplicar a 3 locais" }),
-	).toBeEnabled();
+	expect(inBatch().getByRole("button", { name: /^Aplicar/ })).toHaveTextContent(
+		"Aplicar a 3 locais",
+	);
 	await user.selectOptions(
 		inBatch().getByRole("combobox", { name: "Andar" }),
 		"Térreo",
 	);
-	expect(
-		inBatch().getByRole("button", { name: "Aplicar a 1 local" }),
-	).toBeEnabled();
+	expect(inBatch().getByRole("button", { name: /^Aplicar/ })).toHaveTextContent(
+		"Aplicar a 1 local",
+	);
 });
 
 test("a new discipline made inside the batch comes back checked with the other boxes as they were", async () => {
@@ -350,7 +346,7 @@ test("a new discipline made inside the batch comes back checked with the other b
 	await user.click(inBatch().getByRole("button", { name: /^Aplicar/ }));
 	await batchGone();
 	expect(
-		screen.getByText("Liga Elétrica, Pintura e Gesso. Desliga Hidráulica."),
+		screen.getByText("Liga Gesso. Desliga Hidráulica."),
 	).toBeInTheDocument();
 	await user.click(await createButton());
 	await waitFor(() => expect(api.sent).toHaveLength(1));
@@ -373,9 +369,7 @@ test("applying sends nothing, and the adjustment survives a reload while the bat
 	expect(
 		await screen.findByText("2º andar, Torre A · 3 locais"),
 	).toBeInTheDocument();
-	expect(
-		screen.getByText("Liga Elétrica. Desliga Hidráulica e Pintura."),
-	).toBeInTheDocument();
+	expect(screen.getByText("Desliga Hidráulica e Pintura.")).toBeInTheDocument();
 	expect(
 		screen.queryByRole("dialog", { name: "Disciplinas em lote" }),
 	).not.toBeInTheDocument();

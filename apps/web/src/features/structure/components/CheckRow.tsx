@@ -5,16 +5,19 @@ import { cn } from "@/lib/utils";
 export function CheckRow({
 	checked,
 	onCheckedChange,
+	detail,
 	disabled = false,
 	children,
 }: {
-	checked: boolean;
+	checked: boolean | "indeterminate";
 	onCheckedChange: (next: boolean) => void;
+	detail?: string | undefined;
 	disabled?: boolean;
 	children: ReactNode;
 }) {
 	const boxId = useId();
 	const nameId = useId();
+	const detailId = useId();
 
 	return (
 		<li className="border-t border-border first:border-t-0">
@@ -30,13 +33,21 @@ export function CheckRow({
 					checked={checked}
 					disabled={disabled}
 					aria-labelledby={nameId}
+					aria-describedby={detail ? detailId : undefined}
 					onCheckedChange={(next) => onCheckedChange(next === true)}
 				/>
-				<span
-					id={nameId}
-					className="min-w-0 text-base font-medium [overflow-wrap:anywhere]"
-				>
-					{children}
+				<span className="grid min-w-0">
+					<span
+						id={nameId}
+						className="text-base font-medium [overflow-wrap:anywhere]"
+					>
+						{children}
+					</span>
+					{detail && (
+						<span id={detailId} className="text-sm text-muted-foreground">
+							{detail}
+						</span>
+					)}
 				</span>
 			</label>
 		</li>

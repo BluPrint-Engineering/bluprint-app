@@ -39,11 +39,16 @@ export default async function disciplineBatch({ page, shot: rawShot, expect, que
 	await expect(dialog.getByRole("radio", { name: "Um andar" })).toBeChecked();
 	await expect(dialog.getByRole("combobox", { name: "Torre" })).toHaveValue(towerA);
 	await expect(dialog.getByRole("combobox", { name: "Andar" })).toHaveValue(ninth);
-	await expect(apply(count)).toBeEnabled();
+	await expect(apply(count)).toBeDisabled();
 	await expect(dialog.getByText("O lote muda as unidades e áreas comuns dali. A lista do próprio andar ou torre não muda.")).toBeVisible();
+	await expect(box(dialog, "Pintura")).toHaveAttribute("aria-checked", "mixed");
+	await expect(dialog.getByText(`Ligada em ${count - 1} de ${count} locais.`)).toBeVisible();
 	await shot("L6-batch-from-floor");
 	await box(dialog, "Hidráulica").click();
 	await box(dialog, "Pintura").click();
+	await expect(box(dialog, "Pintura")).toBeChecked();
+	await box(dialog, "Pintura").click();
+	await expect(apply(count)).toBeEnabled();
 	await shot("L6-batch-boxes-changed");
 	await apply(count).click();
 	await expect(page.getByText(`Disciplinas aplicadas a ${count} locais.`)).toBeVisible();
@@ -73,7 +78,7 @@ export default async function disciplineBatch({ page, shot: rawShot, expect, que
 	await page.getByRole("button", { name: "Aplicar a outros locais" }).click();
 	await expect(dialog.getByRole("radio", { name: "Locais" })).toBeChecked();
 	await expect(box(dialog, "Salão de festas · este local")).toBeChecked();
-	await expect(apply(1)).toBeEnabled();
+	await expect(apply(1)).toBeDisabled();
 	await shot("L6-este-local-row");
 	await dialog.getByRole("button", { name: "Cancelar" }).click();
 	await expect(dialog).toHaveCount(0);
@@ -83,9 +88,9 @@ export default async function disciplineBatch({ page, shot: rawShot, expect, que
 	await page.getByRole("button", { name: "Aplicar a outros locais" }).click();
 	await expect(dialog.getByRole("radio", { name: "Locais" })).toBeChecked();
 	await expect(box(dialog, "903")).toBeChecked();
-	await expect(apply(1)).toBeEnabled();
+	await expect(apply(1)).toBeDisabled();
 	await box(dialog, "902").click();
-	await expect(apply(2)).toBeEnabled();
+	await expect(apply(2)).toBeDisabled();
 	await shot("batch-from-unit");
 	await dialog.getByRole("button", { name: "Nova disciplina" }).click();
 	const creating = page.getByRole("dialog", { name: "Nova disciplina" });

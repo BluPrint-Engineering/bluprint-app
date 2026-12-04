@@ -3,7 +3,10 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import type { DisciplineLocation } from "../StructureWizard/disciplineAdjustments";
+import type {
+	DisciplineAdjustment,
+	DisciplineLocation,
+} from "../StructureWizard/disciplineAdjustments";
 import {
 	type AppliedAdjustment,
 	type DraftBatchDiscipline,
@@ -71,6 +74,7 @@ type Create = (
 interface Props {
 	towers?: DraftBatchTower[];
 	locations?: DisciplineLocation[];
+	adjustments?: DisciplineAdjustment[];
 	disciplines?: DraftBatchDiscipline[];
 	limitReached?: boolean;
 	marked?: string[];
@@ -81,6 +85,7 @@ interface Props {
 function show({
 	towers = [TOWER_A, TOWER_B],
 	locations = LOCATIONS,
+	adjustments = [],
 	disciplines = DISCIPLINES,
 	limitReached = false,
 	marked,
@@ -98,6 +103,7 @@ function show({
 			<DraftDisciplineBatchDialog
 				towers={towers}
 				locations={locations}
+				adjustments={adjustments}
 				disciplines={known}
 				limitReached={limitReached}
 				marked={marked}
@@ -223,13 +229,14 @@ describe("the draft mode of the Disciplinas em lote dialog", () => {
 	test("applies the marked addresses as they came", async () => {
 		const { onApply } = show({ marked: ["201", "garage", "101"] });
 
+		await user.click(box("Piscina"));
 		await user.click(applyButton());
 
 		expect(onApply).toHaveBeenCalledWith({
 			target: { kind: "marked" },
 			addresses: ["201", "garage", "101"],
-			on: ["plumbing", "electrical", "painting"],
-			off: ["pool", "plaster"],
+			on: ["pool"],
+			off: [],
 		});
 	});
 
@@ -246,25 +253,11 @@ describe("the draft mode of the Disciplinas em lote dialog", () => {
 		).not.toBeInTheDocument();
 	});
 
-	test("applies the checked ones as on and the unchecked ones as off, only those shown", async () => {
-		const { onApply } = show();
-
-		await user.click(box("Pintura"));
-		await user.click(box("Piscina"));
-		await user.click(applyButton());
-
-		expect(onApply).toHaveBeenCalledWith({
-			target: { kind: "floor", floor: "a-1" },
-			addresses: ["101", "102"],
-			on: ["plumbing", "electrical", "pool"],
-			off: ["painting", "plaster"],
-		});
-	});
-
 	test("Um andar applies to the units and common areas of the chosen floor", async () => {
 		const { onApply } = show();
 
 		await user.selectOptions(select("Andar"), "2º andar");
+		await user.click(box("Piscina"));
 		await user.click(applyButton());
 
 		expect(onApply).toHaveBeenCalledWith(
@@ -279,6 +272,7 @@ describe("the draft mode of the Disciplinas em lote dialog", () => {
 		const { onApply } = show();
 
 		await user.selectOptions(select("Torre"), "Torre B");
+		await user.click(box("Piscina"));
 		await user.click(applyButton());
 
 		expect(onApply).toHaveBeenCalledWith(
@@ -293,6 +287,7 @@ describe("the draft mode of the Disciplinas em lote dialog", () => {
 		const { onApply } = show();
 
 		await user.click(choice("Uma torre"));
+		await user.click(box("Piscina"));
 		await user.click(applyButton());
 
 		expect(onApply).toHaveBeenCalledWith(
@@ -306,6 +301,7 @@ describe("the draft mode of the Disciplinas em lote dialog", () => {
 	test("closes after applying", async () => {
 		const { onClose } = show();
 
+		await user.click(box("Piscina"));
 		await user.click(applyButton());
 
 		expect(onClose).toHaveBeenCalledTimes(1);
@@ -329,6 +325,7 @@ describe("the draft mode of the Disciplinas em lote dialog", () => {
 			locations: [LOCATIONS[0] as DisciplineLocation],
 		});
 
+		await user.click(box("Piscina"));
 		expect(applyButton()).toHaveTextContent(/^Aplicar$/);
 		expect(applyButton()).toBeDisabled();
 		await user.click(applyButton());
@@ -359,7 +356,7 @@ describe("the draft mode of the Disciplinas em lote dialog", () => {
 		expect(applyButton()).toBeDisabled();
 	});
 
-	test("Nova disciplina comes back to the batch with the boxes as they were and the new one checked", async () => {
+	test("Nova disciplina comes back to the batch with the boxes as they were and the new one checked and sent as on", async () => {
 		const { onApply, onCreateDiscipline } = show();
 
 		await user.click(box("Pintura"));
@@ -398,8 +395,8 @@ describe("the draft mode of the Disciplinas em lote dialog", () => {
 
 		expect(onApply).toHaveBeenCalledWith(
 			expect.objectContaining({
-				on: ["plumbing", "electrical", "plaster", created?.id],
-				off: ["painting", "pool"],
+				on: ["plaster", created?.id],
+				off: ["painting"],
 			}),
 		);
 	});
@@ -502,6 +499,101 @@ describe("the draft mode of the Disciplinas em lote dialog", () => {
 					within(batch()).getByRole("button", { name: "Nova disciplina" }),
 				).toHaveFocus(),
 			);
+		});
+	});
+});
+
+describe("what the draft batch shows and sends, after the ruling that a batch changes only what the person touched (ADR 0099)", () => {
+	const FLOOR_ONE_WITHOUT_PLUMBING: DisciplineAdjustment = {
+		addresses: ["101", "102"],
+		on: [],
+		off: ["plumbing"],
+	};
+
+	test("shows a box checked where the discipline is on at every place of the target, empty where at none, and a dash with how many where it varies", async () => {
+		show({ adjustments: [FLOOR_ONE_WITHOUT_PLUMBING] });
+
+		expect(box("Hidráulica")).not.toBeChecked();
+		expect(box("Elétrica")).toBeChecked();
+
+		await user.click(choice("Uma torre"));
+
+		expect(box("Hidráulica")).toBePartiallyChecked();
+		expect(box("Hidráulica")).toHaveAccessibleDescription(
+			"Ligada em 3 de 5 locais.",
+		);
+		expect(box("Elétrica")).toBeChecked();
+		expect(box("Pintura")).toBeChecked();
+		expect(box("Piscina")).not.toBeChecked();
+	});
+
+	test("sends only the discipline the person touched, so an earlier floor adjustment keeps Hidráulica off at its units", async () => {
+		const { onApply } = show({ adjustments: [FLOOR_ONE_WITHOUT_PLUMBING] });
+
+		await user.click(choice("Uma torre"));
+		await user.click(box("Pintura"));
+		await user.click(applyButton());
+
+		expect(onApply).toHaveBeenCalledWith({
+			target: { kind: "tower", tower: "a" },
+			addresses: ["party-room", "101", "102", "201", "hall-2"],
+			on: [],
+			off: ["painting"],
+		});
+	});
+
+	test("turns a dash on everywhere with one tap, off everywhere with the second, and back to as it was with the third", async () => {
+		const { onApply } = show({ adjustments: [FLOOR_ONE_WITHOUT_PLUMBING] });
+		await user.click(choice("Uma torre"));
+
+		await user.click(box("Hidráulica"));
+		expect(box("Hidráulica")).toBeChecked();
+		expect(applyButton()).toBeEnabled();
+
+		await user.click(box("Hidráulica"));
+		expect(box("Hidráulica")).not.toBeChecked();
+		expect(box("Hidráulica")).not.toBePartiallyChecked();
+
+		await user.click(box("Hidráulica"));
+		expect(box("Hidráulica")).toBePartiallyChecked();
+		expect(applyButton()).toBeDisabled();
+
+		await user.click(box("Hidráulica"));
+		await user.click(applyButton());
+		expect(onApply).toHaveBeenCalledWith(
+			expect.objectContaining({ on: ["plumbing"], off: [] }),
+		);
+	});
+
+	test("keeps Aplicar off until a box changes something", async () => {
+		show();
+
+		expect(applyButton()).toHaveTextContent("Aplicar a 2 locais");
+		expect(applyButton()).toBeDisabled();
+
+		await user.click(box("Pintura"));
+		expect(applyButton()).toBeEnabled();
+
+		await user.click(box("Pintura"));
+		expect(applyButton()).toBeDisabled();
+	});
+
+	test("rereads the boxes the person did not touch when the floor changes, and keeps the ones touched", async () => {
+		const { onApply } = show({ adjustments: [FLOOR_ONE_WITHOUT_PLUMBING] });
+
+		await user.click(box("Pintura"));
+		expect(box("Hidráulica")).not.toBeChecked();
+
+		await user.selectOptions(select("Andar"), "2º andar");
+
+		expect(box("Hidráulica")).toBeChecked();
+		expect(box("Pintura")).not.toBeChecked();
+		await user.click(applyButton());
+		expect(onApply).toHaveBeenCalledWith({
+			target: { kind: "floor", floor: "a-2" },
+			addresses: ["201", "hall-2"],
+			on: [],
+			off: ["painting"],
 		});
 	});
 });
