@@ -170,14 +170,16 @@ test.each(VIEWPORTS)(
 	},
 );
 
-test("Cancelar clears the marks and a tap opens the check again", async () => {
+test("Marcar locais hands focus to Cancelar, and Cancelar clears the marks, hands focus back and lets a tap open the check again", async () => {
 	await atPreview("desktop");
 	await startMarking();
+	expect(screen.getByRole("button", { name: "Cancelar" })).toHaveFocus();
 	await mark(cellOf("Torre A", "201"), cellOf("Torre B", "301"));
 	expect(screen.getByText("2 marcados")).toBeInTheDocument();
 
 	await user.click(screen.getByRole("button", { name: "Cancelar" }));
 
+	expect(screen.getByRole("button", { name: "Marcar locais" })).toHaveFocus();
 	expect(screen.getByText("Toque para conferir.")).toBeInTheDocument();
 	expect(markedCells()).toEqual([]);
 	expect(

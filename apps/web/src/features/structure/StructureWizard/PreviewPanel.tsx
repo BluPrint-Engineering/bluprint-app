@@ -1,5 +1,6 @@
 import { SlidersHorizontal } from "lucide-react";
-import { useRef, useState } from "react";
+import { type RefObject, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -59,8 +60,17 @@ function MarkBar({
 	const [batchOpen, setBatchOpen] = useState(false);
 	const disciplinesButton = useRef<HTMLButtonElement>(null);
 	const cancelButton = useRef<HTMLButtonElement>(null);
+	const startButton = useRef<HTMLButtonElement>(null);
 	const { marked } = marks;
 	const size = compact ? "sm" : "default";
+
+	const swap = (
+		change: () => void,
+		target: RefObject<HTMLButtonElement | null>,
+	) => {
+		flushSync(change);
+		target.current?.focus();
+	};
 
 	const editFromBatch: Edit = (update, touched, options) => {
 		const next = update(batch.draft);
@@ -83,10 +93,11 @@ function MarkBar({
 			</p>
 			{marked === undefined ? (
 				<Button
+					ref={startButton}
 					type="button"
 					variant="outline"
 					size={size}
-					onClick={marks.start}
+					onClick={() => swap(marks.start, cancelButton)}
 				>
 					Marcar locais
 				</Button>
@@ -109,7 +120,7 @@ function MarkBar({
 						type="button"
 						variant="ghost"
 						size={size}
-						onClick={marks.cancel}
+						onClick={() => swap(marks.cancel, startButton)}
 					>
 						Cancelar
 					</Button>
