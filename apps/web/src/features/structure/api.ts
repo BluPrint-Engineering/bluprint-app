@@ -42,6 +42,7 @@ import {
 } from "@bluprint/shared";
 import {
 	partialMatchKey,
+	type QueryKey,
 	queryOptions,
 	useMutation,
 	useQuery,
@@ -234,6 +235,11 @@ export function subtreeRoomsQueryOptions(
 	});
 }
 
+const SUBTREE_DISCIPLINES = "subtree-disciplines";
+
+const readsSubtreeDisciplines = (queryKey: QueryKey) =>
+	queryKey.at(-1) === SUBTREE_DISCIPLINES;
+
 export function subtreeDisciplinesQueryOptions(
 	projectId: string,
 	locationId: string,
@@ -244,7 +250,7 @@ export function subtreeDisciplinesQueryOptions(
 			projectId,
 			"location",
 			locationId,
-			"subtree-disciplines",
+			SUBTREE_DISCIPLINES,
 		],
 		queryFn: () =>
 			apiFetch(
@@ -566,8 +572,13 @@ export function useCreateDisciplineMutation(projectId: string) {
 						: { items: [...catalog.items, created] }),
 			);
 			void queryClient.invalidateQueries({ queryKey: catalogKey });
+			void queryClient.resetQueries({
+				queryKey: ["structure", projectId, "location"],
+				predicate: ({ queryKey }) => readsSubtreeDisciplines(queryKey),
+			});
 			void queryClient.invalidateQueries({
 				queryKey: ["structure", projectId, "location"],
+				predicate: ({ queryKey }) => !readsSubtreeDisciplines(queryKey),
 			});
 			void queryClient.invalidateQueries({ queryKey: ["projects"] });
 		},

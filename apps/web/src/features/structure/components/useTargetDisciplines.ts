@@ -1,5 +1,5 @@
 import type { LocationDetail } from "@bluprint/shared";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { locationQueryOptions, subtreeDisciplinesQueryOptions } from "../api";
 import type { Reach } from "./batchChoices";
 
@@ -11,14 +11,12 @@ export function useTargetDisciplines(
 	targetIds: readonly string[],
 	from: LocationDetail,
 ) {
-	const queryClient = useQueryClient();
 	const ownLeaf =
 		from.type === "unit" || from.type === "common_area" ? from.id : undefined;
 	const needsRead = targetIds.some((id) => id !== ownLeaf);
 	const ownCounts = ownLeaf !== undefined && targetIds.includes(ownLeaf);
-	const subtree = subtreeDisciplinesQueryOptions(projectId, towerId ?? "");
 	const read = useQuery({
-		...subtree,
+		...subtreeDisciplinesQueryOptions(projectId, towerId ?? ""),
 		enabled: towerId !== undefined && needsRead,
 	});
 	const own = useQuery({
@@ -55,12 +53,6 @@ export function useTargetDisciplines(
 		retry: () => {
 			for (const query of failed) void query.refetch();
 		},
-		readTowersAgain: () =>
-			void queryClient.resetQueries({
-				queryKey: ["structure", projectId, "location"],
-				predicate: ({ queryKey }) =>
-					queryKey.at(-1) === subtree.queryKey.at(-1),
-			}),
 		reach: (disciplineId: string): Reach => ({
 			on: targetIds.filter((id) => appliesAt(disciplineId, id)).length,
 			of: targetIds.length,
