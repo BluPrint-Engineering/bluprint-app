@@ -3,7 +3,7 @@ import { healthResponseSchema, problemDetailsSchema } from "@bluprint/shared";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
-import { configureApp, nestApplicationOptions } from "./app";
+import { bootApp } from "../test/boot-app";
 import { AppModule } from "./app.module";
 
 let app: INestApplication;
@@ -14,9 +14,7 @@ beforeAll(async () => {
 		imports: [AppModule],
 	}).compile();
 
-	app = moduleRef.createNestApplication(nestApplicationOptions);
-	configureApp(app);
-	await app.init();
+	app = await bootApp(moduleRef);
 
 	server = app.getHttpServer() as Server;
 });

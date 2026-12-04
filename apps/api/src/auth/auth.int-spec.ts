@@ -19,7 +19,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Client, Pool } from "pg";
 import request from "supertest";
 import { z } from "zod";
-import { configureApp, nestApplicationOptions } from "../app";
+import { bootApp } from "../../test/boot-app";
 import { AppModule } from "../app.module";
 import { createDatabase, DATABASE, type Database } from "../db/database.module";
 import { applyMigrations, migrationsFolder } from "../db/migrator";
@@ -79,9 +79,7 @@ beforeAll(async () => {
 		controllers: [ProbeController],
 	}).compile();
 
-	app = moduleRef.createNestApplication(nestApplicationOptions);
-	configureApp(app);
-	await app.init();
+	app = await bootApp(moduleRef);
 
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
@@ -177,9 +175,7 @@ async function boot(databaseUrl: string): Promise<{
 		.overrideProvider(DATABASE)
 		.useValue(createDatabase(pool))
 		.compile();
-	const booted = moduleRef.createNestApplication(nestApplicationOptions);
-	configureApp(booted);
-	await booted.init();
+	const booted = await bootApp(moduleRef);
 	return {
 		server: booted.getHttpServer() as Server,
 		close: async () => {

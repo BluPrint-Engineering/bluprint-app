@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { eq, inArray } from "drizzle-orm";
-import { configureApp, nestApplicationOptions } from "../app";
+import { bootApp } from "../../test/boot-app";
 import { AppModule } from "../app.module";
 import { DATABASE, Database } from "./database.module";
 import {
@@ -29,9 +29,7 @@ beforeAll(async () => {
 		imports: [AppModule],
 	}).compile();
 
-	app = moduleRef.createNestApplication(nestApplicationOptions);
-	configureApp(app);
-	await app.init();
+	app = await bootApp(moduleRef);
 
 	db = app.get<Database>(DATABASE);
 	await db.insert(user).values({

@@ -13,7 +13,7 @@ import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { and, eq, inArray } from "drizzle-orm";
 import request from "supertest";
-import { configureApp, nestApplicationOptions } from "../app";
+import { bootApp } from "../../test/boot-app";
 import { AppModule } from "../app.module";
 import { DATABASE, Database } from "../db/database.module";
 import { license, member, project, projectMember, user } from "../db/schema";
@@ -126,9 +126,7 @@ beforeAll(async () => {
 		imports: [AppModule],
 	}).compile();
 
-	app = moduleRef.createNestApplication(nestApplicationOptions);
-	configureApp(app);
-	await app.init();
+	app = await bootApp(moduleRef);
 
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);

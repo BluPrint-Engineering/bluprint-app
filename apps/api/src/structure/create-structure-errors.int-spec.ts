@@ -5,7 +5,7 @@ import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { eq } from "drizzle-orm";
 import request from "supertest";
-import { configureApp, nestApplicationOptions } from "../app";
+import { bootApp } from "../../test/boot-app";
 import { AppModule } from "../app.module";
 import { DATABASE, Database } from "../db/database.module";
 import { member, organization, project, user } from "../db/schema";
@@ -21,9 +21,7 @@ beforeAll(async () => {
 	const moduleRef = await Test.createTestingModule({
 		imports: [AppModule],
 	}).compile();
-	app = moduleRef.createNestApplication(nestApplicationOptions);
-	configureApp(app);
-	await app.init();
+	app = await bootApp(moduleRef);
 	db = app.get<Database>(DATABASE);
 
 	agent = request.agent(app.getHttpServer() as Server);
