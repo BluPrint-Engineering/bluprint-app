@@ -1,3 +1,15 @@
+const unpaintedFacadeRowsOnScreen = (preview) =>
+	preview
+		.getByRole("list", { name: /^Fachada da / })
+		.getByRole("listitem")
+		.evaluateAll(
+			(rows) =>
+				rows.filter((row) => {
+					const { top, bottom } = row.getBoundingClientRect();
+					return bottom > 0 && top < window.innerHeight && !row.firstElementChild?.checkVisibility({ contentVisibilityAuto: true });
+				}).length,
+		);
+
 export default async function structureWizardMarking({ page, shot, expect, query, device }) {
 	const phone = device === "phone";
 	const name = phone ? "Residencial Ipê Amarelo" : "Edifício Maré Alta";
@@ -33,6 +45,7 @@ export default async function structureWizardMarking({ page, shot, expect, query
 		if (phone) {
 			await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 			await expect(preview.getByRole("button", { name: /^(Marcar locais|Cancelar)$/ })).toBeInViewport();
+			await expect.poll(() => unpaintedFacadeRowsOnScreen(preview), { message: `façade rows on screen are painted before ${shotName}-end` }).toBe(0);
 			await shot(`${shotName}-end`, { screenOnly: true });
 		}
 	};
