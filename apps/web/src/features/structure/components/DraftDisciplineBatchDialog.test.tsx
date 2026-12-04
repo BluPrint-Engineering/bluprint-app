@@ -509,13 +509,6 @@ describe("what the draft batch shows and sends, after the ruling that a batch ch
 		on: [],
 		off: ["plumbing"],
 	};
-	const mixed = (name: string) => {
-		const found = box(name);
-		const detail = document.getElementById(
-			found.getAttribute("aria-describedby") ?? "",
-		);
-		return [found.getAttribute("aria-checked"), detail?.textContent];
-	};
 
 	test("shows a box checked where the discipline is on at every place of the target, empty where at none, and a dash with how many where it varies", async () => {
 		show({ adjustments: [FLOOR_ONE_WITHOUT_PLUMBING] });
@@ -525,7 +518,10 @@ describe("what the draft batch shows and sends, after the ruling that a batch ch
 
 		await user.click(choice("Uma torre"));
 
-		expect(mixed("Hidráulica")).toEqual(["mixed", "Ligada em 3 de 5 locais."]);
+		expect(box("Hidráulica")).toBePartiallyChecked();
+		expect(box("Hidráulica")).toHaveAccessibleDescription(
+			"Ligada em 3 de 5 locais.",
+		);
 		expect(box("Elétrica")).toBeChecked();
 		expect(box("Pintura")).toBeChecked();
 		expect(box("Piscina")).not.toBeChecked();
