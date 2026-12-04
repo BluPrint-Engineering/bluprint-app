@@ -11,13 +11,10 @@ import { nth } from "@/test/nth";
 import { floor, structureOf, tower } from "@/test/structureApi";
 import {
 	assertCopyMatches,
-	buildDuplicate,
-	copiedUnitName,
 	type DuplicateSource,
 	findDuplicateSource,
 	locationIdsCopied,
 	locationsCopied,
-	renumberedUnitNames,
 	reserveUsedByCopy,
 	StaleCopyError,
 	suggestedCopyName,
@@ -30,6 +27,8 @@ import {
 	duplicateTitle,
 	duplicateTooLargeText,
 } from "./duplicateText";
+import { buildDuplicate } from "./locations/buildDuplicate";
+import { copiedUnitName, renumberedUnitNames } from "./locations/copyNames";
 import { duplicateLine, duplicateOverText } from "./reserveText";
 
 const plain = (text: string) => text.replaceAll(" ", " ");

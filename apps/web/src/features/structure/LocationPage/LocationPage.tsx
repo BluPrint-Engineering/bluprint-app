@@ -6,39 +6,30 @@ import {
 } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ListPlus, MapPinOff, Plus } from "lucide-react";
+import { MapPinOff } from "lucide-react";
 import { useRef } from "react";
 import { LoadFailure } from "@/components/LoadFailure";
-import { LockLine } from "@/components/LockLine";
 import { NotFound } from "@/components/NotFound";
 import { BackLink, PageBand, PageMain } from "@/components/PageBand";
 import { StateBlock } from "@/components/StateBlock";
 import { Button } from "@/components/ui/button";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { firstLoadState } from "@/lib/firstLoadState";
-import { useIsDesktop } from "@/lib/useIsDesktop";
-import { cn } from "@/lib/utils";
 import { isProjectId, projectQueryOptions } from "../../projects/api";
 import {
 	isNotFound,
 	locationQueryOptions,
 	structureQueryOptions,
 } from "../api";
-import { AddFloorsLink } from "../components/AddFloorsLink";
 import { FacadeSkeleton } from "../components/Facade";
-import { LocationMenu } from "../components/LocationMenu";
 import { useAdding } from "../components/useAdding";
-import { STRUCTURE_LOCKED } from "../lockedText";
-import type { Scope } from "../naming";
-import { floorChildCounts, NO_CHILDREN, towerChildCounts } from "../removeText";
 import { CommonAreaBody } from "./CommonAreaBody";
-import {
-	DisciplineBatchHost,
-	DisciplineBatchMenuItem,
-} from "./DisciplineBatchHost";
+import { DisciplineBatchHost } from "./DisciplineBatchHost";
 import { FloorBody } from "./FloorBody";
+import { LocationHeader } from "./LocationHeader";
+import { LocationPageMenu } from "./LocationPageMenu";
 import { describeLocation } from "./locationBand";
+import { locationPlace } from "./locationPlace";
 import { TowerBody } from "./TowerBody";
 import { UnitBody } from "./UnitBody";
 
@@ -71,22 +62,6 @@ function LocationNotFound({ projectId }: { projectId: string }) {
 	);
 }
 
-const PAGE_MENU_LABELS = {
-	tower: "Ações da torre",
-	floor: "Ações do andar",
-	unit: "Ações da unidade",
-	common_area: "Ações da área comum",
-} as const;
-
-function scopeOfParent(location: LocationDetail): Scope {
-	const parent = location.ancestors.at(-1);
-	if (location.type === "tower" || !parent) return "project";
-	if (location.type === "common_area" && parent.type === "floor") {
-		return "floor";
-	}
-	return "tower";
-}
-
 function LocationView({
 	project,
 	location,
@@ -98,7 +73,6 @@ function LocationView({
 	structure: Structure;
 	from?: string | undefined;
 }) {
-	const desktop = useIsDesktop();
 	const adding = useAdding();
 	const pageMenu = useRef<HTMLButtonElement>(null);
 	const navigate = useNavigate();
@@ -106,30 +80,11 @@ function LocationView({
 	const canEdit = project.status !== "delivered";
 	const band = describeLocation(location, structure, from);
 
-	const tower =
-		location.type === "tower"
-			? structure.towers.find((candidate) => candidate.id === location.id)
-			: undefined;
-	const floorTower =
-		location.type === "floor"
-			? structure.towers.find((candidate) =>
-					candidate.floors.some((each) => each.id === location.id),
-				)
-			: undefined;
-	const floor = floorTower?.floors.find((each) => each.id === location.id);
-
-	if (
-		(location.type === "tower" && !tower) ||
-		(location.type === "floor" && (!floor || !floorTower))
-	) {
-		return <LocationNotFound projectId={projectId} />;
-	}
-
-	const towerName =
-		structure.towers.length > 1
-			? (tower?.name ??
-				location.ancestors.find((ancestor) => ancestor.type === "tower")?.name)
-			: undefined;
+	const { tower, floorTower, floor, missing, towerName } = locationPlace(
+		location,
+		structure,
+	);
+	if (missing) return <LocationNotFound projectId={projectId} />;
 
 	const { parent } = band;
 	const leaveRemoved = () =>
@@ -143,52 +98,16 @@ function LocationView({
 		);
 
 	const menu = canEdit && (
-		<LocationMenu
+		<LocationPageMenu
 			projectId={projectId}
-			variant="outline"
-			label={PAGE_MENU_LABELS[location.type]}
+			location={location}
+			tower={tower}
+			floor={floor}
+			towerName={towerName}
+			adding={adding}
 			triggerRef={pageMenu}
-			{...(location.type !== "common_area" && {
-				duplicate: { type: location.type, id: location.id },
-			})}
-			movable={location.type === "floor" || location.type === "unit"}
-			removal={{
-				counts: tower
-					? towerChildCounts(tower)
-					: floor
-						? floorChildCounts(floor)
-						: NO_CHILDREN,
-				afterRemoval: leaveRemoved,
-			}}
-			onCloseAutoFocus={(event) => {
-				if (!adding.is("tower-area")) return;
-				event.preventDefault();
-				adding.field.current?.focus();
-			}}
-			target={{
-				id: location.id,
-				type: location.type,
-				name: location.name,
-				scope: scopeOfParent(location),
-				towerName,
-			}}
-		>
-			{tower && (
-				<>
-					<DropdownMenuItem asChild>
-						<AddFloorsLink projectId={projectId} towerId={tower.id}>
-							<ListPlus className="size-4.5" aria-hidden="true" />
-							Adicionar andares
-						</AddFloorsLink>
-					</DropdownMenuItem>
-					<DropdownMenuItem onSelect={() => adding.open("tower-area", "menu")}>
-						<Plus className="size-4.5" aria-hidden="true" />
-						Adicionar área comum
-					</DropdownMenuItem>
-				</>
-			)}
-			{(tower || floor) && <DisciplineBatchMenuItem trigger={pageMenu} />}
-		</LocationMenu>
+			afterRemoval={leaveRemoved}
+		/>
 	);
 
 	return (
@@ -198,47 +117,13 @@ function LocationView({
 			location={location}
 			editable={canEdit}
 		>
-			<PageBand>
-				<div className="grid grid-cols-[1fr_auto] items-center gap-x-(--space-3) gap-y-(--space-2) md:items-start md:gap-x-(--space-4)">
-					<div className="min-w-0 md:col-start-1 md:row-start-1">
-						{band.parent.kind === "project" ? (
-							<BackLink to="/projects/$projectId" params={{ projectId }}>
-								{project.name}
-							</BackLink>
-						) : (
-							<BackLink
-								to="/projects/$projectId/locations/$locationId"
-								params={{ projectId, locationId: band.parent.id }}
-							>
-								{band.parent.name}
-							</BackLink>
-						)}
-					</div>
-					<div className="col-start-2 row-start-1 flex items-center gap-(--space-2) md:row-start-2">
-						{desktop && canEdit && tower && tower.floors.length > 0 && (
-							<Button asChild variant="outline">
-								<AddFloorsLink projectId={projectId} towerId={tower.id}>
-									<ListPlus className="size-4.5" aria-hidden="true" />
-									Adicionar andares
-								</AddFloorsLink>
-							</Button>
-						)}
-						{menu}
-					</div>
-					<div className="col-span-2 row-start-2 grid min-w-0 gap-(--space-2) md:col-span-1 md:col-start-1">
-						<h1
-							className={cn(
-								"text-[1.75rem] leading-[1.15] font-semibold tracking-tight text-balance [overflow-wrap:anywhere] md:text-4xl",
-								band.mono && "font-mono",
-							)}
-						>
-							{band.title}
-						</h1>
-						<p className="text-sm text-muted-foreground">{band.meta}</p>
-						{!canEdit && <LockLine>{STRUCTURE_LOCKED}</LockLine>}
-					</div>
-				</div>
-			</PageBand>
+			<LocationHeader
+				project={project}
+				band={band}
+				tower={tower}
+				canEdit={canEdit}
+				menu={menu}
+			/>
 			<PageMain>
 				{tower && (
 					<TowerBody
