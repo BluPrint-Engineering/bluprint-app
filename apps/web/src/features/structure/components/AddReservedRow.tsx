@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useSessionDraft } from "@/features/auth";
 import { reservationDraft } from "../../projects/api";
-import { ChangeReservationDialog } from "../../projects/components/ChangeReservationDialog";
+import { ChangeReservationDialog } from "../../projects/reservation/ChangeReservationDialog";
 import { projectUnitsQueryOptions } from "../api";
 import { addOneLine } from "../reserveText";
 import { AddRow, type AddRowProps } from "./AddRow";

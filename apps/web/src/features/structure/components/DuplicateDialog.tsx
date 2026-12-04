@@ -26,7 +26,7 @@ import {
 	projectQueryOptions,
 	reservationDraft,
 } from "../../projects/api";
-import { ChangeReservationDialog } from "../../projects/components/ChangeReservationDialog";
+import { ChangeReservationDialog } from "../../projects/reservation/ChangeReservationDialog";
 import {
 	namesTakenOf,
 	projectUnitsQueryOptions,

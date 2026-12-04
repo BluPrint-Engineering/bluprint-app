@@ -5,7 +5,7 @@ import { LockNote } from "@/components/LockNote";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProjectStatusBadge } from "../components/ProjectStatusBadge";
-import { DeliverProjectDialog } from "./DeliverProjectDialog";
+import { DeliverProjectDialog } from "./DeliverProject/DeliverProjectDialog";
 import { SECTION_ID } from "./sections";
 
 const ACTIVE_TEXT =
