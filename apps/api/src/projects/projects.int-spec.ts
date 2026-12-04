@@ -19,7 +19,7 @@ import {
 	useProjectsWorld,
 } from "../../test/projects-support";
 
-useProjectsWorld();
+useProjectsWorld({ catalog: false });
 
 describe("GET /api/projects", () => {
 	test("a project member sees only their projects, with the effective role", async () => {

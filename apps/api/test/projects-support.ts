@@ -69,7 +69,7 @@ export async function page(query: string) {
 	return projectListSchema.parse(res.body);
 }
 
-export function useProjectsWorld() {
+export function useProjectsWorld({ catalog }: { catalog: boolean }) {
 	beforeAll(async () => {
 		const moduleRef = await Test.createTestingModule({
 			imports: [AppModule],
@@ -129,6 +129,13 @@ export function useProjectsWorld() {
 		});
 
 		const paginatedOrganization = await organizationOf(db, paginated.userId);
+		if (!catalog) {
+			await db.insert(project).values({
+				organizationId: paginatedOrganization,
+				name: "Obra Sem Gerente",
+			});
+			return;
+		}
 		const base = Date.UTC(2026, 0, 1);
 		const rows = await db
 			.insert(project)

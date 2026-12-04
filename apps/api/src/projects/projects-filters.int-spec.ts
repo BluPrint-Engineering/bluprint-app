@@ -1,7 +1,10 @@
 import { problemDetailsSchema, projectListSchema } from "@bluprint/shared";
 import request from "supertest";
+import { project, projectMember } from "../db/schema";
+import { organizationOf } from "../../test/auth-support";
 import {
 	PROJECTS,
+	db,
 	admin,
 	linked,
 	unlinked,
@@ -13,7 +16,7 @@ import {
 	useProjectsWorld,
 } from "../../test/projects-support";
 
-useProjectsWorld();
+useProjectsWorld({ catalog: true });
 
 describe("GET /api/projects search", () => {
 	async function namesFor(q: string, extra = "") {
@@ -155,6 +158,24 @@ describe("GET /api/projects manager filter", () => {
 	});
 
 	test("the admin cannot reach another organization's project through its manager", async () => {
+		const [foreign] = await db
+			.insert(project)
+			.values({
+				organizationId: await organizationOf(db, outsider.userId),
+				name: "Obra de Outra Construtora",
+			})
+			.returning({ id: project.id });
+		await db.insert(projectMember).values({
+			projectId: foreign!.id,
+			userId: outsider.userId,
+			role: "manager",
+		});
+		expect(
+			(await listAs(outsider, `manager=${outsider.userId}`)).items.map(
+				(p) => p.id,
+			),
+		).toEqual([foreign!.id]);
+
 		expect(await listAs(admin, `manager=${outsider.userId}`)).toEqual({
 			items: [],
 			total: 0,

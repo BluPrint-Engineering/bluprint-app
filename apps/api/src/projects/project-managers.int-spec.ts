@@ -14,7 +14,7 @@ import {
 	useProjectsWorld,
 } from "../../test/projects-support";
 
-useProjectsWorld();
+useProjectsWorld({ catalog: false });
 
 describe("GET /api/projects/managers", () => {
 	const MANAGERS = `${PROJECTS}/managers`;

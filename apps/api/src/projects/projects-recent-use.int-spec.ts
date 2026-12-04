@@ -20,7 +20,7 @@ import {
 	useProjectsWorld,
 } from "../../test/projects-support";
 
-useProjectsWorld();
+useProjectsWorld({ catalog: true });
 
 describe("my recent use", () => {
 	async function ids(
@@ -266,5 +266,22 @@ describe("my recent use", () => {
 			"q=Torre%20Ip%C3%AA&status=all&pageSize=100",
 		);
 		expect(found).toEqual([named!.id]);
+
+		await db
+			.update(project)
+			.set({ status: "delivered" })
+			.where(eq(project.id, named!.id));
+		expect(
+			await ids(
+				paginated.agent,
+				"q=Torre%20Ip%C3%AA&status=delivered&pageSize=100",
+			),
+		).toEqual([named!.id]);
+		expect(
+			await ids(
+				paginated.agent,
+				"q=Torre%20Ip%C3%AA&status=active&pageSize=100",
+			),
+		).toEqual([]);
 	});
 });

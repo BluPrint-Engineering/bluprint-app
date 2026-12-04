@@ -11,7 +11,7 @@ import {
 	useProjectsWorld,
 } from "../../test/projects-support";
 
-useProjectsWorld();
+useProjectsWorld({ catalog: true });
 
 describe("GET /api/projects pagination", () => {
 	test("answers 12 projects by default, with the total across every page", async () => {
