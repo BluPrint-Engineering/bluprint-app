@@ -5,8 +5,8 @@ import {
 } from "@bluprint/shared";
 import { z } from "zod";
 import { uuidV7 } from "@/lib/uuidV7";
-import type { CopyTypology } from "../api";
-import type { RoomListItem } from "../components/RoomList";
+import type { CopyTypology } from "../../api";
+import type { RoomListItem } from "../../components/RoomList";
 
 export interface CopyTarget {
 	original: { id: string; name: string };

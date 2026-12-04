@@ -3,7 +3,7 @@ export {
 	STRUCTURE_SECTION_ID,
 	TYPOLOGIES_SECTION_ID,
 } from "./ConfigurationSections/sectionIds";
-export { TypologiesSection } from "./ConfigurationSections/TypologiesSection";
+export { TypologiesSection } from "./ConfigurationSections/Typologies/TypologiesSection";
 export { FacadeSkeleton } from "./components/Facade";
 export { LocationPage } from "./LocationPage/LocationPage";
 export { type LocationSearch, readLocationSearch } from "./LocationPage/origin";

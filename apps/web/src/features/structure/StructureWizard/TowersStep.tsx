@@ -12,7 +12,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
-import { TypologyNameDialog } from "../ConfigurationSections/TypologyNameDialog";
+import { TypologyNameDialog } from "../ConfigurationSections/Typologies/TypologyNameDialog";
 import { plural } from "../plural";
 import { CommonAreaTypologySelect } from "./CommonAreaTypologySelect";
 import {

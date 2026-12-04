@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { uuidV7 } from "@/lib/uuidV7";
-import { TypologyNameDialog } from "../ConfigurationSections/TypologyNameDialog";
+import { TypologyNameDialog } from "../ConfigurationSections/Typologies/TypologyNameDialog";
 import { AddTag } from "../components/Tags";
 import { CommonAreaTypologySelect } from "./CommonAreaTypologySelect";
 import { SELECT } from "./fieldStyles";
