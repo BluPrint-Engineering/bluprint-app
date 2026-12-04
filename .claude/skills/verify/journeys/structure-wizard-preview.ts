@@ -15,6 +15,7 @@ export default async function structureWizardPreview({ page, shot, expect, query
 	await page.getByLabel("Área comum de cada torre").press("Enter");
 	if (device === "phone") {
 		await page.getByRole("button", { name: "Continuar · Tipologias" }).click();
+		await page.getByRole("button", { name: "Continuar · Disciplinas" }).click();
 		await page.getByRole("button", { name: "Continuar · Prévia" }).click();
 	}
 	const preview = device === "phone" ? page.getByRole("main") : page.getByRole("complementary", { name: "Prévia" });

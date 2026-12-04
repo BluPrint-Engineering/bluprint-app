@@ -46,6 +46,7 @@ export default async function structureDraft({ page, context, shot, expect, quer
 	check.release();
 	await expect(page.getByText("Não foi possível confirmar")).toBeVisible();
 	await page.getByRole("button", { name: "Voltar a editar" }).click();
+	if (phone) for (let back = 0; back < 4; back++) await page.getByRole("button", { name: "Voltar", exact: true }).click();
 	await expect(page.getByLabel("Primeiro andar", { exact: true })).toBeEnabled();
 	await page.reload();
 	await expect(page.getByText("Rascunho restaurado")).toBeVisible();
