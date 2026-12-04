@@ -42,3 +42,11 @@ Element.prototype.scrollIntoView ??= () => {};
 
 installViewport();
 installIntersectionObserver();
+
+function removeLibraryStyles() {
+	for (const style of document.head.querySelectorAll("style")) {
+		style.remove();
+	}
+}
+
+beforeEach(removeLibraryStyles);
