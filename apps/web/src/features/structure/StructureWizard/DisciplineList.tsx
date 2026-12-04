@@ -1,8 +1,7 @@
 import { MAX_EXTRA_DISCIPLINES } from "@bluprint/shared";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
 import {
 	SectionFailure,
 	SectionSkeleton,
@@ -11,6 +10,7 @@ import {
 	DISCIPLINE_LIMIT_TEXT,
 	NewDisciplineDialog,
 } from "../components/NewDisciplineDialog";
+import { DisciplineRow } from "./DisciplineRow";
 import {
 	type DisciplineDefaults,
 	listedDisciplines,
@@ -51,6 +51,11 @@ export function DisciplineList({
 	useEffect(() => {
 		if (removals > 0) (opener.current ?? section.current)?.focus();
 	}, [removals]);
+	const remove = (id: string) => {
+		if (edit((current) => withoutDiscipline(current, id))) {
+			setRemovals((count) => count + 1);
+		}
+	};
 
 	return (
 		<section
@@ -72,56 +77,16 @@ export function DisciplineList({
 			{listed.length > 0 && (
 				<ul className="divide-y divide-border rounded-lg border border-border">
 					{listed.map((discipline) => {
-						const fieldId = disciplineFieldId(discipline.id);
-						const error = inDraft.has(discipline.id)
-							? errors[fieldId]
-							: undefined;
+						const drafted = inDraft.has(discipline.id);
 						return (
-							<li
+							<DisciplineRow
 								key={discipline.id}
-								{...(error && {
-									id: fieldId,
-									tabIndex: -1,
-									"aria-describedby": `${fieldId}-error`,
-								})}
-								className="flex scroll-mt-6 items-center justify-between gap-(--space-3) p-(--space-3) outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-							>
-								<div className="grid min-w-0 gap-(--space-1) [overflow-wrap:anywhere]">
-									<p className="font-medium">{discipline.name}</p>
-									<p className="text-sm text-muted-foreground">
-										{discipline.appliesEverywhere
-											? "Na obra toda"
-											: "Só onde for ligada"}
-									</p>
-									{error && (
-										<FieldError id={`${fieldId}-error`}>{error}</FieldError>
-									)}
-								</div>
-								{discipline.type === "base" && (
-									<span className="rounded-full bg-muted px-(--space-2) py-1 text-xs font-medium">
-										Padrão
-									</span>
-								)}
-								{inDraft.has(discipline.id) && (
-									<Button
-										type="button"
-										variant="ghost"
-										size="icon"
-										aria-label={`Tirar a disciplina ${discipline.name}`}
-										onClick={() => {
-											if (
-												edit((current) =>
-													withoutDiscipline(current, discipline.id),
-												)
-											) {
-												setRemovals((count) => count + 1);
-											}
-										}}
-									>
-										<X className="size-5" aria-hidden="true" />
-									</Button>
-								)}
-							</li>
+								discipline={discipline}
+								error={
+									drafted ? errors[disciplineFieldId(discipline.id)] : undefined
+								}
+								onRemove={drafted ? () => remove(discipline.id) : undefined}
+							/>
 						);
 					})}
 				</ul>
