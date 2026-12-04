@@ -319,6 +319,7 @@ describe("PATCH /api/projects/:id/locations/:locationId", () => {
 				.send({ name: "Bloco Azul" });
 
 			expect(res.status).toBe(401);
+			expect(problemOf(res.body).code).toBe("UNAUTHORIZED");
 		});
 	});
 
@@ -402,6 +403,7 @@ describe("PATCH /api/projects/:id/locations/:locationId", () => {
 			const res = await rename(manager, projectId, unit.id, "101");
 
 			expect(res.status).toBe(409);
+			expect(problemOf(res.body).code).toBe(LOCATION_NAME_TAKEN);
 		});
 
 		it("answers 409 for a common area named like a sibling common area, and allows the name under another parent", async () => {
@@ -502,6 +504,7 @@ describe("PATCH /api/projects/:id/locations/:locationId", () => {
 				.send(body);
 
 			expect(res.status).toBe(400);
+			expect(problemOf(res.body).code).toBe("VALIDATION_FAILED");
 			expect(await storedName(a.tower.id)).toBe("Torre A");
 		});
 	});

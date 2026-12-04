@@ -166,6 +166,7 @@ describe("PATCH /api/projects/:id", () => {
 		const res = await rename(assistant, active, { name: "Sem Permissão" });
 
 		expect(res.status).toBe(403);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("FORBIDDEN");
 		expect(await nameOf(active)).toBe("Casa Moinhos III");
 	});
 
@@ -208,6 +209,7 @@ describe("PATCH /api/projects/:id", () => {
 		const res = await rename(assistant, delivered, { name: "Outro Nome" });
 
 		expect(res.status).toBe(403);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("FORBIDDEN");
 	});
 
 	test("a project the caller is not linked to answers 404 PROJECT_NOT_FOUND", async () => {
@@ -229,6 +231,7 @@ describe("PATCH /api/projects/:id", () => {
 		const { instance: _missing, ...missingProblem } =
 			problemDetailsSchema.parse(missing.body);
 		expect(foreignProblem).toEqual(missingProblem);
+		expect(missingProblem.code).toBe(PROJECT_NOT_FOUND);
 		expect(await nameOf(active)).toBe("Casa Moinhos Norte");
 	});
 

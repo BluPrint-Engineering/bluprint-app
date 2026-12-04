@@ -306,6 +306,7 @@ describe("GET /api/projects/:id/units", () => {
 		const res = await request(server).get(unitsPath(projectId));
 
 		expect(res.status).toBe(401);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("UNAUTHORIZED");
 	});
 });
 

@@ -374,6 +374,7 @@ describe("session cookie", () => {
 			.get("/api/probe")
 			.set("Cookie", cookieHeader(signed.res, false));
 		expect(gone.status).toBe(401);
+		expect(problemDetailsSchema.parse(gone.body).code).toBe("UNAUTHORIZED");
 
 		const still = await request(server)
 			.get("/api/probe")

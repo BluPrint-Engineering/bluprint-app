@@ -418,6 +418,7 @@ describe("POST /api/projects/:id/delivery", () => {
 		const again = await deliver(admin, active);
 
 		expect(again.status).toBe(409);
+		expect(problemDetailsSchema.parse(again.body).code).toBe(PROJECT_DELIVERED);
 		expect(await rowOf(active)).toEqual(first);
 	});
 
@@ -425,6 +426,7 @@ describe("POST /api/projects/:id/delivery", () => {
 		const res = await deliver(assistant, active);
 
 		expect(res.status).toBe(403);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("FORBIDDEN");
 		expect((await rowOf(active)).status).toBe("active");
 		expect((await rowOf(active)).reservedUnits).toBe(400);
 	});
@@ -456,12 +458,14 @@ describe("POST /api/projects/:id/delivery", () => {
 		const res = await deliver(admin, "not-a-uuid");
 
 		expect(res.status).toBe(400);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("VALIDATION_FAILED");
 	});
 
 	test("refuses an anonymous caller", async () => {
 		const res = await request(server).post(deliveryPath(active));
 
 		expect(res.status).toBe(401);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("UNAUTHORIZED");
 	});
 });
 

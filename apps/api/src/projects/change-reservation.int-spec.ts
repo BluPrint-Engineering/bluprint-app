@@ -274,6 +274,7 @@ describe("PATCH /api/projects/:id/units", () => {
 		const res = await change(person(), active, { reserved: 300 });
 
 		expect(res.status).toBe(403);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("FORBIDDEN");
 		expect(await reservedOf(active)).toBe(400);
 	});
 
@@ -318,6 +319,7 @@ describe("PATCH /api/projects/:id/units", () => {
 			.send({ reserved: 300 });
 
 		expect(res.status).toBe(401);
+		expect(problemDetailsSchema.parse(res.body).code).toBe("UNAUTHORIZED");
 	});
 
 	test("simultaneous reservation changes and project creations never reserve more than the contracted units", async () => {

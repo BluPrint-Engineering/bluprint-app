@@ -575,6 +575,7 @@ describe("POST /api/projects/:id/structure", () => {
 		]);
 
 		expect(res.status).toBe(409);
+		expect(problemOf(res.body).code).toBe(LOCATION_NAME_TAKEN);
 		expect(problemOf(res.body).names).toEqual(["101"]);
 	});
 
@@ -738,6 +739,7 @@ describe("POST /api/projects/:id/structure", () => {
 			);
 
 			expect(res.status).toBe(409);
+			expect(problemOf(res.body).code).toBe(NO_UNITS_LEFT);
 			expect(res.body).toMatchObject({ requested: 3, available: 2 });
 		});
 
@@ -753,6 +755,7 @@ describe("POST /api/projects/:id/structure", () => {
 
 			expect(fits.status).toBe(201);
 			expect(one.status).toBe(409);
+			expect(problemOf(one.body).code).toBe(NO_UNITS_LEFT);
 			expect(one.body).toMatchObject({ requested: 1, available: 0 });
 			expect(tower.id).toBeDefined();
 		});
@@ -928,6 +931,9 @@ describe("POST /api/projects/:id/structure", () => {
 			const refused = answers.filter((res) => res.status === 409);
 			expect(created).toHaveLength(2);
 			expect(refused).toHaveLength(2);
+			for (const res of refused) {
+				expect(problemOf(res.body).code).toBe(NO_UNITS_LEFT);
+			}
 			expect((await readStructure(projectId)).counts.units).toBe(4);
 		});
 
@@ -1009,6 +1015,7 @@ describe("POST /api/projects/:id/structure", () => {
 				.send({ locations: building().locations });
 
 			expect(res.status).toBe(401);
+			expect(problemOf(res.body).code).toBe("UNAUTHORIZED");
 		});
 
 		it("answers 409 PROJECT_DELIVERED for a delivered project, whoever asks", async () => {
@@ -2066,7 +2073,9 @@ describe("GET /api/projects/:id/locations/:locationId/subtree-rooms", () => {
 		expect(unseen.status).toBe(404);
 		expect(problemOf(unseen.body).code).toBe(PROJECT_NOT_FOUND);
 		expect(outside.status).toBe(404);
+		expect(problemOf(outside.body).code).toBe(PROJECT_NOT_FOUND);
 		expect(anonymous.status).toBe(401);
+		expect(problemOf(anonymous.body).code).toBe("UNAUTHORIZED");
 	});
 });
 
