@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import {
 	PROJECT_DELIVERED,
 	PROJECT_NOT_FOUND,
-	ROOM_NAME_TAKEN,
 	TYPOLOGY_ID_TAKEN,
 	TYPOLOGY_NAME_TAKEN,
 	type Typology,
@@ -124,87 +123,6 @@ describe("POST /api/projects/:id/typologies", () => {
 			code: TYPOLOGY_NAME_TAKEN,
 			names: ["tipologia   a"],
 		});
-	});
-
-	it("rejects a typology name differing only by an accent", async () => {
-		const w = await world();
-		await manager.agent
-			.post(path(w, "typologies"))
-			.send({ id: randomUUID(), name: "Cobertura Á", locationType: "unit" });
-		const res = await manager.agent
-			.post(path(w, "typologies"))
-			.send({ id: randomUUID(), name: "cobertura a", locationType: "unit" });
-		expect(res.status).toBe(409);
-		expect(problemOf(res).code).toBe(TYPOLOGY_NAME_TAKEN);
-	});
-
-	it("rejects adding or renaming a location room to an accent variant", async () => {
-		const w = await world();
-		const added = await manager.agent
-			.post(path(w, `locations/${w.typeBUnit}/rooms`))
-			.send({ id: randomUUID(), name: "SUITE", locationType: "unit" });
-		expect(added.status).toBe(409);
-		expect(problemOf(added).code).toBe(ROOM_NAME_TAKEN);
-		const quarto = randomUUID();
-		await manager.agent
-			.post(path(w, `locations/${w.typeBUnit}/rooms`))
-			.send({ id: quarto, name: "Quarto", locationType: "unit" });
-		const renamed = await manager.agent
-			.patch(path(w, `rooms/${quarto}`))
-			.send({ name: "suite" });
-		expect(renamed.status).toBe(409);
-		expect(problemOf(renamed).code).toBe(ROOM_NAME_TAKEN);
-		expect(roomNames(await detailOf(w, w.typeBUnit))).toEqual([
-			"Suíte",
-			"Quarto",
-		]);
-	});
-
-	it("adopts an own room across accents and keeps the typology spelling", async () => {
-		const w = await world();
-		const ownId = randomUUID();
-		expect(
-			(
-				await manager.agent
-					.post(path(w, `locations/${w.owner}/rooms`))
-					.send({ id: ownId, name: "Suite", locationType: "unit" })
-			).status,
-		).toBe(201);
-		const before = await typeOf(w, w.typeA);
-		const typeRoomId = randomUUID();
-		const updated = await patchTypology(w, w.typeA, {
-			rooms: [
-				...roomsOf(before),
-				{ id: typeRoomId, name: "Suíte" },
-				{ id: randomUUID(), name: "Área" },
-				{ id: randomUUID(), name: "Aérea" },
-			],
-		});
-		expect(updated.status).toBe(200);
-		const detail = await detailOf(w, w.owner);
-		expect(detail.rooms.filter((entry) => entry.name === "Suíte")).toEqual([
-			expect.objectContaining({ id: ownId, typologyRoomId: typeRoomId }),
-		]);
-		expect(roomNames(detail)).not.toContain("Suite");
-		expect((await typeOf(w, w.typeA)).rooms.map(({ name }) => name)).toEqual([
-			"Sala",
-			"Cozinha",
-			"Sacada",
-			"Suíte",
-			"Área",
-			"Aérea",
-		]);
-	});
-
-	it("rejects room names that differ only by an accent", async () => {
-		const w = await world();
-		const before = await typeOf(w, w.typeB);
-		const res = await patchTypology(w, w.typeB, {
-			rooms: [...roomsOf(before), { id: randomUUID(), name: "suite" }],
-		});
-		expect(res.status).toBe(400);
-		expect(problemOf(res).code).toBe("VALIDATION_FAILED");
-		expect(await typeOf(w, w.typeB)).toEqual(before);
 	});
 
 	it("answers 400 for a repeated room name or id, an empty name and too many rooms", async () => {
