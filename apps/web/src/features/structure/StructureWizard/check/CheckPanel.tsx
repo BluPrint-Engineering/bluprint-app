@@ -1,0 +1,167 @@
+import { X } from "lucide-react";
+import { useState } from "react";
+import { BackLink } from "@/components/PageBand";
+import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogTitle,
+} from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+import { RoomList } from "../../components/RoomList";
+import type { GoToField } from "../useGoToField";
+import {
+	CHECK_ATTRIBUTE,
+	CHECK_TITLE_ATTRIBUTE,
+	type OpenCheck,
+} from "./useLocationCheck";
+
+export interface CheckPanelProps {
+	check: OpenCheck;
+	onClose: () => void;
+	goToField: GoToField;
+	extending: boolean;
+}
+
+const PANEL_MARK = { [CHECK_ATTRIBUTE]: "" };
+const TITLE_MARK = { [CHECK_TITLE_ATTRIBUTE]: "" };
+
+function Row({
+	label,
+	children,
+}: {
+	label: string;
+	children: React.ReactNode;
+}) {
+	return (
+		<div className="grid gap-(--space-1) border-t border-border py-(--space-3) first:border-t-0 first:pt-0">
+			<dt className="text-sm text-muted-foreground">{label}</dt>
+			<dd className="text-base text-pretty [overflow-wrap:anywhere]">
+				{children}
+			</dd>
+		</div>
+	);
+}
+
+function CheckContent({
+	check,
+	onClose,
+	dialog,
+}: CheckPanelProps & { dialog: boolean }) {
+	const Title = dialog ? DialogTitle : "h2";
+	const Subtitle = dialog ? DialogDescription : "p";
+	const { rooms } = check;
+	return (
+		<>
+			<div
+				className={cn(
+					"flex min-h-14 items-center justify-between gap-(--space-2) border-b border-border",
+					dialog
+						? "sticky top-0 z-10 bg-background px-(--page-pad)"
+						: "px-(--space-5)",
+				)}
+			>
+				<BackLink
+					from="/projects/$projectId/structure/new"
+					to="."
+					search={({ check: _, ...rest }) => rest}
+					onClick={(event) => {
+						event.preventDefault();
+						onClose();
+					}}
+				>
+					Prévia
+				</BackLink>
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon"
+					aria-label="Fechar a conferência"
+					onClick={onClose}
+					className="-mr-(--space-2) text-muted-foreground"
+				>
+					<X className="size-5" aria-hidden="true" />
+				</Button>
+			</div>
+			<div
+				className={cn(
+					"grid content-start gap-(--space-4)",
+					dialog ? "px-(--page-pad) py-(--space-5)" : "p-(--space-5)",
+				)}
+			>
+				<div className="grid gap-(--space-1)">
+					<Title
+						{...TITLE_MARK}
+						tabIndex={-1}
+						className={cn(
+							"font-semibold tracking-tight text-foreground outline-none [overflow-wrap:anywhere]",
+							dialog ? "text-2xl" : "text-xl",
+							check.unit && "font-mono",
+						)}
+					>
+						{check.title}
+					</Title>
+					<Subtitle className="text-sm text-muted-foreground">
+						{check.subtitle}
+					</Subtitle>
+				</div>
+				<dl className="grid">
+					<Row label="Caminho">{check.path.value}</Row>
+					<Row label="Tipologia">{check.typology.value}</Row>
+					<Row label="Cômodos">
+						{typeof rooms.value === "string" ? (
+							rooms.value
+						) : (
+							<RoomList
+								rooms={rooms.value.map((name, at) => ({
+									id: `${at}:${name}`,
+									name,
+								}))}
+							/>
+						)}
+					</Row>
+					<Row label="Disciplinas">{check.disciplines.value}</Row>
+					<Row label="Reserva">{check.reservation.value}</Row>
+				</dl>
+			</div>
+		</>
+	);
+}
+
+export function CheckAside(props: CheckPanelProps) {
+	return (
+		<div
+			{...PANEL_MARK}
+			className="absolute inset-0 overflow-y-auto rounded-xl bg-card shadow-(--ring-hairline)"
+		>
+			<CheckContent {...props} dialog={false} />
+		</div>
+	);
+}
+
+export function CheckDialog({
+	check,
+	...props
+}: Omit<CheckPanelProps, "check"> & { check: OpenCheck | undefined }) {
+	const [shown, setShown] = useState(check);
+	if (check !== undefined && check !== shown) setShown(check);
+	return (
+		<Dialog
+			open={check !== undefined}
+			onOpenChange={(open) => {
+				if (!open) props.onClose();
+			}}
+		>
+			{shown && (
+				<DialogContent
+					{...PANEL_MARK}
+					onCloseAutoFocus={(event) => event.preventDefault()}
+					className="top-0 left-0 h-dvh max-h-none w-full max-w-none translate-x-0 translate-y-0 content-start gap-0 rounded-none bg-background p-0 shadow-none"
+				>
+					<CheckContent {...props} check={shown} dialog />
+				</DialogContent>
+			)}
+		</Dialog>
+	);
+}

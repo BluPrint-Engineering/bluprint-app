@@ -80,10 +80,10 @@ test("shows conflicts only in the selected tower and units from a saved draft", 
 		),
 	).toBeInTheDocument();
 	expect(
-		screen.getByRole("img", { name: "203, regras em conflito" }),
+		screen.getByRole("button", { name: "203, regras em conflito" }),
 	).toHaveClass("border-destructive");
 	expect(
-		screen.getByRole("img", { name: "204, regras em conflito" }),
+		screen.getByRole("button", { name: "204, regras em conflito" }),
 	).toHaveClass("border-destructive");
 	expect(
 		screen

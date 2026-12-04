@@ -21,6 +21,7 @@ import {
 } from "../ConfigurationSections/SectionLoad";
 import type { FloorAreaInput } from "./CommonAreasStep";
 import { BlockerAlert, CreateButton } from "./CreateControls";
+import { useLocationCheck } from "./check/useLocationCheck";
 import { DesktopLayout } from "./DesktopLayout";
 import { DiscardDraftDialog } from "./DiscardDraftDialog";
 import type { DisciplineDefaults } from "./disciplineAdjustments";
@@ -100,6 +101,14 @@ export function StructureWizard({
 		createError: create.error,
 		extending,
 		projectDisciplines,
+	});
+	const checks = useLocationCheck({
+		plan: plan.preview,
+		draft,
+		existing,
+		projectDisciplines,
+		named,
+		onPreview: desktop || wizardStep.step === steps.length - 1,
 	});
 	const submit = useStructureSubmit({
 		projectId: project.id,
@@ -183,6 +192,8 @@ export function StructureWizard({
 			facts,
 			extending,
 			failures: submit.failures,
+			checks,
+			goToField,
 			blocker,
 			createButton: heldNotice ? (
 				<div className="grid gap-(--space-3)">

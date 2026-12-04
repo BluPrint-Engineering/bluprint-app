@@ -8,7 +8,7 @@ import {
 	reserveLine,
 } from "../reserveText";
 import { type Plan, reserveUsed } from "./buildPlan";
-import { CommonAreasRow, PlanFacade } from "./PlanFacade";
+import { type CellActions, CommonAreasRow, PlanFacade } from "./PlanFacade";
 
 export type ReserveBalance =
 	| { state: "loading" }
@@ -101,9 +101,11 @@ export function UntypedAlert({ plan }: { plan: Plan }) {
 export function PreviewTowers({
 	plan,
 	extending,
+	cells,
 }: {
 	plan: Plan;
 	extending: boolean;
+	cells: CellActions;
 }) {
 	const single = !extending && plan.towers.length === 1;
 	return (
@@ -113,12 +115,16 @@ export function PreviewTowers({
 					<span className="text-sm font-semibold">
 						{single ? "Torre única" : tower.name}
 					</span>
-					<PlanFacade tower={tower} />
+					<PlanFacade tower={tower} cells={cells} />
 				</div>
 			))}
 			{plan.projectAreas.length > 0 && (
 				<ul aria-label="Áreas comuns da obra">
-					<CommonAreasRow label="Da obra" areas={plan.projectAreas} />
+					<CommonAreasRow
+						label="Da obra"
+						areas={plan.projectAreas}
+						cells={cells}
+					/>
 				</ul>
 			)}
 		</div>
