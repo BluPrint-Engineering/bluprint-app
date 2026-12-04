@@ -260,14 +260,14 @@ function PreviewAside({
 				{createButton}
 				<Note extending={extending} />
 				<div className="grid h-45 basis-[content]">
-					<div className="min-h-0 scroll-pt-9 overflow-y-auto border-t border-border pr-1">
+					<div className="min-h-0 scroll-pt-10 overflow-y-auto border-t border-border pr-1">
 						{!plan.tooLarge && (
 							<>
 								<MarkBar
 									marks={marks}
 									batch={batch}
 									compact
-									className="sticky top-0 z-10 bg-card"
+									className="sticky top-0 z-10 bg-card py-(--space-1)"
 								/>
 								<PreviewTowers
 									plan={plan.preview}
