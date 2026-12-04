@@ -15,7 +15,7 @@ import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
 import {
 	disciplinesQueryOptions,
 	useSetLocationDisciplineMutation,
-} from "../api";
+} from "../api/disciplines";
 import {
 	DISCIPLINE_LIMIT_TEXT,
 	NewDisciplineDialog,

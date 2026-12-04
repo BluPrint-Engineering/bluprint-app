@@ -9,7 +9,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { isProjectDelivered } from "../../projects/api";
-import { typologiesQueryOptions, useChangeTypologyMutation } from "../api";
+import {
+	typologiesQueryOptions,
+	useChangeTypologyMutation,
+} from "../api/typologies";
 import { FormDialog } from "../components/FormDialog";
 import { plural } from "../plural";
 import { holderText } from "./holderText";

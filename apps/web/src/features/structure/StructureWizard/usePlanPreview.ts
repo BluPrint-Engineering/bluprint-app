@@ -2,7 +2,7 @@ import { MAX_LOCATIONS_PER_REQUEST, type Typology } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { availableUnitsOf } from "../../projects/api";
-import { projectUnitsQueryOptions } from "../api";
+import { projectUnitsQueryOptions } from "../api/structure";
 import type { ReserveMode } from "../reserveText";
 import { buildPlan, reserveUsed } from "./buildPlan";
 import type { DisciplineDefaults } from "./disciplineAdjustments";

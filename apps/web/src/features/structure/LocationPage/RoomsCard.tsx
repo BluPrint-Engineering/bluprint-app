@@ -1,11 +1,8 @@
 import type { DroppedRoom, LocationDetail, Room } from "@bluprint/shared";
 import { useRef } from "react";
 import { toast } from "sonner";
-import {
-	isRoomNameTaken,
-	useGiveRoomBackMutation,
-	useRemoveRoomMutation,
-} from "../api";
+import { isRoomNameTaken } from "../api/errors";
+import { useGiveRoomBackMutation, useRemoveRoomMutation } from "../api/rooms";
 import { plural } from "../plural";
 import { holderText } from "./holderText";
 import { RenameRoomDialog } from "./RenameRoomDialog";

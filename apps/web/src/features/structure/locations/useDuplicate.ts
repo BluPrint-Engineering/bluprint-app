@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { ApiError } from "@/lib/api";
 import { uuidV7 } from "@/lib/uuidV7";
 import { availableUnitsOf, isProjectDelivered } from "../../projects/api";
-import { namesTakenOf, useDuplicateLocationMutation } from "../api";
+import { namesTakenOf } from "../api/errors";
+import { useDuplicateLocationMutation } from "../api/structure";
 import {
 	assertCopyMatches,
 	type DuplicateSource,

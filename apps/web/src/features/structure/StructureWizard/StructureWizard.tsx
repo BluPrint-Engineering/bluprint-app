@@ -10,11 +10,9 @@ import { firstLoadState } from "@/lib/firstLoadState";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { reservationDraft } from "../../projects/api";
 import { ChangeReservationDialog } from "../../projects/reservation/ChangeReservationDialog";
-import {
-	disciplinesQueryOptions,
-	typologiesQueryOptions,
-	useRoomNames,
-} from "../api";
+import { disciplinesQueryOptions } from "../api/disciplines";
+import { useRoomNames } from "../api/rooms";
+import { typologiesQueryOptions } from "../api/typologies";
 import {
 	SectionFailure,
 	SectionSkeleton,

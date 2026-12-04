@@ -5,7 +5,10 @@ import { type RefObject, useId, useRef } from "react";
 import { useClearSessionDraft } from "@/features/auth";
 import { projectQueryOptions } from "../../projects/api";
 import { ChangeReservationDialog } from "../../projects/reservation/ChangeReservationDialog";
-import { projectUnitsQueryOptions, structureQueryOptions } from "../api";
+import {
+	projectUnitsQueryOptions,
+	structureQueryOptions,
+} from "../api/structure";
 import {
 	type DuplicateKind,
 	type DuplicateSource,

@@ -3,7 +3,7 @@ import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { ApiError } from "@/lib/api";
-import { locationQueryOptions } from "../api";
+import { locationQueryOptions } from "../api/structure";
 import { createdToast, floorsAddedToast } from "../reserveText";
 
 export type CheckAction = "open" | "retry" | "edit";

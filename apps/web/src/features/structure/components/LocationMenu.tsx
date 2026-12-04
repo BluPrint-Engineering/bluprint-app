@@ -16,7 +16,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useSessionDraft } from "@/features/auth";
-import { useMoveLocationMutation } from "../api";
+import { useMoveLocationMutation } from "../api/structure";
 import { duplicateMenuLabel } from "../duplicateText";
 import { duplicateReservation } from "../locations/duplicateDrafts";
 import { removeLabel, renameLabel } from "../naming";

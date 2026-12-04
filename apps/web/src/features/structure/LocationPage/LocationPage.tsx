@@ -16,11 +16,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { isProjectId, projectQueryOptions } from "../../projects/api";
-import {
-	isNotFound,
-	locationQueryOptions,
-	structureQueryOptions,
-} from "../api";
+import { isNotFound } from "../api/errors";
+import { locationQueryOptions, structureQueryOptions } from "../api/structure";
 import { FacadeSkeleton } from "../components/Facade";
 import { useAdding } from "../components/useAdding";
 import { CommonAreaBody } from "./CommonAreaBody";

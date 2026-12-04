@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { projectQueryOptions } from "../../projects/api";
-import { isBlankStructure, structureQueryOptions } from "../api";
+import { isBlankStructure, structureQueryOptions } from "../api/structure";
 import { attemptOutcome, type CheckAction } from "./attemptCheck";
 import { buildPlan } from "./buildPlan";
 import { type ExtendFacts, extendFacts } from "./towerNow";

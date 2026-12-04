@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
 import { uuidV7 } from "@/lib/uuidV7";
-import { isRoomNameTaken, useAddRoomMutation, useRoomNames } from "../../api";
+import { isRoomNameTaken } from "../../api/errors";
+import { useAddRoomMutation, useRoomNames } from "../../api/rooms";
 import { RoomSuggestField } from "../../components/RoomSuggestField";
 import { useFocusOnClose } from "../../components/useAdding";
 import {

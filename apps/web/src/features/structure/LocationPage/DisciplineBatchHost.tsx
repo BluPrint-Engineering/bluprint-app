@@ -11,7 +11,7 @@ import {
 	useState,
 } from "react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { disciplinesQueryOptions } from "../api";
+import { disciplinesQueryOptions } from "../api/disciplines";
 import { DisciplineBatchDialog } from "../components/DisciplineBatchDialog";
 import { BATCH_MENU_LABEL } from "../disciplinesText";
 
