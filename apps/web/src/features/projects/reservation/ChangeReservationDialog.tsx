@@ -18,8 +18,9 @@ import {
 } from "@/components/ui/drawer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsDesktop } from "@/lib/useIsDesktop";
-import { plural } from "../plural";
-import { ReservationActions, ReservationForm } from "./ReservationFields";
+import { plural } from "../components/plural";
+import { ReservationActions } from "./ReservationActions";
+import { ReservationForm } from "./ReservationForm";
 import { useChangeReservationForm } from "./useChangeReservationForm";
 
 interface ChangeReservationDialogProps {

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
 import { firstLoadState } from "@/lib/firstLoadState";
-import { organizationUnitsQueryOptions } from "../../../account/api";
+import { organizationUnitsQueryOptions } from "../../account/api";
 import {
 	availableUnitsOf,
 	isProjectDelivered,
@@ -12,8 +12,8 @@ import {
 	reservationDraft,
 	useChangeReservationMutation,
 	usedUnitsOf,
-} from "../../api";
-import { plural } from "../plural";
+} from "../api";
+import { plural } from "../components/plural";
 import {
 	aboveFreeMessage,
 	belowUsedMessage,
@@ -21,7 +21,7 @@ import {
 	parseUnits,
 	remainingIn,
 	reservationError,
-} from "./reservationForm";
+} from "./reservationRules";
 
 export const SAVE_FAILED =
 	"Não foi possível salvar a reserva. Confira sua conexão e tente de novo.";

@@ -5,6 +5,8 @@ import { StateBlock } from "@/components/StateBlock";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { organizationUnitsQueryOptions } from "../../account/api";
 import { organizationReservationsQueryOptions } from "../api";
+import { Frame } from "./Frame";
+import { ReservationAlert } from "./ReservationAlert";
 import {
 	DesktopReservationList,
 	PhoneReservationList,
@@ -16,7 +18,6 @@ import {
 } from "./reservationDrafts";
 import { DesktopSaveFooter, PhoneSaveBar } from "./SaveControls";
 import { UnitFigures } from "./UnitFigures";
-import { Frame, ReservationAlert } from "./UnitsFrame";
 import { UnitsLoading } from "./UnitsLoading";
 import { useReservationDrafts } from "./useReservationDrafts";
 

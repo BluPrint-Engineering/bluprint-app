@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
 import { SAVE_FAILED } from "./useChangeReservationForm";
 
 const UNITS_FAILED =
@@ -126,46 +125,5 @@ export function ReservationForm({
 				/>
 			</div>
 		</form>
-	);
-}
-
-export function ReservationActions({
-	formId,
-	size,
-	className,
-	saving,
-	blocked,
-	onCancel,
-}: {
-	formId: string;
-	size: "default" | "lg";
-	className?: string | undefined;
-	saving: boolean;
-	blocked: boolean;
-	onCancel: () => void;
-}) {
-	return (
-		<>
-			<Button
-				type="submit"
-				form={formId}
-				size={size}
-				disabled={saving || blocked}
-				className={className}
-			>
-				{saving && <Spinner aria-hidden />}
-				{saving ? "Salvando…" : "Salvar"}
-			</Button>
-			<Button
-				type="button"
-				variant="outline"
-				size={size}
-				disabled={saving}
-				className={className}
-				onClick={onCancel}
-			>
-				Cancelar
-			</Button>
-		</>
 	);
 }

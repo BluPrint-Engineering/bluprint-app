@@ -1,4 +1,4 @@
-import type { Structure, StructureTower } from "@bluprint/shared";
+import type { StructureTower } from "@bluprint/shared";
 import { Building2, Plus } from "lucide-react";
 import type { Ref } from "react";
 import { Button } from "@/components/ui/button";
@@ -10,10 +10,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { AssistantMenuItem } from "../components/AddFloorsLink";
-import { AddRow } from "../components/AddRow";
-import { ListCard, ListRow } from "../components/LocationList";
 import type { Adding } from "../components/useAdding";
-import { nextTowerName } from "../naming";
 
 export function AddMenu({
 	projectId,
@@ -55,33 +52,5 @@ export function AddMenu({
 				<AssistantMenuItem projectId={projectId} towers={towers} />
 			</DropdownMenuContent>
 		</DropdownMenu>
-	);
-}
-
-export function TowerForm({
-	projectId,
-	structure,
-	adding,
-}: {
-	projectId: string;
-	structure: Structure;
-	adding: Adding;
-}) {
-	return (
-		<ListCard>
-			<ListRow>
-				<AddRow
-					projectId={projectId}
-					adding={adding}
-					kind="tower"
-					type="tower"
-					parentId={null}
-					label="Adicionar torre"
-					fieldLabel="Nome da torre"
-					suggestion={nextTowerName(structure.towers.map(({ name }) => name))}
-					scope="project"
-				/>
-			</ListRow>
-		</ListCard>
 	);
 }

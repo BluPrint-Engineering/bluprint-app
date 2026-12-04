@@ -14,8 +14,9 @@ import {
 import { Facade, FacadeCard } from "../components/Facade";
 import type { Adding } from "../components/useAdding";
 import { PROJECT_ORIGIN } from "../LocationPage/origin";
-import { AddMenu, TowerForm } from "./AddMenu";
+import { AddMenu } from "./AddMenu";
 import { areaItems, ProjectAreas } from "./ProjectAreas";
+import { TowerForm } from "./TowerForm";
 
 export function SingleTower({
 	project,

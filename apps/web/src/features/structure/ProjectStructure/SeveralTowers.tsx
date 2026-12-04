@@ -1,9 +1,10 @@
 import type { ProjectSummary, Structure } from "@bluprint/shared";
 import type { RefObject } from "react";
 import type { Adding } from "../components/useAdding";
-import { AddMenu, TowerForm } from "./AddMenu";
+import { AddMenu } from "./AddMenu";
 import { areaItems, ProjectAreas } from "./ProjectAreas";
 import { TowerCards } from "./TowerCards";
+import { TowerForm } from "./TowerForm";
 
 export function SeveralTowers({
 	project,

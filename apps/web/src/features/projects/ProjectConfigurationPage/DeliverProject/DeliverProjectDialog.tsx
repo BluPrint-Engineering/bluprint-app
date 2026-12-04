@@ -20,7 +20,9 @@ import {
 } from "@/components/ui/drawer";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { isProjectDelivered, useDeliverProjectMutation } from "../../api";
-import { Confirmation, Consequences, DeliverAction } from "./DeliverContent";
+import { Confirmation } from "./Confirmation";
+import { Consequences } from "./Consequences";
+import { DeliverAction } from "./DeliverAction";
 
 interface DeliverProjectDialogProps {
 	project: ProjectSummary;

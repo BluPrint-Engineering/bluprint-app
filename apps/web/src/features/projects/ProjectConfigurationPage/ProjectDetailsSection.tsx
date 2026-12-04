@@ -5,8 +5,8 @@ import { LockNote } from "@/components/LockNote";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useSessionDraft } from "@/features/auth";
-import { ChangeReservationDialog } from "../components/ChangeReservation/ChangeReservationDialog";
 import { plural } from "../components/plural";
+import { ChangeReservationDialog } from "../reservation/ChangeReservationDialog";
 import { RenameProjectForm } from "./RenameProjectForm";
 import { SECTION_ID } from "./sections";
 

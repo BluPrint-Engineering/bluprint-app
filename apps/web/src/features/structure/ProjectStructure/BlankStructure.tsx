@@ -5,7 +5,7 @@ import type { RefObject } from "react";
 import { StateBlock } from "@/components/StateBlock";
 import { Button } from "@/components/ui/button";
 import type { Adding } from "../components/useAdding";
-import { TowerForm } from "./AddMenu";
+import { TowerForm } from "./TowerForm";
 
 export function BlankStructure({
 	project,
