@@ -15,9 +15,8 @@ import { configureApp, nestApplicationOptions } from "../app";
 import { AppModule } from "../app.module";
 import { DATABASE, Database } from "../db/database.module";
 import { license, member, project, projectMember, user } from "../db/schema";
+import { organizationOf, signUp } from "../../test/auth-support";
 
-const SIGN_UP = "/api/auth/sign-up/email";
-const PASSWORD = "senha-de-obra-123";
 const PROJECTS = "/api/projects";
 
 let app: INestApplication;
@@ -29,22 +28,6 @@ let exhausted: { userId: string; agent: ReturnType<typeof request.agent> };
 let contended: { userId: string; agent: ReturnType<typeof request.agent> };
 let rival: { userId: string; agent: ReturnType<typeof request.agent> };
 let nonAdmin: { userId: string; agent: ReturnType<typeof request.agent> };
-
-async function signUp(name: string) {
-	const agent = request.agent(server);
-	const res = await agent
-		.post(SIGN_UP)
-		.send({ email: `${randomUUID()}@example.com`, password: PASSWORD, name });
-	const userId = (res.body as { user: { id: string } }).user.id;
-	return { userId, agent };
-}
-
-async function organizationOf(userId: string): Promise<string> {
-	const found = await db.query.member.findFirst({
-		where: eq(member.userId, userId),
-	});
-	return found!.organizationId;
-}
 
 async function setLicenseUnits(
 	organizationId: string,
@@ -73,14 +56,14 @@ beforeAll(async () => {
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
 
-	creator = await signUp("Admin Criador");
-	exhausted = await signUp("Admin Sem Unidades");
-	contended = await signUp("Admin Disputado");
-	rival = await signUp("Admin Rival");
-	nonAdmin = await signUp("Não Admin");
+	creator = await signUp(server, "Admin Criador");
+	exhausted = await signUp(server, "Admin Sem Unidades");
+	contended = await signUp(server, "Admin Disputado");
+	rival = await signUp(server, "Admin Rival");
+	nonAdmin = await signUp(server, "Não Admin");
 
-	await setLicenseUnits(await organizationOf(exhausted.userId), 50);
-	await setLicenseUnits(await organizationOf(contended.userId), 100);
+	await setLicenseUnits(await organizationOf(db, exhausted.userId), 50);
+	await setLicenseUnits(await organizationOf(db, contended.userId), 100);
 
 	await db
 		.update(member)
@@ -123,7 +106,7 @@ describe("POST /api/projects", () => {
 	});
 
 	test("reserves the units without consuming the license or creating a project membership", async () => {
-		const organizationId = await organizationOf(creator.userId);
+		const organizationId = await organizationOf(db, creator.userId);
 
 		expect(await reservedUnits(organizationId)).toEqual([80]);
 		const licenses = await db.query.license.findMany({
@@ -209,25 +192,27 @@ describe("POST /api/projects", () => {
 			expect(problemDetailsSchema.parse(res.body).code).toBe(NO_UNITS_LEFT);
 		}
 
-		expect(await reservedUnits(await organizationOf(contended.userId))).toEqual(
-			[40, 40],
-		);
+		expect(
+			await reservedUnits(await organizationOf(db, contended.userId)),
+		).toEqual([40, 40]);
 	});
 
 	test("answers the project already created when the same id is sent again, reserving once", async () => {
 		const id = randomUUID();
 		const body = { id, name: "Casa Moinhos", units: 10 };
 		const first = await creator.agent.post(PROJECTS).send(body);
-		const before = await reservedUnits(await organizationOf(creator.userId));
+		const before = await reservedUnits(
+			await organizationOf(db, creator.userId),
+		);
 
 		const retry = await creator.agent.post(PROJECTS).send(body);
 
 		expect(first.status).toBe(201);
 		expect(retry.status).toBe(201);
 		expect(retry.body).toEqual(first.body);
-		expect(await reservedUnits(await organizationOf(creator.userId))).toEqual(
-			before,
-		);
+		expect(
+			await reservedUnits(await organizationOf(db, creator.userId)),
+		).toEqual(before);
 	});
 
 	test("answers the original project when the retry changes the name or the units", async () => {
@@ -235,7 +220,9 @@ describe("POST /api/projects", () => {
 		const first = await creator.agent
 			.post(PROJECTS)
 			.send({ id, name: "Bloco A", units: 5 });
-		const before = await reservedUnits(await organizationOf(creator.userId));
+		const before = await reservedUnits(
+			await organizationOf(db, creator.userId),
+		);
 
 		const retry = await creator.agent
 			.post(PROJECTS)
@@ -243,13 +230,13 @@ describe("POST /api/projects", () => {
 
 		expect(retry.status).toBe(201);
 		expect(retry.body).toEqual(first.body);
-		expect(await reservedUnits(await organizationOf(creator.userId))).toEqual(
-			before,
-		);
+		expect(
+			await reservedUnits(await organizationOf(db, creator.userId)),
+		).toEqual(before);
 	});
 
 	test("still answers the project on a retry after the free units ran out", async () => {
-		const organizationId = await organizationOf(rival.userId);
+		const organizationId = await organizationOf(db, rival.userId);
 		await setLicenseUnits(organizationId, 30);
 		const id = randomUUID();
 		const first = await rival.agent
@@ -321,9 +308,9 @@ describe("POST /api/projects", () => {
 
 		expect(res.status).toBe(403);
 		expect(problemDetailsSchema.parse(res.body).code).toBe("FORBIDDEN");
-		expect(await reservedUnits(await organizationOf(nonAdmin.userId))).toEqual(
-			[],
-		);
+		expect(
+			await reservedUnits(await organizationOf(db, nonAdmin.userId)),
+		).toEqual([]);
 	});
 
 	test("rejects a blank name", async () => {

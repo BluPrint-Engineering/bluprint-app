@@ -18,7 +18,8 @@ export default tseslint.config(
 					allowDefaultProject: [
 						"drizzle.config.ts",
 						"auth.config.ts",
-						"test/*.ts",
+						"test/dto-import-lint.spec.ts",
+						"test/setup-env.ts",
 					],
 				},
 				tsconfigRootDir: import.meta.dirname,

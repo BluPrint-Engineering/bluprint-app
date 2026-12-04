@@ -20,12 +20,9 @@ import {
 	projectMember,
 	user,
 } from "../db/schema";
+import { organizationOf, Person, signUp } from "../../test/auth-support";
 
-const SIGN_UP = "/api/auth/sign-up/email";
-const PASSWORD = "senha-de-obra-123";
 const PROJECTS = "/api/projects";
-
-type Person = { userId: string; agent: ReturnType<typeof request.agent> };
 
 let app: INestApplication;
 let server: Server;
@@ -42,21 +39,6 @@ let delivered: string;
 
 const LAST_ACTIVITY = new Date(Date.UTC(2026, 0, 2));
 
-async function signUp(name: string): Promise<Person> {
-	const agent = request.agent(server);
-	const res = await agent
-		.post(SIGN_UP)
-		.send({ email: `${randomUUID()}@example.com`, password: PASSWORD, name });
-	return { userId: (res.body as { user: { id: string } }).user.id, agent };
-}
-
-async function organizationOf(userId: string): Promise<string> {
-	const found = await db.query.member.findFirst({
-		where: eq(member.userId, userId),
-	});
-	return found!.organizationId;
-}
-
 async function joinAs(
 	person: Person,
 	organizationId: string,
@@ -64,7 +46,7 @@ async function joinAs(
 ) {
 	await db
 		.delete(organization)
-		.where(eq(organization.id, await organizationOf(person.userId)));
+		.where(eq(organization.id, await organizationOf(db, person.userId)));
 	await db
 		.insert(member)
 		.values({ organizationId, userId: person.userId, role });
@@ -93,13 +75,13 @@ beforeAll(async () => {
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
 
-	admin = await signUp("Admin da Construtora");
-	manager = await signUp("Gerente de Obra");
-	assistant = await signUp("Assistente de Obra");
-	unlinked = await signUp("Gerente Sem Vínculo");
-	outsider = await signUp("Admin de Outra Construtora");
+	admin = await signUp(server, "Admin da Construtora");
+	manager = await signUp(server, "Gerente de Obra");
+	assistant = await signUp(server, "Assistente de Obra");
+	unlinked = await signUp(server, "Gerente Sem Vínculo");
+	outsider = await signUp(server, "Admin de Outra Construtora");
 
-	const organizationId = await organizationOf(admin.userId);
+	const organizationId = await organizationOf(db, admin.userId);
 	const created = await db
 		.insert(project)
 		.values([

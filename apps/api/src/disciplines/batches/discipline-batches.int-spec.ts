@@ -3,23 +3,22 @@ import { Server } from "node:http";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { and, eq } from "drizzle-orm";
-import request from "supertest";
 import { configureApp, nestApplicationOptions } from "../../app";
 import { AppModule } from "../../app.module";
 import { DATABASE, Database } from "../../db/database.module";
 import {
 	locationDiscipline,
-	member,
-	organization,
 	project,
 	projectMember,
 	projectUse,
 } from "../../db/schema";
+import {
+	joinOrganization,
+	organizationOf,
+	Person,
+	signUp,
+} from "../../../test/auth-support";
 
-const SIGN_UP = "/api/auth/sign-up/email";
-const PASSWORD = "senha-de-obra-123";
-
-type Person = { userId: string; agent: ReturnType<typeof request.agent> };
 type Kind = "tower" | "floor" | "unit" | "common_area";
 type Entry = {
 	id: string;
@@ -44,30 +43,6 @@ let manager: Person;
 let assistant: Person;
 let outsider: Person;
 let organizationId: string;
-
-async function signUp(name: string): Promise<Person> {
-	const agent = request.agent(server);
-	const res = await agent
-		.post(SIGN_UP)
-		.send({ email: `${randomUUID()}@example.com`, password: PASSWORD, name });
-	return { userId: (res.body as { user: { id: string } }).user.id, agent };
-}
-
-async function organizationOf(userId: string): Promise<string> {
-	const found = await db.query.member.findFirst({
-		where: eq(member.userId, userId),
-	});
-	return found!.organizationId;
-}
-
-async function joinOrganization(person: Person, role: "manager" | "assistant") {
-	await db
-		.delete(organization)
-		.where(eq(organization.id, await organizationOf(person.userId)));
-	await db
-		.insert(member)
-		.values({ organizationId, userId: person.userId, role });
-}
 
 async function createProject(): Promise<string> {
 	const id = randomUUID();
@@ -244,14 +219,14 @@ beforeAll(async () => {
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
 
-	admin = await signUp("Admin da Construtora");
-	manager = await signUp("Gerente Vinculada");
-	assistant = await signUp("Assistente Vinculado");
-	outsider = await signUp("Pessoa de Outra Construtora");
+	admin = await signUp(server, "Admin da Construtora");
+	manager = await signUp(server, "Gerente Vinculada");
+	assistant = await signUp(server, "Assistente Vinculado");
+	outsider = await signUp(server, "Pessoa de Outra Construtora");
 
-	organizationId = await organizationOf(admin.userId);
-	await joinOrganization(manager, "manager");
-	await joinOrganization(assistant, "assistant");
+	organizationId = await organizationOf(db, admin.userId);
+	await joinOrganization(db, manager, organizationId, "manager");
+	await joinOrganization(db, assistant, organizationId, "assistant");
 });
 
 afterAll(async () => {
