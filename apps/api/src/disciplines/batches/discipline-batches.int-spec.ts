@@ -40,19 +40,20 @@ describe("POST /api/projects/:id/discipline-batches", () => {
 		});
 		expect(floorBatch.status).toBe(200);
 		expect(floorBatch.body).toEqual({ locations: 4 });
-		const afterFloor = changed(withGesso, FLOOR_UNITS, {
-			Hidráulica: false,
-			Elétrica: true,
-			Pintura: false,
-		});
-		const floorRead = await readTable(site);
-		expect(floorRead).toEqual(afterFloor);
-		expect(floorRead["2º andar"]).toEqual({
-			Hidráulica: true,
-			Elétrica: true,
-			Pintura: false,
-			Gesso: false,
-		});
+		const afterFloor: Table = {
+			...changed(withGesso, FLOOR_UNITS, {
+				Hidráulica: false,
+				Elétrica: true,
+				Pintura: false,
+			}),
+			"2º andar": {
+				Hidráulica: true,
+				Elétrica: true,
+				Pintura: false,
+				Gesso: false,
+			},
+		};
+		expect(await readTable(site)).toEqual(afterFloor);
 
 		await addUnit(site, "2º andar", "204");
 		const secondFloorBatch = await apply(admin, site.projectId, {
@@ -79,18 +80,19 @@ describe("POST /api/projects/:id/discipline-batches", () => {
 		});
 		expect(towerBatch.status).toBe(200);
 		expect(towerBatch.body).toEqual({ locations: 7 });
-		const afterTower = changed(afterNewUnit, [...TOWER_A_PLACES, "204"], {
-			Elétrica: false,
-			Pintura: true,
-		});
-		const towerRead = await readTable(site);
-		expect(towerRead).toEqual(afterTower);
-		expect(towerRead["Garagem"]).toEqual({
-			Hidráulica: true,
-			Elétrica: true,
-			Pintura: true,
-			Gesso: true,
-		});
+		const afterTower: Table = {
+			...changed(afterNewUnit, [...TOWER_A_PLACES, "204"], {
+				Elétrica: false,
+				Pintura: true,
+			}),
+			Garagem: {
+				Hidráulica: true,
+				Elétrica: true,
+				Pintura: true,
+				Gesso: true,
+			},
+		};
+		expect(await readTable(site)).toEqual(afterTower);
 	});
 
 	test("leaves a discipline the batch does not name as it was in every location", async () => {
