@@ -13,25 +13,13 @@ import { NO_CHILDREN } from "../removeText";
 import { DisciplinesCard } from "./DisciplinesCard";
 import { typologyLine } from "./typologyLine";
 
-export function FloorBody({
-	project,
-	location,
-	tower,
-	floor,
-	towerName,
-	adding,
-	canEdit,
-}: {
-	project: ProjectSummary;
-	location: LocationDetail;
-	tower: StructureTower;
-	floor: StructureFloor;
-	towerName: string | undefined;
-	adding: Adding;
-	canEdit: boolean;
-}) {
-	const projectId = project.id;
-	const units = floor.units.map((unit) => ({
+function unitItems(
+	projectId: string,
+	floor: StructureFloor,
+	towerName: string | undefined,
+	canEdit: boolean,
+) {
+	return floor.units.map((unit) => ({
 		id: unit.id,
 		name: unit.name,
 		meta: typologyLine(unit),
@@ -52,7 +40,10 @@ export function FloorBody({
 			/>
 		),
 	}));
-	const areas = floor.commonAreas.map((area) => ({
+}
+
+function areaItems(projectId: string, floor: StructureFloor, canEdit: boolean) {
+	return floor.commonAreas.map((area) => ({
 		id: area.id,
 		name: area.name,
 		menu: canEdit && (
@@ -69,6 +60,28 @@ export function FloorBody({
 			/>
 		),
 	}));
+}
+
+export function FloorBody({
+	project,
+	location,
+	tower,
+	floor,
+	towerName,
+	adding,
+	canEdit,
+}: {
+	project: ProjectSummary;
+	location: LocationDetail;
+	tower: StructureTower;
+	floor: StructureFloor;
+	towerName: string | undefined;
+	adding: Adding;
+	canEdit: boolean;
+}) {
+	const projectId = project.id;
+	const units = unitItems(projectId, floor, towerName, canEdit);
+	const areas = areaItems(projectId, floor, canEdit);
 
 	return (
 		<div className="grid gap-(--space-6) md:grid-cols-2 md:items-start md:gap-(--space-8)">

@@ -18,14 +18,11 @@ import {
 import { useSessionDraft } from "@/features/auth";
 import { useMoveLocationMutation } from "../api";
 import { duplicateMenuLabel } from "../duplicateText";
+import { duplicateReservation } from "../locations/duplicateDrafts";
 import { removeLabel, renameLabel } from "../naming";
 import { type ChildCounts, hasChildren } from "../removeText";
 import { useRemoveLocation } from "../useRemoveLocation";
-import {
-	DuplicateDialog,
-	type DuplicateTarget,
-	duplicateReservation,
-} from "./DuplicateDialog";
+import { DuplicateDialog, type DuplicateTarget } from "./DuplicateDialog";
 import { RemoveLocationDialog } from "./RemoveLocationDialog";
 import { RenameDialog, type RenameTarget } from "./RenameDialog";
 
