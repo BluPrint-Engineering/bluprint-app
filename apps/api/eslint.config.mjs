@@ -14,13 +14,8 @@ export default tseslint.config(
 			globals: globals.node,
 			parserOptions: {
 				projectService: {
-					// These sit outside tsconfig.json's `include: ["src"]`.
-					allowDefaultProject: [
-						"drizzle.config.ts",
-						"auth.config.ts",
-						"test/dto-import-lint.spec.ts",
-						"test/setup-env.ts",
-					],
+					// These sit outside tsconfig.json's `include: ["src", "test"]`.
+					allowDefaultProject: ["drizzle.config.ts", "auth.config.ts"],
 				},
 				tsconfigRootDir: import.meta.dirname,
 			},
@@ -67,6 +62,19 @@ export default tseslint.config(
 				{ max: 500, skipBlankLines: true, skipComments: false },
 			],
 			"max-lines-per-function": "off",
+		},
+	},
+	{
+		files: ["**/*.int-spec.ts"],
+		rules: {
+			"no-restricted-properties": [
+				"error",
+				{
+					property: "createNestApplication",
+					message:
+						"Boot through bootApp in test/boot-app.ts, which listens where Supertest calls (.claude/rules/api.md).",
+				},
+			],
 		},
 	},
 	{

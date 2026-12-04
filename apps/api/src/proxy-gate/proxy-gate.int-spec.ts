@@ -4,7 +4,7 @@ import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { problemDetailsSchema } from "@bluprint/shared";
 import request from "supertest";
-import { configureApp, nestApplicationOptions } from "../app";
+import { bootApp } from "../../test/boot-app";
 
 const PROXY_SECRET = "s".repeat(40);
 const SIGN_UP = "/api/auth/sign-up/email";
@@ -24,9 +24,7 @@ beforeAll(async () => {
 		imports: [AppModule],
 	}).compile();
 
-	app = moduleRef.createNestApplication(nestApplicationOptions);
-	configureApp(app);
-	await app.init();
+	app = await bootApp(moduleRef);
 
 	server = app.getHttpServer() as Server;
 

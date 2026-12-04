@@ -3,7 +3,7 @@ import { Server } from "node:http";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { and, eq } from "drizzle-orm";
-import { configureApp, nestApplicationOptions } from "../../app";
+import { bootApp } from "../../../test/boot-app";
 import { AppModule } from "../../app.module";
 import { DATABASE, Database } from "../../db/database.module";
 import {
@@ -212,9 +212,7 @@ beforeAll(async () => {
 		imports: [AppModule],
 	}).compile();
 
-	app = moduleRef.createNestApplication(nestApplicationOptions);
-	configureApp(app);
-	await app.init();
+	app = await bootApp(moduleRef);
 
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
