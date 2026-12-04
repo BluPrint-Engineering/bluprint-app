@@ -1,7 +1,6 @@
 import {
 	type CreateStructure,
 	type CreateStructureResult,
-	DISCIPLINE_NAME_TAKEN,
 	LOCATION_NAME_TAKEN,
 	LOCATION_NOT_FOUND,
 	type LocationDetail,
@@ -25,6 +24,7 @@ import { nameKey } from "./location-names";
 import type { LocationRow, PlacedLocation } from "./location-row";
 import { planInsertion, planMove } from "./sibling-order";
 import { planCreation } from "./plan-creation";
+import { namingRefusedDiscipline } from "./refused-discipline";
 import { buildStructure } from "./structure-tree";
 import { StructureRepository } from "./structure.repository";
 import { TypologiesRepository } from "./typologies/typologies.repository";
@@ -37,14 +37,6 @@ const locationNotFound = () =>
 		code: LOCATION_NOT_FOUND,
 		detail: "The location does not exist in this project.",
 	});
-
-// A structure request carries several disciplines, so its name refusal says which one; POST .../disciplines sends one and leaves the id out.
-function namingRefusedDiscipline(error: unknown, disciplineId: string) {
-	return error instanceof ProblemException &&
-		error.problem.code === DISCIPLINE_NAME_TAKEN
-		? new ProblemException({ ...error.problem, disciplineId })
-		: error;
-}
 
 @Injectable()
 export class StructureService {
