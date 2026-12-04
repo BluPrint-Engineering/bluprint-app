@@ -20,11 +20,6 @@ export default async function disciplineBatch({ page, shot: rawShot, expect, que
 	const box = (scope, name) => scope.getByRole("checkbox", { name, exact: true });
 	const apply = (count) => dialog.getByRole("button", { name: `Aplicar a ${count} ${count === 1 ? "local" : "locais"}` });
 
-	await query("START TRANSACTION READ WRITE");
-	await query("DELETE FROM location_discipline WHERE discipline_id IN (SELECT id FROM discipline WHERE project_id = $1 AND name = 'Selagem')", [jardins]);
-	await query("DELETE FROM discipline WHERE project_id = $1 AND name = 'Selagem'", [jardins]);
-	await query("COMMIT");
-
 	const ninth = await locationId("floor", "9º andar", "Torre A");
 	const leaves = await query("SELECT name FROM location WHERE parent_id = $1 ORDER BY name", [ninth]);
 	const count = leaves.length;
