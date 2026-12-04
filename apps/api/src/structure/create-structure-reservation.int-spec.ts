@@ -1,4 +1,4 @@
-import { LOCATION_NAME_TAKEN, NO_UNITS_LEFT } from "@bluprint/shared";
+import { NO_UNITS_LEFT } from "@bluprint/shared";
 import {
 	manager,
 	structurePath,
@@ -54,7 +54,7 @@ describe("POST /api/projects/:id/structure", () => {
 
 		it("takes exactly what remains and then refuses one more", async () => {
 			const projectId = await newProject(3);
-			const { tower, locations } = building({ floors: 1, unitsPerFloor: 3 });
+			const { locations } = building({ floors: 1, unitsPerFloor: 3 });
 			const floor = locations[1]!;
 
 			const fits = await create(manager, projectId, locations);
@@ -66,7 +66,7 @@ describe("POST /api/projects/:id/structure", () => {
 			expect(one.status).toBe(409);
 			expect(problemOf(one.body).code).toBe(NO_UNITS_LEFT);
 			expect(one.body).toMatchObject({ requested: 1, available: 0 });
-			expect(tower.id).toBeDefined();
+			expect((await readStructure(projectId)).counts.units).toBe(3);
 		});
 
 		it("does not charge for towers or floors", async () => {
@@ -244,28 +244,6 @@ describe("POST /api/projects/:id/structure", () => {
 				expect(problemOf(res.body).code).toBe(NO_UNITS_LEFT);
 			}
 			expect((await readStructure(projectId)).counts.units).toBe(4);
-		});
-
-		it("never lets simultaneous requests repeat a name", async () => {
-			const projectId = await newProject(50);
-
-			const answers = await Promise.all(
-				Array.from({ length: 4 }, () =>
-					create(
-						manager,
-						projectId,
-						building({ floors: 1, unitsPerFloor: 1 }).locations,
-					),
-				),
-			);
-
-			expect(answers.filter((res) => res.status === 201)).toHaveLength(1);
-			const refused = answers.filter((res) => res.status === 409);
-			expect(refused).toHaveLength(3);
-			for (const res of refused) {
-				expect(problemOf(res.body).code).toBe(LOCATION_NAME_TAKEN);
-			}
-			expect((await readStructure(projectId)).counts.towers).toBe(1);
 		});
 
 		it("answers simultaneous copies of one request with the same 201", async () => {

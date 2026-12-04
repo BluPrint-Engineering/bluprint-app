@@ -11,6 +11,7 @@ import {
 	building,
 	create,
 	countLocations,
+	readStructure,
 	problemOf,
 	useCreateStructureWorld,
 } from "../../test/create-structure-support";
@@ -208,5 +209,29 @@ describe("POST /api/projects/:id/structure", () => {
 			expect(problemOf(res.body).code).toBe(LOCATION_PARENT_INVALID);
 		}
 		expect(await countLocations(projectId)).toBe(0);
+	});
+
+	describe("the project's reservation", () => {
+		it("never lets simultaneous requests repeat a name", async () => {
+			const projectId = await newProject(50);
+
+			const answers = await Promise.all(
+				Array.from({ length: 4 }, () =>
+					create(
+						manager,
+						projectId,
+						building({ floors: 1, unitsPerFloor: 1 }).locations,
+					),
+				),
+			);
+
+			expect(answers.filter((res) => res.status === 201)).toHaveLength(1);
+			const refused = answers.filter((res) => res.status === 409);
+			expect(refused).toHaveLength(3);
+			for (const res of refused) {
+				expect(problemOf(res.body).code).toBe(LOCATION_NAME_TAKEN);
+			}
+			expect((await readStructure(projectId)).counts.towers).toBe(1);
+		});
 	});
 });
