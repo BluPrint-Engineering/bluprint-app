@@ -46,11 +46,13 @@ export function useTargetDisciplines(
 					({ id, applies }) => id === disciplineId && applies,
 				)
 			: (where.get(disciplineId)?.has(locationId) ?? false);
+	const listOutdated = needsRead && list.isStale;
 	const failed = [
 		...(needsRead && read.isError ? [read] : []),
 		...(ownCounts && own.isError ? [own] : []),
+		...(listOutdated && list.isError ? [list] : []),
 	];
-	const outdated = (ownCounts && own.isStale) || (needsRead && list.isStale);
+	const outdated = (ownCounts && own.isStale) || listOutdated;
 	const status: TargetReading =
 		failed.length > 0
 			? "failed"

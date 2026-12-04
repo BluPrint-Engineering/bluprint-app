@@ -932,16 +932,34 @@ describe("what the batch reads after a unit's own discipline is saved (ADR 0099)
 	});
 });
 
+const turnOffAt = (server: Server, locationId: string, name: string) =>
+	server.handler(
+		new URL(
+			`/api/projects/${OBRA.id}/locations/${locationId}/disciplines/${server.idOf(name)}`,
+			"http://localhost",
+		),
+		{ method: "PUT", body: JSON.stringify({ applies: false }) },
+	);
+
+async function removeUnit(name: string) {
+	await user.click(
+		await screen.findByRole("button", { name: `Ações da unidade ${name}` }),
+	);
+	await user.click(
+		await screen.findByRole("menuitem", { name: "Remover unidade" }),
+	);
+	await screen.findByText(`Unidade ${name} excluída.`);
+	await waitFor(() =>
+		expect(
+			screen.queryByRole("button", { name: `Ações da unidade ${name}` }),
+		).toBeNull(),
+	);
+}
+
 describe("what the batch reads after a removed unit is brought back (ADR 0099)", () => {
 	test("waits for a new tower read and the floor's locations when Desfazer brings 203 back with Hidráulica off, and one tap turns it on there", async () => {
 		const server = serverFor();
-		await server.handler(
-			new URL(
-				`/api/projects/${OBRA.id}/locations/${server.unit203.id}/disciplines/${server.idOf("Hidráulica")}`,
-				"http://localhost",
-			),
-			{ method: "PUT", body: JSON.stringify({ applies: false }) },
-		);
+		await turnOffAt(server, server.unit203.id, "Hidráulica");
 		const towerRead = `/api/projects/${OBRA.id}/locations/${server.towerA.id}/subtree-disciplines`;
 		const structurePath = `/api/projects/${OBRA.id}/structure`;
 		let releaseUndo: () => void = () => {};
@@ -973,18 +991,7 @@ describe("what the batch reads after a removed unit is brought back (ADR 0099)",
 			`/projects/${OBRA.id}/locations/${server.second.id}`,
 		);
 		await screen.findByRole("heading", { level: 1, name: "2º andar" });
-		await user.click(
-			await screen.findByRole("button", { name: "Ações da unidade 203" }),
-		);
-		await user.click(
-			await screen.findByRole("menuitem", { name: "Remover unidade" }),
-		);
-		await screen.findByText("Unidade 203 excluída.");
-		await waitFor(() =>
-			expect(
-				screen.queryByRole("button", { name: "Ações da unidade 203" }),
-			).toBeNull(),
-		);
+		await removeUnit("203");
 		undoHeld = new Promise<void>((resolve) => {
 			releaseUndo = resolve;
 		});
@@ -1016,6 +1023,51 @@ describe("what the batch reads after a removed unit is brought back (ADR 0099)",
 		await waitFor(() => expect(box("Hidráulica")).toBePartiallyChecked());
 		expect(detailOf("Hidráulica")).toBe("Ligada em 3 de 4 locais.");
 		expect(detailOf("Pintura")).toBe("Ligada em 3 de 4 locais.");
+		await toggle("Hidráulica");
+		await user.click(applyButton());
+		await screen.findByText("Disciplinas aplicadas a 4 locais.");
+		expect(server.received).toEqual([
+			{
+				target: { type: "floor", locationId: server.second.id },
+				on: [server.idOf("Hidráulica")],
+				off: [],
+			},
+		]);
+	});
+});
+
+describe("what the batch tells when the locations cannot be read again (ADR 0099)", () => {
+	test("tells the read failed when the floor's locations cannot be read after Desfazer brings 203 back, and reads them again on Tentar de novo", async () => {
+		const server = serverFor();
+		await turnOffAt(server, server.unit203.id, "Hidráulica");
+		const structurePath = `/api/projects/${OBRA.id}/structure`;
+		let failing = false;
+		const flaky: ApiHandler = (url, init) =>
+			failing && url.pathname === structurePath && init?.method !== "POST"
+				? Promise.reject(new TypeError("Failed to fetch"))
+				: server.handler(url, init);
+		stubApi(signedIn, { api: flaky });
+		renderAt(`/projects/${OBRA.id}/locations/${server.second.id}`);
+		await screen.findByRole("heading", { level: 1, name: "2º andar" });
+		await removeUnit("203");
+		failing = true;
+
+		await user.click(screen.getByRole("button", { name: "Desfazer" }));
+		await waitFor(() => expect(cardButton()).toBeEnabled());
+		await user.click(cardButton());
+
+		expect(
+			await inside().findByText(
+				"Não deu para ler as disciplinas destes locais. Confira a conexão e tente de novo.",
+			),
+		).toBeVisible();
+		expect(applyButton()).toBeDisabled();
+		failing = false;
+		await user.click(inside().getByRole("button", { name: "Tentar de novo" }));
+
+		expect(await disciplinesRead()).toBeVisible();
+		expect(box("Hidráulica")).toBePartiallyChecked();
+		expect(detailOf("Hidráulica")).toBe("Ligada em 3 de 4 locais.");
 		await toggle("Hidráulica");
 		await user.click(applyButton());
 		await screen.findByText("Disciplinas aplicadas a 4 locais.");
