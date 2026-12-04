@@ -8,12 +8,12 @@ import {
 } from "@bluprint/shared";
 import { Transactional } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
-import { ProblemException } from "../common/problems/problem.exception";
-import { ProjectsService } from "../projects/projects.service";
-import { UnitsService } from "../units/units.service";
+import { ProblemException } from "../../common/problems/problem.exception";
+import { ProjectsService } from "../../projects/projects.service";
+import { UnitsService } from "../../units/units.service";
 import { DisciplineBatchesRepository } from "./discipline-batches.repository";
-import { assertSpecific } from "./discipline-problems";
-import { DisciplinesRepository } from "./disciplines.repository";
+import { assertSpecific } from "../discipline-problems";
+import { DisciplinesRepository } from "../disciplines.repository";
 
 const kindInvalid = (detail: string) =>
 	new ProblemException({ status: 409, code: LOCATION_KIND_INVALID, detail });

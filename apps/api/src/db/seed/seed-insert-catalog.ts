@@ -1,7 +1,7 @@
 import { EXTRA_DISCIPLINE_COLORS } from "@bluprint/shared";
 import { sql } from "drizzle-orm";
 import { discipline } from "../../disciplines/discipline.entity";
-import { locationDiscipline } from "../../disciplines/location-discipline.entity";
+import { locationDiscipline } from "../../disciplines/location-disciplines/location-discipline.entity";
 import {
 	typology,
 	typologyRoom,

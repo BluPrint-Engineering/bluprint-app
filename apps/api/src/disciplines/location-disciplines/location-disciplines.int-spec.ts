@@ -4,9 +4,9 @@ import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { and, eq } from "drizzle-orm";
 import request from "supertest";
-import { configureApp, nestApplicationOptions } from "../app";
-import { AppModule } from "../app.module";
-import { DATABASE, Database } from "../db/database.module";
+import { configureApp, nestApplicationOptions } from "../../app";
+import { AppModule } from "../../app.module";
+import { DATABASE, Database } from "../../db/database.module";
 import {
 	locationDiscipline,
 	member,
@@ -14,7 +14,7 @@ import {
 	project,
 	projectMember,
 	projectUse,
-} from "../db/schema";
+} from "../../db/schema";
 
 const SIGN_UP = "/api/auth/sign-up/email";
 const PASSWORD = "senha-de-obra-123";

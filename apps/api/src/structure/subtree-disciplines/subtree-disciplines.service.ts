@@ -1,7 +1,7 @@
 import { LOCATION_NOT_FOUND, type SubtreeDisciplines } from "@bluprint/shared";
 import { Injectable } from "@nestjs/common";
 import { ProblemException } from "../../common/problems/problem.exception";
-import { LocationDisciplinesService } from "../../disciplines/location-disciplines.service";
+import { LocationDisciplinesService } from "../../disciplines/location-disciplines/location-disciplines.service";
 import { ProjectsService } from "../../projects/projects.service";
 import { LocationReadsRepository } from "../location-reads.repository";
 

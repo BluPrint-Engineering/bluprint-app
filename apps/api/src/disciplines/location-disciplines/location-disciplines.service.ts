@@ -10,11 +10,11 @@ import {
 } from "@bluprint/shared";
 import { Transactional } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
-import { ProblemException } from "../common/problems/problem.exception";
-import { ProjectsService } from "../projects/projects.service";
-import { UnitsService } from "../units/units.service";
-import { assertSpecific } from "./discipline-problems";
-import { DisciplinesRepository } from "./disciplines.repository";
+import { ProblemException } from "../../common/problems/problem.exception";
+import { ProjectsService } from "../../projects/projects.service";
+import { UnitsService } from "../../units/units.service";
+import { assertSpecific } from "../discipline-problems";
+import { DisciplinesRepository } from "../disciplines.repository";
 import { LocationDisciplinesRepository } from "./location-disciplines.repository";
 
 @Injectable()

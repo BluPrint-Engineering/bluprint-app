@@ -3,10 +3,10 @@ import { TransactionHost } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
 import { and, eq, inArray, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { DatabaseAdapter } from "../db/database.module";
-import { location } from "../structure/location.entity";
-import { discipline } from "./discipline.entity";
-import { locationDiscipline } from "./location-discipline.entity";
+import { DatabaseAdapter } from "../../db/database.module";
+import { location } from "../../structure/location.entity";
+import { discipline } from "../discipline.entity";
+import { locationDiscipline } from "../location-disciplines/location-discipline.entity";
 
 const BATCH_KINDS: LocationType[] = ["unit", "common_area"];
 

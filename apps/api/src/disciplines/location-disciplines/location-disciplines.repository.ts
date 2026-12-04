@@ -2,9 +2,9 @@ import type { LocationType } from "@bluprint/shared";
 import { TransactionHost } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
 import { and, asc, eq, inArray, ne } from "drizzle-orm";
-import { DatabaseAdapter } from "../db/database.module";
-import { location } from "../structure/location.entity";
-import { discipline } from "./discipline.entity";
+import { DatabaseAdapter } from "../../db/database.module";
+import { location } from "../../structure/location.entity";
+import { discipline } from "../discipline.entity";
 import { locationDiscipline } from "./location-discipline.entity";
 
 const INSERT_CHUNK = 1000;
