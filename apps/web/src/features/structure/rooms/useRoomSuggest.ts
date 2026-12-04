@@ -13,7 +13,8 @@ import {
 	suggestRooms,
 } from "../components/roomSuggestions";
 import { numberedSuggestions } from "./numberedSuggestions";
-import { handleSuggestionKey, NO_ACTIVE } from "./suggestionKeys";
+
+const NO_ACTIVE = -1;
 
 export interface RoomSuggestRules {
 	value: string;
@@ -28,13 +29,8 @@ export interface RoomSuggestRules {
 	inputRef?: Ref<HTMLInputElement> | undefined;
 }
 
-export function useRoomSuggest(listId: string, rules: RoomSuggestRules) {
-	const { value, onValueChange, onAdd, used, present, busy, inputRef } = rules;
+function useForwardedInput(inputRef: Ref<HTMLInputElement> | undefined) {
 	const input = useRef<HTMLInputElement | null>(null);
-	const [open, setOpen] = useState(false);
-	const [active, setActive] = useState(NO_ACTIVE);
-	const [refused, setRefused] = useState<string>();
-
 	const setInput = useCallback(
 		(node: HTMLInputElement | null) => {
 			input.current = node;
@@ -43,6 +39,15 @@ export function useRoomSuggest(listId: string, rules: RoomSuggestRules) {
 		},
 		[inputRef],
 	);
+	return { input, setInput };
+}
+
+export function useRoomSuggest(listId: string, rules: RoomSuggestRules) {
+	const { value, onValueChange, onAdd, used, present, busy, inputRef } = rules;
+	const { input, setInput } = useForwardedInput(inputRef);
+	const [open, setOpen] = useState(false);
+	const [active, setActive] = useState(NO_ACTIVE);
+	const [refused, setRefused] = useState<string>();
 
 	const suggestions = suggestRooms({
 		typed: value,
@@ -98,18 +103,25 @@ export function useRoomSuggest(listId: string, rules: RoomSuggestRules) {
 	}
 
 	function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-		handleSuggestionKey(event, {
-			value,
-			expanded,
-			active,
-			lastIndex: choices.length - 1,
-			activeChoice,
-			open: () => setOpen(true),
-			setActive,
-			close,
-			confirm,
-			confirmTyped,
-		});
+		if (event.nativeEvent.isComposing) return;
+		if (event.key === "ArrowDown") {
+			event.preventDefault();
+			if (value.trim() === "") return;
+			if (!expanded) return setOpen(true);
+			setActive(Math.min(active + 1, choices.length - 1));
+		} else if (event.key === "ArrowUp") {
+			event.preventDefault();
+			if (expanded) setActive(Math.max(active - 1, NO_ACTIVE));
+		} else if (event.key === "Escape") {
+			if (!expanded) return;
+			event.preventDefault();
+			event.stopPropagation();
+			close();
+		} else if (event.key === "Enter") {
+			event.preventDefault();
+			if (activeChoice !== undefined) confirm(activeChoice);
+			else confirmTyped();
+		}
 	}
 
 	return {

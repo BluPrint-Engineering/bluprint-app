@@ -114,6 +114,7 @@ function DuplicateContent({
 					title={title}
 					toCreate={toCreate}
 					remaining={remaining}
+					over={over}
 					pending={units.isPending}
 					admin={admin}
 					alterReservation={alterReservation}

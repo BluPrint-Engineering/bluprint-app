@@ -8,6 +8,7 @@ export function DuplicateCount({
 	title,
 	toCreate,
 	remaining,
+	over,
 	pending,
 	admin,
 	alterReservation,
@@ -17,14 +18,14 @@ export function DuplicateCount({
 	title: string;
 	toCreate: number;
 	remaining: number | undefined;
+	over: boolean;
 	pending: boolean;
 	admin: boolean;
 	alterReservation: Ref<HTMLButtonElement>;
 	onAlterReservation: () => void;
 }) {
-	const over = remaining !== undefined && toCreate > remaining;
 	if (toCreate === 0) return null;
-	if (over) {
+	if (over && remaining !== undefined) {
 		return (
 			<Alert variant="destructive" id={id}>
 				<AlertDescription>
