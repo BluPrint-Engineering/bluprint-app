@@ -1,6 +1,5 @@
 import { Server } from "node:http";
 import {
-	type DefaultRole,
 	organizationSchema,
 	organizationUnitsSchema,
 	problemDetailsSchema,
@@ -14,13 +13,17 @@ import { AppModule } from "../app.module";
 import { DATABASE, Database } from "../db/database.module";
 import {
 	license,
-	member,
 	organization,
 	project,
 	projectMember,
 	user,
 } from "../db/schema";
-import { organizationOf, Person, signUp } from "../../test/auth-support";
+import {
+	joinOrganization,
+	organizationOf,
+	Person,
+	signUp,
+} from "../../test/auth-support";
 
 const ORGANIZATION = "/api/organization";
 const UNITS = "/api/organization/units";
@@ -41,11 +44,6 @@ async function dropScaffoldOrganization(userId: string): Promise<void> {
 	await db
 		.delete(organization)
 		.where(eq(organization.id, await organizationOf(db, userId)));
-}
-
-async function joinAs(userId: string, role: DefaultRole): Promise<void> {
-	await dropScaffoldOrganization(userId);
-	await db.insert(member).values({ organizationId, userId, role });
 }
 
 beforeAll(async () => {
@@ -70,8 +68,8 @@ beforeAll(async () => {
 		.update(organization)
 		.set({ name: "Construtora Horizonte" })
 		.where(eq(organization.id, organizationId));
-	await joinAs(manager.userId, "manager");
-	await joinAs(assistant.userId, "assistant");
+	await joinOrganization(db, manager, organizationId, "manager");
+	await joinOrganization(db, assistant, organizationId, "assistant");
 	await dropScaffoldOrganization(orphan.userId);
 });
 

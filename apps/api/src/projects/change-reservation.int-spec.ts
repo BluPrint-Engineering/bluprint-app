@@ -15,16 +15,14 @@ import request from "supertest";
 import { configureApp, nestApplicationOptions } from "../app";
 import { AppModule } from "../app.module";
 import { DATABASE, Database } from "../db/database.module";
-import {
-	license,
-	member,
-	organization,
-	project,
-	projectMember,
-	user,
-} from "../db/schema";
+import { license, project, projectMember, user } from "../db/schema";
 import { location } from "../structure/location.entity";
-import { organizationOf, Person, signUp } from "../../test/auth-support";
+import {
+	joinOrganization,
+	organizationOf,
+	Person,
+	signUp,
+} from "../../test/auth-support";
 
 const PROJECTS = "/api/projects";
 
@@ -43,19 +41,6 @@ let active: string;
 let delivered: string;
 
 const unitsPath = (id: string) => `${PROJECTS}/${id}/units`;
-
-async function joinAs(
-	person: Person,
-	organizationId: string,
-	role: "manager" | "assistant",
-) {
-	await db
-		.delete(organization)
-		.where(eq(organization.id, await organizationOf(db, person.userId)));
-	await db
-		.insert(member)
-		.values({ organizationId, userId: person.userId, role });
-}
 
 async function reservedOf(projectId: string): Promise<number> {
 	const found = await db.query.project.findFirst({
@@ -130,9 +115,9 @@ beforeAll(async () => {
 	outsider = await signUp(server, "Admin de Outra Construtora");
 
 	organizationId = await organizationOf(db, admin.userId);
-	await joinAs(manager, organizationId, "manager");
-	await joinAs(assistant, organizationId, "assistant");
-	await joinAs(unlinked, organizationId, "manager");
+	await joinOrganization(db, manager, organizationId, "manager");
+	await joinOrganization(db, assistant, organizationId, "assistant");
+	await joinOrganization(db, unlinked, organizationId, "manager");
 
 	await db.delete(license).where(eq(license.organizationId, organizationId));
 	await db.insert(license).values({ organizationId, units: 500 });

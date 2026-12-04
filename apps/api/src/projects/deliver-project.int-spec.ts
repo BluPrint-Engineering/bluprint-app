@@ -20,17 +20,15 @@ import { configureApp, nestApplicationOptions } from "../app";
 import { AppModule } from "../app.module";
 import { ProblemException } from "../common/problems/problem.exception";
 import { DATABASE, Database, DatabaseAdapter } from "../db/database.module";
-import {
-	license,
-	member,
-	organization,
-	project,
-	projectMember,
-	user,
-} from "../db/schema";
+import { license, project, projectMember, user } from "../db/schema";
 import { location } from "../structure/location.entity";
 import { UnitsService } from "../units/units.service";
-import { organizationOf, Person, signUp } from "../../test/auth-support";
+import {
+	joinOrganization,
+	organizationOf,
+	Person,
+	signUp,
+} from "../../test/auth-support";
 
 const PROJECTS = "/api/projects";
 const ORGANIZATION_UNITS = "/api/organization/units";
@@ -55,19 +53,6 @@ let alreadyDelivered: string;
 let floorId: string;
 
 const deliveryPath = (id: string) => `${PROJECTS}/${id}/delivery`;
-
-async function joinAs(
-	person: Person,
-	organizationId: string,
-	role: "manager" | "assistant",
-) {
-	await db
-		.delete(organization)
-		.where(eq(organization.id, await organizationOf(db, person.userId)));
-	await db
-		.insert(member)
-		.values({ organizationId, userId: person.userId, role });
-}
 
 async function rowOf(projectId: string) {
 	const found = await db.query.project.findFirst({
@@ -175,9 +160,9 @@ beforeAll(async () => {
 	outsider = await signUp(server, "Admin de Outra Construtora");
 
 	organizationId = await organizationOf(db, admin.userId);
-	await joinAs(manager, organizationId, "manager");
-	await joinAs(assistant, organizationId, "assistant");
-	await joinAs(unlinked, organizationId, "manager");
+	await joinOrganization(db, manager, organizationId, "manager");
+	await joinOrganization(db, assistant, organizationId, "assistant");
+	await joinOrganization(db, unlinked, organizationId, "manager");
 
 	await db.delete(license).where(eq(license.organizationId, organizationId));
 	await db.insert(license).values({ organizationId, units: 600 });

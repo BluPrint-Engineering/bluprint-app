@@ -32,7 +32,7 @@ export async function organizationOf(
 	return found!.organizationId;
 }
 
-// Sign-up gives everyone an organization of their own (ADR 0012); the person leaves it to hold one membership.
+// TODO(#11): sign-up gives everyone an organization of their own; leave it to hold one membership (ADR 0012)
 export async function joinOrganization(
 	db: Database,
 	person: Person,

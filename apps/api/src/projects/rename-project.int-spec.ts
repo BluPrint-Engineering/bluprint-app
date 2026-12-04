@@ -13,14 +13,13 @@ import request from "supertest";
 import { configureApp, nestApplicationOptions } from "../app";
 import { AppModule } from "../app.module";
 import { DATABASE, Database } from "../db/database.module";
+import { project, projectMember, user } from "../db/schema";
 import {
-	member,
-	organization,
-	project,
-	projectMember,
-	user,
-} from "../db/schema";
-import { organizationOf, Person, signUp } from "../../test/auth-support";
+	joinOrganization,
+	organizationOf,
+	Person,
+	signUp,
+} from "../../test/auth-support";
 
 const PROJECTS = "/api/projects";
 
@@ -38,19 +37,6 @@ let active: string;
 let delivered: string;
 
 const LAST_ACTIVITY = new Date(Date.UTC(2026, 0, 2));
-
-async function joinAs(
-	person: Person,
-	organizationId: string,
-	role: "manager" | "assistant",
-) {
-	await db
-		.delete(organization)
-		.where(eq(organization.id, await organizationOf(db, person.userId)));
-	await db
-		.insert(member)
-		.values({ organizationId, userId: person.userId, role });
-}
 
 async function nameOf(projectId: string): Promise<string> {
 	const found = await db.query.project.findFirst({
@@ -101,9 +87,9 @@ beforeAll(async () => {
 	active = created[0]!.id;
 	delivered = created[1]!.id;
 
-	await joinAs(manager, organizationId, "manager");
-	await joinAs(assistant, organizationId, "assistant");
-	await joinAs(unlinked, organizationId, "manager");
+	await joinOrganization(db, manager, organizationId, "manager");
+	await joinOrganization(db, assistant, organizationId, "assistant");
+	await joinOrganization(db, unlinked, organizationId, "manager");
 	await db.insert(projectMember).values([
 		{ projectId: active, userId: manager.userId, role: "manager" },
 		{ projectId: delivered, userId: manager.userId, role: "manager" },

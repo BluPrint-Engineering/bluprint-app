@@ -10,14 +10,13 @@ import { eq } from "drizzle-orm";
 import { configureApp, nestApplicationOptions } from "../app";
 import { AppModule } from "../app.module";
 import { DATABASE, Database } from "../db/database.module";
+import { project, projectMember, user } from "../db/schema";
 import {
-	member,
-	organization,
-	project,
-	projectMember,
-	user,
-} from "../db/schema";
-import { organizationOf, Person, signUp } from "../../test/auth-support";
+	joinOrganization,
+	organizationOf,
+	Person,
+	signUp,
+} from "../../test/auth-support";
 
 const PROJECTS = "/api/projects";
 
@@ -82,13 +81,8 @@ beforeAll(async () => {
 	[activeOne, activeTwo, deliveredOne, deliveredTwo, deliveredThree] =
 		created.map((row) => row.id) as [string, string, string, string, string];
 
-	for (const { userId } of [manager, onlyDelivered]) {
-		await db
-			.delete(organization)
-			.where(eq(organization.id, await organizationOf(db, userId)));
-		await db
-			.insert(member)
-			.values({ organizationId, userId, role: "assistant" });
+	for (const person of [manager, onlyDelivered]) {
+		await joinOrganization(db, person, organizationId, "assistant");
 	}
 	await db.insert(projectMember).values([
 		{ projectId: activeOne, userId: manager.userId, role: "manager" },
