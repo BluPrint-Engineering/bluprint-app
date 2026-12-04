@@ -8,6 +8,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { subtreeDisciplinesQueryOptions } from "@/features/structure/api";
 import { nth } from "@/test/nth";
 import { project } from "@/test/projectsApi";
 import {
@@ -932,29 +933,45 @@ describe("what the batch reads after a unit's own discipline is saved (ADR 0099)
 });
 
 describe("what the batch reads after a removed unit is brought back (ADR 0099)", () => {
-	test("drops a tower read still on its way when Desfazer brings 203 back, so the floor shows Hidráulica on at all four locations", async () => {
+	test("waits for a new tower read and the floor's locations when Desfazer brings 203 back with Hidráulica off, and one tap turns it on there", async () => {
 		const server = serverFor();
+		await server.handler(
+			new URL(
+				`/api/projects/${OBRA.id}/locations/${server.unit203.id}/disciplines/${server.idOf("Hidráulica")}`,
+				"http://localhost",
+			),
+			{ method: "PUT", body: JSON.stringify({ applies: false }) },
+		);
 		const towerRead = `/api/projects/${OBRA.id}/locations/${server.towerA.id}/subtree-disciplines`;
-		const structureWrite = `/api/projects/${OBRA.id}/structure`;
+		const structurePath = `/api/projects/${OBRA.id}/structure`;
 		let releaseUndo: () => void = () => {};
 		let releaseTower: () => void = () => {};
+		let releaseList: () => void = () => {};
 		let undoHeld: Promise<void> | undefined;
 		let towerHeld: Promise<void> | undefined;
+		let listHeld: Promise<void> | undefined;
+		let listAsked = false;
 		const slow: ApiHandler = (url, init) => {
 			if (
 				undoHeld &&
 				init?.method === "POST" &&
-				url.pathname === structureWrite
+				url.pathname === structurePath
 			) {
 				return undoHeld.then(() => server.handler(url, init) ?? json({}));
 			}
 			const reply = server.handler(url, init);
-			return towerHeld && url.pathname === towerRead && reply
-				? towerHeld.then(() => reply)
-				: reply;
+			if (!reply) return reply;
+			if (towerHeld && url.pathname === towerRead) {
+				return towerHeld.then(() => reply);
+			}
+			if (!listHeld || url.pathname !== structurePath) return reply;
+			listAsked = true;
+			return listHeld.then(() => reply);
 		};
 		stubApi(signedIn, { api: slow });
-		renderAt(`/projects/${OBRA.id}/locations/${server.second.id}`);
+		const { queryClient } = renderAt(
+			`/projects/${OBRA.id}/locations/${server.second.id}`,
+		);
 		await screen.findByRole("heading", { level: 1, name: "2º andar" });
 		await user.click(
 			await screen.findByRole("button", { name: "Ações da unidade 203" }),
@@ -963,6 +980,11 @@ describe("what the batch reads after a removed unit is brought back (ADR 0099)",
 			await screen.findByRole("menuitem", { name: "Remover unidade" }),
 		);
 		await screen.findByText("Unidade 203 excluída.");
+		await waitFor(() =>
+			expect(
+				screen.queryByRole("button", { name: "Ações da unidade 203" }),
+			).toBeNull(),
+		);
 		undoHeld = new Promise<void>((resolve) => {
 			releaseUndo = resolve;
 		});
@@ -975,17 +997,35 @@ describe("what the batch reads after a removed unit is brought back (ADR 0099)",
 		await user.click(cardButton());
 		await waitFor(expectReading);
 		towerHeld = undefined;
-		releaseUndo();
-		await screen.findByRole("button", {
-			name: "Ações da unidade 203",
-			hidden: true,
+		listHeld = new Promise<void>((resolve) => {
+			releaseList = resolve;
 		});
+		releaseUndo();
+		await waitFor(() => expect(listAsked).toBe(true));
 		releaseTower();
-
+		const towerKey = subtreeDisciplinesQueryOptions(
+			OBRA.id,
+			server.towerA.id,
+		).queryKey;
 		await waitFor(() =>
-			expect(box("Hidráulica")).toHaveAttribute("aria-checked", "true"),
+			expect(queryClient.getQueryState(towerKey)?.status).toBe("success"),
 		);
+		expectReading();
+		releaseList();
+
+		await waitFor(() => expect(box("Hidráulica")).toBePartiallyChecked());
+		expect(detailOf("Hidráulica")).toBe("Ligada em 3 de 4 locais.");
 		expect(detailOf("Pintura")).toBe("Ligada em 3 de 4 locais.");
+		await toggle("Hidráulica");
+		await user.click(applyButton());
+		await screen.findByText("Disciplinas aplicadas a 4 locais.");
+		expect(server.received).toEqual([
+			{
+				target: { type: "floor", locationId: server.second.id },
+				on: [server.idOf("Hidráulica")],
+				off: [],
+			},
+		]);
 	});
 });
 

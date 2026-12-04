@@ -1,7 +1,14 @@
 import type { LocationDetail } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
-import { locationQueryOptions, subtreeDisciplinesQueryOptions } from "../api";
+import {
+	locationQueryOptions,
+	structureQueryOptions,
+	subtreeDisciplinesQueryOptions,
+} from "../api";
 import type { Reach } from "./batchChoices";
+
+// TanStack Query: with an endless staleTime, isStale is true only from an invalidation until a read lands
+const STALE_ONLY_WHEN_INVALIDATED = { staleTime: Number.POSITIVE_INFINITY };
 
 export type TargetReading = "ready" | "reading" | "failed";
 
@@ -21,8 +28,11 @@ export function useTargetDisciplines(
 	});
 	const own = useQuery({
 		...locationQueryOptions(projectId, from.id),
-		// TanStack Query: with an endless staleTime, isStale is true only from an invalidation until a read lands
-		staleTime: Number.POSITIVE_INFINITY,
+		...STALE_ONLY_WHEN_INVALIDATED,
+	});
+	const list = useQuery({
+		...structureQueryOptions(projectId),
+		...STALE_ONLY_WHEN_INVALIDATED,
 	});
 	const where = new Map(
 		(read.data?.disciplines ?? []).map(({ id, locationIds }) => [
@@ -40,11 +50,11 @@ export function useTargetDisciplines(
 		...(needsRead && read.isError ? [read] : []),
 		...(ownCounts && own.isError ? [own] : []),
 	];
-	const ownOutdated = ownCounts && own.isStale;
+	const outdated = (ownCounts && own.isStale) || (needsRead && list.isStale);
 	const status: TargetReading =
 		failed.length > 0
 			? "failed"
-			: (needsRead && !read.data) || ownOutdated
+			: (needsRead && !read.data) || outdated
 				? "reading"
 				: "ready";
 
