@@ -36,15 +36,37 @@ export default async function structureWizardMarking({ page, shot, expect, query
 			await shot(`${shotName}-end`, { screenOnly: true });
 		}
 	};
+	const garage = preview.getByRole("list", { name: "Áreas comuns da obra" }).getByRole("button", { name: /^Garagem,/ });
+	const party = preview.getByRole("list", { name: "Fachada da Torre A" }).getByRole("button", { name: /^Salão de festas,/ });
+	const unit = preview.getByRole("list", { name: "Fachada da Torre A" }).getByRole("button", { name: /^201,/ });
+	const check = phone ? page.getByRole("dialog", { name: "201" }) : page.getByRole("complementary", { name: "Conferência" });
 	await expect(preview.getByText("Toque para conferir.")).toBeVisible();
 	await capture("w7b-idle");
+	await unit.click();
+	await expect(check.getByText("Unidade · só leitura, nada aqui é salvo")).toBeVisible();
+	await check.getByRole("button", { name: "Fechar a conferência" }).click();
+	await expect(check).toBeHidden();
 
 	await preview.getByRole("button", { name: "Marcar locais" }).click();
 	await expect(preview.getByText("Toque para marcar.")).toBeVisible();
 	await expect(preview.getByRole("button", { name: "Disciplinas", exact: true })).toHaveCount(0);
-	const garage = preview.getByRole("list", { name: "Áreas comuns da obra" }).getByRole("button", { name: /^Garagem,/ });
-	const party = preview.getByRole("list", { name: "Fachada da Torre A" }).getByRole("button", { name: /^Salão de festas,/ });
-	const unit = preview.getByRole("list", { name: "Fachada da Torre A" }).getByRole("button", { name: /^201,/ });
+	await unit.click();
+	await expect(preview.getByText("1 marcado")).toBeVisible();
+	await garage.click();
+	await party.click();
+	await expect(preview.getByText("3 marcados")).toBeVisible();
+	await expect(check).toBeHidden();
+	await party.click();
+	await expect(preview.getByText("2 marcados")).toBeVisible();
+	await expect(party).toHaveAccessibleName("Salão de festas, sem tipologia");
+	await party.click();
+	await expect(preview.getByText("3 marcados")).toBeVisible();
+	await preview.getByRole("button", { name: "Cancelar" }).click();
+	await expect(preview.getByText("Toque para conferir.")).toBeVisible();
+	await expect(preview.getByRole("button", { name: /, marcado$/ })).toHaveCount(0);
+	await expect(preview.getByRole("button", { name: "Disciplinas", exact: true })).toHaveCount(0);
+
+	await preview.getByRole("button", { name: "Marcar locais" }).click();
 	await garage.click();
 	await party.click();
 	await expect(preview.getByText("2 marcados")).toBeVisible();
