@@ -3,7 +3,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { $ } from "bun";
-import { databasesFor, isLinkedWorktree, parseEnvFile, slugFor } from "../../../../scripts/worktree-core";
+import { databasesFor, isLinkedWorktree, slugFor, worktreeRoot } from "../../../../scripts/worktree-core";
 
 export const REPO_ROOT = resolve(import.meta.dirname, "../../../..");
 export const E2E_DIR = resolve(REPO_ROOT, "apps/e2e");
@@ -65,14 +65,14 @@ const MAIN_CHECKOUT_E2E_DATABASE = "bluprint_e2e";
 const LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 export async function assertCheckoutE2eDatabase(databaseUrl: string): Promise<void> {
-	const { SLUG } = parseEnvFile(resolve(REPO_ROOT, ".env.local"));
-	const linked = await isLinkedWorktree(REPO_ROOT);
-	const expected = linked ? SLUG && databasesFor(SLUG).e2e : MAIN_CHECKOUT_E2E_DATABASE;
-	const { hostname, pathname } = new URL(databaseUrl);
+	const expected = (await isLinkedWorktree(REPO_ROOT))
+		? databasesFor(slugFor(await worktreeRoot(REPO_ROOT))).e2e
+		: MAIN_CHECKOUT_E2E_DATABASE;
+	const { hostname, pathname, search } = new URL(databaseUrl);
 	const database = decodeURIComponent(pathname.slice(1));
-	if (!expected || database !== expected || !LOCAL_HOSTNAMES.has(hostname)) {
+	if (database !== expected || !LOCAL_HOSTNAMES.has(hostname) || search) {
 		throw new Error(
-			`refusing to seed ${database} on ${hostname}: verify only seeds this checkout's E2E database, ${expected || "unknown until `bun run worktree:setup`"} on localhost. Check DATABASE_URL_E2E in the environment and .env.local.`,
+			`refusing to seed ${database || "(no database)"} on ${hostname || "(no host)"}${search ? " with query parameters" : ""}: verify only seeds this checkout's E2E database, ${expected} on localhost, from a URL without query parameters. Check DATABASE_URL_E2E in the environment and .env.local.`,
 		);
 	}
 }

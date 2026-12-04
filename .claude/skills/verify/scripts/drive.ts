@@ -4,7 +4,7 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { describeError } from "../../../../scripts/worktree-core";
-import { EVIDENCE_ROOT, isGroupAlive, loadPg, loadPlaywright, loadSeedAccounts, readState, reseed, stamp } from "./lib";
+import { assertCheckoutE2eDatabase, EVIDENCE_ROOT, isGroupAlive, loadPg, loadPlaywright, loadSeedAccounts, readState, reseed, stamp } from "./lib";
 
 const DEVICES = {
 	phone: { descriptor: "iPhone 13", browser: "webkit" },
@@ -53,6 +53,7 @@ if (typeof journey !== "function") fail(`${journeyPath} must default-export an a
 const { chromium, webkit, devices: descriptors, expect } = await loadPlaywright();
 const accounts = await loadSeedAccounts();
 const { Client } = await loadPg();
+await assertCheckoutE2eDatabase(state.databaseUrl).catch((error) => fail(describeError(error)));
 const db = new Client({ connectionString: state.databaseUrl });
 await db.connect();
 const [{ locked }] = (await db.query("SELECT pg_try_advisory_lock(hashtext('bluprint-verify-drive')) AS locked")).rows;
