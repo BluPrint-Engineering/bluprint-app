@@ -1,5 +1,5 @@
 import type { Typology, TypologyLocationType } from "@bluprint/shared";
-import { plural } from "../plural";
+import { plural } from "../../plural";
 
 const FOLLOWERS = {
 	unit: { one: "unidade", many: "unidades", none: "Nenhuma unidade" },

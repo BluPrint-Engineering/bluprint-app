@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { TypologyNameDialog } from "../ConfigurationSections/TypologyNameDialog";
+import { TypologyNameDialog } from "../ConfigurationSections/Typologies/TypologyNameDialog";
 import { CopyTypologyDialog } from "../components/CopyTypologyDialog";
 import { RoomList } from "../components/RoomList";
 import { RoomSuggestField } from "../components/RoomSuggestField";
