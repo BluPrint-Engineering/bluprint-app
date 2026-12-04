@@ -563,8 +563,13 @@ describe("common areas of the project, of a tower and of a floor", () => {
 		expect(res.status).toBe(400);
 		const problem = problemDetailsSchema.parse(res.body);
 		expect(problem.code).toBe("VALIDATION_FAILED");
-		expect(problem.errors?.map(({ pointer }) => pointer)).toEqual([
-			"/body/locations/0/typologyId",
+		expect(
+			problem.errors?.map(({ pointer, detail }) => ({ pointer, detail })),
+		).toEqual([
+			{
+				pointer: "/body/locations/0/typologyId",
+				detail: "A location follows a typology of its own kind.",
+			},
 		]);
 		expect((await typeOf(typologyId)) === undefined).toBe(true);
 	});
@@ -614,7 +619,16 @@ describe("common areas of the project, of a tower and of a floor", () => {
 			.send({ typologyId: ids.corredorType });
 
 		expect(res.status).toBe(400);
-		expect(problemDetailsSchema.parse(res.body).code).toBe("VALIDATION_FAILED");
+		const problem = problemDetailsSchema.parse(res.body);
+		expect(problem.code).toBe("VALIDATION_FAILED");
+		expect(
+			problem.errors?.map(({ pointer, detail }) => ({ pointer, detail })),
+		).toEqual([
+			{
+				pointer: "/body/locations/0/typologyId",
+				detail: "Only a unit or a common area follows a typology.",
+			},
+		]);
 		expect(change.status).toBe(400);
 		expect(problemDetailsSchema.parse(change.body).code).toBe(
 			LOCATION_KIND_INVALID,

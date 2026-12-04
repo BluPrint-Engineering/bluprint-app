@@ -110,19 +110,37 @@ describe("POST /api/projects/:id/structure with several invalid inputs", () => {
 		expect(res.status).toBe(400);
 		const problem = problemDetailsSchema.parse(res.body);
 		expect(problem.code).toBe("VALIDATION_FAILED");
-		expect(problem.errors?.map((e) => e.pointer)).toEqual([
-			"/body/disciplines/1/id",
-			"/body/typologies/0/rooms/1/id",
-			"/body/typologies/0/rooms/1/name",
-			"/body/typologies/0/rooms/2/id",
-			"/body/typologies/0/rooms/2/name",
-			"/body/typologies/1/id",
-			"/body/locations/0/rooms/1/id",
-			"/body/locations/0/rooms/1/name",
-			"/body/locations/0/rooms/2/id",
-			"/body/locations/0/rooms/2/name",
-			"/body/locations/1/id",
-			"/body/locations/1/droppedRooms",
+		const share = (what: string) => `Two ${what} in the request share an id.`;
+		expect(
+			problem.errors?.map(({ pointer, detail }) => [pointer, detail]),
+		).toEqual([
+			["/body/disciplines/1/id", share("disciplines")],
+			["/body/typologies/0/rooms/1/id", share("rooms")],
+			[
+				"/body/typologies/0/rooms/1/name",
+				"A typology lists the same room name twice.",
+			],
+			["/body/typologies/0/rooms/2/id", share("rooms")],
+			[
+				"/body/typologies/0/rooms/2/name",
+				"A typology lists the same room name twice.",
+			],
+			["/body/typologies/1/id", share("typologies")],
+			["/body/locations/0/rooms/1/id", share("rooms")],
+			[
+				"/body/locations/0/rooms/1/name",
+				"A location lists the same room name twice.",
+			],
+			["/body/locations/0/rooms/2/id", share("rooms")],
+			[
+				"/body/locations/0/rooms/2/name",
+				"A location lists the same room name twice.",
+			],
+			["/body/locations/1/id", share("locations")],
+			[
+				"/body/locations/1/droppedRooms",
+				"Only a location that follows a typology takes rooms out.",
+			],
 		]);
 	});
 });
