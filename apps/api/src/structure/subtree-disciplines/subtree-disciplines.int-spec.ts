@@ -9,8 +9,8 @@ import {
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
-import { configureApp, nestApplicationOptions } from "../app";
-import { AppModule } from "../app.module";
+import { configureApp, nestApplicationOptions } from "../../app";
+import { AppModule } from "../../app.module";
 
 const PASSWORD = "senha-de-obra-123";
 

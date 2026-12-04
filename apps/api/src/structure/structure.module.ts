@@ -9,19 +9,27 @@ import { RoomsService } from "./rooms/rooms.service";
 import { StructureController } from "./structure.controller";
 import { StructureRepository } from "./structure.repository";
 import { StructureService } from "./structure.service";
+import { SubtreeDisciplinesController } from "./subtree-disciplines/subtree-disciplines.controller";
+import { SubtreeDisciplinesService } from "./subtree-disciplines/subtree-disciplines.service";
 import { TypologiesController } from "./typologies/typologies.controller";
 import { TypologiesRepository } from "./typologies/typologies.repository";
 import { TypologiesService } from "./typologies/typologies.service";
 
 @Module({
 	imports: [DisciplinesModule, ProjectsModule, UnitsModule],
-	controllers: [StructureController, TypologiesController, RoomsController],
+	controllers: [
+		StructureController,
+		TypologiesController,
+		RoomsController,
+		SubtreeDisciplinesController,
+	],
 	providers: [
 		LocationContent,
 		StructureService,
 		StructureRepository,
 		RoomsService,
 		RoomsRepository,
+		SubtreeDisciplinesService,
 		TypologiesService,
 		TypologiesRepository,
 	],
