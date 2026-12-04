@@ -35,6 +35,7 @@ import { CheckRow } from "./CheckRow";
 import { DisciplineChecklist } from "./DisciplineChecklist";
 import { FormDialog } from "./FormDialog";
 import { NewDisciplineDialog } from "./NewDisciplineDialog";
+import { useChecklistFocus } from "./useChecklistFocus";
 import { useCreateDiscipline } from "./useCreateDiscipline";
 import { useTargetDisciplines } from "./useTargetDisciplines";
 
@@ -171,12 +172,13 @@ export function DisciplineBatchDialog({
 	})();
 
 	const reading = useTargetDisciplines(projectId, tower?.id, targetIds, from);
+	const focus = useChecklistFocus(disciplineSection, newButton, reading.status);
 	const boxes = useBatchChoices(shown, reading.reach);
 	const changes = boxes.on.length + boxes.off.length;
 	const ready = reading.status === "ready" && count > 0 && changes > 0;
 	const createDiscipline = useCreateDiscipline(projectId, {
-		onCreated: async (created) => {
-			await reading.refreshed();
+		onCreated: (created) => {
+			reading.readTowerAgain();
 			setKnown((current) => [...current, created]);
 			boxes.turnOn(created.id);
 			setCreating(false);
@@ -346,7 +348,10 @@ export function DisciplineBatchDialog({
 						label="Disciplinas do lote"
 						rows={boxes.rows}
 						reading={reading.status}
-						onRetry={reading.retry}
+						onRetry={() => {
+							focus.beforeRetry();
+							reading.retry();
+						}}
 						disabled={pending}
 						onToggle={boxes.toggle}
 						atLimit={
@@ -363,14 +368,7 @@ export function DisciplineBatchDialog({
 					existing={known}
 					onCreate={createDiscipline}
 					onClose={() => setCreating(false)}
-					returnFocus={() =>
-						newButton.current ??
-						[
-							...(disciplineSection.current?.querySelectorAll<HTMLElement>(
-								'[role="checkbox"]',
-							) ?? []),
-						].at(-1)
-					}
+					returnFocus={focus.backFromCreation}
 				/>
 			)}
 		</>

@@ -357,6 +357,14 @@ async function createTinta() {
 	await screen.findByText("Disciplina Tinta criada.");
 }
 
+function expectReading() {
+	expect(inside().getByRole("status")).toHaveTextContent(
+		"Lendo as disciplinas dos locais…",
+	);
+	expect(inside().getByRole("button", { name: "Cancelar" })).toBeEnabled();
+	expect(applyButton()).toBeDisabled();
+}
+
 async function createTintaWhileHeld(
 	server: Server,
 	locationId: string,
@@ -380,18 +388,9 @@ async function createTintaWhileHeld(
 
 	await createTinta();
 
-	expect(
-		screen.getByRole("dialog", { name: "Nova disciplina" }),
-	).toBeInTheDocument();
-	expect(
-		screen.queryByRole("dialog", { name: "Disciplinas em lote" }),
-	).toBeNull();
-	release();
-	await waitFor(() =>
-		expect(
-			screen.queryByRole("dialog", { name: "Nova disciplina" }),
-		).not.toBeInTheDocument(),
-	);
+	await waitFor(expectReading);
+	expect(screen.queryByRole("dialog", { name: "Nova disciplina" })).toBeNull();
+	return release;
 }
 
 describe("what the batch shows, read from the server, after the ruling that it changes only what the person touched (ADR 0099)", () => {
@@ -422,7 +421,7 @@ describe("what the batch shows, read from the server, after the ruling that it c
 		expect(box("Pintura")).toBePartiallyChecked();
 	});
 
-	test("tells the read failed and reads again on Tentar de novo", async () => {
+	test("tells the read failed, reads again on Tentar de novo and puts the focus on the first box", async () => {
 		const server = serverFor();
 		let reads = 0;
 		const failing: ApiHandler = (url, init) => {
@@ -447,8 +446,11 @@ describe("what the batch shows, read from the server, after the ruling that it c
 
 		await user.click(inside().getByRole("button", { name: "Tentar de novo" }));
 
-		expect(await disciplinesRead()).toBeVisible();
+		const list = await disciplinesRead();
 		expect(box("Pintura")).toBePartiallyChecked();
+		await waitFor(() =>
+			expect(nth(within(list).getAllByRole("checkbox"), 0)).toHaveFocus(),
+		);
 	});
 
 	test("rereads the boxes the person did not touch when the floor changes, and keeps the ones touched", async () => {
@@ -478,7 +480,7 @@ describe("what the batch reads again, and when (ADR 0099)", () => {
 		["floor", "the units and common areas of the floor"],
 		["Garagem", "the Garagem's own list"],
 	])(
-		"on a %s, waits for %s after creating a discipline, so it opens checked and one tap turns it off everywhere",
+		"on a %s, returns from creating a discipline saying it is reading until it reads %s again, then one tap turns the new one off everywhere",
 		async (opened) => {
 			const server = serverFor();
 			const [locationId, title, target] =
@@ -493,11 +495,18 @@ describe("what the batch reads again, and when (ADR 0099)", () => {
 							"Garagem",
 							{ type: "locations", locationIds: [server.garagem.id] },
 						] as const);
-			await createTintaWhileHeld(server, locationId, title, (url) =>
-				opened === "floor"
-					? isSubtreeRead(url)
-					: url.pathname === `/api/projects/${OBRA.id}/locations/${locationId}`,
+			const release = await createTintaWhileHeld(
+				server,
+				locationId,
+				title,
+				(url) =>
+					opened === "floor"
+						? isSubtreeRead(url)
+						: url.pathname ===
+							`/api/projects/${OBRA.id}/locations/${locationId}`,
 			);
+			release();
+			expect(await disciplinesRead()).toBeVisible();
 
 			expect(box("Tinta")).toBeChecked();
 			await toggle("Tinta");
@@ -676,12 +685,14 @@ describe("what the batch waits for after creating a discipline (ADR 0099)", () =
 });
 
 describe("what the batch waits for when the connection drops after creating a discipline (ADR 0099)", () => {
-	test.each<[string, boolean]>([
-		["the unit alone", false],
-		["the unit and 202", true],
+	test.each<[string, boolean, boolean]>([
+		["the unit alone", false, false],
+		["the unit and 202", true, false],
+		["the unit alone, closed and opened again", false, true],
+		["the unit and 202, closed and opened again", true, true],
 	])(
 		"says it is reading %s until the unit is read again after the connection returns",
-		async (_, withNeighbour) => {
+		async (_, withNeighbour, reopened) => {
 			const server = serverFor();
 			const ownRead = `/api/projects/${OBRA.id}/locations/${server.unit201.id}`;
 			let release: () => void = () => {};
@@ -706,21 +717,24 @@ describe("what the batch waits for when the connection drops after creating a di
 
 			await createTinta();
 
-			await waitFor(() =>
-				expect(inside().getByRole("status")).toHaveTextContent(
-					"Lendo as disciplinas dos locais…",
-				),
-			);
-			expect(applyButton()).toBeDisabled();
+			await waitFor(expectReading);
+			if (reopened) {
+				await user.click(inside().getByRole("button", { name: "Cancelar" }));
+				await waitFor(() =>
+					expect(
+						screen.queryByRole("dialog", { name: "Disciplinas em lote" }),
+					).toBeNull(),
+				);
+				await user.click(cardButton());
+				if (withNeighbour) await toggle("202");
+				await waitFor(expectReading);
+			}
 			held = new Promise<void>((resolve) => {
 				release = resolve;
 			});
 			onlineManager.setOnline(true);
 			await waitFor(() => expect(asked).toBe(true));
-			expect(inside().getByRole("status")).toHaveTextContent(
-				"Lendo as disciplinas dos locais…",
-			);
-			expect(applyButton()).toBeDisabled();
+			expectReading();
 			release();
 			expect(await disciplinesRead()).toBeVisible();
 			await toggle("Tinta");
@@ -736,6 +750,69 @@ describe("what the batch waits for when the connection drops after creating a di
 							...(withNeighbour ? [server.unit202.id] : []),
 						],
 					},
+					on: [],
+					off: [server.idOf("Tinta")],
+				},
+			]);
+		},
+	);
+});
+
+describe("what the batch shows when a read stops for the connection after it started (ADR 0099)", () => {
+	test.each<[string, "201" | "2º andar"]>([
+		["the unit's own list", "201"],
+		["the floor's units and common areas", "2º andar"],
+	])(
+		"returns from creating a discipline with Cancelar on while %s waits for the connection, and reads it once it is back",
+		async (_, title) => {
+			const server = serverFor();
+			const onUnit = title === "201";
+			const locationId = onUnit ? server.unit201.id : server.second.id;
+			const stops = (url: URL) =>
+				onUnit
+					? url.pathname === `/api/projects/${OBRA.id}/locations/${locationId}`
+					: isSubtreeRead(url);
+			let armed = false;
+			const dropping: ApiHandler = (url, init) => {
+				if (armed && stops(url)) {
+					return new Promise<Response>((_resolve, reject) => {
+						setTimeout(() => {
+							onlineManager.setOnline(false);
+							reject(new TypeError("Failed to fetch"));
+						}, 0);
+					});
+				}
+				const reply = server.handler(url, init);
+				if (init?.method === "POST" && url.pathname.endsWith("/disciplines")) {
+					armed = true;
+				}
+				return reply;
+			};
+			stubApi(signedIn, { api: dropping });
+			renderAt(`/projects/${OBRA.id}/locations/${locationId}`);
+			await screen.findByRole("heading", { level: 1, name: title });
+			await waitFor(() => expect(cardButton()).toBeEnabled());
+			await openFromCard();
+
+			await createTinta();
+
+			await waitFor(() => expect(onlineManager.isOnline()).toBe(false));
+			await waitFor(expectReading);
+			expect(
+				screen.queryByRole("dialog", { name: "Nova disciplina" }),
+			).toBeNull();
+			armed = false;
+			onlineManager.setOnline(true);
+			expect(await disciplinesRead()).toBeVisible();
+			await toggle("Tinta");
+			await user.click(applyButton());
+
+			await screen.findByText(/^Disciplinas aplicadas a/);
+			expect(server.received).toEqual([
+				{
+					target: onUnit
+						? { type: "locations", locationIds: [locationId] }
+						: { type: "floor", locationId },
 					on: [],
 					off: [server.idOf("Tinta")],
 				},
@@ -1188,6 +1265,38 @@ describe("creating a discipline from inside the batch", () => {
 		await waitFor(() => expect(box("Tinta")).toHaveFocus());
 		expect(box("Tinta")).toBeChecked();
 	});
+
+	test.each<[string, number, () => HTMLElement]>([
+		[
+			"Nova disciplina",
+			0,
+			() => inside().getByRole("button", { name: "Nova disciplina" }),
+		],
+		[
+			"the new discipline's box when it reaches the limit",
+			7,
+			() => box("Tinta"),
+		],
+	])(
+		"keeps the focus in the batch while it reads after a discipline is created, then gives it to %s",
+		async (_, extras, target) => {
+			const server = serverFor();
+			for (let index = 0; index < extras; index += 1) {
+				server.catalog.push(catalogDiscipline(`Extra ${index}`));
+			}
+			const release = await createTintaWhileHeld(
+				server,
+				server.second.id,
+				"2º andar",
+				isSubtreeRead,
+			);
+
+			await waitFor(() => expect(inside().getByRole("status")).toHaveFocus());
+			release();
+			await disciplinesRead();
+			await waitFor(() => expect(target()).toHaveFocus());
+		},
+	);
 });
 
 describe("the focus after the batch closes", () => {

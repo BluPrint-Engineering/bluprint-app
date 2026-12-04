@@ -41,7 +41,11 @@ export function DisciplineChecklist({
 }) {
 	if (reading === "reading") {
 		return (
-			<p role="status" className="text-sm text-muted-foreground">
+			<p
+				role="status"
+				tabIndex={-1}
+				className="text-sm text-muted-foreground outline-none"
+			>
 				{BATCH_READING}
 			</p>
 		);

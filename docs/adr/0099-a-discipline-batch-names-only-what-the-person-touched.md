@@ -15,7 +15,7 @@ Requirements: RF-404
 - **The server is unchanged for the rule**: it already left a discipline the request did not name as it was. The new read is the only server change.
 - **The Local dialog says when it is reading and when the read failed**, with "Tentar de novo"; Aplicar stays off meanwhile. A batch opened on a unit or common area alone needs no read, because its own location already carries its list.
 - **A discipline created inside the batch is ticked and named as on**, unless the locations already have it everywhere.
-- **After a discipline is created inside the Local batch, the boxes wait for the locations to be read again**, so its box and every other one show what the locations have after the creation, never the state before it. Until the location the batch was opened from is read again, a lost connection included, the batch says it is reading; when it cannot be read again, the batch says the read failed, as it does for the tower, and a tower read from before the creation is dropped, so a floor or tower chosen later waits for a new one.
+- **After a discipline is created inside the Local batch, the boxes wait for the locations to be read again**, so its box and every other one show what the locations have after the creation, never the state before it. The batch comes back at once and says it is reading, with Cancelar on and Aplicar off, until the location it was opened from and the tower are read again, through a lost connection and a batch closed and opened again; a read that fails says so. A tower read from before the creation is dropped, so a floor or tower chosen later waits for a new one.
 - **The read is dropped as soon as the dialog closes**, so the next batch never shows a state older than the one on screen.
 
 ## Considered Options
