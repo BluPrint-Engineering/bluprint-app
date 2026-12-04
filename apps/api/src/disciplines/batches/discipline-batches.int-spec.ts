@@ -45,8 +45,9 @@ describe("POST /api/projects/:id/discipline-batches", () => {
 			Elétrica: true,
 			Pintura: false,
 		});
-		expect(await readTable(site)).toEqual(afterFloor);
-		expect(afterFloor["2º andar"]).toEqual({
+		const floorRead = await readTable(site);
+		expect(floorRead).toEqual(afterFloor);
+		expect(floorRead["2º andar"]).toEqual({
 			Hidráulica: true,
 			Elétrica: true,
 			Pintura: false,
@@ -82,8 +83,9 @@ describe("POST /api/projects/:id/discipline-batches", () => {
 			Elétrica: false,
 			Pintura: true,
 		});
-		expect(await readTable(site)).toEqual(afterTower);
-		expect(afterTower["Garagem"]).toEqual({
+		const towerRead = await readTable(site);
+		expect(towerRead).toEqual(afterTower);
+		expect(towerRead["Garagem"]).toEqual({
 			Hidráulica: true,
 			Elétrica: true,
 			Pintura: true,
