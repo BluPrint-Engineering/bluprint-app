@@ -55,6 +55,10 @@ const accounts = await loadSeedAccounts();
 const { Client } = await loadPg();
 const db = new Client({ connectionString: state.databaseUrl });
 await db.connect();
+const [{ locked }] = (await db.query("SELECT pg_try_advisory_lock(hashtext('bluprint-verify-drive')) AS locked")).rows;
+if (!locked) {
+	fail("another drive.ts is driving this instance (on its own or as a `check` phase), and reseeding would reset its data; wait for it to finish, then rerun.");
+}
 await db.query("SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY");
 const query = async (text: string, params: unknown[] = []) => (await db.query(text, params)).rows;
 

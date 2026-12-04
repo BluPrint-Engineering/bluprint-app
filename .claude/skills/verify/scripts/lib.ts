@@ -3,7 +3,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { $ } from "bun";
-import { slugFor } from "../../../../scripts/worktree-core";
+import { databasesFor, isLinkedWorktree, parseEnvFile, slugFor } from "../../../../scripts/worktree-core";
 
 export const REPO_ROOT = resolve(import.meta.dirname, "../../../..");
 export const E2E_DIR = resolve(REPO_ROOT, "apps/e2e");
@@ -61,7 +61,24 @@ export async function loadSeedAccounts() {
 	return import(resolve(E2E_DIR, "seed-account.ts"));
 }
 
+const MAIN_CHECKOUT_E2E_DATABASE = "bluprint_e2e";
+const LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+export async function assertCheckoutE2eDatabase(databaseUrl: string): Promise<void> {
+	const { SLUG } = parseEnvFile(resolve(REPO_ROOT, ".env.local"));
+	const linked = await isLinkedWorktree(REPO_ROOT);
+	const expected = linked ? SLUG && databasesFor(SLUG).e2e : MAIN_CHECKOUT_E2E_DATABASE;
+	const { hostname, pathname } = new URL(databaseUrl);
+	const database = decodeURIComponent(pathname.slice(1));
+	if (!expected || database !== expected || !LOCAL_HOSTNAMES.has(hostname)) {
+		throw new Error(
+			`refusing to seed ${database} on ${hostname}: verify only seeds this checkout's E2E database, ${expected || "unknown until `bun run worktree:setup`"} on localhost. Check DATABASE_URL_E2E in the environment and .env.local.`,
+		);
+	}
+}
+
 export async function reseed(databaseUrl: string): Promise<void> {
+	await assertCheckoutE2eDatabase(databaseUrl);
 	const { SEED_PASSWORD } = await loadSeedAccounts();
 	const { exitCode, stdout, stderr } = await $`bun src/db/seed/seed.ts`
 		.cwd(resolve(REPO_ROOT, "apps/api"))

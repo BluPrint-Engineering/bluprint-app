@@ -8,6 +8,7 @@ import { parseArgs } from "node:util";
 import { $ } from "bun";
 import { describeError, isLinkedWorktree, resolveDatabaseUrl } from "../../../../scripts/worktree-core";
 import {
+	assertCheckoutE2eDatabase,
 	E2E_DIR,
 	EVIDENCE_ROOT,
 	gitHead,
@@ -142,6 +143,7 @@ async function up(): Promise<void> {
 	}
 
 	const config = await loadE2eConfig();
+	await assertCheckoutE2eDatabase(config.databaseUrl);
 	for (const port of [config.apiPort, config.webPort]) {
 		if (await isPortTaken(port)) {
 			const owners = await listenerPids(port);
@@ -300,21 +302,34 @@ async function runPhase(name: string, args: string[], signal?: AbortSignal): Pro
 		env: { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0" },
 		stdout: "pipe",
 		stderr: "pipe",
-		signal,
+		detached: true,
 	});
-	let killTimer: Timer | undefined;
-	const killAfterGrace = () => {
-		killTimer = setTimeout(() => child.kill("SIGKILL"), PHASE_KILL_GRACE_MS);
+	const signalGroup = (signalName: NodeJS.Signals) => {
+		try {
+			process.kill(-child.pid, signalName);
+		} catch (error) {
+			if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
+		}
 	};
-	signal?.addEventListener("abort", killAfterGrace, { once: true });
+	let killTimer: Timer | undefined;
+	let forceKilled = false;
+	const stopGroup = () => {
+		signalGroup("SIGTERM");
+		killTimer = setTimeout(() => {
+			forceKilled = true;
+			signalGroup("SIGKILL");
+		}, PHASE_KILL_GRACE_MS);
+	};
+	if (signal?.aborted) stopGroup();
+	else signal?.addEventListener("abort", stopGroup, { once: true });
 	const [stdout, stderr, exitCode] = await Promise.all([
 		new Response(child.stdout).text(),
 		new Response(child.stderr).text(),
 		child.exited,
-	]).finally(() => {
-		clearTimeout(killTimer);
-		signal?.removeEventListener("abort", killAfterGrace);
-	});
+	]);
+	signal?.removeEventListener("abort", stopGroup);
+	while (killTimer && !forceKilled && isGroupAlive(child.pid)) await Bun.sleep(100);
+	clearTimeout(killTimer);
 	const output = Bun.stripANSI(`${stdout}${stderr}`).trimEnd();
 	const ok = exitCode === 0;
 	console.log(`${ok ? "ok  " : "FAIL"} ${name} (${((Date.now() - started) / 1000).toFixed(1)}s)`);
