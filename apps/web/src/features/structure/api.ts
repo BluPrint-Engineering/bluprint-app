@@ -42,6 +42,7 @@ import {
 } from "@bluprint/shared";
 import {
 	partialMatchKey,
+	type QueryClient,
 	type QueryKey,
 	queryOptions,
 	useMutation,
@@ -145,9 +146,12 @@ function useStructureCreation<Variables>(
 			void queryClient.invalidateQueries({ queryKey: ["projects"] });
 			void queryClient.invalidateQueries(organizationUnitsQueryOptions);
 			void queryClient.invalidateQueries({ queryKey: unitsKey });
+			readTowersAgain(queryClient, projectId);
 			return queryClient.invalidateQueries({
 				queryKey: ["structure", projectId],
-				predicate: ({ queryKey }) => !partialMatchKey(queryKey, unitsKey),
+				predicate: ({ queryKey }) =>
+					!partialMatchKey(queryKey, unitsKey) &&
+					!readsSubtreeDisciplines(queryKey),
 			});
 		},
 		onError: (error) => {
@@ -239,6 +243,13 @@ const SUBTREE_DISCIPLINES = "subtree-disciplines";
 
 const readsSubtreeDisciplines = (queryKey: QueryKey) =>
 	queryKey.at(-1) === SUBTREE_DISCIPLINES;
+
+function readTowersAgain(queryClient: QueryClient, projectId: string) {
+	void queryClient.resetQueries({
+		queryKey: ["structure", projectId, "location"],
+		predicate: ({ queryKey }) => readsSubtreeDisciplines(queryKey),
+	});
+}
 
 export function subtreeDisciplinesQueryOptions(
 	projectId: string,
@@ -499,6 +510,7 @@ export function useSetLocationDisciplineMutation(
 				locationKey,
 				(current?: LocationDetail) => current && { ...current, disciplines },
 			);
+			readTowersAgain(queryClient, projectId);
 			void queryClient.invalidateQueries({ queryKey: ["projects"] });
 		},
 		onError: (error) => {
@@ -574,10 +586,7 @@ export function useCreateDisciplineMutation(projectId: string) {
 						: { items: [...catalog.items, created] }),
 			);
 			void queryClient.invalidateQueries({ queryKey: catalogKey });
-			void queryClient.resetQueries({
-				queryKey: ["structure", projectId, "location"],
-				predicate: ({ queryKey }) => readsSubtreeDisciplines(queryKey),
-			});
+			readTowersAgain(queryClient, projectId);
 			void queryClient.invalidateQueries({
 				queryKey: ["structure", projectId, "location"],
 				predicate: ({ queryKey }) => !readsSubtreeDisciplines(queryKey),
@@ -834,6 +843,7 @@ export function useApplyDisciplineBatchMutation(projectId: string) {
 			void queryClient.invalidateQueries({ queryKey: ["projects"] });
 			return queryClient.invalidateQueries({
 				queryKey: ["structure", projectId, "location"],
+				predicate: ({ queryKey }) => !readsSubtreeDisciplines(queryKey),
 			});
 		},
 		onError: (error) => {

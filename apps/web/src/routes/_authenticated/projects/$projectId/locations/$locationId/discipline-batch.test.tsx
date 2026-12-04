@@ -25,9 +25,9 @@ import {
 	combine,
 	disciplinesApi,
 	floor,
-	structureApi,
 	structureOf,
 	tower,
+	writableApi,
 } from "@/test/structureApi";
 import { setViewport } from "@/test/viewport";
 
@@ -95,7 +95,7 @@ function serverFor({
 			url.pathname === `/api/projects/${OBRA.id}`
 				? json(current.summary)
 				: undefined,
-		structureApi(OBRA.id, structure, details),
+		writableApi(OBRA, structure, { details }).handler,
 	);
 	return {
 		handler,
@@ -686,6 +686,9 @@ describe("what the batch waits for after creating a discipline (ADR 0099)", () =
 			},
 		]);
 	});
+});
+
+describe("what the batch reads after a discipline is created (ADR 0099)", () => {
 	test("drops a read of another tower that started before a discipline was created, so going back to it shows the new one everywhere", async () => {
 		const server = serverFor({ secondTower: true });
 		const towerARead = `/api/projects/${OBRA.id}/locations/${server.towerA.id}/subtree-disciplines`;
@@ -752,7 +755,9 @@ describe("what the batch waits for after creating a discipline (ADR 0099)", () =
 		expect(box("Tinta")).toBeChecked();
 		expect(readsAfter).toBe(1);
 	});
+});
 
+describe("what the batch reads after the page creates a discipline (ADR 0099)", () => {
 	test("drops a tower read still on its way from a closed batch when the page creates a discipline, so the batch opened again shows the new one everywhere", async () => {
 		const server = serverFor();
 		const towerRead = `/api/projects/${OBRA.id}/locations/${server.towerA.id}/subtree-disciplines`;
@@ -881,6 +886,153 @@ describe("what the batch shows after it closes with a tower read on its way (ADR
 			});
 		},
 	);
+});
+
+describe("what the batch reads after a unit's own discipline is saved (ADR 0099)", () => {
+	test("reads the floor again when Hidráulica turned off on the unit's page is saved after the floor batch opened, and one tap turns it back on", async () => {
+		const server = serverFor();
+		const unitWrite = `/api/projects/${OBRA.id}/locations/${server.unit201.id}/disciplines/${server.idOf("Hidráulica")}`;
+		let release: () => void = () => {};
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		let asked = false;
+		const slow: ApiHandler = (url, init) => {
+			if (url.pathname !== unitWrite) return server.handler(url, init);
+			asked = true;
+			return held.then(() => server.handler(url, init) ?? json({}));
+		};
+		stubApi(signedIn, { api: slow });
+		renderAt(`/projects/${OBRA.id}/locations/${server.unit201.id}`);
+		await screen.findByRole("heading", { level: 1, name: "201" });
+		await waitFor(() => expect(cardButton()).toBeEnabled());
+
+		await user.click(screen.getByRole("checkbox", { name: "Hidráulica" }));
+		await waitFor(() => expect(asked).toBe(true));
+		await user.click(screen.getByRole("link", { name: "2º andar" }));
+		await screen.findByRole("heading", { level: 1, name: "2º andar" });
+		await waitFor(() => expect(cardButton()).toBeEnabled());
+		await openFromCard();
+		expect(box("Hidráulica")).toBeChecked();
+		release();
+
+		await waitFor(() => expect(box("Hidráulica")).toBePartiallyChecked());
+		expect(detailOf("Hidráulica")).toBe("Ligada em 3 de 4 locais.");
+		await toggle("Hidráulica");
+		await user.click(applyButton());
+		await screen.findByText("Disciplinas aplicadas a 4 locais.");
+		expect(server.received).toEqual([
+			{
+				target: { type: "floor", locationId: server.second.id },
+				on: [server.idOf("Hidráulica")],
+				off: [],
+			},
+		]);
+	});
+});
+
+describe("what the batch reads after a removed unit is brought back (ADR 0099)", () => {
+	test("drops a tower read still on its way when Desfazer brings 203 back, so the floor shows Hidráulica on at all four locations", async () => {
+		const server = serverFor();
+		const towerRead = `/api/projects/${OBRA.id}/locations/${server.towerA.id}/subtree-disciplines`;
+		const structureWrite = `/api/projects/${OBRA.id}/structure`;
+		let releaseUndo: () => void = () => {};
+		let releaseTower: () => void = () => {};
+		let undoHeld: Promise<void> | undefined;
+		let towerHeld: Promise<void> | undefined;
+		const slow: ApiHandler = (url, init) => {
+			if (
+				undoHeld &&
+				init?.method === "POST" &&
+				url.pathname === structureWrite
+			) {
+				return undoHeld.then(() => server.handler(url, init) ?? json({}));
+			}
+			const reply = server.handler(url, init);
+			return towerHeld && url.pathname === towerRead && reply
+				? towerHeld.then(() => reply)
+				: reply;
+		};
+		stubApi(signedIn, { api: slow });
+		renderAt(`/projects/${OBRA.id}/locations/${server.second.id}`);
+		await screen.findByRole("heading", { level: 1, name: "2º andar" });
+		await user.click(
+			await screen.findByRole("button", { name: "Ações da unidade 203" }),
+		);
+		await user.click(
+			await screen.findByRole("menuitem", { name: "Remover unidade" }),
+		);
+		await screen.findByText("Unidade 203 excluída.");
+		undoHeld = new Promise<void>((resolve) => {
+			releaseUndo = resolve;
+		});
+		towerHeld = new Promise<void>((resolve) => {
+			releaseTower = resolve;
+		});
+
+		await user.click(screen.getByRole("button", { name: "Desfazer" }));
+		await waitFor(() => expect(cardButton()).toBeEnabled());
+		await user.click(cardButton());
+		await waitFor(expectReading);
+		towerHeld = undefined;
+		releaseUndo();
+		await screen.findByRole("button", {
+			name: "Ações da unidade 203",
+			hidden: true,
+		});
+		releaseTower();
+
+		await waitFor(() =>
+			expect(box("Hidráulica")).toHaveAttribute("aria-checked", "true"),
+		);
+		expect(detailOf("Pintura")).toBe("Ligada em 3 de 4 locais.");
+	});
+});
+
+describe("what Aplicar waits for (ADR 0099)", () => {
+	test("closes once the batch is saved without reading the tower again, refreshes the page, and the next batch reads it", async () => {
+		const server = serverFor();
+		const towerRead = `/api/projects/${OBRA.id}/locations/${server.towerA.id}/subtree-disciplines`;
+		let release: () => void = () => {};
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		let holding = false;
+		let towerReads = 0;
+		const slow: ApiHandler = (url, init) => {
+			const reply = server.handler(url, init);
+			if (url.pathname !== towerRead || !reply) return reply;
+			towerReads += 1;
+			return holding ? held.then(() => reply) : reply;
+		};
+		stubApi(signedIn, { api: slow });
+		renderAt(`/projects/${OBRA.id}/locations/${server.unit201.id}`);
+		await screen.findByRole("heading", { level: 1, name: "201" });
+		await screen.findByText("3 de 4");
+		await openFromCard();
+		await toggle("202", "Hidráulica");
+		holding = true;
+
+		await user.click(applyButton());
+
+		expect(
+			await screen.findByText("Disciplinas aplicadas a 2 locais."),
+		).toBeVisible();
+		await waitFor(() =>
+			expect(
+				screen.queryByRole("dialog", { name: "Disciplinas em lote" }),
+			).toBeNull(),
+		);
+		expect(await screen.findByText("2 de 4")).toBeInTheDocument();
+		expect(towerReads).toBe(1);
+		holding = false;
+		release();
+		await user.click(cardButton());
+		await toggle("202");
+		expect(await disciplinesRead()).toBeVisible();
+		expect(box("Hidráulica")).toHaveAttribute("aria-checked", "false");
+		expect(towerReads).toBe(2);
+	});
 });
 
 describe("what the batch waits for when the connection drops after creating a discipline (ADR 0099)", () => {
