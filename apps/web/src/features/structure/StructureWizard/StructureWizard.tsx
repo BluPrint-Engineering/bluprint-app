@@ -26,6 +26,7 @@ import { DesktopLayout } from "./DesktopLayout";
 import { DiscardDraftDialog } from "./DiscardDraftDialog";
 import type { DisciplineDefaults } from "./disciplineAdjustments";
 import { MobileLayout } from "./MobileLayout";
+import { usePreviewMarks } from "./Preview";
 import { useAttempt } from "./useAttempt";
 import { useDraftStorage } from "./useDraftStorage";
 import { useGoToField } from "./useGoToField";
@@ -102,6 +103,7 @@ export function StructureWizard({
 		extending,
 		projectDisciplines,
 	});
+	const marks = usePreviewMarks(plan.preview.disciplineLocations);
 	const checks = useLocationCheck({
 		plan: plan.preview,
 		draft,
@@ -169,6 +171,10 @@ export function StructureWizard({
 				/>
 			)
 		));
+	const disciplines = combinedDisciplines(
+		draft,
+		projectDisciplines,
+	).disciplines;
 	const context: StepContext = {
 		draft,
 		errors: form.errors,
@@ -176,7 +182,7 @@ export function StructureWizard({
 		onCommit: form.commitRules,
 		desktop,
 		existing,
-		disciplines: combinedDisciplines(draft, projectDisciplines).disciplines,
+		disciplines,
 		catalog: {
 			state: catalogState,
 			retry: () => catalog.refetch(),
@@ -194,6 +200,13 @@ export function StructureWizard({
 			failures: submit.failures,
 			checks,
 			goToField,
+			marks,
+			batch: {
+				draft,
+				edit: form.edit,
+				disciplines,
+				ready: catalogState === undefined,
+			},
 			blocker,
 			createButton: heldNotice ? (
 				<div className="grid gap-(--space-3)">

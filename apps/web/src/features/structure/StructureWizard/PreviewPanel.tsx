@@ -1,13 +1,21 @@
+import { SlidersHorizontal } from "lucide-react";
+import { type RefObject, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { plural } from "../plural";
 import { nameTakenText } from "../reserveText";
 import { CheckAside, CheckDialog } from "./check/CheckPanel";
 import type { LocationChecks } from "./check/useLocationCheck";
-import type { CellActions } from "./PlanFacade";
+import { DraftBatch } from "./DraftBatch";
+import type { DisciplineDefaults } from "./disciplineAdjustments";
 import {
+	markHint,
+	type PreviewMarks,
 	PreviewSummary,
 	PreviewTowers,
+	previewCells,
 	ReserveBox,
 	UntypedAlert,
 } from "./Preview";
@@ -15,6 +23,15 @@ import type { ExtendFacts } from "./towerNow";
 import type { GoToField } from "./useGoToField";
 import type { PlanState } from "./usePlanPreview";
 import type { StructureSubmit } from "./useStructureSubmit";
+import type { Edit } from "./useWizardDraft";
+import type { WizardDraft } from "./wizardDraft";
+
+export interface PreviewBatch {
+	draft: WizardDraft;
+	edit: Edit;
+	disciplines: readonly DisciplineDefaults[];
+	ready: boolean;
+}
 
 export interface PreviewPanelProps {
 	plan: PlanState;
@@ -25,23 +42,101 @@ export interface PreviewPanelProps {
 	createButton: React.ReactNode;
 	checks: LocationChecks;
 	goToField: GoToField;
+	marks: PreviewMarks;
+	batch: PreviewBatch;
 }
 
-const cellsOf = (checks: LocationChecks): CellActions => ({
-	onPress: checks.open,
-	typologyName: checks.typologyName,
-});
+function MarkBar({
+	marks,
+	batch,
+	compact,
+	className,
+}: {
+	marks: PreviewMarks;
+	batch: PreviewBatch;
+	compact: boolean;
+	className: string;
+}) {
+	const [batchOpen, setBatchOpen] = useState(false);
+	const disciplinesButton = useRef<HTMLButtonElement>(null);
+	const cancelButton = useRef<HTMLButtonElement>(null);
+	const startButton = useRef<HTMLButtonElement>(null);
+	const { marked } = marks;
+	const size = compact ? "sm" : "default";
 
-function TapHint({ className }: { className?: string }) {
+	const swap = (
+		change: () => void,
+		target: RefObject<HTMLButtonElement | null>,
+	) => {
+		flushSync(change);
+		target.current?.focus();
+	};
+
+	const editFromBatch: Edit = (update, touched, options) => {
+		const next = update(batch.draft);
+		const done = batch.edit(() => next, touched, options);
+		if (done && next.adjustments.length > batch.draft.adjustments.length) {
+			marks.clear();
+		}
+		return done;
+	};
+
 	return (
-		<p
+		<div
 			className={cn(
-				"flex min-h-9 items-center text-sm text-muted-foreground",
+				"flex min-h-9 flex-wrap items-center gap-(--space-2)",
 				className,
 			)}
 		>
-			Toque para conferir.
-		</p>
+			<p aria-live="polite" className="mr-auto text-sm text-muted-foreground">
+				{markHint(marked)}
+			</p>
+			{marked === undefined ? (
+				<Button
+					ref={startButton}
+					type="button"
+					variant="outline"
+					size={size}
+					onClick={() => swap(marks.start, cancelButton)}
+				>
+					Marcar locais
+				</Button>
+			) : (
+				<>
+					{marked.length > 0 && (
+						<Button
+							ref={disciplinesButton}
+							type="button"
+							size={size}
+							disabled={!batch.ready}
+							onClick={() => setBatchOpen(true)}
+						>
+							<SlidersHorizontal aria-hidden="true" />
+							Disciplinas
+						</Button>
+					)}
+					<Button
+						ref={cancelButton}
+						type="button"
+						variant="ghost"
+						size={size}
+						onClick={() => swap(marks.cancel, startButton)}
+					>
+						Cancelar
+					</Button>
+				</>
+			)}
+			{batchOpen && marked && (
+				<DraftBatch
+					draft={batch.draft}
+					edit={editFromBatch}
+					disciplines={batch.disciplines}
+					marked={marked}
+					onClose={() => setBatchOpen(false)}
+					returnFocus={() => disciplinesButton.current ?? cancelButton.current}
+				/>
+			)}
+		</div>
 	);
 }
 
@@ -100,20 +195,24 @@ function PreviewStep({
 	failures,
 	checks,
 	goToField,
-}: Pick<
-	PreviewPanelProps,
-	"plan" | "facts" | "extending" | "failures" | "checks" | "goToField"
->) {
+	marks,
+	batch,
+}: Omit<PreviewPanelProps, "blocker" | "createButton">) {
 	return (
 		<>
 			<PreviewBody plan={plan} facts={facts} extending={extending} />
 			{!plan.tooLarge && (
 				<div className="grid gap-(--space-2)">
-					<TapHint />
+					<MarkBar
+						marks={marks}
+						batch={batch}
+						compact={false}
+						className="sticky top-0 z-20 bg-background py-(--space-1)"
+					/>
 					<PreviewTowers
 						plan={plan.preview}
 						extending={extending}
-						cells={cellsOf(checks)}
+						cells={previewCells(checks, marks)}
 					/>
 				</div>
 			)}
@@ -138,6 +237,8 @@ function PreviewAside({
 	createButton,
 	checks,
 	goToField,
+	marks,
+	batch,
 }: PreviewPanelProps) {
 	const checking = checks.current !== undefined;
 	return (
@@ -159,14 +260,19 @@ function PreviewAside({
 				{createButton}
 				<Note extending={extending} />
 				<div className="grid h-45 basis-[content]">
-					<div className="min-h-0 scroll-pt-9 overflow-y-auto border-t border-border pr-1">
+					<div className="min-h-0 scroll-pt-11 overflow-y-auto border-t border-border pr-1">
 						{!plan.tooLarge && (
 							<>
-								<TapHint className="sticky top-0 z-10 bg-card" />
+								<MarkBar
+									marks={marks}
+									batch={batch}
+									compact
+									className="sticky top-0 z-10 bg-card py-(--space-1)"
+								/>
 								<PreviewTowers
 									plan={plan.preview}
 									extending={extending}
-									cells={cellsOf(checks)}
+									cells={previewCells(checks, marks)}
 								/>
 							</>
 						)}
