@@ -5,6 +5,7 @@ import type { PlanCommonArea } from "./planTypes";
 
 export interface CellActions {
 	onPress: (address: string) => void;
+	marked: (address: string) => boolean;
 	typologyName: (key: string | null) => string | undefined;
 }
 
@@ -32,7 +33,7 @@ export function CommonAreasRow({
 						typology={cells.typologyName(area.typologyKey)}
 						address={area.key}
 						onPress={cells.onPress}
-						marked={false}
+						marked={cells.marked(area.key)}
 					/>
 				))}
 			</span>
@@ -87,7 +88,7 @@ export function PlanFacade({
 								added={floor.added}
 								address={unit.key}
 								onPress={cells.onPress}
-								marked={false}
+								marked={cells.marked(unit.key)}
 							/>
 						))}
 						{floor.units.length > 0 ? (
@@ -99,7 +100,7 @@ export function PlanFacade({
 										typology={cells.typologyName(area.typologyKey)}
 										address={area.key}
 										onPress={cells.onPress}
-										marked={false}
+										marked={cells.marked(area.key)}
 									/>
 								))}
 							</span>
@@ -113,7 +114,7 @@ export function PlanFacade({
 										typology={cells.typologyName(area.typologyKey)}
 										address={area.key}
 										onPress={cells.onPress}
-										marked={false}
+										marked={cells.marked(area.key)}
 									/>
 								))}
 							</span>

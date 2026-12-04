@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { plural } from "../plural";
@@ -8,12 +9,65 @@ import {
 	reserveLine,
 } from "../reserveText";
 import { type Plan, reserveUsed } from "./buildPlan";
+import type { LocationChecks } from "./check/useLocationCheck";
+import type { DisciplineLocation } from "./disciplineAdjustments";
 import { type CellActions, CommonAreasRow, PlanFacade } from "./PlanFacade";
 
 export type ReserveBalance =
 	| { state: "loading" }
 	| { state: "unknown" }
 	| { state: "ready"; reserved: number; remaining: number };
+
+export interface PreviewMarks {
+	marked: readonly string[] | undefined;
+	start: () => void;
+	toggle: (address: string) => void;
+	clear: () => void;
+	cancel: () => void;
+}
+
+export function usePreviewMarks(
+	locations: readonly DisciplineLocation[],
+): PreviewMarks {
+	const [marked, setMarked] = useState<readonly string[]>();
+	const present = useMemo(
+		() => new Set(locations.map(({ address }) => address)),
+		[locations],
+	);
+	if (marked?.some((address) => !present.has(address))) {
+		setMarked(marked.filter((address) => present.has(address)));
+	}
+	return {
+		marked,
+		start: () => setMarked([]),
+		toggle: (address) =>
+			setMarked((current = []) =>
+				current.includes(address)
+					? current.filter((each) => each !== address)
+					: [...current, address],
+			),
+		clear: () => setMarked((current) => current && []),
+		cancel: () => setMarked(undefined),
+	};
+}
+
+export function previewCells(
+	checks: LocationChecks,
+	marks: PreviewMarks,
+): CellActions {
+	const chosen = new Set(marks.marked);
+	return {
+		onPress: marks.marked ? marks.toggle : checks.open,
+		marked: (address) => chosen.has(address),
+		typologyName: checks.typologyName,
+	};
+}
+
+export const markHint = (marked: readonly string[] | undefined) => {
+	if (marked === undefined) return "Toque para conferir.";
+	if (marked.length === 0) return "Toque para marcar.";
+	return plural(marked.length, "marcado", "marcados");
+};
 
 const RESERVE_BOX =
 	"grid gap-(--space-1) rounded-lg bg-muted px-(--space-4) py-(--space-3) text-sm text-pretty";
