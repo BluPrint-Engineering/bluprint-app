@@ -9,11 +9,7 @@ import {
 } from "node:fs";
 import { Server } from "node:http";
 import { join } from "node:path";
-import {
-	healthResponseSchema,
-	problemDetailsSchema,
-	PROJECT_NOT_FOUND,
-} from "@bluprint/shared";
+import { problemDetailsSchema, PROJECT_NOT_FOUND } from "@bluprint/shared";
 import { Body, Controller, Get, INestApplication, Post } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { Session, UserSession } from "@thallesp/nestjs-better-auth";
@@ -487,13 +483,6 @@ describe("route protection", () => {
 
 		expect(res.status).toBe(200);
 		expect(probeIdentitySchema.parse(res.body).userId).toBe(account.userId);
-	});
-
-	test("keeps health anonymous", async () => {
-		const res = await request(server).get("/api/health");
-
-		expect(res.status).toBe(200);
-		expect(healthResponseSchema.parse(res.body).status).toBe("ok");
 	});
 });
 

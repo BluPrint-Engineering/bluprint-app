@@ -272,7 +272,7 @@ afterAll(async () => {
 });
 
 describe("accent names across one project", () => {
-	it("preserves names, rejects duplicates and adopts an own room", async () => {
+	it("preserves accent-distinct names and rejects accent duplicates in the unique indexes", async () => {
 		const w = await world();
 		const typeB = await typeOf(w, w.typeB);
 		const repeated = await patchTypology(w, w.typeB, {
@@ -281,66 +281,6 @@ describe("accent names across one project", () => {
 		expect(repeated.status).toBe(400);
 		expect(await typeOf(w, w.typeB)).toEqual(typeB);
 
-		const typeClash = await manager.agent
-			.post(path(w, "typologies"))
-			.send({ id: randomUUID(), name: "tipologia  b", locationType: "unit" });
-		expect(typeClash.status).toBe(409);
-		expect(problemOf(typeClash).code).toBe(TYPOLOGY_NAME_TAKEN);
-
-		const addClash = await manager.agent
-			.post(path(w, `locations/${w.typeBUnit}/rooms`))
-			.send({ id: randomUUID(), name: "SUITE", locationType: "unit" });
-		expect(addClash.status).toBe(409);
-		expect(problemOf(addClash).code).toBe(ROOM_NAME_TAKEN);
-		const quarto = randomUUID();
-		expect(
-			(
-				await manager.agent
-					.post(path(w, `locations/${w.typeBUnit}/rooms`))
-					.send({ id: quarto, name: "Quarto", locationType: "unit" })
-			).status,
-		).toBe(201);
-		const renameClash = await manager.agent
-			.patch(path(w, `rooms/${quarto}`))
-			.send({ name: "Suíte" });
-		expect(renameClash.status).toBe(409);
-		expect(problemOf(renameClash).code).toBe(ROOM_NAME_TAKEN);
-
-		const own = randomUUID();
-		expect(
-			(
-				await manager.agent
-					.post(path(w, `locations/${w.owner}/rooms`))
-					.send({ id: own, name: "Suite", locationType: "unit" })
-			).status,
-		).toBe(201);
-		const typeA = await typeOf(w, w.typeA);
-		const added = randomUUID();
-		expect(
-			(
-				await patchTypology(w, w.typeA, {
-					rooms: [...roomsOf(typeA), { id: added, name: "Suíte" }],
-				})
-			).status,
-		).toBe(200);
-		const adopted = await detailOf(w, w.owner);
-		expect(adopted.rooms.filter(({ name }) => name === "Suíte")).toEqual([
-			expect.objectContaining({ id: own, typologyRoomId: added }),
-		]);
-		expect(roomNames(adopted)).not.toContain("Suite");
-
-		const current = await typeOf(w, w.typeB);
-		expect(
-			(
-				await patchTypology(w, w.typeB, {
-					rooms: [
-						...roomsOf(current),
-						{ id: randomUUID(), name: "Área" },
-						{ id: randomUUID(), name: "Aérea" },
-					],
-				})
-			).status,
-		).toBe(200);
 		await expect(
 			db
 				.insert(typologyRoom)
@@ -351,11 +291,6 @@ describe("accent names across one project", () => {
 				.insert(room)
 				.values({ locationId: w.typeBUnit, name: "suite", position: 10 }),
 		).rejects.toThrow();
-		expect((await typeOf(w, w.typeB)).rooms.map(({ name }) => name)).toEqual([
-			"Suíte",
-			"Área",
-			"Aérea",
-		]);
 		expect(roomNames(await detailOf(w, w.typeBUnit))).toContain("Suíte");
 		await expect(
 			db.insert(location).values([

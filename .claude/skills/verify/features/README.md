@@ -29,7 +29,7 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 
 ## Features
 
-- [Sign in](./sign-in.md): the login screen, wrong-password and rate-limit errors, the redirect back to a protected page, a session that survives reload, and a save that met an expired session coming back by the entry that sent it.
+- [Sign in](./sign-in.md): the login screen, wrong-password and rate-limit errors, the redirect back to a protected page, a session that survives reload, a login layout that stays put when the theme changes, and a save that met an expired session coming back by the entry that sent it.
 - [Sign up](./sign-up.md): self-signup scaffolding, the terms checkbox, landing signed in.
 - [Account menu and sign out](./account-menu.md): the header account menu, theme choice, signing out.
 - [Project list](./project-list.md): the Obras screen, phone infinite scroll versus desktop pagination, the admin's free units link to Unidades and `Nova obra` entry.
@@ -38,4 +38,4 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 - [New project](./new-project.md): the Nova obra page, its free-units help, validation, creation and the page without free units.
 - [Project structure](./structure.md): a project's home with its towers or façade, the `Montar estrutura` wizard (steps, tipologias and where they apply, preview, validation, reservation, creation), adding floors to a tower with the same wizard (`?tower`), adding towers, units and common areas in place and renaming them, the tower façade, the floor lists with each unit's typology, the unit page with its typology and rooms, adding, renaming, moving and removing locations with `Desfazer`, adding, renaming and taking out rooms, duplicating a tower, floor or unit with its rooms and changes, changing the typology and returning to it, the common area's rooms, each location's disciplines, creating a new one and applying them in batch, the configuration's `Estrutura` summary and `Tipologias` editing, and where the seed holds each edge case.
 - [Units](./units.md): the admin's Unidades screen from the free units link, every project in progress with its reservation side by side, live figures, one save for all changes, and why anyone else is sent back to `/projects`.
-- [Project filters, search and sort](./project-filters.md): status, manager, name search and sort, from the desktop toolbar and the phone sheet.
+- [Project filters, search and sort](./project-filters.md): status, manager, name search and sort, from the desktop toolbar and the phone sheet, with the phone search field staying at the top after the header scrolls away.

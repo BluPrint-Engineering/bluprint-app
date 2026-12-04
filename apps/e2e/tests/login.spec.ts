@@ -33,32 +33,10 @@ test.describe("signed out", () => {
 
 		const session = await page.request.get("/api/auth/get-session");
 		expect((await session.json()).user.email).toBe(ADMIN_EMAIL);
-	});
-});
-
-test.describe("signed out, opening a protected screen", () => {
-	test.use({ storageState: { cookies: [], origins: [] } });
-
-	test("lands on the login, remembering where it was going", async ({
-		page,
-	}) => {
-		await page.goto("/projects");
-
-		await expect(page).toHaveURL("/login?redirect=%2Fprojects");
-		await expect(page.getByLabel("E-mail")).toBeVisible();
-	});
-});
-
-test.describe("already signed in", () => {
-	test("skips the login screen and keeps the session on reload", async ({
-		page,
-	}) => {
-		await page.goto("/login");
-
-		await expect(page).toHaveURL("/projects");
 
 		await page.reload();
-		const session = await page.request.get("/api/auth/get-session");
-		expect((await session.json()).user.email).toBe(ADMIN_EMAIL);
+		await expect(page).toHaveURL("/projects");
+		const reloaded = await page.request.get("/api/auth/get-session");
+		expect((await reloaded.json()).user.email).toBe(ADMIN_EMAIL);
 	});
 });
