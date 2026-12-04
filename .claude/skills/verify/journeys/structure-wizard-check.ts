@@ -1,3 +1,15 @@
+const unpaintedFacadeRowsOnScreen = (preview) =>
+	preview
+		.getByRole("list", { name: /^Fachada da / })
+		.getByRole("listitem")
+		.evaluateAll(
+			(rows) =>
+				rows.filter((row) => {
+					const { top, bottom } = row.getBoundingClientRect();
+					return bottom > 0 && top < window.innerHeight && !row.firstElementChild?.checkVisibility({ contentVisibilityAuto: true });
+				}).length,
+		);
+
 export default async function structureWizardCheck({ page, shot, expect, query, device }) {
 	const phone = device === "phone";
 	const [project] = await query("SELECT p.id FROM project p JOIN organization o ON o.id = p.organization_id WHERE p.name = $1 AND o.name = $2", ["Villa Toscana", "Construtora Horizonte"]);
@@ -31,6 +43,7 @@ export default async function structureWizardCheck({ page, shot, expect, query, 
 	await shot("w8-preview");
 	if (phone) {
 		await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+		await expect.poll(() => unpaintedFacadeRowsOnScreen(preview), { message: "façade rows on screen are painted before w8-preview-end" }).toBe(0);
 		await shot("w8-preview-end", { screenOnly: true });
 	}
 	const towerA = preview.getByRole("list", { name: "Fachada da Torre A" });
