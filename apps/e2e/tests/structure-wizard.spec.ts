@@ -53,18 +53,20 @@ interface UnitsBalance {
 	remaining: number;
 }
 
+const createdTowerA = {
+	tower: "Torre A",
+	floors: [
+		{ floor: "Térreo", units: [], areas: ["Hall de entrada"] },
+		{ floor: "1º andar", units: ["101", "102"], areas: ["Hall"] },
+		{ floor: "2º andar", units: ["201", "202"], areas: ["Hall"] },
+		{ floor: "3º andar", units: ["301", "302"], areas: ["Hall"] },
+		{ floor: "4º andar", units: ["401"], areas: ["Hall"] },
+		{ floor: "5º andar", units: ["501"], areas: ["Hall"] },
+	],
+};
+
 const createdTowers = [
-	{
-		tower: "Torre A",
-		floors: [
-			{ floor: "Térreo", units: [], areas: ["Hall de entrada"] },
-			{ floor: "1º andar", units: ["101", "102"], areas: ["Hall"] },
-			{ floor: "2º andar", units: ["201", "202"], areas: ["Hall"] },
-			{ floor: "3º andar", units: ["301", "302"], areas: ["Hall"] },
-			{ floor: "4º andar", units: ["401"], areas: ["Hall"] },
-			{ floor: "5º andar", units: ["501"], areas: ["Hall"] },
-		],
-	},
+	createdTowerA,
 	{
 		tower: "Torre B",
 		floors: [
@@ -255,10 +257,10 @@ test("a new account builds the team's two towers with the wizard and the server 
 	).toHaveValue("4");
 	await describeRange(page, 1, { last: "5", finals: "01" });
 	await expect(
-		page.getByText("Torre A: 8 unidades em 5 andares"),
+		page.getByText("Torre A: 8 unidades em 5 andares", { exact: true }),
 	).toBeVisible();
 	await expect(
-		page.getByText("Torre B: 8 unidades em 2 andares"),
+		page.getByText("Torre B: 8 unidades em 2 andares", { exact: true }),
 	).toBeVisible();
 	await page
 		.getByRole("checkbox", { name: "Hall em cada andar" })
@@ -293,7 +295,7 @@ test("a new account builds the team's two towers with the wizard and the server 
 	await page.keyboard.press("Escape");
 	await expect(towersMenu).toHaveCount(0);
 	await expect(ruleTowers).toContainText("Todas as torres");
-	await expect(rule.getByText("16 unidades")).toBeVisible();
+	await expect(rule.getByText("16 unidades", { exact: true })).toBeVisible();
 
 	await continueTo(page, "Disciplinas");
 	await page.getByRole("button", { name: "Nova disciplina" }).click();
@@ -313,10 +315,10 @@ test("a new account builds the team's two towers with the wizard and the server 
 		? page.getByRole("main")
 		: page.getByRole("complementary", { name: "Prévia" });
 	await expect(
-		preview.getByText("2 torres · 9 andares · 16 unidades"),
+		preview.getByText("2 torres · 9 andares · 16 unidades", { exact: true }),
 	).toBeVisible();
 	await expect(
-		preview.getByText("8 áreas comuns · Tipologia A: 16"),
+		preview.getByText("8 áreas comuns · Tipologia A: 16", { exact: true }),
 	).toBeVisible();
 	await expect(
 		preview.getByText(
@@ -326,6 +328,7 @@ test("a new account builds the team's two towers with the wizard and the server 
 	await expect(
 		preview.getByText(
 			"16 unidades + 5 halls de andar + 2 halls de entrada + 1 outra área comum",
+			{ exact: true },
 		),
 	).toBeVisible();
 
@@ -337,7 +340,7 @@ test("a new account builds the team's two towers with the wizard and the server 
 	await preview.getByRole("button", { name: "Marcar locais" }).click();
 	await garage.click();
 	await entrance.click();
-	await expect(preview.getByText("2 marcados")).toBeVisible();
+	await expect(preview.getByText("2 marcados", { exact: true })).toBeVisible();
 	await preview
 		.getByRole("button", { name: "Disciplinas", exact: true })
 		.click();
@@ -433,8 +436,23 @@ test("a new account builds the team's two towers with the wizard and the server 
 		]);
 	}
 
+	await expect(
+		page.getByRole("link", { name: "Garagem", exact: true }),
+	).toBeVisible();
 	await page.getByRole("link", { name: /^Torre A/ }).click();
 	const facade = page.getByRole("list", { name: "Fachada da Torre A" });
+	const rows = facade.getByRole("listitem");
+	await expect(rows).toHaveCount(6);
+	for (const [at, { floor, units, areas }] of [...createdTowerA.floors]
+		.reverse()
+		.entries()) {
+		const links = [floor, ...units.map((unit) => `Unidade ${unit}`), ...areas];
+		await expect(rows.nth(at).getByRole("link")).toHaveCount(links.length);
+		for (const name of links)
+			await expect(
+				rows.nth(at).getByRole("link", { name, exact: true }),
+			).toBeVisible();
+	}
 	await facade.getByRole("link", { name: "Unidade 501" }).click();
 	await expect(
 		page.getByRole("heading", { level: 1, name: "501" }),
