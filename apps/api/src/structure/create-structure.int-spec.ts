@@ -201,6 +201,25 @@ function problemOf(body: unknown) {
 	return problemDetailsSchema.parse(body);
 }
 
+function validationErrorsOf(res: request.Response) {
+	expect(res.status).toBe(400);
+	const problem = problemOf(res.body);
+	expect(problem.code).toBe("VALIDATION_FAILED");
+	return problem.errors;
+}
+
+function refusedBy(pointer: string, detail: string) {
+	return { pointer, code: "CUSTOM", detail };
+}
+
+function refusedByLimit(
+	pointer: string,
+	code: "TOO_SMALL" | "TOO_BIG",
+): unknown {
+	const matcher: unknown = expect.objectContaining({ pointer, code });
+	return matcher;
+}
+
 beforeAll(async () => {
 	const moduleRef = await Test.createTestingModule({
 		imports: [AppModule],
@@ -638,10 +657,21 @@ describe("POST /api/projects/:id/structure", () => {
 		const repeated = await create(manager, projectId, [tower, tower]);
 		const empty = await create(manager, projectId, []);
 
-		for (const res of [crowded, repeated, empty]) {
-			expect(res.status).toBe(400);
-			expect(problemOf(res.body).code).toBe("VALIDATION_FAILED");
-		}
+		expect(validationErrorsOf(crowded)).toEqual([
+			refusedBy(
+				"/body/locations/32/parentId",
+				"A floor takes at most 30 units per request.",
+			),
+		]);
+		expect(validationErrorsOf(repeated)).toEqual([
+			refusedBy(
+				"/body/locations/1/id",
+				"Two locations in the request share an id.",
+			),
+		]);
+		expect(validationErrorsOf(empty)).toEqual([
+			refusedByLimit("/body/locations", "TOO_SMALL"),
+		]);
 	});
 
 	it("takes 30 units on a floor and refuses more than 5000 locations", async () => {
@@ -659,8 +689,9 @@ describe("POST /api/projects/:id/structure", () => {
 		const over = await create(manager, projectId, tooMany);
 
 		expect(full.status).toBe(201);
-		expect(over.status).toBe(400);
-		expect(problemOf(over.body).code).toBe("VALIDATION_FAILED");
+		expect(validationErrorsOf(over)).toEqual([
+			refusedByLimit("/body/locations", "TOO_BIG"),
+		]);
 	});
 
 	it("takes a request of 1001 locations", async () => {
@@ -1321,9 +1352,24 @@ describe("POST /api/projects/:id/structure with typologies", () => {
 			[tower, floor],
 		);
 
-		for (const res of [sameRoomTwice, onAFloor, twoWithOneId]) {
-			expect(res.status).toBe(400);
-		}
+		expect(validationErrorsOf(sameRoomTwice)).toEqual([
+			refusedBy(
+				"/body/typologies/0/rooms/1/name",
+				"A typology lists the same room name twice.",
+			),
+		]);
+		expect(validationErrorsOf(onAFloor)).toEqual([
+			refusedBy(
+				"/body/locations/1/typologyId",
+				"Only a unit or a common area follows a typology.",
+			),
+		]);
+		expect(validationErrorsOf(twoWithOneId)).toEqual([
+			refusedBy(
+				"/body/typologies/1/id",
+				"Two typologies in the request share an id.",
+			),
+		]);
 		expect(await countLocations(projectId)).toBe(0);
 	});
 
@@ -1620,8 +1666,12 @@ describe("POST /api/projects/:id/structure with the rooms of a copy", () => {
 			.post(structurePath(projectId))
 			.send({ locations: [tower, floor, copied], copy: true });
 
-		expect(plain.status).toBe(400);
-		expect(problemOf(plain.body).code).toBe("VALIDATION_FAILED");
+		expect(validationErrorsOf(plain)).toEqual([
+			refusedBy(
+				"/body/locations/2/rooms",
+				"A location takes at most 200 rooms per request.",
+			),
+		]);
 		expect(copy.status).toBe(201);
 		expect((await readLocation(projectId, copied.id)).rooms).toHaveLength(201);
 	});
@@ -1690,7 +1740,12 @@ describe("POST /api/projects/:id/structure with the rooms of a copy", () => {
 			[tower, floor, copy],
 		);
 
-		expect(res.status).toBe(400);
+		expect(validationErrorsOf(res)).toEqual([
+			refusedBy(
+				"/body/locations/2/rooms/0/typologyRoomId",
+				"A room of the typology is either kept or taken out, once.",
+			),
+		]);
 		expect(await countLocations(projectId)).toBe(0);
 	});
 
@@ -1722,6 +1777,12 @@ describe("POST /api/projects/:id/structure with the rooms of a copy", () => {
 				parentId: floorId,
 				rooms: [{ id: randomUUID(), name: "Sala" }],
 			}),
+			[
+				refusedBy(
+					"/body/locations/2/rooms",
+					"Only a unit or a common area holds rooms.",
+				),
+			],
 		],
 		[
 			"rooms of a typology on a unit without one",
@@ -1731,6 +1792,12 @@ describe("POST /api/projects/:id/structure with the rooms of a copy", () => {
 					{ id: randomUUID(), name: "Sala", typologyRoomId: randomUUID() },
 				],
 			}),
+			[
+				refusedBy(
+					"/body/locations/2/rooms/0/typologyRoomId",
+					"A room that follows the typology needs a location that follows one.",
+				),
+			],
 		],
 		[
 			"dropped rooms on a unit that does not list its rooms",
@@ -1738,6 +1805,16 @@ describe("POST /api/projects/:id/structure with the rooms of a copy", () => {
 				...unitOf(floorId, "101"),
 				droppedRooms: [],
 			}),
+			[
+				refusedBy(
+					"/body/locations/2/droppedRooms",
+					"Only a location that follows a typology takes rooms out.",
+				),
+				refusedBy(
+					"/body/locations/2/droppedRooms",
+					"A location lists the rooms it took out only with its rooms.",
+				),
+			],
 		],
 		[
 			"dropped rooms on a common area",
@@ -1745,6 +1822,16 @@ describe("POST /api/projects/:id/structure with the rooms of a copy", () => {
 				...entry(floorId, "common_area", "Hall"),
 				droppedRooms: [randomUUID()],
 			}),
+			[
+				refusedBy(
+					"/body/locations/2/droppedRooms",
+					"Only a location that follows a typology takes rooms out.",
+				),
+				refusedBy(
+					"/body/locations/2/droppedRooms",
+					"A location lists the rooms it took out only with its rooms.",
+				),
+			],
 		],
 		[
 			"the same room name twice",
@@ -1755,6 +1842,12 @@ describe("POST /api/projects/:id/structure with the rooms of a copy", () => {
 					{ id: randomUUID(), name: " sala " },
 				],
 			}),
+			[
+				refusedBy(
+					"/body/locations/2/rooms/1/name",
+					"A location lists the same room name twice.",
+				),
+			],
 		],
 		[
 			"a renamed room that is not of a typology",
@@ -1762,8 +1855,14 @@ describe("POST /api/projects/:id/structure with the rooms of a copy", () => {
 				...entry(floorId, "common_area", "Hall"),
 				rooms: [{ id: randomUUID(), name: "Sala", renamed: true }],
 			}),
+			[
+				refusedBy(
+					"/body/locations/2/rooms/0/typologyRoomId",
+					"A room that follows the typology needs a location that follows one.",
+				),
+			],
 		],
-	])("refuses %s", async (_label, build) => {
+	])("refuses %s", async (_label, build, refusals) => {
 		const projectId = await newProject(10);
 		const { tower, floor } = floorWith();
 
@@ -1773,7 +1872,7 @@ describe("POST /api/projects/:id/structure with the rooms of a copy", () => {
 			build(floor.id),
 		]);
 
-		expect(res.status).toBe(400);
+		expect(validationErrorsOf(res)).toEqual(refusals);
 		expect(await countLocations(projectId)).toBe(0);
 	});
 });
@@ -2286,8 +2385,15 @@ describe("POST /api/projects/:id/structure with disciplines", () => {
 			locations: [tower],
 		});
 
-		expect(twice.status).toBe(400);
-		expect(eleven.status).toBe(400);
+		expect(validationErrorsOf(twice)).toEqual([
+			refusedBy(
+				"/body/locations/0/disciplines/1",
+				"A location lists the same discipline twice.",
+			),
+		]);
+		expect(validationErrorsOf(eleven)).toEqual([
+			refusedByLimit("/body/disciplines", "TOO_BIG"),
+		]);
 		expect(await countLocations(projectId)).toBe(0);
 	});
 });
