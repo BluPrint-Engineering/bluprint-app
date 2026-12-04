@@ -23,6 +23,7 @@ import {
 	towerFloors,
 } from "./floorRanges";
 import { catalogOf, ofKind, takenTypologyNames } from "./typologyCatalog";
+import { FOCUS_CARD } from "./useGoToField";
 import {
 	type DraftErrors,
 	type Numbering,
@@ -41,6 +42,9 @@ import {
 	withRange,
 	withTowerCount,
 } from "./wizardDraft";
+
+export const rangeCardId = (key: string) => `${key}-card`;
+export const towerCardId = (key: string) => `${key}-card`;
 
 type Edit = (
 	update: (draft: WizardDraft) => WizardDraft,
@@ -257,9 +261,12 @@ function RangeCard({
 	const titleId = `${range.key}-title`;
 	return (
 		<section
+			id={rangeCardId(range.key)}
+			tabIndex={-1}
 			aria-labelledby={titleId}
 			className={cn(
 				"grid gap-(--space-3) rounded-lg p-(--space-3) shadow-(--ring-hairline)",
+				FOCUS_CARD,
 				invalid && "shadow-[inset_0_0_0_1px_var(--destructive)]",
 			)}
 		>
@@ -411,9 +418,18 @@ function TowerCard({
 
 	const addition = `Nesta adição: ${plural(units, "unidade", "unidades")} em ${plural(floors.length, "andar", "andares")}`;
 
+	const card = {
+		id: towerCardId(tower.key),
+		tabIndex: -1,
+		className: cn(
+			"grid gap-(--space-4) rounded-lg bg-background p-(--space-4) shadow-(--ring-hairline)",
+			FOCUS_CARD,
+		),
+	};
+
 	if (extending) {
 		return (
-			<div className="grid gap-(--space-4) rounded-lg bg-background p-(--space-4) shadow-(--ring-hairline)">
+			<div {...card}>
 				<div className="grid gap-(--space-1)">
 					<h3 className="font-medium">Andares novos</h3>
 					<p className="text-sm text-pretty text-muted-foreground">{nowLine}</p>
@@ -437,7 +453,7 @@ function TowerCard({
 	}
 
 	return (
-		<div className="grid gap-(--space-4) rounded-lg bg-background p-(--space-4) shadow-(--ring-hairline)">
+		<div {...card}>
 			{named && (
 				<Field data-invalid={nameError !== undefined}>
 					<FieldLabel htmlFor={nameId}>Nome</FieldLabel>
