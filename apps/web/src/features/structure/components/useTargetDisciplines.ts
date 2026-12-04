@@ -55,10 +55,11 @@ export function useTargetDisciplines(
 		retry: () => {
 			for (const query of failed) void query.refetch();
 		},
-		readTowerAgain: () =>
+		readTowersAgain: () =>
 			void queryClient.resetQueries({
-				queryKey: subtree.queryKey,
-				exact: true,
+				queryKey: ["structure", projectId, "location"],
+				predicate: ({ queryKey }) =>
+					queryKey.at(-1) === subtree.queryKey.at(-1),
 			}),
 		reach: (disciplineId: string): Reach => ({
 			on: targetIds.filter((id) => appliesAt(disciplineId, id)).length,

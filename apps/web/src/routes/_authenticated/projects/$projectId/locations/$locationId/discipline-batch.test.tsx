@@ -682,6 +682,48 @@ describe("what the batch waits for after creating a discipline (ADR 0099)", () =
 			},
 		]);
 	});
+	test("drops a read of another tower that started before a discipline was created, so going back to it shows the new one everywhere", async () => {
+		const server = serverFor({ secondTower: true });
+		const towerARead = `/api/projects/${OBRA.id}/locations/${server.towerA.id}/subtree-disciplines`;
+		let release: () => void = () => {};
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		let holding = true;
+		const slow: ApiHandler = (url, init) => {
+			const reply = server.handler(url, init);
+			return holding && url.pathname === towerARead && reply
+				? held.then(() => reply)
+				: reply;
+		};
+		stubApi(signedIn, { api: slow });
+		renderAt(`/projects/${OBRA.id}/locations/${server.second.id}`);
+		await screen.findByRole("heading", { level: 1, name: "2º andar" });
+		await waitFor(() => expect(cardButton()).toBeEnabled());
+		await user.click(cardButton());
+		await waitFor(expectReading);
+		await user.selectOptions(select("Torre"), server.towerB.id);
+		await disciplinesRead();
+		await createTinta();
+		await disciplinesRead();
+		holding = false;
+
+		await user.selectOptions(select("Torre"), server.towerA.id);
+		release();
+
+		expect(await disciplinesRead()).toBeVisible();
+		await toggle("Tinta");
+		expect(applyButton()).toBeEnabled();
+		await user.click(applyButton());
+		await screen.findByText(/^Disciplinas aplicadas a/);
+		expect(server.received).toEqual([
+			{
+				target: { type: "floor", locationId: server.second.id },
+				on: [],
+				off: [server.idOf("Tinta")],
+			},
+		]);
+	});
 });
 
 describe("what the batch waits for when the connection drops after creating a discipline (ADR 0099)", () => {
