@@ -11,11 +11,13 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { RoomList } from "../../rooms/RoomList";
-import { COMMON_AREAS_ID } from "../steps/CommonAreasStep";
+import { COMMON_AREAS_ID } from "../steps/commonAreas/CommonAreasStep";
 import { DISCIPLINES_ID } from "../steps/DisciplinesStep";
-import { ruleCardId } from "../steps/RuleCard";
-import { rangeCardId, towerCardId } from "../steps/TowersStep";
-import { RULES_ID, typologyCardId } from "../steps/TypologiesStep";
+import { RULES_ID } from "../steps/rules/AssignmentRules";
+import { ruleCardId } from "../steps/rules/RuleCard";
+import { rangeCardId } from "../steps/towers/RangeCard";
+import { towerCardId } from "../steps/towers/TowerCard";
+import { typologyCardId } from "../steps/typologies/TypologyCard";
 import type { GoToField } from "../steps/useGoToField";
 import { stepOfSection, wizardSteps } from "../steps/wizardSteps";
 import type { LocationCheck } from "./locationCheck";

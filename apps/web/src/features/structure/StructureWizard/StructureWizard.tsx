@@ -28,7 +28,7 @@ import { MobileLayout } from "./MobileLayout";
 import { usePreviewMarks } from "./preview/Preview";
 import { useLocationCheck } from "./preview/useLocationCheck";
 import { usePlanPreview } from "./preview/usePlanPreview";
-import type { FloorAreaInput } from "./steps/CommonAreasStep";
+import type { FloorAreaInput } from "./steps/commonAreas/floorAreaInput";
 import { useGoToField } from "./steps/useGoToField";
 import { useScrollToStepTop, useWizardStep } from "./steps/useWizardStep";
 import { type StepContext, wizardSteps } from "./steps/wizardSteps";

@@ -5,8 +5,8 @@ import {
 	DropdownMenuContent,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ruleFieldId } from "../draft/wizardDraftValidation";
-import { SELECT } from "./fieldStyles";
+import { ruleFieldId } from "../../draft/wizardDraftValidation";
+import { SELECT } from "../fieldStyles";
 
 const MENU_ITEM = "min-h-(--tap-min) py-0 pr-10 pl-3 text-base";
 
