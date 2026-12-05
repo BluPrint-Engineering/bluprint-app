@@ -8,10 +8,12 @@ import {
 	isTypologyChanged,
 	isTypologyGone,
 	roomNamesTakenOf,
-	useRoomNames,
+} from "../../api/errors";
+import { useRoomNames } from "../../api/rooms";
+import {
 	useTypologyNow,
 	useUpdateTypologyMutation,
-} from "../../api";
+} from "../../api/typologies";
 import { type DraftRoom, restoredEdit, sameRooms } from "./typologyEditorDraft";
 import { deletedByOtherText, savedText } from "./typologySaveText";
 

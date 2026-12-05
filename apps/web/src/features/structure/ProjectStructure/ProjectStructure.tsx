@@ -2,7 +2,7 @@ import type { ProjectSummary } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
 import { LoadFailure } from "@/components/LoadFailure";
 import { firstLoadState } from "@/lib/firstLoadState";
-import { isBlankStructure, structureQueryOptions } from "../api";
+import { isBlankStructure, structureQueryOptions } from "../api/structure";
 import { useReopenRestoredAdd } from "../components/AddRow";
 import { FacadeSkeleton } from "../components/Facade";
 import { useAdding, useFocusOnClose } from "../components/useAdding";

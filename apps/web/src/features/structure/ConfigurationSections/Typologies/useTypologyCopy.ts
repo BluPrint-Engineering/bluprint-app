@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
-import { useCopyTypologyMutation } from "../../api";
+import { useCopyTypologyMutation } from "../../api/typologies";
 import { plural } from "../../plural";
 import { type CopyTarget, copyRequest, keptCopyTarget } from "./copyTarget";
 

@@ -10,7 +10,7 @@ import {
 import {
 	isBlankStructure,
 	structureQueryOptions,
-} from "@/features/structure/api";
+} from "@/features/structure/api/structure";
 
 interface WizardSearch {
 	tower?: string;

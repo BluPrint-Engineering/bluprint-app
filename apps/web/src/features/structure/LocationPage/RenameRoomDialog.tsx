@@ -9,7 +9,8 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
 import { isProjectDelivered } from "../../projects/api";
-import { isRoomNameTaken, useRenameRoomMutation } from "../api";
+import { isRoomNameTaken } from "../api/errors";
+import { useRenameRoomMutation } from "../api/rooms";
 import { FormDialog } from "../components/FormDialog";
 import { type RoomHolder, roomNameError, roomNameTakenText } from "./roomNames";
 

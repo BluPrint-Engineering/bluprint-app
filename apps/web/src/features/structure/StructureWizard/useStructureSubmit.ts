@@ -8,7 +8,7 @@ import {
 	namesTakenOf,
 	refusedDisciplineIdOf,
 	typologyNamesTakenOf,
-} from "../api";
+} from "../api/errors";
 import { writeStructureDraft } from "../structureDraftStore";
 import { useFinishAttempt } from "./attemptCheck";
 import { buildPlan } from "./buildPlan";

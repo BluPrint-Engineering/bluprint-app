@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useSessionDraft } from "@/features/auth";
-import { useResetTypologyMutation } from "../api";
+import { useResetTypologyMutation } from "../api/typologies";
 import { ChangeTypologyDialog } from "./ChangeTypologyDialog";
 import { holderText } from "./holderText";
 import type { RoomHolder } from "./roomNames";

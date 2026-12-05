@@ -11,7 +11,8 @@ import { Input } from "@/components/ui/input";
 import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
 import { cn } from "@/lib/utils";
 import { isProjectDelivered } from "../../projects/api";
-import { namesTakenOf, useRenameLocationMutation } from "../api";
+import { namesTakenOf } from "../api/errors";
+import { useRenameLocationMutation } from "../api/structure";
 import {
 	nameProblem,
 	renameTitle,

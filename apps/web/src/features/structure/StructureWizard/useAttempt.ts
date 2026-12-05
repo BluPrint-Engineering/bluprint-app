@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { uuidV7 } from "@/lib/uuidV7";
-import { useRecreateStructureMutation } from "../api";
+import { useRecreateStructureMutation } from "../api/structure";
 import {
 	readStructureDraft,
 	writeStructureDraft,

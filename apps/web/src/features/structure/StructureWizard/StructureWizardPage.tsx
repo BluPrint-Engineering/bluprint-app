@@ -26,7 +26,8 @@ import {
 	isProjectNotFound,
 	projectQueryOptions,
 } from "../../projects/api";
-import { structureQueryOptions, typologiesQueryOptions } from "../api";
+import { structureQueryOptions } from "../api/structure";
+import { typologiesQueryOptions } from "../api/typologies";
 import { STRUCTURE_LOCKED } from "../lockedText";
 import { readStructureDraft, structureDraftKey } from "../structureDraftStore";
 import { StructureWizard } from "./StructureWizard";

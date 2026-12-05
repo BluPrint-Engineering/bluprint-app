@@ -5,7 +5,7 @@ import { ChevronRight, ListPlus } from "lucide-react";
 import { LockNote } from "@/components/LockNote";
 import { Button } from "@/components/ui/button";
 import { firstLoadState } from "@/lib/firstLoadState";
-import { isBlankStructure, structureQueryOptions } from "../api";
+import { isBlankStructure, structureQueryOptions } from "../api/structure";
 import { AssistantButton } from "../components/AddFloorsLink";
 import { STRUCTURE_LOCKED } from "../lockedText";
 import { plural } from "../plural";

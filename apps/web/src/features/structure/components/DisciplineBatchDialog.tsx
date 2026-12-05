@@ -14,7 +14,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ApiError } from "@/lib/api";
 import { isProjectDelivered } from "../../projects/api";
-import { isLocationNotFound, useApplyDisciplineBatchMutation } from "../api";
+import { useApplyDisciplineBatchMutation } from "../api/disciplines";
+import { isLocationNotFound } from "../api/errors";
 import {
 	BATCH_FAILED_TEXT,
 	BATCH_GONE_TEXT,

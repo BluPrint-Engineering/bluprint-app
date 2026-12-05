@@ -14,13 +14,13 @@ import {
 	isProjectDelivered,
 	projectQueryOptions,
 } from "../projects/api";
+import { isNotFound } from "./api/errors";
 import {
 	deleteLocation,
-	isNotFound,
 	locationQueryOptions,
 	structureQueryOptions,
 	useRecreateStructureMutation,
-} from "./api";
+} from "./api/structure";
 import {
 	removedText,
 	removeFailedText,

@@ -8,10 +8,12 @@ import {
 	isTypologyChanged,
 	isTypologyGone,
 	typologyNamesTakenOf,
+} from "../../api/errors";
+import {
 	useCreateTypologyMutation,
 	useTypologyNow,
 	useUpdateTypologyMutation,
-} from "../../api";
+} from "../../api/typologies";
 import {
 	TYPOLOGY_NAME_TAKEN_TEXT,
 	typologyNameError,

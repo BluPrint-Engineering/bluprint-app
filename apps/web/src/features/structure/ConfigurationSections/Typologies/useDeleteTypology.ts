@@ -1,6 +1,7 @@
 import type { Typology } from "@bluprint/shared";
 import { toast } from "sonner";
-import { isTypologyInUse, useDeleteTypologyMutation } from "../../api";
+import { isTypologyInUse } from "../../api/errors";
+import { useDeleteTypologyMutation } from "../../api/typologies";
 import { deleteInUseText } from "./typologySaveText";
 
 export function useDeleteTypology(projectId: string) {

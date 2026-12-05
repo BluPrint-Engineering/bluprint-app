@@ -1,11 +1,8 @@
 import type { CreateDiscipline, Discipline } from "@bluprint/shared";
 import { toast } from "sonner";
 import { isProjectDelivered } from "../../projects/api";
-import {
-	disciplineNameTakenOf,
-	isDisciplineLimitReached,
-	useCreateDisciplineMutation,
-} from "../api";
+import { useCreateDisciplineMutation } from "../api/disciplines";
+import { disciplineNameTakenOf, isDisciplineLimitReached } from "../api/errors";
 import type { NewDisciplineRefusal } from "./NewDisciplineDialog";
 
 export function useCreateDiscipline(

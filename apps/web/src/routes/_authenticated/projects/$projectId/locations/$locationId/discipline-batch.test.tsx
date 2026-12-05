@@ -8,7 +8,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { subtreeDisciplinesQueryOptions } from "@/features/structure/api";
+import { subtreeDisciplinesQueryOptions } from "@/features/structure/api/disciplines";
 import { nth } from "@/test/nth";
 import { project } from "@/test/projectsApi";
 import {

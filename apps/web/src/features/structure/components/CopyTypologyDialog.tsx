@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { isProjectDelivered } from "../../projects/api";
-import { typologyNamesTakenOf } from "../api";
+import { typologyNamesTakenOf } from "../api/errors";
 import { plural } from "../plural";
 import { copiedTypologyName } from "./copiedTypologyName";
 import { FormDialog } from "./FormDialog";
