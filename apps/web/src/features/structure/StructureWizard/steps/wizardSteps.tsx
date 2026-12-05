@@ -6,11 +6,12 @@ import type { WizardDraft } from "../draft/wizardDraftFormat";
 import { topFloorHasHall } from "../draft/wizardDraftStart";
 import type { DraftErrors, DraftSection } from "../draft/wizardDraftValidation";
 import { PreviewPanel, type PreviewPanelProps } from "../preview/PreviewPanel";
-import { CommonAreasStep, type FloorAreaInput } from "./CommonAreasStep";
+import { CommonAreasStep } from "./commonAreas/CommonAreasStep";
+import type { FloorAreaInput } from "./commonAreas/floorAreaInput";
 import type { CatalogLoad } from "./DisciplineList";
 import { DisciplinesStep } from "./DisciplinesStep";
-import { TowersStep } from "./TowersStep";
-import { TypologiesStep } from "./TypologiesStep";
+import { TowersStep } from "./towers/TowersStep";
+import { TypologiesStep } from "./typologies/TypologiesStep";
 
 export interface StepContext {
 	draft: WizardDraft;

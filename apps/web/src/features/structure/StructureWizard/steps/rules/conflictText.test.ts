@@ -1,4 +1,7 @@
-import type { AssignmentRule, TowerConflict } from "../draft/assignmentRules";
+import type {
+	AssignmentRule,
+	TowerConflict,
+} from "../../draft/assignmentRules";
 import { type ConflictTextInput, conflictText } from "./conflictText";
 
 const rule = (key: string, typology: string): AssignmentRule => ({

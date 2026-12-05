@@ -10,7 +10,7 @@ import {
 } from "../../locations/reserveText";
 import { plural } from "../../plural";
 import type { PlanState } from "../preview/usePlanPreview";
-import { ruleCardId } from "../steps/RuleCard";
+import { ruleCardId } from "../steps/rules/RuleCard";
 import type { GoToField } from "../steps/useGoToField";
 
 const BLOCKER_ID = "wizard-blocker";

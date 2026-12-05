@@ -1,5 +1,8 @@
-import type { AssignmentRule, TowerConflict } from "../draft/assignmentRules";
-import { type Numbering, stackLabel } from "../draft/floorRanges";
+import type {
+	AssignmentRule,
+	TowerConflict,
+} from "../../draft/assignmentRules";
+import { type Numbering, stackLabel } from "../../draft/floorRanges";
 
 export interface ConflictTextInput {
 	conflicts: TowerConflict[];
