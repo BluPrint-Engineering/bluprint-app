@@ -1,5 +1,5 @@
 import type { Typology } from "@bluprint/shared";
-import { catalogOf } from "../draft/typologyCatalog";
+import { type CatalogTypology, catalogOf } from "../draft/typologyCatalog";
 import type { WizardDraft } from "../draft/wizardDraftFormat";
 import type {
 	Plan,
@@ -75,6 +75,103 @@ function joined(names: readonly string[]): string {
 	return `${names.slice(0, -1).join(", ")} e ${names.at(-1)}`;
 }
 
+function pathOf(found: Found, single: boolean): string {
+	const floor =
+		found.kind === "unit" || found.kind === "floorArea"
+			? found.floor
+			: undefined;
+	return [
+		...(found.kind === "projectArea"
+			? ["Da obra"]
+			: single
+				? []
+				: [found.tower.name]),
+		...(floor
+			? [floor.label === "Térreo" ? floor.label : `${floor.label} andar`]
+			: []),
+		found.location.name,
+	].join(" › ");
+}
+
+function unitLinks(
+	found: Extract<Found, { kind: "unit" }>,
+	draft: WizardDraft,
+	single: boolean,
+): { path: Link; typology: Link } {
+	const towerDraft = draft.towers.find(({ key }) => key === found.tower.key);
+	const rangeIndex =
+		towerDraft?.ranges.findIndex(({ key }) => key === found.location.range) ??
+		-1;
+	const ruleIndex = draft.rules.findIndex(
+		({ key }) => key === found.location.rule,
+	);
+	return {
+		path: {
+			text: `Mudar na faixa ${rangeIndex + 1}${single ? "" : ` da ${found.tower.name}`}`,
+			target: {
+				section: "towers",
+				kind: "range",
+				tower: found.tower.key,
+				range: found.location.range,
+			},
+		},
+		typology:
+			ruleIndex >= 0 && found.location.rule !== null
+				? {
+						text: `Mudar na regra ${ruleIndex + 1}`,
+						target: {
+							section: "types",
+							kind: "rule",
+							rule: found.location.rule,
+						},
+					}
+				: rulesLink,
+	};
+}
+
+function editLinks(
+	found: Found,
+	draft: WizardDraft,
+	single: boolean,
+): { path: Link; typology: Link } {
+	if (found.kind === "unit") return unitLinks(found, draft, single);
+	if (found.kind === "floorArea" && found.location.kind !== "floorArea") {
+		const towerLink: Link = {
+			text: single ? singleTowerHallLink : `Mudar na ${found.tower.name}`,
+			target: { section: "towers", kind: "tower", tower: found.tower.key },
+		};
+		return { path: towerLink, typology: towerLink };
+	}
+	return { path: areaLink, typology: areaLink };
+}
+
+function roomLinkOf(typology: CatalogTypology | undefined): Link | undefined {
+	return typology && !typology.existing
+		? {
+				text: `Mudar na ${typology.name.startsWith("Tipologia") ? "" : "tipologia "}${typology.name}`,
+				target: {
+					section: "types",
+					kind: "typology",
+					typology: typology.key,
+				},
+			}
+		: undefined;
+}
+
+function disciplinesOf(
+	address: string,
+	disciplines: readonly { id: string; name: string }[],
+	linkedDisciplines: ReadonlyMap<string, readonly string[]>,
+): string {
+	const selected = new Set(linkedDisciplines.get(address) ?? []);
+	const names = disciplines
+		.filter(({ id }) => selected.has(id))
+		.map(({ name }) => name);
+	return names.length
+		? `${joined(names)}. Geral vale sempre.`
+		: "Sem disciplina específica.";
+}
+
 export function locationCheck({
 	address,
 	plan,
@@ -96,95 +193,28 @@ export function locationCheck({
 	if (!found) return undefined;
 	const { location } = found;
 	const single = draft.extend ? !named : draft.towers.length === 1;
-	const floor =
-		found.kind === "unit" || found.kind === "floorArea"
-			? found.floor
-			: undefined;
-	const parts = [
-		...(found.kind === "projectArea"
-			? ["Da obra"]
-			: single
-				? []
-				: [found.tower.name]),
-		...(floor
-			? [floor.label === "Térreo" ? floor.label : `${floor.label} andar`]
-			: []),
-		location.name,
-	];
-	let pathLink: Link = areaLink;
-	let typologyLink: Link = areaLink;
-	if (found.kind === "unit") {
-		const towerDraft = draft.towers.find(({ key }) => key === found.tower.key);
-		const rangeIndex =
-			towerDraft?.ranges.findIndex(({ key }) => key === found.location.range) ??
-			-1;
-		pathLink = {
-			text: `Mudar na faixa ${rangeIndex + 1}${single ? "" : ` da ${found.tower.name}`}`,
-			target: {
-				section: "towers",
-				kind: "range",
-				tower: found.tower.key,
-				range: found.location.range,
-			},
-		};
-		const ruleIndex = draft.rules.findIndex(
-			({ key }) => key === found.location.rule,
-		);
-		typologyLink =
-			ruleIndex >= 0 && found.location.rule !== null
-				? {
-						text: `Mudar na regra ${ruleIndex + 1}`,
-						target: {
-							section: "types",
-							kind: "rule",
-							rule: found.location.rule,
-						},
-					}
-				: rulesLink;
-	} else if (
-		found.kind === "floorArea" &&
-		found.location.kind !== "floorArea"
-	) {
-		pathLink = {
-			text: single ? singleTowerHallLink : `Mudar na ${found.tower.name}`,
-			target: { section: "towers", kind: "tower", tower: found.tower.key },
-		};
-		typologyLink = pathLink;
-	}
+	const links = editLinks(found, draft, single);
 	const typology = catalogOf(draft, existingTypologies).find(
 		(item) => item.key === location.typologyKey,
 	);
-	const roomLink: Link | undefined =
-		typology && !typology.existing
-			? {
-					text: `Mudar na ${typology.name.startsWith("Tipologia") ? "" : "tipologia "}${typology.name}`,
-					target: {
-						section: "types",
-						kind: "typology",
-						typology: typology.key,
-					},
-				}
-			: undefined;
-	const selected = new Set(linkedDisciplines.get(address) ?? []);
-	const names = disciplines
-		.filter(({ id }) => selected.has(id))
-		.map(({ name }) => name);
+	const roomLink = roomLinkOf(typology);
 	return {
 		title: location.name,
 		subtitle:
 			found.kind === "unit"
 				? "Unidade · só leitura, nada aqui é salvo"
 				: "Área comum · só leitura, nada aqui é salvo",
-		path: { value: parts.join(" › "), link: pathLink },
-		typology: { value: typology?.name ?? "Sem tipologia.", link: typologyLink },
+		path: { value: pathOf(found, single), link: links.path },
+		typology: {
+			value: typology?.name ?? "Sem tipologia.",
+			link: links.typology,
+		},
 		rooms: {
 			value: typology?.rooms.length ? typology.rooms : "Sem cômodo.",
 			...(roomLink ? { link: roomLink } : {}),
 		},
 		disciplines: {
-			value: names.length
-				? `${joined(names)}. Geral vale sempre.`
-				: "Sem disciplina específica.",
+			value: disciplinesOf(address, disciplines, linkedDisciplines),
 			link: disciplinesLink,
 		},
 		reservation: {

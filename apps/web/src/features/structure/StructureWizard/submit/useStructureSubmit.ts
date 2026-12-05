@@ -9,7 +9,10 @@ import {
 	refusedDisciplineIdOf,
 	typologyNamesTakenOf,
 } from "../../api/errors";
-import { writeStructureDraft } from "../../structureDraftStore";
+import {
+	type StructureDraft,
+	writeStructureDraft,
+} from "../../structureDraftStore";
 import type { DisciplineDefaults } from "../draft/disciplineAdjustments";
 import type { DraftStorage } from "../draft/useDraftStorage";
 import type { WizardDraftState } from "../draft/useWizardDraft";
@@ -53,19 +56,53 @@ function refusedFields(
 	return isDisciplineLimitReached(error) ? disciplineLimitErrors() : undefined;
 }
 
-export function useStructureSubmit({
-	projectId,
-	named,
-	existingNames,
-	storage,
-	attempt,
-	form,
-	plan,
-	projectDisciplines,
-	catalogState,
-	goToField,
-	allowLeaving,
-}: {
+function useRefusedFields(
+	error: unknown,
+	draft: WizardDraft,
+	setErrors: WizardDraftState["setErrors"],
+	goToField: GoToField,
+) {
+	const applied = useRef<unknown>(null);
+	useEffect(() => {
+		if (error === applied.current) return;
+		applied.current = error;
+		const found = refusedFields(draft, error);
+		if (!found) return;
+		setErrors((current) => ({ ...current, ...found }));
+		const first = firstInvalidField(draft, found);
+		if (!first) return;
+		goToField(first.section, first.id);
+	}, [error, draft, goToField, setErrors]);
+}
+
+function submitFailures(
+	submission: Attempt["submission"],
+	{ error, isError }: Attempt["create"],
+) {
+	const names = namesTakenOf(error);
+	const failed =
+		submission === "editing" &&
+		isError &&
+		names === undefined &&
+		typologyNamesTakenOf(error) === undefined &&
+		!isDisciplineRefusal(error) &&
+		availableUnitsOf(error) === undefined;
+	return { failed, names };
+}
+
+function writeDraft(
+	key: string,
+	draft: WizardDraft,
+	attempt?: StructureDraft["attempt"],
+) {
+	writeStructureDraft(key, {
+		version: STRUCTURE_DRAFT_VERSION,
+		draft: storeWizardDraft(draft),
+		...(attempt && { attempt }),
+	});
+}
+
+interface SubmitInputs {
 	projectId: string;
 	named: boolean;
 	existingNames: string[];
@@ -77,23 +114,16 @@ export function useStructureSubmit({
 	catalogState: CatalogLoad["state"];
 	goToField: GoToField;
 	allowLeaving: () => void;
-}) {
+}
+
+export function useStructureSubmit(inputs: SubmitInputs) {
+	const { projectId, existingNames, storage, attempt, form, plan } = inputs;
+	const { projectDisciplines, catalogState, goToField, allowLeaving } = inputs;
 	const { key, staleRef } = storage;
 	const { draft, facts, extend, stale } = form;
 	const { submission, setSubmission, create } = attempt;
 	const finish = useFinishAttempt(projectId, key);
-
-	const applied = useRef<unknown>(null);
-	useEffect(() => {
-		if (create.error === applied.current) return;
-		applied.current = create.error;
-		const found = refusedFields(draft, create.error);
-		if (!found) return;
-		form.setErrors((current) => ({ ...current, ...found }));
-		const first = firstInvalidField(draft, found);
-		if (!first) return;
-		goToField(first.section, first.id);
-	}, [create.error, draft, goToField, form.setErrors]);
+	useRefusedFields(create.error, draft, form.setErrors, goToField);
 
 	function validate(): boolean {
 		const found = validateDraft(draft, facts, existingNames);
@@ -121,10 +151,7 @@ export function useStructureSubmit({
 	function clearAttempt() {
 		if (staleRef.current) return;
 		attempt.firstLocationId.current = undefined;
-		writeStructureDraft(key, {
-			version: STRUCTURE_DRAFT_VERSION,
-			draft: storeWizardDraft(draft),
-		});
+		writeDraft(key, draft);
 	}
 
 	const [heldForDisciplines, setHeldForDisciplines] = useState(false);
@@ -153,13 +180,9 @@ export function useStructureSubmit({
 		const first = locations[0];
 		if (!first) return;
 		attempt.firstLocationId.current = first.id;
-		writeStructureDraft(key, {
-			version: STRUCTURE_DRAFT_VERSION,
-			draft: storeWizardDraft(draft),
-			attempt: {
-				ids: Object.fromEntries(attempt.ids.current),
-				firstLocationId: first.id,
-			},
+		writeDraft(key, draft, {
+			ids: Object.fromEntries(attempt.ids.current),
+			firstLocationId: first.id,
 		});
 		form.setDirty(true);
 		form.setCheckedFacts(using);
@@ -184,34 +207,13 @@ export function useStructureSubmit({
 		send();
 	}
 
-	const check = useAttemptCheck({
-		projectId,
-		named,
-		existingNames,
-		storage,
-		attempt,
-		form,
-		goToField,
-		allowLeaving,
-		success,
-		send,
-		clearAttempt,
-	});
-
-	const names = namesTakenOf(create.error);
-	const failed =
-		submission === "editing" &&
-		create.isError &&
-		names === undefined &&
-		typologyNamesTakenOf(create.error) === undefined &&
-		!isDisciplineRefusal(create.error) &&
-		availableUnitsOf(create.error) === undefined;
+	const check = useAttemptCheck({ ...inputs, success, send, clearAttempt });
 
 	return {
 		submit,
 		validate,
 		...check,
-		failures: { failed, names },
+		failures: submitFailures(submission, create),
 		disciplinesHeld: heldForDisciplines && needsDisciplines,
 	};
 }
