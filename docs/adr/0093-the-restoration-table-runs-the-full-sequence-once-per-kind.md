@@ -9,7 +9,7 @@ Every row whose entry returns focus also opens, cancels and saves it with no ses
 ## Consequences
 
 - **Every new form with fields that sends adds an entry row** in the same pull request, with its screen, how it opens, what it sends and where focus returns; the first entry of a new kind is also that kind's full row.
-- **The rows and the sequences live in `apps/web/src/test/sessionRestore.ts` and the screens in `apps/web/src/test/sessionRestore/`, one file per screen group**; a file of the test folder only names its screen group, so the groups run in parallel.
+- **The rows and the sequences live in `apps/web/src/test/sessionRestore.ts` and the screens in `apps/web/src/test/sessionRestore/`, one file per screen**; a file of `apps/web/src/routes/_authenticated/sessionRestore/` only names its screen group, so the groups run in parallel.
 - **The table stops setting the length of the web suite.** As shipped, with the plain-focus rows on every entry that returns focus, the web suite went from 580 s to 289 s on 4 pinned cores (1206 tests), and a new entry costs about 4 s of test time, spread over the files, instead of about 10 s in one serial file.
 - **What only a full row proves is proven once per kind**: the other entries of the screen from that entry's kept submission, the save of a restored form and the other account. Keeping, the kind check, the account check and forgetting on success live in the slot and its reader, with no code per entry; the focus a save returns is per entry and stays proven by the save with no session lost.
 

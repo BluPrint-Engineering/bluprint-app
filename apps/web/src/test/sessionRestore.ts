@@ -17,12 +17,12 @@ import { wizardPage } from "./sessionRestore/wizard";
 
 export { click, pick } from "./sessionRestore/entry";
 
-export function start(page: Page) {
+function start(page: Page) {
 	if (page.phone) setViewport("phone");
 	renderAt(page.path);
 }
 
-export async function expireOnSave(page: Page, entry: Entry) {
+async function expireOnSave(page: Page, entry: Entry) {
 	await entry.open();
 	await entry.fill();
 	page.server.expireNextWrite();
@@ -33,13 +33,13 @@ export async function expireOnSave(page: Page, entry: Entry) {
 	await page.ready();
 }
 
-export async function reload(page: Page) {
+async function reload(page: Page) {
 	cleanup();
 	start(page);
 	await page.ready();
 }
 
-export async function expectRestored(page: Page, entry: Entry) {
+async function expectRestored(page: Page, entry: Entry) {
 	await entry.expectTyped();
 	await waitFor(() => expect(openForms(page.inline)).toEqual(entry.shows));
 }
@@ -56,13 +56,13 @@ export async function expectServerValue(entry: Entry) {
 	await entry.reenter?.();
 }
 
-export function entryOf(page: Page, key: string): Entry {
+function entryOf(page: Page, key: string): Entry {
 	const entry = page.entries[key];
 	if (!entry) throw new Error(`no entry ${key}`);
 	return entry;
 }
 
-export async function restoreThenCancel(page: Page, entry: Entry) {
+async function restoreThenCancel(page: Page, entry: Entry) {
 	start(page);
 	await page.ready();
 
@@ -82,7 +82,7 @@ export async function restoreThenCancel(page: Page, entry: Entry) {
 	await expectNothingOpen(page);
 }
 
-export async function runEntryRow(page: Page, key: string) {
+async function runEntryRow(page: Page, key: string) {
 	const entry = entryOf(page, key);
 	await restoreThenCancel(page, entry);
 	await expectServerValue(entry);
@@ -92,7 +92,7 @@ export async function runEntryRow(page: Page, key: string) {
 	expect(page.server.writes).toEqual([entry.request]);
 }
 
-export async function runHostileSequence(page: Page, key: string) {
+async function runHostileSequence(page: Page, key: string) {
 	const entry = entryOf(page, key);
 	await restoreThenCancel(page, entry);
 	for (const each of Object.values(page.entries)) {
@@ -122,7 +122,7 @@ export async function runHostileSequence(page: Page, key: string) {
 	await expectNothingOpen(page);
 }
 
-export async function runStaleRestore(page: Page, key: string) {
+async function runStaleRestore(page: Page, key: string) {
 	const entry = entryOf(page, key);
 	const { staleRestore } = entry;
 	if (!staleRestore) throw new Error(`no stale restore ${key}`);
@@ -146,7 +146,7 @@ export async function runStaleRestore(page: Page, key: string) {
 	expect(page.server.writes).toEqual([entry.request, entry.request]);
 }
 
-export async function runOtherAccount(page: Page, key: string) {
+async function runOtherAccount(page: Page, key: string) {
 	const entry = entryOf(page, key);
 	start(page);
 	await page.ready();
@@ -173,7 +173,7 @@ export async function runOtherAccount(page: Page, key: string) {
 	expect(page.server.writes).toEqual([entry.request]);
 }
 
-export async function runPlainFocus(page: Page, key: string) {
+async function runPlainFocus(page: Page, key: string) {
 	const entry = entryOf(page, key);
 	const { focusAfterSave } = entry;
 	const focusAfterCancel =
@@ -212,9 +212,9 @@ export const PAGES = {
 	commonArea: () => roomsPage("area", 100),
 };
 
-export type PageKey = keyof typeof PAGES;
+type PageKey = keyof typeof PAGES;
 
-export const GROUP_OF_PAGE = {
+const GROUP_OF_PAGE = {
 	newProject: "projects",
 	units: "projects",
 	configuration: "projects",
@@ -234,13 +234,13 @@ export const GROUP_OF_PAGE = {
 	addFloorsExhausted: "wizard",
 } as const satisfies Record<PageKey, string>;
 
-export type PageGroup = (typeof GROUP_OF_PAGE)[PageKey];
+type PageGroup = (typeof GROUP_OF_PAGE)[PageKey];
 
 export const PAGE_GROUPS: PageGroup[] = [
 	...new Set(Object.values(GROUP_OF_PAGE)),
 ];
 
-export function groupOfFile(fileUrl: string): PageGroup {
+function groupOfFile(fileUrl: string): PageGroup {
 	const name = new URL(fileUrl).pathname.replace(/^.*\/(.*)\.test\.tsx$/, "$1");
 	const group = PAGE_GROUPS.find((candidate) => candidate === name);
 	if (!group) {
@@ -329,7 +329,7 @@ export const ROWS: Row[] = [
 	[55, "commonArea", "newDisciplineInBatch", "create-discipline", "entry"],
 ];
 
-export function rowsReturningFocus(rows: Row[]): Row[] {
+function rowsReturningFocus(rows: Row[]): Row[] {
 	const returning = rows.filter(([, page, key]) => {
 		const { focusAfterCancel, focusAfterSave } = entryOf(PAGES[page](), key);
 		return focusAfterCancel !== undefined && focusAfterSave !== undefined;
@@ -338,7 +338,7 @@ export function rowsReturningFocus(rows: Row[]): Row[] {
 	return returning;
 }
 
-export function rowsRestoringStale(rows: Row[]): Row[] {
+function rowsRestoringStale(rows: Row[]): Row[] {
 	const stale = rows.filter(
 		([, page, key]) => entryOf(PAGES[page](), key).staleRestore !== undefined,
 	);
