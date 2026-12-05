@@ -6,8 +6,9 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { organizationUnitsQueryOptions } from "@/features/account/api";
 import { nth } from "@/test/nth";
 import { project } from "@/test/projectsApi";
-import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
-import { combine, configurationSectionsApi } from "@/test/structureApi";
+import { json, problem, renderAt, signedIn, stubApi } from "@/test/renderApp";
+import { combine } from "@/test/structureApi/combine";
+import { configurationSectionsApi } from "@/test/structureApi/typologies";
 import { setViewport } from "@/test/viewport";
 
 const OBRA: ProjectSummary = {
@@ -59,10 +60,6 @@ function deliveryApi(initial: ProjectSummary, deliver?: Deliver) {
 		state,
 		handler: combine(handler, configurationSectionsApi(initial.id)),
 	};
-}
-
-function problem(status: number, code: string) {
-	return json({ type: "about:blank", title: "Conflict", status, code }, status);
 }
 
 function deliveryRequests(fetchMock: ReturnType<typeof stubApi>["fetchMock"]) {

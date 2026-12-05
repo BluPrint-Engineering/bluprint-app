@@ -13,19 +13,20 @@ import { project } from "@/test/projectsApi";
 import {
 	type ApiHandler,
 	json,
+	problem,
 	renderAt,
 	signedIn,
 	stubApi,
 } from "@/test/renderApp";
 import {
-	combine,
 	disciplineOf,
-	disciplinesApi,
 	floor,
-	structureApi,
 	structureOf,
 	tower,
-} from "@/test/structureApi";
+} from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
+import { disciplinesApi } from "@/test/structureApi/disciplines";
+import { structureApi } from "@/test/structureApi/structure";
 import { setViewport } from "@/test/viewport";
 
 const OBRA: ProjectSummary = { ...project(3), name: "Casa Moinhos" };
@@ -41,10 +42,6 @@ const eletrica = disciplineOf("Elétrica");
 const pintura = disciplineOf("Pintura");
 
 const ALL_ON = [hidraulica, eletrica, pintura];
-
-function problem(status: number, code: string) {
-	return json({ type: "about:blank", title: "Error", status, code }, status);
-}
 
 function serverFor(
 	disciplines: Record<string, LocationDetail["disciplines"]>,

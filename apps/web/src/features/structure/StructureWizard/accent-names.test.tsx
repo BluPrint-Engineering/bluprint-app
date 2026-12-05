@@ -3,7 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
 import { project } from "@/test/projectsApi";
 import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
-import { combine, emptyStructure, structureApi } from "@/test/structureApi";
+import { emptyStructure } from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
+import { structureApi } from "@/test/structureApi/structure";
 
 const obra = project(7);
 afterEach(() => vi.unstubAllGlobals());

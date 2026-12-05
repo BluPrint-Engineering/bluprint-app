@@ -4,8 +4,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { nth } from "@/test/nth";
 import { project } from "@/test/projectsApi";
-import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
-import { floor, structureOf, tower, writableApi } from "@/test/structureApi";
+import { json, problem, renderAt, signedIn, stubApi } from "@/test/renderApp";
+import { floor, structureOf, tower } from "@/test/structureApi/builders";
+import { writableApi } from "@/test/structureApi/writable";
 import { setViewport } from "@/test/viewport";
 
 const user = userEvent.setup({ delay: null });
@@ -32,13 +33,6 @@ function obra(delivered = false) {
 }
 
 const pathOf = (id: string) => `/projects/${obra().id}/locations/${id}`;
-
-function problem(status: number, code: string, extra: object = {}) {
-	return json(
-		{ type: "about:blank", title: "Conflict", status, code, ...extra },
-		status,
-	);
-}
 
 async function renameFrom(menuName: string, itemName: string) {
 	await user.click(await screen.findByRole("button", { name: menuName }));

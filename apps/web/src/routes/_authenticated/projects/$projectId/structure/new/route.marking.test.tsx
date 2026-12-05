@@ -3,13 +3,13 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { WizardDraft } from "@/features/structure/StructureWizard/draft/wizardDraft";
 import { draftOf } from "@/features/structure/StructureWizard/draft/wizardDraftFixtures";
+import { emptyStructure } from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
 import {
 	baseCatalog,
 	catalogApi,
 	catalogDiscipline,
-	combine,
-	emptyStructure,
-} from "@/test/structureApi";
+} from "@/test/structureApi/disciplines";
 import {
 	createButton,
 	OBRA,

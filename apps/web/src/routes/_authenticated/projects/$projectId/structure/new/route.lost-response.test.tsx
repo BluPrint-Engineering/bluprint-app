@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { structureDraftKey } from "@/features/structure";
 import { json, signedIn } from "@/test/renderApp";
-import { structureOf, tower } from "@/test/structureApi";
+import { structureOf, tower } from "@/test/structureApi/builders";
 import {
 	changeInOtherTab,
 	countsOf,

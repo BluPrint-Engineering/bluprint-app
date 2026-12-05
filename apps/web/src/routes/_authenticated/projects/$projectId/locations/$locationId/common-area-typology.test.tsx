@@ -12,22 +12,23 @@ import { project } from "@/test/projectsApi";
 import {
 	type ApiHandler,
 	json,
+	problem,
 	renderAt,
 	signedIn,
 	stubApi,
 } from "@/test/renderApp";
 import {
-	combine,
 	disciplineOf,
 	droppedRoom,
 	floor,
 	locationIn,
 	room,
-	structureApi,
 	structureOf,
 	tower,
-	typologyOf,
-} from "@/test/structureApi";
+} from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
+import { structureApi } from "@/test/structureApi/structure";
+import { typologyOf } from "@/test/structureApi/typologies";
 
 const OBRA: ProjectSummary = { ...project(3), name: "Casa Moinhos" };
 
@@ -113,10 +114,6 @@ function locationApi({
 		structureApi(OBRA.id, structure, details),
 	);
 	return { handler, writes };
-}
-
-function problem(status: number, code: string) {
-	return json({ type: "about:blank", title: "Error", status, code }, status);
 }
 
 async function open(handler: ApiHandler, location = hall) {

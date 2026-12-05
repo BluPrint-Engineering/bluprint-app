@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { nth } from "@/test/nth";
 import { json } from "@/test/renderApp";
-import { floor, tower } from "@/test/structureApi";
+import { floor, tower } from "@/test/structureApi/builders";
 import {
 	dropRule,
 	OBRA,

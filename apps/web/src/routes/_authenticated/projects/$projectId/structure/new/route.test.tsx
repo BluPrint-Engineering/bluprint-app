@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { z } from "zod";
 import { nth } from "@/test/nth";
-import { json } from "@/test/renderApp";
+import { json, problem } from "@/test/renderApp";
 import {
 	balance,
 	checkHall,
@@ -14,7 +14,6 @@ import {
 	hallCheckbox,
 	OBRA,
 	open,
-	problem,
 	rangeRegion,
 	typeInto,
 	user,

@@ -25,6 +25,13 @@ export function json(body: unknown, status = 200): Promise<Response> {
 	return Promise.resolve(new Response(JSON.stringify(body), { status }));
 }
 
+export function problem(status: number, code: string, extra: object = {}) {
+	return json(
+		{ type: "about:blank", title: "Conflict", status, code, ...extra },
+		status,
+	);
+}
+
 export type ApiHandler = (
 	url: URL,
 	init?: RequestInit,

@@ -29,16 +29,15 @@ import {
 	stubApi,
 } from "@/test/renderApp";
 import {
-	combine,
 	emptyStructure,
 	floor,
-	structureApi,
 	structureOf,
 	tower,
-	typologiesApi,
-	typologyOf,
-	writableApi,
-} from "@/test/structureApi";
+} from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
+import { structureApi } from "@/test/structureApi/structure";
+import { typologiesApi, typologyOf } from "@/test/structureApi/typologies";
+import { writableApi } from "@/test/structureApi/writable";
 
 export const user = userEvent.setup({ delay: null });
 
@@ -46,13 +45,6 @@ export const OBRA = { ...project(7), name: "Casa Moinhos" };
 export const WIZARD_PATH = `/projects/${OBRA.id}/structure/new`;
 export const LOCKED =
 	"A obra foi entregue: a estrutura não pode mais ser alterada.";
-
-export function problem(status: number, code: string, extra: object = {}) {
-	return json(
-		{ type: "about:blank", title: "Conflict", status, code, ...extra },
-		status,
-	);
-}
 
 export function balance(
 	remaining: number,

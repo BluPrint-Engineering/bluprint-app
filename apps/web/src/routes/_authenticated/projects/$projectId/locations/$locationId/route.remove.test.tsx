@@ -5,15 +5,15 @@ import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { nth } from "@/test/nth";
 import { project } from "@/test/projectsApi";
-import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
+import { json, problem, renderAt, signedIn, stubApi } from "@/test/renderApp";
 import {
 	droppedRoom,
 	floor,
 	room,
 	structureOf,
 	tower,
-	writableApi,
-} from "@/test/structureApi";
+} from "@/test/structureApi/builders";
+import { writableApi } from "@/test/structureApi/writable";
 import { setViewport } from "@/test/viewport";
 
 const user = userEvent.setup({ delay: null });
@@ -43,13 +43,6 @@ function obra(status: "active" | "delivered" = "active") {
 }
 
 const pathOf = (id: string) => `/projects/${obra().id}/locations/${id}`;
-
-function problem(status: number, code: string, extra: object = {}) {
-	return json(
-		{ type: "about:blank", title: "Conflict", status, code, ...extra },
-		status,
-	);
-}
 
 const failure = () => json({}, 500);
 

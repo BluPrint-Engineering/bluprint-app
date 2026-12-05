@@ -2,7 +2,7 @@ import { type CreateStructure, TYPOLOGY_NAME_TAKEN } from "@bluprint/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { json } from "@/test/renderApp";
+import { json, problem } from "@/test/renderApp";
 import {
 	addRule,
 	addTypology,
@@ -14,7 +14,6 @@ import {
 	finalsButton,
 	OBRA,
 	open,
-	problem,
 	ruleGroup,
 	typeInto,
 	user,
