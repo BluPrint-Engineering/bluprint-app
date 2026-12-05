@@ -6,7 +6,7 @@ import { BackLink, PageBand } from "@/components/PageBand";
 import { Button } from "@/components/ui/button";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { cn } from "@/lib/utils";
-import { AddFloorsLink } from "../components/AddFloorsLink";
+import { AddFloorsLink } from "../locations/AddFloorsLink";
 import { STRUCTURE_LOCKED } from "../lockedText";
 import type { LocationBand } from "./locationBand";
 

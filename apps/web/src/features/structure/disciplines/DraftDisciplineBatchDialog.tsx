@@ -2,6 +2,16 @@ import type { CreateDiscipline, Discipline } from "@bluprint/shared";
 import { Check } from "lucide-react";
 import { useId, useMemo, useRef, useState } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { FormDialog } from "../components/FormDialog";
+import {
+	type DisciplineAdjustment,
+	type DisciplineLocation,
+	disciplinesByLocation,
+	resolveTarget,
+} from "../StructureWizard/disciplineAdjustments";
+import { BatchPlaceSelects } from "./BatchPlaceSelects";
+import { useBatchChoices } from "./batchChoices";
+import { DisciplineChecklist } from "./DisciplineChecklist";
 import {
 	BATCH_PENDING,
 	BATCH_SCOPE_NOTE,
@@ -13,17 +23,7 @@ import {
 	EMPTY_TOWER,
 	NO_FLOORS,
 	NO_TOWER,
-} from "../disciplinesText";
-import {
-	type DisciplineAdjustment,
-	type DisciplineLocation,
-	disciplinesByLocation,
-	resolveTarget,
-} from "../StructureWizard/disciplineAdjustments";
-import { BatchPlaceSelects } from "./BatchPlaceSelects";
-import { useBatchChoices } from "./batchChoices";
-import { DisciplineChecklist } from "./DisciplineChecklist";
-import { FormDialog } from "./FormDialog";
+} from "./disciplinesText";
 import {
 	NewDisciplineDialog,
 	type NewDisciplineRefusal,

@@ -6,8 +6,8 @@ import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
 import { uuidV7 } from "@/lib/uuidV7";
 import { isRoomNameTaken } from "../../api/errors";
 import { useAddRoomMutation, useRoomNames } from "../../api/rooms";
-import { RoomSuggestField } from "../../components/RoomSuggestField";
-import { useFocusOnClose } from "../../components/useAdding";
+import { useFocusOnClose } from "../../locations/useAdding";
+import { RoomSuggestField } from "../../rooms/RoomSuggestField";
 import {
 	type RoomHolder,
 	roomLimitText,

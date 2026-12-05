@@ -9,6 +9,9 @@ import {
 	projectUnitsQueryOptions,
 	structureQueryOptions,
 } from "../api/structure";
+import { NameDialogFrame, NameDialogLayout } from "../components/NameDialog";
+import { DuplicateCount } from "./DuplicateCount";
+import { DuplicateForm } from "./DuplicateForm";
 import {
 	type DuplicateKind,
 	type DuplicateSource,
@@ -17,16 +20,13 @@ import {
 	reserveUsedByCopy,
 	sourceName,
 	suggestedCopyName,
-} from "../duplicate";
-import { duplicateTitle, duplicateTooLargeText } from "../duplicateText";
-import { DuplicateCount } from "../locations/DuplicateCount";
-import { DuplicateForm } from "../locations/DuplicateForm";
-import { duplicateOpener, locationOf } from "../locations/duplicateDrafts";
-import { useDuplicate } from "../locations/useDuplicate";
-import { useDuplicateName } from "../locations/useDuplicateName";
-import { useDuplicateReservation } from "../locations/useDuplicateReservation";
-import { type Scope, uniqueHint } from "../naming";
-import { NameDialogFrame, NameDialogLayout } from "./NameDialog";
+} from "./duplicate";
+import { duplicateOpener, locationOf } from "./duplicateDrafts";
+import { duplicateTitle, duplicateTooLargeText } from "./duplicateText";
+import { type Scope, uniqueHint } from "./naming";
+import { useDuplicate } from "./useDuplicate";
+import { useDuplicateName } from "./useDuplicateName";
+import { useDuplicateReservation } from "./useDuplicateReservation";
 
 const SCOPES: Record<DuplicateKind, Scope> = {
 	tower: "project",

@@ -1,5 +1,5 @@
 import { reservationDraft } from "../../projects/api";
-import type { DuplicateSource } from "../duplicate";
+import type { DuplicateSource } from "./duplicate";
 
 export function duplicateOpener(locationId: string): string {
 	return `duplicate:${locationId}`;

@@ -11,10 +11,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { isProjectDelivered } from "../../projects/api";
 import { typologyNamesTakenOf } from "../api/errors";
+import { FormDialog } from "../components/FormDialog";
 import { plural } from "../plural";
+import { RoomList, type RoomListItem } from "../rooms/RoomList";
 import { copiedTypologyName } from "./copiedTypologyName";
-import { FormDialog } from "./FormDialog";
-import { RoomList, type RoomListItem } from "./RoomList";
 import { TYPOLOGY_NAME_TAKEN_TEXT, typologyNameError } from "./typologyNames";
 
 export function CopyTypologyDialog({

@@ -6,7 +6,7 @@ import { LockNote } from "@/components/LockNote";
 import { Button } from "@/components/ui/button";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { isBlankStructure, structureQueryOptions } from "../api/structure";
-import { AssistantButton } from "../components/AddFloorsLink";
+import { AssistantButton } from "../locations/AddFloorsLink";
 import { STRUCTURE_LOCKED } from "../lockedText";
 import { plural } from "../plural";
 import { SectionCard, SectionNote } from "./SectionCard";

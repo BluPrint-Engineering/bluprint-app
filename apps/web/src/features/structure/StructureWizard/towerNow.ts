@@ -1,5 +1,5 @@
 import type { StructureFloor, StructureTower } from "@bluprint/shared";
-import { floorNumber } from "../floorLabel";
+import { floorNumber } from "../locations/floorLabel";
 import type { StoredFloor } from "./floorPosition";
 import type { Numbering } from "./floorRanges";
 

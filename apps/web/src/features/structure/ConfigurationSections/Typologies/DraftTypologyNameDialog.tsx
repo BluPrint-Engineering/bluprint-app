@@ -4,7 +4,7 @@ import { FormDialog } from "../../components/FormDialog";
 import {
 	TYPOLOGY_NAME_TAKEN_TEXT,
 	typologyNameError,
-} from "../../components/typologyNames";
+} from "../../typologies/typologyNames";
 import { NameField } from "./NameField";
 import { CREATE_TEXT } from "./typologyNameTarget";
 

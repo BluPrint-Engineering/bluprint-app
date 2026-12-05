@@ -4,7 +4,7 @@ import type {
 	NewTypology,
 	StructureCounts,
 } from "@bluprint/shared";
-import type { ReserveParts } from "../reserveText";
+import type { ReserveParts } from "../locations/reserveText";
 import type { TowerConflict } from "./assignmentRules";
 import type { DisciplineLocation } from "./disciplineAdjustments";
 

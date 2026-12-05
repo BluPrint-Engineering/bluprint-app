@@ -8,8 +8,8 @@ import {
 	type StructureUnit,
 	type SubtreeRooms,
 } from "@bluprint/shared";
-import type { DuplicateSource } from "../duplicate";
 import { copiedUnitName, floorNumbers } from "./copyNames";
+import type { DuplicateSource } from "./duplicate";
 
 type IdFor = (key: string) => string;
 

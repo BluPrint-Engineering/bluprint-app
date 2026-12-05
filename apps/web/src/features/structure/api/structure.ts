@@ -22,7 +22,7 @@ import {
 	isProjectDelivered,
 	projectQueryOptions,
 } from "../../projects/api";
-import { moveFailedText } from "../removeText";
+import { moveFailedText } from "../locations/removeText";
 import {
 	isDisciplineRefusal,
 	isRoomGone,

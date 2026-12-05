@@ -13,14 +13,14 @@ import { cn } from "@/lib/utils";
 import { isProjectDelivered } from "../../projects/api";
 import { namesTakenOf } from "../api/errors";
 import { useRenameLocationMutation } from "../api/structure";
+import { NameDialogFrame, NameDialogLayout } from "../components/NameDialog";
 import {
 	nameProblem,
 	renameTitle,
 	type Scope,
 	takenText,
 	uniqueHint,
-} from "../naming";
-import { NameDialogFrame, NameDialogLayout } from "./NameDialog";
+} from "./naming";
 
 export interface RenameTarget {
 	id: string;

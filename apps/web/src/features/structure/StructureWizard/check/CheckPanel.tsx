@@ -10,7 +10,7 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { RoomList } from "../../components/RoomList";
+import { RoomList } from "../../rooms/RoomList";
 import { COMMON_AREAS_ID } from "../CommonAreasStep";
 import { DISCIPLINES_ID } from "../DisciplinesStep";
 import { ruleCardId } from "../RuleCard";

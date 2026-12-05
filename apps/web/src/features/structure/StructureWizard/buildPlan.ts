@@ -3,7 +3,7 @@ import {
 	type TypologyLocationType,
 	tidyLocationName,
 } from "@bluprint/shared";
-import type { ReserveParts } from "../reserveText";
+import type { ReserveParts } from "../locations/reserveText";
 import { assignUnits, type DraftUnit } from "./assignmentRules";
 import {
 	type DisciplineDefaults,

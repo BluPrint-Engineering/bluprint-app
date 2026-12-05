@@ -9,8 +9,8 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { AssistantMenuItem } from "../components/AddFloorsLink";
-import type { Adding } from "../components/useAdding";
+import { AssistantMenuItem } from "../locations/AddFloorsLink";
+import type { Adding } from "../locations/useAdding";
 
 export function AddMenu({
 	projectId,

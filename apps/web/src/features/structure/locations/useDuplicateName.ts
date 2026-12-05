@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useSessionDraft } from "@/features/auth";
-import type { DuplicateSource } from "../duplicate";
-import { copiedUnitsTakenText } from "../duplicateText";
-import { nameProblem, type Scope, takenText } from "../naming";
 import { renumberedUnitNames } from "./copyNames";
+import type { DuplicateSource } from "./duplicate";
 import { duplicateName, locationOf } from "./duplicateDrafts";
+import { copiedUnitsTakenText } from "./duplicateText";
+import { nameProblem, type Scope, takenText } from "./naming";
 
 export function useDuplicateName({
 	source,

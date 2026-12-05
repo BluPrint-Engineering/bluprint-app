@@ -4,9 +4,9 @@ export {
 	TYPOLOGIES_SECTION_ID,
 } from "./ConfigurationSections/sectionIds";
 export { TypologiesSection } from "./ConfigurationSections/Typologies/TypologiesSection";
-export { FacadeSkeleton } from "./components/Facade";
 export { LocationPage } from "./LocationPage/LocationPage";
 export { type LocationSearch, readLocationSearch } from "./LocationPage/origin";
+export { FacadeSkeleton } from "./locations/Facade";
 export { STRUCTURE_LOCKED } from "./lockedText";
 export { ProjectStructure } from "./ProjectStructure/ProjectStructure";
 export { StructureWizardPage } from "./StructureWizard/StructureWizardPage";

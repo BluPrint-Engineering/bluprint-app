@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
-import { plural } from "../plural";
 import {
 	INCOMPLETE_RESERVE,
 	type ReserveMode,
 	reserveDetail,
 	reserveLine,
-} from "../reserveText";
+} from "../locations/reserveText";
+import { plural } from "../plural";
 import { type Plan, reserveUsed } from "./buildPlan";
 import type { LocationChecks } from "./check/useLocationCheck";
 import type { DisciplineLocation } from "./disciplineAdjustments";

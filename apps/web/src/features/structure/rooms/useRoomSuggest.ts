@@ -7,12 +7,8 @@ import {
 	useRef,
 	useState,
 } from "react";
-import {
-	SUGGESTED_ROOMS,
-	spellRoom,
-	suggestRooms,
-} from "../components/roomSuggestions";
 import { numberedSuggestions } from "./numberedSuggestions";
+import { SUGGESTED_ROOMS, spellRoom, suggestRooms } from "./roomSuggestions";
 
 const NO_ACTIVE = -1;
 

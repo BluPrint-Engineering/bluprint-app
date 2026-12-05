@@ -12,8 +12,8 @@ import {
 } from "react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { disciplinesQueryOptions } from "../api/disciplines";
-import { DisciplineBatchDialog } from "../components/DisciplineBatchDialog";
-import { BATCH_MENU_LABEL } from "../disciplinesText";
+import { DisciplineBatchDialog } from "../disciplines/DisciplineBatchDialog";
+import { BATCH_MENU_LABEL } from "../disciplines/disciplinesText";
 
 interface DisciplineBatch {
 	ready: boolean;

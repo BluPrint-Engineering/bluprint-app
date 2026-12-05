@@ -4,8 +4,8 @@ import { type Ref, useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { RoomList } from "../../components/RoomList";
-import { RoomSuggestField } from "../../components/RoomSuggestField";
+import { RoomList } from "../../rooms/RoomList";
+import { RoomSuggestField } from "../../rooms/RoomSuggestField";
 import {
 	CHANGED_TEXT,
 	changedTitleText,

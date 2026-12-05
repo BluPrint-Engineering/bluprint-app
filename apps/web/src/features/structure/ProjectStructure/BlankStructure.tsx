@@ -4,7 +4,7 @@ import { Layers, ListPlus } from "lucide-react";
 import type { RefObject } from "react";
 import { StateBlock } from "@/components/StateBlock";
 import { Button } from "@/components/ui/button";
-import type { Adding } from "../components/useAdding";
+import type { Adding } from "../locations/useAdding";
 import { TowerForm } from "./TowerForm";
 
 export function BlankStructure({

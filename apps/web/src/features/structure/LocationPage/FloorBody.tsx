@@ -4,12 +4,12 @@ import type {
 	StructureFloor,
 	StructureTower,
 } from "@bluprint/shared";
-import { AddReservedRow } from "../components/AddReservedRow";
-import { LocationList } from "../components/LocationList";
-import { LocationMenu } from "../components/LocationMenu";
-import type { Adding } from "../components/useAdding";
-import { nextUnitName } from "../naming";
-import { NO_CHILDREN } from "../removeText";
+import { AddReservedRow } from "../locations/AddReservedRow";
+import { LocationList } from "../locations/LocationList";
+import { LocationMenu } from "../locations/LocationMenu";
+import { nextUnitName } from "../locations/naming";
+import { NO_CHILDREN } from "../locations/removeText";
+import type { Adding } from "../locations/useAdding";
 import { DisciplinesCard } from "./DisciplinesCard";
 import { typologyLine } from "./typologyLine";
 

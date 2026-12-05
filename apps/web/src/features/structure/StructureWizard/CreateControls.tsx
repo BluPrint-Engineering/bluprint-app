@@ -4,8 +4,11 @@ import { useEffect, useRef } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import {
+	missingReserveText,
+	missingReserveTitle,
+} from "../locations/reserveText";
 import { plural } from "../plural";
-import { missingReserveText, missingReserveTitle } from "../reserveText";
 import { ruleCardId } from "./RuleCard";
 import type { GoToField } from "./useGoToField";
 import type { PlanState } from "./usePlanPreview";

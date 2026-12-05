@@ -1,7 +1,7 @@
 import { SlidersHorizontal, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { joinWithAnd } from "../disciplinesText";
+import { joinWithAnd } from "../disciplines/disciplinesText";
 import { buildPlan, floorName, GROUND_FLOOR } from "./buildPlan";
 import type { CatalogLoad } from "./DisciplineList";
 import { DraftBatch, draftTowerName } from "./DraftBatch";
