@@ -13,7 +13,9 @@ services:
       - "5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
-      - ./docker/postgres/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    configs:
+      - source: init-test-db
+        target: /docker-entrypoint-initdb.d/init-test-db.sql
     healthcheck:
       # $$ escapes Compose's own interpolation; the container's shell expands it.
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
@@ -23,3 +25,9 @@ services:
 
 volumes:
   postgres-data:
+
+configs:
+  init-test-db:
+    # Inline so the shared container depends on no worktree's path: Compose recreates it when a bind path changes, and it cannot restart once a bound file is gone.
+    content: |
+      CREATE DATABASE bluprint_test;

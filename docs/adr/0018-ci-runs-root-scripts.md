@@ -13,7 +13,7 @@ The single-job layout is superseded by [0061](0061-ci-runs-as-parallel-jobs-behi
 
 ## Consequences
 
-- Postgres runs as a service container (`postgres:18-alpine`, `pg_isready` healthcheck). `DATABASE_URL`, `DATABASE_URL_TEST` and `DATABASE_URL_E2E` all point at the **same** database: the dev/test/e2e split only exists so a workspace never wipes a database holding hand-entered data, and the runner is born empty. `docker/postgres/init-test-db.sql` is not reproduced, because `services:` cannot mount repo files into `docker-entrypoint-initdb.d`, and it does not need to be.
+- Postgres runs as a service container (`postgres:18-alpine`, `pg_isready` healthcheck). `DATABASE_URL`, `DATABASE_URL_TEST` and `DATABASE_URL_E2E` all point at the **same** database: the dev/test/e2e split only exists so a workspace never wipes a database holding hand-entered data, and the runner is born empty. The `docker-compose.yml` init script that creates `bluprint_test` is not reproduced, because `services:` cannot place files in `docker-entrypoint-initdb.d`, and it does not need to be.
 - Pinned versions: Bun `1.4.0` and Node `24` (see [0014](0014-node-24-9-floor.md)).
 - `BETTER_AUTH_SECRET` is set in `env:` with a throwaway value, because `envSchema` refuses to boot without it; `ALLOW_SELF_SIGNUP: "true"` for the reason in [0011](0011-self-signup-is-scaffolding.md).
 - `permissions: contents: read` at the top. `pull_request_target` is never used: the repo is public, and that trigger runs fork code with the target repo's permissions.

@@ -12,10 +12,9 @@ A map of the codebase: where things live and how they connect. The reasoning beh
 │   └── e2e/              Playwright, run through the root `e2e` script
 ├── packages/shared/      Zod schemas and types both apps agree on; built to dist/ before anything else
 ├── docs/                 ARCHITECTURE.md, data-model.md, requisitos.md (pt-BR product spec), adr/, agents/
-├── docker/postgres/      init script that creates the test database
 ├── .github/              CI and deploy workflows, PR template
 ├── CONTEXT.md            domain glossary
-├── docker-compose.yml    local Postgres
+├── docker-compose.yml    local Postgres, shared by every worktree; creates the test database
 ├── Dockerfile            API image (.dockerignore keeps the web app out)
 └── fly.toml              Fly config for the API
 ```
