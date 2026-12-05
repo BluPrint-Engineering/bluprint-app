@@ -15,7 +15,7 @@ import {
 	type TowerDraft,
 	type TypologyDraft,
 	type WizardDraft,
-} from "./StructureWizard/wizardDraft";
+} from "./StructureWizard/draft/wizardDraft";
 import {
 	dropStructureDrafts,
 	readStructureDraft,

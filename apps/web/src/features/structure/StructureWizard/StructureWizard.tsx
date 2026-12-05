@@ -17,26 +17,26 @@ import {
 	SectionFailure,
 	SectionSkeleton,
 } from "../ConfigurationSections/SectionLoad";
-import type { FloorAreaInput } from "./CommonAreasStep";
-import { BlockerAlert, CreateButton } from "./CreateControls";
-import { useLocationCheck } from "./check/useLocationCheck";
 import { DesktopLayout } from "./DesktopLayout";
 import { DiscardDraftDialog } from "./DiscardDraftDialog";
-import type { DisciplineDefaults } from "./disciplineAdjustments";
+import type { DisciplineDefaults } from "./draft/disciplineAdjustments";
+import { useDraftStorage } from "./draft/useDraftStorage";
+import { useWizardDraft } from "./draft/useWizardDraft";
+import { combinedDisciplines } from "./draft/wizardDraftDisciplines";
+import type { WizardDraft } from "./draft/wizardDraftFormat";
 import { MobileLayout } from "./MobileLayout";
-import { usePreviewMarks } from "./Preview";
-import { useAttempt } from "./useAttempt";
-import { useDraftStorage } from "./useDraftStorage";
-import { useGoToField } from "./useGoToField";
+import { usePreviewMarks } from "./preview/Preview";
+import { useLocationCheck } from "./preview/useLocationCheck";
+import { usePlanPreview } from "./preview/usePlanPreview";
+import type { FloorAreaInput } from "./steps/CommonAreasStep";
+import { useGoToField } from "./steps/useGoToField";
+import { useScrollToStepTop, useWizardStep } from "./steps/useWizardStep";
+import { type StepContext, wizardSteps } from "./steps/wizardSteps";
+import { BlockerAlert, CreateButton } from "./submit/CreateControls";
+import { useAttempt } from "./submit/useAttempt";
+import { useStructureSubmit } from "./submit/useStructureSubmit";
 import { useLeaveGuard } from "./useLeaveGuard";
-import { usePlanPreview } from "./usePlanPreview";
-import { useStructureSubmit } from "./useStructureSubmit";
-import { useWizardDraft } from "./useWizardDraft";
-import { useScrollToStepTop, useWizardStep } from "./useWizardStep";
 import { WizardAlerts } from "./WizardAlerts";
-import type { WizardDraft } from "./wizardDraft";
-import { combinedDisciplines } from "./wizardDraftDisciplines";
-import { type StepContext, wizardSteps } from "./wizardSteps";
 
 const NO_TYPOLOGIES: readonly Typology[] = [];
 const NO_DISCIPLINES: readonly DisciplineDefaults[] = [];

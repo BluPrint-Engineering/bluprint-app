@@ -2,7 +2,7 @@ import { z } from "zod";
 import {
 	STRUCTURE_DRAFT_VERSION,
 	storedWizardDraftSchema,
-} from "./StructureWizard/wizardDraft";
+} from "./StructureWizard/draft/wizardDraftFormat";
 
 export const STRUCTURE_DRAFT_PREFIX = "bluprint.structure-draft.";
 export const SIGN_OUT_REQUEST = "bluprint:structure-draft-sign-out";

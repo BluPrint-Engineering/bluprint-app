@@ -1,5 +1,5 @@
 import { Field, FieldLabel } from "@/components/ui/field";
-import { SELECT } from "../StructureWizard/fieldStyles";
+import { SELECT } from "../StructureWizard/steps/fieldStyles";
 
 interface Named {
 	id: string;

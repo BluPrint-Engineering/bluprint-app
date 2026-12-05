@@ -3,9 +3,9 @@ import {
 	CheckingStatus,
 	StaleDraftAlert,
 	UncertainAlert,
-} from "./AttemptAlerts";
-import type { Submission } from "./useAttempt";
-import type { StructureSubmit } from "./useStructureSubmit";
+} from "./submit/AttemptAlerts";
+import type { Submission } from "./submit/useAttempt";
+import type { StructureSubmit } from "./submit/useStructureSubmit";
 
 export function WizardAlerts({
 	restored,

@@ -1,7 +1,7 @@
 import { useBlocker } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { SIGN_OUT_REQUEST } from "../structureDraftStore";
-import type { DraftStorage } from "./useDraftStorage";
+import type { DraftStorage } from "./draft/useDraftStorage";
 
 export function useLeaveGuard({
 	dirty,

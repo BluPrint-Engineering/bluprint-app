@@ -8,7 +8,7 @@ import {
 	type DisciplineLocation,
 	disciplinesByLocation,
 	resolveTarget,
-} from "../StructureWizard/disciplineAdjustments";
+} from "../StructureWizard/draft/disciplineAdjustments";
 import { BatchPlaceSelects } from "./BatchPlaceSelects";
 import { useBatchChoices } from "./batchChoices";
 import { DisciplineChecklist } from "./DisciplineChecklist";

@@ -9,8 +9,8 @@ export { type LocationSearch, readLocationSearch } from "./LocationPage/origin";
 export { FacadeSkeleton } from "./locations/Facade";
 export { STRUCTURE_LOCKED } from "./lockedText";
 export { ProjectStructure } from "./ProjectStructure/ProjectStructure";
+export { STRUCTURE_DRAFT_VERSION } from "./StructureWizard/draft/wizardDraftFormat";
 export { StructureWizardPage } from "./StructureWizard/StructureWizardPage";
-export { STRUCTURE_DRAFT_VERSION } from "./StructureWizard/wizardDraft";
 export {
 	dropStructureDrafts,
 	readStructureDraft,
