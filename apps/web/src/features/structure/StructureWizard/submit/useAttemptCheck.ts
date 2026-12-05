@@ -115,9 +115,10 @@ export function useAttemptCheck({
 		setSubmission("uncertain");
 	}
 
-	function discardGone() {
+	function discard(gone: boolean) {
 		localStorage.removeItem(key);
 		allowLeaving();
+		if (!gone) return;
 		toast.info(
 			extend
 				? "A torre não existe mais. O rascunho foi descartado."
@@ -175,13 +176,17 @@ export function useAttemptCheck({
 			named,
 			staleRef,
 		});
-		if (read.kind === "failed") lostConnection(action);
-		else if (read.kind === "stale") setSubmission("uncertain");
-		else if (read.kind === "delivered") {
-			localStorage.removeItem(key);
-			allowLeaving();
-		} else if (read.kind === "gone") discardGone();
-		else resume(action, read.fresh);
+		if (read.kind === "failed") return lostConnection(action);
+		if (read.kind === "stale") return setSubmission("uncertain");
+		if (read.kind !== "usable") {
+			try {
+				discard(read.kind === "gone");
+			} catch {
+				lostConnection(action);
+			}
+			return;
+		}
+		resume(action, read.fresh);
 	}
 
 	useEffect(() => {
