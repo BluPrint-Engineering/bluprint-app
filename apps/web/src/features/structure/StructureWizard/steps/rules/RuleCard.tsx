@@ -113,12 +113,13 @@ function RuleFloors({
 
 function RuleMessages({
 	rule,
+	errors,
 	conflicts,
 }: {
 	rule: RuleDraft;
+	errors: ReturnType<typeof ruleErrors>;
 	conflicts: readonly string[];
 }) {
-	const errors = ruleErrors([rule]);
 	const messages = (["towers", "finals"] as const).flatMap(
 		(field: RuleField) => {
 			const message = errors[ruleFieldId(rule.key, field)];
@@ -235,7 +236,7 @@ export function RuleCard(props: RuleCardProps) {
 				floors={options.floors}
 				set={set}
 			/>
-			<RuleMessages rule={rule} conflicts={conflicts} />
+			<RuleMessages rule={rule} errors={errors} conflicts={conflicts} />
 		</fieldset>
 	);
 }

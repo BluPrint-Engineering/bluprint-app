@@ -1,9 +1,13 @@
 import type { Edit } from "../../draft/useWizardDraft";
-import { typologyLimitReached } from "../../draft/wizardDraftEdits";
+import { typologyLimitReached, withTower } from "../../draft/wizardDraftEdits";
 import type { TowerDraft, WizardDraft } from "../../draft/wizardDraftFormat";
 import { CommonAreaTypologySelect } from "../CommonAreaTypologySelect";
 import { CheckField } from "./CheckField";
-import { type CreateCommonType, withTowerPatch } from "./towerPatch";
+
+export type CreateCommonType = (
+	select: HTMLSelectElement,
+	apply: (draft: WizardDraft, key: string) => WizardDraft,
+) => void;
 
 type TypeField = "entranceTypology" | "hallTypology";
 
@@ -40,11 +44,13 @@ function TowerTypeSelect({
 			options={commonTypes}
 			createDisabled={typologyLimitReached(draft)}
 			onChange={(key) =>
-				edit((current) => withTowerPatch(current, index, { [field]: key }))
+				edit((current) =>
+					withTower(current, index, (other) => ({ ...other, [field]: key })),
+				)
 			}
 			onCreate={(select) =>
 				onCreateType(select, (current, key) =>
-					withTowerPatch(current, index, { [field]: key }),
+					withTower(current, index, (other) => ({ ...other, [field]: key })),
 				)
 			}
 		/>
@@ -67,7 +73,9 @@ export function HallFields({
 				}
 				checked={tower.hall}
 				onCheckedChange={(hall) =>
-					edit((current) => withTowerPatch(current, index, { hall }))
+					edit((current) =>
+						withTower(current, index, (other) => ({ ...other, hall })),
+					)
 				}
 			/>
 			{tower.hall && (
@@ -93,7 +101,9 @@ export function GroundFields(props: TowerAreaProps) {
 				description="Com hall de entrada"
 				checked={tower.ground}
 				onCheckedChange={(ground) =>
-					edit((current) => withTowerPatch(current, index, { ground }))
+					edit((current) =>
+						withTower(current, index, (other) => ({ ...other, ground })),
+					)
 				}
 			/>
 			{tower.ground && (

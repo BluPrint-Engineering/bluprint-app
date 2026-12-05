@@ -118,7 +118,7 @@ export function withTowerCount(draft: WizardDraft, count: number): WizardDraft {
 	return { ...draft, towers };
 }
 
-function withTower(
+export function withTower(
 	draft: WizardDraft,
 	index: number,
 	update: (tower: TowerDraft) => TowerDraft,

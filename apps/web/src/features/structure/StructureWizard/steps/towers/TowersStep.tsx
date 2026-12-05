@@ -11,9 +11,9 @@ import { withNewTypology, withTowerCount } from "../../draft/wizardDraftEdits";
 import type { WizardDraft } from "../../draft/wizardDraftFormat";
 import type { DraftErrors } from "../../draft/wizardDraftValidation";
 import { NumberingField } from "./NumberingField";
+import type { CreateCommonType } from "./TowerAreaFields";
 import { TowerCard } from "./TowerCard";
 import { TowerCountField } from "./TowerCountField";
-import type { CreateCommonType } from "./towerPatch";
 
 export function TowersStep({
 	draft,

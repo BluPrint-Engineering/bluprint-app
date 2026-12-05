@@ -6,7 +6,11 @@ import { cn } from "@/lib/utils";
 import { plural } from "../../../plural";
 import { towerFloors } from "../../draft/floorRanges";
 import type { Edit } from "../../draft/useWizardDraft";
-import { towerLabel, withNewRange } from "../../draft/wizardDraftEdits";
+import {
+	towerLabel,
+	withNewRange,
+	withTower,
+} from "../../draft/wizardDraftEdits";
 import type { TowerDraft, WizardDraft } from "../../draft/wizardDraftFormat";
 import {
 	type DraftErrors,
@@ -14,8 +18,11 @@ import {
 } from "../../draft/wizardDraftValidation";
 import { FOCUS_CARD } from "../useGoToField";
 import { RangeCard } from "./RangeCard";
-import { GroundFields, HallFields } from "./TowerAreaFields";
-import { type CreateCommonType, withTowerPatch } from "./towerPatch";
+import {
+	type CreateCommonType,
+	GroundFields,
+	HallFields,
+} from "./TowerAreaFields";
 
 export const towerCardId = (key: string) => `${key}-card`;
 
@@ -64,7 +71,10 @@ function TowerNameField({
 				onChange={(event) =>
 					edit(
 						(current) =>
-							withTowerPatch(current, index, { name: event.target.value }),
+							withTower(current, index, (other) => ({
+								...other,
+								name: event.target.value,
+							})),
 						nameId,
 					)
 				}
