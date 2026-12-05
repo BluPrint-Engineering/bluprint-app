@@ -8,7 +8,7 @@ import {
 } from "@bluprint/shared";
 import { describe, expect, test } from "vitest";
 import { nth } from "@/test/nth";
-import { floor, structureOf, tower } from "@/test/structureApi";
+import { floor, structureOf, tower } from "@/test/structureApi/builders";
 import { buildDuplicate } from "./buildDuplicate";
 import { copiedUnitName, renumberedUnitNames } from "./copyNames";
 import {

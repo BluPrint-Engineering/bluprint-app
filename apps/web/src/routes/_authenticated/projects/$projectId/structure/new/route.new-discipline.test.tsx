@@ -2,13 +2,13 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { readStructureDraft, structureDraftKey } from "@/features/structure";
 import { type ApiHandler, signedIn } from "@/test/renderApp";
+import { emptyStructure } from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
 import {
 	baseCatalog,
 	catalogApi,
 	catalogDiscipline,
-	combine,
-	emptyStructure,
-} from "@/test/structureApi";
+} from "@/test/structureApi/disciplines";
 import {
 	createButton,
 	describeTower,

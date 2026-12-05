@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { floor, tower } from "@/test/structureApi";
+import { floor, tower } from "@/test/structureApi/builders";
 import {
 	addButton,
 	OBRA,

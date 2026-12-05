@@ -16,18 +16,19 @@ import { project } from "@/test/projectsApi";
 import {
 	type ApiHandler,
 	json,
+	problem,
 	renderAt,
 	signedIn,
 	stubApi,
 } from "@/test/renderApp";
+import { emptyStructure } from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
 import {
-	combine,
 	configurationSectionsApi,
-	emptyStructure,
 	type TypologyWrite,
 	typologyOf,
 	typologyServer,
-} from "@/test/structureApi";
+} from "@/test/structureApi/typologies";
 import { setViewport } from "@/test/viewport";
 
 const OBRA: ProjectSummary = { ...project(7), name: "Casa Moinhos" };
@@ -73,13 +74,6 @@ const EIGHT = [
 	garagem,
 ];
 const SIX = [tipologiaA, hallPadrao, tipologiaB, corredor, cobertura, duplex];
-
-function problem(status: number, code: string, extra: object = {}) {
-	return json(
-		{ type: "about:blank", title: "Error", status, code, ...extra },
-		status,
-	);
-}
 
 function deferred() {
 	let resolve: (response: Response) => void = () => {};

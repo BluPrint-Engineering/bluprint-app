@@ -9,7 +9,7 @@ import {
 import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { nth } from "@/test/nth";
-import { json } from "@/test/renderApp";
+import { json, problem } from "@/test/renderApp";
 import {
 	addFloorArea,
 	balance,
@@ -18,7 +18,6 @@ import {
 	describeTower,
 	OBRA,
 	open,
-	problem,
 	typeInto,
 	user,
 	WIZARD_PATH,

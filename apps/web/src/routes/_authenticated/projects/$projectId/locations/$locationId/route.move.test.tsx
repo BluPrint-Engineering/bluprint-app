@@ -6,7 +6,8 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { nth } from "@/test/nth";
 import { project } from "@/test/projectsApi";
 import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
-import { floor, structureOf, tower, writableApi } from "@/test/structureApi";
+import { floor, structureOf, tower } from "@/test/structureApi/builders";
+import { writableApi } from "@/test/structureApi/writable";
 
 const user = userEvent.setup({ delay: null });
 

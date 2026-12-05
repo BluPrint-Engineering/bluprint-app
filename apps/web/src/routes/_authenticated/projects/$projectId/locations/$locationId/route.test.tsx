@@ -14,20 +14,21 @@ import { project } from "@/test/projectsApi";
 import {
 	type ApiHandler,
 	json,
+	problem,
 	renderAt,
 	signedIn,
 	stubApi,
 } from "@/test/renderApp";
 import {
-	combine,
 	droppedRoom,
 	floor,
 	numberedFloors,
 	room,
-	structureApi,
 	structureOf,
 	tower,
-} from "@/test/structureApi";
+} from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
+import { structureApi } from "@/test/structureApi/structure";
 import { setViewport } from "@/test/viewport";
 
 const OBRA = { ...project(3), name: "Casa Moinhos" };
@@ -81,13 +82,6 @@ function rowStartingWith(facade: HTMLElement, label: string) {
 		.find((candidate) => candidate.textContent?.startsWith(label));
 	if (!row) throw new Error(`No façade row starting with "${label}".`);
 	return row;
-}
-
-function problem(code: string) {
-	return json(
-		{ type: "about:blank", title: "Not Found", status: 404, code },
-		404,
-	);
 }
 
 describe("tower page", () => {
@@ -395,7 +389,7 @@ describe("location not found (T5)", () => {
 			api: combine(
 				(url) =>
 					url.pathname.includes("/locations/")
-						? problem(LOCATION_NOT_FOUND)
+						? problem(404, LOCATION_NOT_FOUND)
 						: undefined,
 				api(several),
 			),
@@ -424,7 +418,7 @@ describe("location not found (T5)", () => {
 		stubApi(signedIn, {
 			api: (url) =>
 				url.pathname.startsWith("/api/projects/")
-					? problem(PROJECT_NOT_FOUND)
+					? problem(404, PROJECT_NOT_FOUND)
 					: undefined,
 		});
 

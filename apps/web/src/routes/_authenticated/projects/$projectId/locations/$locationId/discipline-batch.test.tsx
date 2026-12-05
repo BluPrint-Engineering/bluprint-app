@@ -18,18 +18,16 @@ import {
 	signedIn,
 	stubApi,
 } from "@/test/renderApp";
+import { batchApi } from "@/test/structureApi/batch";
+import { floor, structureOf, tower } from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
 import {
 	baseCatalog,
-	batchApi,
 	catalogApi,
 	catalogDiscipline,
-	combine,
 	disciplinesApi,
-	floor,
-	structureOf,
-	tower,
-	writableApi,
-} from "@/test/structureApi";
+} from "@/test/structureApi/disciplines";
+import { writableApi } from "@/test/structureApi/writable";
 import { setViewport } from "@/test/viewport";
 
 const OBRA: ProjectSummary = { ...project(3), name: "Casa Moinhos" };

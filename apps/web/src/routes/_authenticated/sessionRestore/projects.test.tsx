@@ -9,7 +9,7 @@ import {
 	expectNothingOpen,
 	PAGES,
 } from "@/test/sessionRestore";
-import { typologyOf } from "@/test/structureApi";
+import { typologyOf } from "@/test/structureApi/typologies";
 
 describeRestorationRows(import.meta.url);
 

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { floor, numberedFloors, tower, typologyOf } from "@/test/structureApi";
+import { floor, numberedFloors, tower } from "@/test/structureApi/builders";
+import { typologyOf } from "@/test/structureApi/typologies";
 import { buildPlan } from "../plan/buildPlan";
 import { positionsForNewFloors } from "./floorPosition";
 import {

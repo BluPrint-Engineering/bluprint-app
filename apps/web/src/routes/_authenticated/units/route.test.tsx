@@ -14,6 +14,7 @@ import {
 	type ApiHandler,
 	json,
 	organization,
+	problem,
 	renderAt,
 	signedIn,
 	stubApi,
@@ -57,13 +58,6 @@ const SAVE_FAILED =
 
 interface Sent {
 	items: { projectId: string; reserved: number }[];
-}
-
-function problem(status: number, code: string, extra: object = {}) {
-	return json(
-		{ type: "about:blank", title: "Conflict", status, code, ...extra },
-		status,
-	);
 }
 
 function unitsApi(

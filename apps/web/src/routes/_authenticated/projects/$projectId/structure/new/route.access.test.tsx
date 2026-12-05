@@ -2,14 +2,15 @@ import { PROJECT_NOT_FOUND } from "@bluprint/shared";
 import { act, screen, waitFor } from "@testing-library/react";
 import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { combine, structureOf, tower } from "@/test/structureApi";
+import { problem } from "@/test/renderApp";
+import { structureOf, tower } from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
 import {
 	createButton,
 	describeTower,
 	LOCKED,
 	OBRA,
 	open,
-	problem,
 	user,
 	wizardApi,
 } from "@/test/structureWizard";

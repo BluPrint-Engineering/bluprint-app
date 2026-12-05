@@ -13,6 +13,7 @@ import {
 	type ApiHandler,
 	json,
 	organization,
+	problem,
 	renderAt,
 	signedIn,
 	stubApi,
@@ -33,13 +34,6 @@ interface Sent {
 	id: string;
 	name: string;
 	units: number;
-}
-
-function problem(status: number, code: string, extra: object = {}) {
-	return json(
-		{ type: "about:blank", title: "Conflict", status, code, ...extra },
-		status,
-	);
 }
 
 function newProjectApi(options: {

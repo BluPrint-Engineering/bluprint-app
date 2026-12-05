@@ -12,32 +12,25 @@ import { project } from "@/test/projectsApi";
 import {
 	type ApiHandler,
 	json,
+	problem,
 	renderAt,
 	signedIn,
 	stubApi,
 } from "@/test/renderApp";
 import { expiringServer, signInAgain } from "@/test/sessionExpiry";
 import {
-	combine,
 	emptyStructure,
 	floor,
-	structureApi,
 	structureOf,
 	tower,
-	typologiesApi,
-	typologyOf,
-} from "@/test/structureApi";
+} from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
+import { structureApi } from "@/test/structureApi/structure";
+import { typologiesApi, typologyOf } from "@/test/structureApi/typologies";
 
 const user = userEvent.setup({ delay: null });
 const OBRA = { ...project(7), name: "Casa Moinhos" };
 const PATH = `/projects/${OBRA.id}/structure/new`;
-
-function problem(status: number, code: string, extra: object = {}) {
-	return json(
-		{ type: "about:blank", title: "Conflict", status, code, ...extra },
-		status,
-	);
-}
 
 function wizardApi(create?: (body: CreateStructure) => Promise<Response>): {
 	handler: ApiHandler;

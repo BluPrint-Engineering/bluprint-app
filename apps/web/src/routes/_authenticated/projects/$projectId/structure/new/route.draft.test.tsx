@@ -5,7 +5,7 @@ import { structureDraftKey } from "@/features/structure";
 import { withRange } from "@/features/structure/StructureWizard/draft/wizardDraft";
 import { nth } from "@/test/nth";
 import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
-import { structureOf, tower } from "@/test/structureApi";
+import { structureOf, tower } from "@/test/structureApi/builders";
 import {
 	createButton,
 	describeTower,

@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { json } from "@/test/renderApp";
-import { combine } from "@/test/structureApi";
+import { combine } from "@/test/structureApi/combine";
 import {
 	LOCKED,
 	OBRA,

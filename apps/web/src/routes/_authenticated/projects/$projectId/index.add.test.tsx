@@ -9,8 +9,8 @@ import {
 	numberedFloors,
 	structureOf,
 	tower,
-	writableApi,
-} from "@/test/structureApi";
+} from "@/test/structureApi/builders";
+import { writableApi } from "@/test/structureApi/writable";
 
 const user = userEvent.setup({ delay: null });
 

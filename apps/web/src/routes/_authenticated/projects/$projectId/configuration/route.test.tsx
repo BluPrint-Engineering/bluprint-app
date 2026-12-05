@@ -9,7 +9,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { project } from "@/test/projectsApi";
 import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
-import { combine, configurationSectionsApi } from "@/test/structureApi";
+import { combine } from "@/test/structureApi/combine";
+import { configurationSectionsApi } from "@/test/structureApi/typologies";
 import { setViewport } from "@/test/viewport";
 
 const OBRA = { ...project(7), name: "Casa Moinhos" };

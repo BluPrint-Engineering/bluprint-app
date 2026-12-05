@@ -4,14 +4,9 @@ import { afterEach, expect, test, vi } from "vitest";
 import { nth } from "@/test/nth";
 import { project } from "@/test/projectsApi";
 import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
-import {
-	combine,
-	floor,
-	room,
-	structureApi,
-	structureOf,
-	tower,
-} from "@/test/structureApi";
+import { floor, room, structureOf, tower } from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
+import { structureApi } from "@/test/structureApi/structure";
 
 const obra = project(3);
 const ninth = floor("9º andar", ["903"]);

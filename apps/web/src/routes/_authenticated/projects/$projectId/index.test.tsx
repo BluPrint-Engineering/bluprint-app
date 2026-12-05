@@ -13,14 +13,14 @@ import {
 	stubApi,
 } from "@/test/renderApp";
 import {
-	combine,
 	emptyStructure,
 	floor,
 	numberedFloors,
-	structureApi,
 	structureOf,
 	tower,
-} from "@/test/structureApi";
+} from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
+import { structureApi } from "@/test/structureApi/structure";
 
 const OBRA = project(7);
 const OBRA_PATH = `/projects/${OBRA.id}`;

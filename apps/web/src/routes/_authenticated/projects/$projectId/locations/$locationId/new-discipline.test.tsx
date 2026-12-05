@@ -22,16 +22,14 @@ import {
 	stubApi,
 } from "@/test/renderApp";
 import { signInAgain } from "@/test/sessionExpiry";
+import { floor, structureOf, tower } from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
 import {
 	baseCatalog,
 	catalogApi,
 	catalogDiscipline,
-	combine,
-	floor,
-	structureApi,
-	structureOf,
-	tower,
-} from "@/test/structureApi";
+} from "@/test/structureApi/disciplines";
+import { structureApi } from "@/test/structureApi/structure";
 import { setViewport } from "@/test/viewport";
 
 const OBRA: ProjectSummary = { ...project(3), name: "Casa Moinhos" };

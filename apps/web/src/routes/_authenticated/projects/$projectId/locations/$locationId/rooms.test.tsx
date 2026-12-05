@@ -15,21 +15,21 @@ import { project } from "@/test/projectsApi";
 import {
 	type ApiHandler,
 	json,
+	problem,
 	renderAt,
 	signedIn,
 	stubApi,
 } from "@/test/renderApp";
 import {
-	combine,
 	droppedRoom,
 	floor,
 	locationIn,
 	room,
-	roomNamesApi,
-	structureApi,
 	structureOf,
 	tower,
-} from "@/test/structureApi";
+} from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
+import { roomNamesApi, structureApi } from "@/test/structureApi/structure";
 import { setViewport } from "@/test/viewport";
 
 const OBRA: ProjectSummary = { ...project(3), name: "Casa Moinhos" };
@@ -132,13 +132,6 @@ const TYPOLOGIES: TypologyList = {
 		},
 	],
 };
-
-function problem(status: number, code: string, extra: object = {}) {
-	return json(
-		{ type: "about:blank", title: "Error", status, code, ...extra },
-		status,
-	);
-}
 
 const roomsList = () => screen.getByRole("list", { name: "Cômodos" });
 

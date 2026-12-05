@@ -10,7 +10,7 @@ import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { project } from "@/test/projectsApi";
-import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
+import { json, problem, renderAt, signedIn, stubApi } from "@/test/renderApp";
 import { setViewport } from "@/test/viewport";
 
 const OBRA: ProjectSummary = {
@@ -31,13 +31,6 @@ const UNITS_FAILED =
 	"Não foi possível carregar as unidades livres. Confira sua conexão e tente de novo.";
 
 type Patch = (reserved: number) => Promise<Response> | Response;
-
-function problem(status: number, code: string, extra: object = {}) {
-	return json(
-		{ type: "about:blank", title: "Conflict", status, code, ...extra },
-		status,
-	);
-}
 
 function reservationApi(
 	initial: ProjectSummary,

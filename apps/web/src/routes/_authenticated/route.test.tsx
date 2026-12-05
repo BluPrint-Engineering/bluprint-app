@@ -15,17 +15,19 @@ import {
 } from "@/test/renderApp";
 import { expiringServer, signInAgain } from "@/test/sessionExpiry";
 import {
-	combine,
-	configurationSectionsApi,
 	disciplineOf,
-	disciplinesApi,
 	floor,
-	structureApi,
 	structureOf,
 	tower,
+} from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
+import { disciplinesApi } from "@/test/structureApi/disciplines";
+import { structureApi } from "@/test/structureApi/structure";
+import {
+	configurationSectionsApi,
 	typologyOf,
-	writableApi,
-} from "@/test/structureApi";
+} from "@/test/structureApi/typologies";
+import { writableApi } from "@/test/structureApi/writable";
 
 describe("protected layout", () => {
 	afterEach(() => {

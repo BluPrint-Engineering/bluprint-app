@@ -3,11 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
 import { project } from "@/test/projectsApi";
 import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
+import { emptyStructure } from "@/test/structureApi/builders";
 import {
 	configurationSectionsApi,
-	emptyStructure,
 	typologyOf,
-} from "@/test/structureApi";
+} from "@/test/structureApi/typologies";
 
 const obra = project(7);
 const type = typologyOf("Tipologia Á", ["Suíte"]);

@@ -10,14 +10,14 @@ import {
 	signedIn,
 	stubApi,
 } from "@/test/renderApp";
+import { emptyStructure } from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
+import { roomNamesApi } from "@/test/structureApi/structure";
 import {
-	combine,
 	configurationSectionsApi,
-	emptyStructure,
-	roomNamesApi,
 	typologyOf,
 	typologyServer,
-} from "@/test/structureApi";
+} from "@/test/structureApi/typologies";
 
 const OBRA: ProjectSummary = { ...project(7), name: "Casa Moinhos" };
 

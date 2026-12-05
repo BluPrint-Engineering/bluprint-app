@@ -10,12 +10,9 @@ import {
 import { draftOf } from "@/features/structure/StructureWizard/draft/wizardDraftFixtures";
 import { nth } from "@/test/nth";
 import { renderAt, signedIn, stubApi } from "@/test/renderApp";
-import {
-	catalogApi,
-	catalogDiscipline,
-	combine,
-	emptyStructure,
-} from "@/test/structureApi";
+import { emptyStructure } from "@/test/structureApi/builders";
+import { combine } from "@/test/structureApi/combine";
+import { catalogApi, catalogDiscipline } from "@/test/structureApi/disciplines";
 import {
 	createButton,
 	OBRA,
