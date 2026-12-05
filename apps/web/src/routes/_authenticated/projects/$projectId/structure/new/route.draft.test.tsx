@@ -2,7 +2,7 @@ import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { structureDraftKey } from "@/features/structure";
-import { withRange } from "@/features/structure/StructureWizard/wizardDraft";
+import { withRange } from "@/features/structure/StructureWizard/draft/wizardDraft";
 import { nth } from "@/test/nth";
 import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
 import { structureOf, tower } from "@/test/structureApi";

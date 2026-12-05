@@ -18,7 +18,7 @@ import {
 	initialDraft,
 	storeWizardDraft,
 	type WizardDraft,
-} from "@/features/structure/StructureWizard/wizardDraft";
+} from "@/features/structure/StructureWizard/draft/wizardDraft";
 import { nth } from "@/test/nth";
 import { project } from "@/test/projectsApi";
 import {

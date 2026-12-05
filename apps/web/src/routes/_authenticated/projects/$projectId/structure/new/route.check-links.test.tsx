@@ -7,8 +7,8 @@ import {
 } from "@testing-library/react";
 import { toast } from "sonner";
 import { afterEach, expect, test, vi } from "vitest";
-import type { WizardDraft } from "@/features/structure/StructureWizard/wizardDraft";
-import { draftOf } from "@/features/structure/StructureWizard/wizardDraftFixtures";
+import type { WizardDraft } from "@/features/structure/StructureWizard/draft/wizardDraft";
+import { draftOf } from "@/features/structure/StructureWizard/draft/wizardDraftFixtures";
 import { nth } from "@/test/nth";
 import { renderAt, signedIn, stubApi } from "@/test/renderApp";
 import {

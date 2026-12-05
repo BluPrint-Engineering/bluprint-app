@@ -1,0 +1,168 @@
+import type { StructureTower, Typology } from "@bluprint/shared";
+import type { DisciplineDefaults } from "../draft/disciplineAdjustments";
+import { hallRepeatLine, newFloorsLead, towerNowLine } from "../draft/towerNow";
+import type { Edit } from "../draft/useWizardDraft";
+import type { WizardDraft } from "../draft/wizardDraftFormat";
+import { topFloorHasHall } from "../draft/wizardDraftStart";
+import type { DraftErrors, DraftSection } from "../draft/wizardDraftValidation";
+import { PreviewPanel, type PreviewPanelProps } from "../preview/PreviewPanel";
+import { CommonAreasStep, type FloorAreaInput } from "./CommonAreasStep";
+import type { CatalogLoad } from "./DisciplineList";
+import { DisciplinesStep } from "./DisciplinesStep";
+import { TowersStep } from "./TowersStep";
+import { TypologiesStep } from "./TypologiesStep";
+
+export interface StepContext {
+	draft: WizardDraft;
+	errors: DraftErrors;
+	edit: Edit;
+	onCommit: () => void;
+	desktop: boolean;
+	existing: readonly Typology[];
+	disciplines: readonly DisciplineDefaults[];
+	catalog: CatalogLoad;
+	roomNames: readonly string[];
+	unitsByRule: Readonly<Record<string, number>>;
+	tower: StructureTower | undefined;
+	named: boolean;
+	floorArea: FloorAreaInput | undefined;
+	onFloorAreaChange: (value: FloorAreaInput | undefined) => void;
+	panel: PreviewPanelProps;
+}
+
+export interface WizardStep {
+	id: "towers" | "areas" | "types" | "disciplines" | "preview";
+	sections: readonly DraftSection[];
+	title: string;
+	describe: (context: StepContext) => string | undefined;
+	render: (context: StepContext) => React.ReactNode;
+}
+
+const towers: WizardStep = {
+	id: "towers",
+	sections: ["towers"],
+	title: "Torres e andares",
+	describe: ({ tower, named }) =>
+		tower
+			? newFloorsLead(tower, named)
+			: "Cada torre com as suas faixas de andares e os finais de cada faixa. Uma torre nova começa igual à anterior, sem o Hall em cada andar.",
+	render: ({
+		draft,
+		errors,
+		edit,
+		onCommit,
+		desktop,
+		existing,
+		tower,
+		named,
+	}) => (
+		<TowersStep
+			draft={draft}
+			errors={errors}
+			edit={edit}
+			onCommit={onCommit}
+			desktop={desktop}
+			existing={existing}
+			{...(tower && {
+				nowLine: towerNowLine(tower, named),
+			})}
+			{...(tower &&
+				topFloorHasHall(tower) && {
+					hallDescription: hallRepeatLine(tower, named),
+				})}
+		/>
+	),
+};
+
+const areas: WizardStep = {
+	id: "areas",
+	sections: ["areas"],
+	title: "Áreas comuns",
+	describe: () =>
+		"O hall de entrada e o Hall em cada andar estão no passo 1. Aqui entram as outras. Cada área comum criada usa 1 da reserva, como uma unidade.",
+	render: ({ draft, errors, edit, floorArea, onFloorAreaChange, existing }) => (
+		<CommonAreasStep
+			draft={draft}
+			errors={errors}
+			edit={edit}
+			floorArea={floorArea}
+			onFloorAreaChange={onFloorAreaChange}
+			existing={existing}
+		/>
+	),
+};
+
+const types: WizardStep = {
+	id: "types",
+	sections: ["types"],
+	title: "Tipologias",
+	describe: () =>
+		"A lista de cômodos de cada tipo, num catálogo para unidades e outro para áreas comuns. Uma tipologia de área comum só vale para área comum.",
+	render: ({
+		draft,
+		errors,
+		edit,
+		desktop,
+		existing,
+		roomNames,
+		unitsByRule,
+	}) => (
+		<TypologiesStep
+			draft={draft}
+			errors={errors}
+			edit={edit}
+			desktop={desktop}
+			existing={existing}
+			roomNames={roomNames}
+			unitsByRule={unitsByRule}
+		/>
+	),
+};
+
+const disciplines: WizardStep = {
+	id: "disciplines",
+	sections: ["disciplines"],
+	title: "Disciplinas",
+	describe: () =>
+		"Unidades e áreas comuns novas começam com as disciplinas que valem na obra toda. Andares e torres começam só com Hidráulica e Elétrica. Geral não entra na lista.",
+	render: ({ draft, errors, edit, disciplines, catalog }) => (
+		<DisciplinesStep
+			draft={draft}
+			errors={errors}
+			edit={edit}
+			disciplines={disciplines}
+			catalog={catalog}
+		/>
+	),
+};
+
+const preview: WizardStep = {
+	id: "preview",
+	sections: [],
+	title: "Prévia",
+	describe: () => undefined,
+	render: ({ panel }) => <PreviewPanel layout="step" {...panel} />,
+};
+
+const MOUNT_STEPS: readonly WizardStep[] = [
+	towers,
+	areas,
+	types,
+	disciplines,
+	preview,
+];
+
+const EXTEND_STEPS: readonly WizardStep[] = [
+	{ ...towers, title: "Novos andares", sections: ["towers", "areas"] },
+	types,
+	disciplines,
+	preview,
+];
+
+export const wizardSteps = (extending: boolean) =>
+	extending ? EXTEND_STEPS : MOUNT_STEPS;
+
+export const stepOfSection = (
+	steps: readonly WizardStep[],
+	section: DraftSection,
+) => steps.findIndex((step) => step.sections.includes(section));

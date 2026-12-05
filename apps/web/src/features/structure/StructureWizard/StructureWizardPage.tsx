@@ -30,9 +30,9 @@ import { structureQueryOptions } from "../api/structure";
 import { typologiesQueryOptions } from "../api/typologies";
 import { STRUCTURE_LOCKED } from "../lockedText";
 import { readStructureDraft, structureDraftKey } from "../structureDraftStore";
+import { extendedDraft } from "./draft/wizardDraftStart";
 import { StructureWizard } from "./StructureWizard";
-import { UnusableAttemptGate } from "./UnusableAttemptGate";
-import { extendedDraft } from "./wizardDraft";
+import { UnusableAttemptGate } from "./submit/UnusableAttemptGate";
 
 const H1 =
 	"text-[1.75rem] leading-[1.15] font-semibold tracking-tight text-balance md:text-4xl";

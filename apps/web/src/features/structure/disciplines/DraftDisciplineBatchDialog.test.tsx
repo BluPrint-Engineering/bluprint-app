@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import type {
 	DisciplineAdjustment,
 	DisciplineLocation,
-} from "../StructureWizard/disciplineAdjustments";
+} from "../StructureWizard/draft/disciplineAdjustments";
 import {
 	type AppliedAdjustment,
 	type DraftBatchDiscipline,

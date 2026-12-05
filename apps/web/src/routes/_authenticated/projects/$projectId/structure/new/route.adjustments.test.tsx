@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { readStructureDraft, writeStructureDraft } from "@/features/structure";
-import type { WizardDraft } from "@/features/structure/StructureWizard/wizardDraft";
+import type { WizardDraft } from "@/features/structure/StructureWizard/draft/wizardDraft";
 import type { ApiHandler } from "@/test/renderApp";
 import {
 	baseCatalog,

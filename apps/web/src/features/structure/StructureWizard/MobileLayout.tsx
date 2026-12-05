@@ -2,9 +2,9 @@ import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useBottomBarHeight } from "@/lib/useBottomBarHeight";
 import { cn } from "@/lib/utils";
-import { StepSection } from "./StepSection";
-import type { WizardStepState } from "./useWizardStep";
-import type { StepContext, WizardStep } from "./wizardSteps";
+import { StepSection } from "./steps/StepSection";
+import type { WizardStepState } from "./steps/useWizardStep";
+import type { StepContext, WizardStep } from "./steps/wizardSteps";
 
 function MobileBar({ children }: { children: React.ReactNode }) {
 	const bar = useRef<HTMLDivElement>(null);

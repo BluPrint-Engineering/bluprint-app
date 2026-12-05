@@ -1,6 +1,6 @@
-import { PreviewPanel } from "./PreviewPanel";
-import { StepSection } from "./StepSection";
-import type { StepContext, WizardStep } from "./wizardSteps";
+import { PreviewPanel } from "./preview/PreviewPanel";
+import { StepSection } from "./steps/StepSection";
+import type { StepContext, WizardStep } from "./steps/wizardSteps";
 
 export function DesktopLayout({
 	steps,
