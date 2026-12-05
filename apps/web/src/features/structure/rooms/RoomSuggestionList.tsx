@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
-import type { RoomSuggestionGroupId } from "../components/roomSuggestions";
 import type { NumberedSuggestionGroup } from "./numberedSuggestions";
+import type { RoomSuggestionGroupId } from "./roomSuggestions";
 import { SuggestionOption } from "./SuggestionOption";
 
 function groupLabel(id: RoomSuggestionGroupId, presentLabel: string) {

@@ -23,7 +23,7 @@ import { uuidV7 } from "@/lib/uuidV7";
 import { availableUnitsOf } from "../../projects/api";
 import { namesTakenOf } from "../api/errors";
 import { useCreateStructureMutation } from "../api/structure";
-import { nameProblem, type Scope, takenText } from "../naming";
+import { nameProblem, type Scope, takenText } from "./naming";
 import {
 	type Adding,
 	type AddKind,

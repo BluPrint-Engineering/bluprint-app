@@ -17,17 +17,17 @@ import {
 	useSetLocationDisciplineMutation,
 } from "../api/disciplines";
 import {
-	DISCIPLINE_LIMIT_TEXT,
-	NewDisciplineDialog,
-} from "../components/NewDisciplineDialog";
-import { useCreateDiscipline } from "../components/useCreateDiscipline";
-import {
 	batchCardLabel,
 	generalSentence,
 	NONE_TURNED_ON,
 	OFF_HERE,
 	ownListSentence,
-} from "../disciplinesText";
+} from "../disciplines/disciplinesText";
+import {
+	DISCIPLINE_LIMIT_TEXT,
+	NewDisciplineDialog,
+} from "../disciplines/NewDisciplineDialog";
+import { useCreateDiscipline } from "../disciplines/useCreateDiscipline";
 import { useDisciplineBatch } from "./DisciplineBatchHost";
 
 const ROW =

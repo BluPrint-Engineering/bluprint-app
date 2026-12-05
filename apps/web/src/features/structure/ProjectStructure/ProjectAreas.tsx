@@ -1,10 +1,10 @@
 import type { ProjectSummary, StructureCommonArea } from "@bluprint/shared";
 import type { RefObject } from "react";
-import { AddReservedRow } from "../components/AddReservedRow";
-import { LocationList } from "../components/LocationList";
-import { LocationMenu } from "../components/LocationMenu";
-import type { Adding } from "../components/useAdding";
-import { NO_CHILDREN } from "../removeText";
+import { AddReservedRow } from "../locations/AddReservedRow";
+import { LocationList } from "../locations/LocationList";
+import { LocationMenu } from "../locations/LocationMenu";
+import { NO_CHILDREN } from "../locations/removeText";
+import type { Adding } from "../locations/useAdding";
 
 export function areaItems(
 	projectId: string,

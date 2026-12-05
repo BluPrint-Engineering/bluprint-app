@@ -10,13 +10,13 @@ import { Button } from "@/components/ui/button";
 import {
 	AddFloorsLink,
 	NO_FLOORS_DESCRIPTION,
-} from "../components/AddFloorsLink";
-import { AddReservedRow } from "../components/AddReservedRow";
-import { Facade, FacadeCard } from "../components/Facade";
-import { LocationList } from "../components/LocationList";
-import { LocationMenu } from "../components/LocationMenu";
-import type { Adding } from "../components/useAdding";
-import { NO_CHILDREN } from "../removeText";
+} from "../locations/AddFloorsLink";
+import { AddReservedRow } from "../locations/AddReservedRow";
+import { Facade, FacadeCard } from "../locations/Facade";
+import { LocationList } from "../locations/LocationList";
+import { LocationMenu } from "../locations/LocationMenu";
+import { NO_CHILDREN } from "../locations/removeText";
+import type { Adding } from "../locations/useAdding";
 import { DisciplinesCard } from "./DisciplinesCard";
 
 export function TowerBody({

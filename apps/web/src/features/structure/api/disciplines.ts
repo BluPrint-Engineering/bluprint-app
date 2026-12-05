@@ -13,7 +13,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ApiError, apiFetch } from "@/lib/api";
 import { isProjectDelivered, projectQueryOptions } from "../../projects/api";
-import { disciplinesFailedText } from "../disciplinesText";
+import { disciplinesFailedText } from "../disciplines/disciplinesText";
 import { isDisciplineRefusal, isLocationNotFound, isNotFound } from "./errors";
 import {
 	disciplinesQueryOptions,

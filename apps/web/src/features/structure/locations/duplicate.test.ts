@@ -9,6 +9,8 @@ import {
 import { describe, expect, test } from "vitest";
 import { nth } from "@/test/nth";
 import { floor, structureOf, tower } from "@/test/structureApi";
+import { buildDuplicate } from "./buildDuplicate";
+import { copiedUnitName, renumberedUnitNames } from "./copyNames";
 import {
 	assertCopyMatches,
 	type DuplicateSource,
@@ -27,8 +29,6 @@ import {
 	duplicateTitle,
 	duplicateTooLargeText,
 } from "./duplicateText";
-import { buildDuplicate } from "./locations/buildDuplicate";
-import { copiedUnitName, renumberedUnitNames } from "./locations/copyNames";
 import { duplicateLine, duplicateOverText } from "./reserveText";
 
 const plain = (text: string) => text.replaceAll(" ", " ");

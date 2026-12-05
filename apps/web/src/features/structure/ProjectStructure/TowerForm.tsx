@@ -1,8 +1,8 @@
 import type { Structure } from "@bluprint/shared";
-import { AddRow } from "../components/AddRow";
-import { ListCard, ListRow } from "../components/LocationList";
-import type { Adding } from "../components/useAdding";
-import { nextTowerName } from "../naming";
+import { AddRow } from "../locations/AddRow";
+import { ListCard, ListRow } from "../locations/LocationList";
+import { nextTowerName } from "../locations/naming";
+import type { Adding } from "../locations/useAdding";
 
 export function TowerForm({
 	projectId,

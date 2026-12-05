@@ -11,8 +11,8 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { RoomList } from "../../components/RoomList";
 import { plural } from "../../plural";
+import { RoomList } from "../../rooms/RoomList";
 import { followersText } from "./typologySaveText";
 
 export function TypologyRow({

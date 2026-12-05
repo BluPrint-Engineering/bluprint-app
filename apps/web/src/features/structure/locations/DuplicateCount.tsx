@@ -1,7 +1,7 @@
 import type { Ref } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
-import { duplicateLine, duplicateOverText } from "../reserveText";
+import { duplicateLine, duplicateOverText } from "./reserveText";
 
 export function DuplicateCount({
 	id,

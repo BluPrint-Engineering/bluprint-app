@@ -7,15 +7,15 @@ import { uuidV7 } from "@/lib/uuidV7";
 import { availableUnitsOf, isProjectDelivered } from "../../projects/api";
 import { namesTakenOf } from "../api/errors";
 import { useDuplicateLocationMutation } from "../api/structure";
+import { buildDuplicate } from "./buildDuplicate";
 import {
 	assertCopyMatches,
 	type DuplicateSource,
 	StaleCopyError,
 	sourceName,
-} from "../duplicate";
-import { duplicatedToast, duplicateGoneText } from "../duplicateText";
-import { buildDuplicate } from "./buildDuplicate";
+} from "./duplicate";
 import { locationOf } from "./duplicateDrafts";
+import { duplicatedToast, duplicateGoneText } from "./duplicateText";
 
 const DUPLICATE_FAILED =
 	"Não foi possível duplicar. Confira sua conexão e tente de novo.";

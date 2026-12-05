@@ -15,7 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { uuidV7 } from "@/lib/uuidV7";
-import { FormDialog } from "./FormDialog";
+import { FormDialog } from "../components/FormDialog";
 
 export interface ExistingDiscipline {
 	id: string;

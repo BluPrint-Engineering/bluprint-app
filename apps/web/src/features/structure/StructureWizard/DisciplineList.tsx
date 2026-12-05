@@ -9,7 +9,7 @@ import {
 import {
 	DISCIPLINE_LIMIT_TEXT,
 	NewDisciplineDialog,
-} from "../components/NewDisciplineDialog";
+} from "../disciplines/NewDisciplineDialog";
 import { DisciplineRow } from "./DisciplineRow";
 import {
 	type DisciplineDefaults,

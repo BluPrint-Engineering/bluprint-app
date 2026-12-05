@@ -6,11 +6,15 @@ import type {
 import { ListPlus, Plus } from "lucide-react";
 import type { RefObject } from "react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { AddFloorsLink } from "../components/AddFloorsLink";
-import { LocationMenu } from "../components/LocationMenu";
-import type { Adding } from "../components/useAdding";
-import type { Scope } from "../naming";
-import { floorChildCounts, NO_CHILDREN, towerChildCounts } from "../removeText";
+import { AddFloorsLink } from "../locations/AddFloorsLink";
+import { LocationMenu } from "../locations/LocationMenu";
+import type { Scope } from "../locations/naming";
+import {
+	floorChildCounts,
+	NO_CHILDREN,
+	towerChildCounts,
+} from "../locations/removeText";
+import type { Adding } from "../locations/useAdding";
 import { DisciplineBatchMenuItem } from "./DisciplineBatchHost";
 
 const PAGE_MENU_LABELS = {

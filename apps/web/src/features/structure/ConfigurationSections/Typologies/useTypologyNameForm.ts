@@ -17,7 +17,7 @@ import {
 import {
 	TYPOLOGY_NAME_TAKEN_TEXT,
 	typologyNameError,
-} from "../../components/typologyNames";
+} from "../../typologies/typologyNames";
 import { type NameDialogTarget, restoredName } from "./typologyNameTarget";
 import { deletedByOtherText } from "./typologySaveText";
 

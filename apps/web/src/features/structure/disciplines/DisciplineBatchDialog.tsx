@@ -16,6 +16,11 @@ import { ApiError } from "@/lib/api";
 import { isProjectDelivered } from "../../projects/api";
 import { useApplyDisciplineBatchMutation } from "../api/disciplines";
 import { isLocationNotFound } from "../api/errors";
+import { CheckRow } from "../components/CheckRow";
+import { FormDialog } from "../components/FormDialog";
+import { BatchPlaceSelects } from "./BatchPlaceSelects";
+import { useBatchChoices } from "./batchChoices";
+import { DisciplineChecklist } from "./DisciplineChecklist";
 import {
 	BATCH_FAILED_TEXT,
 	BATCH_GONE_TEXT,
@@ -29,12 +34,7 @@ import {
 	EMPTY_TOWER,
 	NO_FLOORS,
 	NO_TOWER,
-} from "../disciplinesText";
-import { BatchPlaceSelects } from "./BatchPlaceSelects";
-import { useBatchChoices } from "./batchChoices";
-import { CheckRow } from "./CheckRow";
-import { DisciplineChecklist } from "./DisciplineChecklist";
-import { FormDialog } from "./FormDialog";
+} from "./disciplinesText";
 import { NewDisciplineDialog } from "./NewDisciplineDialog";
 import { useChecklistFocus } from "./useChecklistFocus";
 import { useCreateDiscipline } from "./useCreateDiscipline";

@@ -1,6 +1,6 @@
 import type { ProjectSummary, Structure } from "@bluprint/shared";
 import type { RefObject } from "react";
-import type { Adding } from "../components/useAdding";
+import type { Adding } from "../locations/useAdding";
 import { AddMenu } from "./AddMenu";
 import { areaItems, ProjectAreas } from "./ProjectAreas";
 import { TowerCards } from "./TowerCards";

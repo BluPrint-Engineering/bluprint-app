@@ -8,19 +8,19 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { ApiError } from "@/lib/api";
-import { organizationUnitsQueryOptions } from "../account/api";
+import { organizationUnitsQueryOptions } from "../../account/api";
 import {
 	availableUnitsOf,
 	isProjectDelivered,
 	projectQueryOptions,
-} from "../projects/api";
-import { isNotFound } from "./api/errors";
+} from "../../projects/api";
+import { isNotFound } from "../api/errors";
 import {
 	deleteLocation,
 	locationQueryOptions,
 	structureQueryOptions,
 	useRecreateStructureMutation,
-} from "./api/structure";
+} from "../api/structure";
 import {
 	removedText,
 	removeFailedText,

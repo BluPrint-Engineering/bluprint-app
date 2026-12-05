@@ -1,5 +1,5 @@
 import type { StructureTower } from "@bluprint/shared";
-import { floorSummary } from "../floorLabel";
+import { floorSummary } from "../locations/floorLabel";
 
 function usualUnitsPerFloor(tower: StructureTower): number | undefined {
 	const floorsWith = new Map<number, number>();

@@ -1,7 +1,4 @@
-import type {
-	RoomSuggestionGroupId,
-	RoomSuggestions,
-} from "../components/roomSuggestions";
+import type { RoomSuggestionGroupId, RoomSuggestions } from "./roomSuggestions";
 
 export interface NumberedSuggestionGroup {
 	id: RoomSuggestionGroupId;

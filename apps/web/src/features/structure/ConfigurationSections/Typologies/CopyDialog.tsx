@@ -1,5 +1,5 @@
 import type { Typology } from "@bluprint/shared";
-import { CopyTypologyDialog } from "../../components/CopyTypologyDialog";
+import { CopyTypologyDialog } from "../../typologies/CopyTypologyDialog";
 import type { useTypologyCopy } from "./useTypologyCopy";
 import type { useTypologyFocus } from "./useTypologyFocus";
 

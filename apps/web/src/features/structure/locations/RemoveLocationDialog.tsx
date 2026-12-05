@@ -24,7 +24,7 @@ import {
 	type ChildCounts,
 	confirmParagraphs,
 	confirmTitle,
-} from "../removeText";
+} from "./removeText";
 
 interface RemoveLocationDialogProps {
 	type: LocationType;

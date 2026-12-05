@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useSessionDraft } from "@/features/auth";
-import type { DuplicateSource } from "../duplicate";
+import type { DuplicateSource } from "./duplicate";
 import { duplicateReservation, locationOf } from "./duplicateDrafts";
 
 export function useDuplicateReservation(source: DuplicateSource) {

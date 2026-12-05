@@ -17,14 +17,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useSessionDraft } from "@/features/auth";
 import { useMoveLocationMutation } from "../api/structure";
-import { duplicateMenuLabel } from "../duplicateText";
-import { duplicateReservation } from "../locations/duplicateDrafts";
-import { removeLabel, renameLabel } from "../naming";
-import { type ChildCounts, hasChildren } from "../removeText";
-import { useRemoveLocation } from "../useRemoveLocation";
 import { DuplicateDialog, type DuplicateTarget } from "./DuplicateDialog";
+import { duplicateReservation } from "./duplicateDrafts";
+import { duplicateMenuLabel } from "./duplicateText";
+import { removeLabel, renameLabel } from "./naming";
 import { RemoveLocationDialog } from "./RemoveLocationDialog";
 import { RenameDialog, type RenameTarget } from "./RenameDialog";
+import { type ChildCounts, hasChildren } from "./removeText";
+import { useRemoveLocation } from "./useRemoveLocation";
 
 export interface Removal {
 	counts: ChildCounts;

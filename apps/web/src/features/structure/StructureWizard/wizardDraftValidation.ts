@@ -3,7 +3,7 @@ import {
 	sameLocationName,
 	sameRoomName,
 } from "@bluprint/shared";
-import { DISCIPLINE_LIMIT_TEXT } from "../components/NewDisciplineDialog";
+import { DISCIPLINE_LIMIT_TEXT } from "../disciplines/NewDisciplineDialog";
 import { blockedRules } from "./assignmentRules";
 import {
 	floorNumber,

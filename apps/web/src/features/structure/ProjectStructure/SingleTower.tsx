@@ -7,13 +7,13 @@ import { Layers, ListPlus } from "lucide-react";
 import type { RefObject } from "react";
 import { StateBlock } from "@/components/StateBlock";
 import { Button } from "@/components/ui/button";
+import { PROJECT_ORIGIN } from "../LocationPage/origin";
 import {
 	AddFloorsLink,
 	NO_FLOORS_DESCRIPTION,
-} from "../components/AddFloorsLink";
-import { Facade, FacadeCard } from "../components/Facade";
-import type { Adding } from "../components/useAdding";
-import { PROJECT_ORIGIN } from "../LocationPage/origin";
+} from "../locations/AddFloorsLink";
+import { Facade, FacadeCard } from "../locations/Facade";
+import type { Adding } from "../locations/useAdding";
 import { AddMenu } from "./AddMenu";
 import { areaItems, ProjectAreas } from "./ProjectAreas";
 import { TowerForm } from "./TowerForm";

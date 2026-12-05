@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { batchMixedText } from "../disciplinesText";
 import type { ChecklistRow } from "./DisciplineChecklist";
+import { batchMixedText } from "./disciplinesText";
 
 export interface Reach {
 	on: number;
