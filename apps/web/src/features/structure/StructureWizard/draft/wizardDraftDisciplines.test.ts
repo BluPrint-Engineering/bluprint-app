@@ -2,19 +2,20 @@ import type { DisciplineDefaults } from "./disciplineAdjustments";
 import {
 	type AdjustmentDraft,
 	combinedDisciplines,
-	restoreWizardDraft,
-	storedWizardDraftSchema,
-	storeWizardDraft,
-	type WizardDraft,
-	withCleanRules,
-	withEditedRules,
 	withNewAdjustment,
 	withNewDiscipline,
 	withoutAdjustment,
 	withoutDiscipline,
-} from "./wizardDraft";
+} from "./wizardDraftDisciplines";
 import { draftOf } from "./wizardDraftFixtures";
+import {
+	restoreWizardDraft,
+	storedWizardDraftSchema,
+	storeWizardDraft,
+	type WizardDraft,
+} from "./wizardDraftFormat";
 import { nextAdjustmentKey } from "./wizardDraftKeys";
+import { withCleanRules, withEditedRules } from "./wizardDraftRules";
 
 const unit = (floor: number, final: number) =>
 	`tower:tower-0:floor:${floor}:unit:${final}`;

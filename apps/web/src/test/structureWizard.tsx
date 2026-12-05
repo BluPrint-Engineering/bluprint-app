@@ -15,10 +15,10 @@ import {
 	writeStructureDraft,
 } from "@/features/structure";
 import {
-	initialDraft,
 	storeWizardDraft,
 	type WizardDraft,
-} from "@/features/structure/StructureWizard/draft/wizardDraft";
+} from "@/features/structure/StructureWizard/draft/wizardDraftFormat";
+import { initialDraft } from "@/features/structure/StructureWizard/draft/wizardDraftStart";
 import { nth } from "@/test/nth";
 import { project } from "@/test/projectsApi";
 import {

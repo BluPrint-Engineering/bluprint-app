@@ -1,5 +1,5 @@
-import type { RuleDraft, WizardDraft } from "../draft/wizardDraft";
 import { draftOf } from "../draft/wizardDraftFixtures";
+import type { RuleDraft, WizardDraft } from "../draft/wizardDraftFormat";
 import { buildPlan } from "./buildPlan";
 
 const identity = (key: string) => key;

@@ -1,11 +1,11 @@
+import { draftOf } from "../draft/wizardDraftFixtures";
 import {
 	type AreaDraft,
 	type FloorAreaDraft,
 	restoreWizardDraft,
 	storeWizardDraft,
 	type WizardDraft,
-} from "../draft/wizardDraft";
-import { draftOf } from "../draft/wizardDraftFixtures";
+} from "../draft/wizardDraftFormat";
 import { nextAreaKey } from "../draft/wizardDraftKeys";
 import { buildPlan } from "./buildPlan";
 

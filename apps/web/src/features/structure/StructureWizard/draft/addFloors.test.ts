@@ -9,7 +9,8 @@ import {
 	newFloorsLead,
 	towerNowLine,
 } from "./towerNow";
-import { extendedDraft, validateDraft } from "./wizardDraft";
+import { extendedDraft } from "./wizardDraftStart";
+import { validateDraft } from "./wizardDraftValidation";
 
 const identity = (key: string) => key;
 

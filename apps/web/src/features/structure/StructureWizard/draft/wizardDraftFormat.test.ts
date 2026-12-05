@@ -10,9 +10,16 @@ describe("a draft restored after the tab reloaded", () => {
 	const unique = (items: { key: string }[]) =>
 		new Set(items.map(({ key }) => key)).size === items.length;
 
+	const loadDraftModules = async () => ({
+		...(await import("./wizardDraftEdits")),
+		...(await import("./wizardDraftFormat")),
+		...(await import("./wizardDraftRules")),
+		...(await import("./wizardDraftStart")),
+	});
+
 	test("gives new towers, typologies and rules keys it does not already hold", async () => {
 		vi.resetModules();
-		const firstPage = await import("./wizardDraft");
+		const firstPage = await loadDraftModules();
 		const stored: unknown = JSON.parse(
 			JSON.stringify(
 				firstPage.storeWizardDraft(
@@ -21,7 +28,7 @@ describe("a draft restored after the tab reloaded", () => {
 			),
 		);
 		vi.resetModules();
-		const reloaded = await import("./wizardDraft");
+		const reloaded = await loadDraftModules();
 
 		const restored = reloaded.restoreWizardDraft(
 			reloaded.storedWizardDraftSchema.parse(stored),

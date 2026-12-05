@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
+import type { RangeDraft } from "./StructureWizard/draft/floorRanges";
+import type {
+	AdjustmentDraft,
+	DisciplineDraft,
+} from "./StructureWizard/draft/wizardDraftDisciplines";
 import {
-	type AdjustmentDraft,
 	type AreaDraft,
-	type DisciplineDraft,
 	type ExtendDraft,
 	type FloorAreaDraft,
-	initialDraft,
-	type RangeDraft,
 	type RuleDraft,
 	restoreWizardDraft,
 	STRUCTURE_DRAFT_VERSION,
@@ -15,7 +16,8 @@ import {
 	type TowerDraft,
 	type TypologyDraft,
 	type WizardDraft,
-} from "./StructureWizard/draft/wizardDraft";
+} from "./StructureWizard/draft/wizardDraftFormat";
+import { initialDraft } from "./StructureWizard/draft/wizardDraftStart";
 import {
 	dropStructureDrafts,
 	readStructureDraft,
