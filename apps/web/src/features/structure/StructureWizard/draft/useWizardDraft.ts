@@ -37,32 +37,21 @@ function stillFound(
 	);
 }
 
-export function useWizardDraft({
-	start,
-	tower,
-	named,
-	storage,
-	attempt,
-	existingNames,
-}: {
-	start: WizardDraft | undefined;
-	tower: StructureTower | undefined;
-	named: boolean;
-	storage: DraftStorage;
-	attempt: Attempt;
-	existingNames: string[];
-}) {
-	const { key, stored, staleRef } = storage;
-	const [typed, setTyped] = useState<WizardDraft>(
-		() =>
-			(stored && restoreWizardDraft(stored.draft, start)) ??
-			start ??
-			initialDraft(),
-	);
-	const [dirty, setDirty] = useState(stored !== undefined);
-	const [restored, setRestored] = useState(
-		stored !== undefined && !stored.attempt,
-	);
+function revalidated(
+	shown: DraftErrors,
+	before: WizardDraft,
+	after: WizardDraft,
+	facts: ExtendFacts | undefined,
+	existingNames: string[],
+	touched?: string,
+): DraftErrors {
+	return {
+		...stillFound(shown, validateDraft(after, facts, existingNames), touched),
+		...keptDisciplineRefusals(shown, before, after),
+	};
+}
+
+function useStaleDraft({ key, staleRef }: DraftStorage): boolean {
 	const [stale, setStale] = useState(false);
 	useEffect(() => {
 		function changed(event: StorageEvent) {
@@ -74,6 +63,38 @@ export function useWizardDraft({
 		window.addEventListener("storage", changed);
 		return () => window.removeEventListener("storage", changed);
 	}, [key, staleRef]);
+	return stale;
+}
+
+interface WizardDraftInputs {
+	start: WizardDraft | undefined;
+	tower: StructureTower | undefined;
+	named: boolean;
+	storage: DraftStorage;
+	attempt: Attempt;
+	existingNames: string[];
+}
+
+export function useWizardDraft({
+	start,
+	tower,
+	named,
+	storage,
+	attempt,
+	existingNames,
+}: WizardDraftInputs) {
+	const { key, stored, staleRef } = storage;
+	const [typed, setTyped] = useState<WizardDraft>(
+		() =>
+			(stored && restoreWizardDraft(stored.draft, start)) ??
+			start ??
+			initialDraft(),
+	);
+	const [dirty, setDirty] = useState(stored !== undefined);
+	const [restored, setRestored] = useState(
+		stored !== undefined && !stored.attempt,
+	);
+	const stale = useStaleDraft(storage);
 	const extend = typed.extend;
 	const liveFacts = useMemo(
 		() => (tower && extend ? extendFacts(tower, named) : undefined),
@@ -100,8 +121,7 @@ export function useWizardDraft({
 		setCheckedFacts(liveFacts);
 		if (liveFacts) {
 			setErrors((current) => ({
-				...stillFound(current, validateDraft(draft, liveFacts, existingNames)),
-				...keptDisciplineRefusals(current, draft, draft),
+				...revalidated(current, draft, draft, liveFacts, existingNames),
 				...extendConflicts(draft, liveFacts),
 			}));
 		}
@@ -119,14 +139,9 @@ export function useWizardDraft({
 		});
 		setDirty(true);
 		setRestored(false);
-		setErrors((current) => ({
-			...stillFound(
-				current,
-				validateDraft(next, facts, existingNames),
-				touched,
-			),
-			...keptDisciplineRefusals(current, draft, next),
-		}));
+		setErrors((current) =>
+			revalidated(current, draft, next, facts, existingNames, touched),
+		);
 		return true;
 	};
 

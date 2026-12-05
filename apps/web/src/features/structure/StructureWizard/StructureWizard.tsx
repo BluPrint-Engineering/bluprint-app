@@ -1,148 +1,91 @@
-import type {
-	ProjectSummary,
-	StructureTower,
-	Typology,
-} from "@bluprint/shared";
-import { useQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import { useRef, useState } from "react";
 import { useSessionDraft } from "@/features/auth";
-import { firstLoadState } from "@/lib/firstLoadState";
-import { useIsDesktop } from "@/lib/useIsDesktop";
 import { reservationDraft } from "../../projects/api";
 import { ChangeReservationDialog } from "../../projects/reservation/ChangeReservationDialog";
-import { disciplinesQueryOptions } from "../api/disciplines";
-import { useRoomNames } from "../api/rooms";
-import { typologiesQueryOptions } from "../api/typologies";
-import {
-	SectionFailure,
-	SectionSkeleton,
-} from "../ConfigurationSections/SectionLoad";
 import { DesktopLayout } from "./DesktopLayout";
 import { DiscardDraftDialog } from "./DiscardDraftDialog";
-import type { DisciplineDefaults } from "./draft/disciplineAdjustments";
-import { useDraftStorage } from "./draft/useDraftStorage";
-import { useWizardDraft } from "./draft/useWizardDraft";
 import { combinedDisciplines } from "./draft/wizardDraftDisciplines";
-import type { WizardDraft } from "./draft/wizardDraftFormat";
 import { MobileLayout } from "./MobileLayout";
-import { usePreviewMarks } from "./preview/Preview";
-import { useLocationCheck } from "./preview/useLocationCheck";
-import { usePlanPreview } from "./preview/usePlanPreview";
 import type { FloorAreaInput } from "./steps/commonAreas/floorAreaInput";
-import { useGoToField } from "./steps/useGoToField";
-import { useScrollToStepTop, useWizardStep } from "./steps/useWizardStep";
-import { type StepContext, wizardSteps } from "./steps/wizardSteps";
+import type { StepContext } from "./steps/wizardSteps";
 import { BlockerAlert, CreateButton } from "./submit/CreateControls";
-import { useAttempt } from "./submit/useAttempt";
-import { useStructureSubmit } from "./submit/useStructureSubmit";
-import { useLeaveGuard } from "./useLeaveGuard";
+import { DisciplinesHeldNotice } from "./submit/DisciplinesHeldNotice";
+import {
+	type StructureWizardProps,
+	type StructureWizardState,
+	useStructureWizard,
+} from "./useStructureWizard";
 import { WizardAlerts } from "./WizardAlerts";
 
-const NO_TYPOLOGIES: readonly Typology[] = [];
-const NO_DISCIPLINES: readonly DisciplineDefaults[] = [];
-
-export function StructureWizard({
-	project,
-	start,
-	tower,
-	named = false,
-	onReopen,
-}: {
-	project: ProjectSummary;
-	start?: WizardDraft;
-	tower?: StructureTower;
-	named?: boolean;
-	onReopen: () => void;
-}) {
-	const desktop = useIsDesktop();
-	const typologies = useQuery(typologiesQueryOptions(project.id));
-	const roomNames = useRoomNames(project.id);
-	const catalog = useQuery({
-		...disciplinesQueryOptions(project.id),
-		refetchOnMount: "always",
-	});
-	const catalogState = catalog.data ? undefined : firstLoadState(catalog);
-	const projectDisciplines = catalog.data?.items ?? NO_DISCIPLINES;
-	const existing = typologies.data?.typologies ?? NO_TYPOLOGIES;
-	const existingNames = existing.map((typology) => typology.name);
-	const storage = useDraftStorage(project.id, start?.extend?.towerId);
-	const attempt = useAttempt(project.id, storage);
-	const form = useWizardDraft({
-		start,
+function stepContext(
+	wizard: StructureWizardState,
+	{ tower, named = false }: StructureWizardProps,
+	floorArea: [FloorAreaInput | undefined, (next?: FloorAreaInput) => void],
+	panel: { blocker: ReactNode; createButton: ReactNode },
+): StepContext {
+	const { form, plan, catalog, catalogState } = wizard;
+	const { draft } = form;
+	const disciplines = combinedDisciplines(
+		draft,
+		wizard.projectDisciplines,
+	).disciplines;
+	return {
+		draft,
+		errors: form.errors,
+		edit: form.edit,
+		onCommit: form.commitRules,
+		desktop: wizard.desktop,
+		existing: wizard.existing,
+		disciplines,
+		catalog: { state: catalogState, retry: () => catalog.refetch() },
+		roomNames: wizard.roomNames,
+		unitsByRule: plan.preview.unitsByRule,
 		tower,
 		named,
-		storage,
-		attempt,
-		existingNames,
-	});
-	const { draft, extend, facts, stale } = form;
-	const { submission, create } = attempt;
-	const extending = extend !== undefined;
-	const steps = wizardSteps(extending);
-	const wizardStep = useWizardStep(steps.length - 1);
-	const goToField = useGoToField(steps, wizardStep.goTo);
-	useScrollToStepTop(wizardStep);
-	const guard = useLeaveGuard({
-		dirty: form.dirty,
-		setDirty: form.setDirty,
-		storage,
-		extending,
-		onDiscardInPlace: () => {
-			create.reset();
-			form.restart();
+		floorArea: floorArea[0],
+		onFloorAreaChange: floorArea[1],
+		panel: {
+			plan,
+			facts: form.facts,
+			extending: wizard.extending,
+			failures: wizard.submit.failures,
+			checks: wizard.checks,
+			goToField: wizard.goToField,
+			marks: wizard.marks,
+			batch: {
+				draft,
+				edit: form.edit,
+				disciplines,
+				ready: catalogState === undefined,
+			},
+			...panel,
 		},
-	});
-	const plan = usePlanPreview({
-		projectId: project.id,
-		draft,
-		facts,
-		existing,
-		createError: create.error,
-		extending,
-		projectDisciplines,
-	});
-	const marks = usePreviewMarks(plan.preview.disciplineLocations);
-	const checks = useLocationCheck({
-		plan: plan.preview,
-		draft,
-		existing,
-		projectDisciplines,
-		named,
-		onPreview: desktop || wizardStep.step === steps.length - 1,
-	});
-	const submit = useStructureSubmit({
-		projectId: project.id,
-		named,
-		existingNames,
-		storage,
-		attempt,
-		form,
-		plan,
-		projectDisciplines,
-		catalogState,
-		goToField,
-		allowLeaving: guard.allowLeaving,
-	});
+	};
+}
 
-	const [floorArea, setFloorArea] = useState<FloorAreaInput>();
-	const restoredReservation = useSessionDraft(
-		"change-reservation",
-		reservationDraft,
-	);
-	const [reservationOpen, setReservationOpen] = useState(
-		restoredReservation !== undefined,
-	);
+function useReservationReopen() {
+	const restored = useSessionDraft("change-reservation", reservationDraft);
+	return useState(restored !== undefined);
+}
+
+export function StructureWizard(props: StructureWizardProps) {
+	const { project, onReopen } = props;
+	const wizard = useStructureWizard(props);
+	const { form, attempt, plan, submit, guard, extending, desktop } = wizard;
+	const floorArea = useState<FloorAreaInput>();
+	const [reservationOpen, setReservationOpen] = useReservationReopen();
 	const reservationButton = useRef<HTMLButtonElement>(null);
 	const createButtonRef = useRef<HTMLButtonElement>(null);
 	const admin = project.role === "admin";
-	const locked = submission !== "editing" || stale;
+	const locked = attempt.submission !== "editing" || form.stale;
 
 	const blocker = (
 		<BlockerAlert
 			plan={plan}
 			admin={admin}
 			reservationButton={reservationButton}
-			goToField={goToField}
+			goToField={wizard.goToField}
 			onChangeReservation={() => setReservationOpen(true)}
 		/>
 	);
@@ -151,79 +94,36 @@ export function StructureWizard({
 			plan={plan}
 			extending={extending}
 			locked={locked}
-			pending={create.isPending}
+			pending={attempt.create.isPending}
 			buttonRef={createButtonRef}
 			onClick={submit.submit}
 		/>
 	);
-	const heldNotice =
-		submit.disciplinesHeld &&
-		(catalogState === "loading" ? (
-			<SectionSkeleton label="Carregando disciplinas" />
+	const heldNotice = submit.disciplinesHeld && (
+		<DisciplinesHeldNotice
+			state={wizard.catalogState}
+			onRetry={() => wizard.catalog.refetch()}
+		/>
+	);
+	const context = stepContext(wizard, props, floorArea, {
+		blocker,
+		createButton: submit.disciplinesHeld ? (
+			<div className="grid gap-(--space-3)">
+				{heldNotice}
+				{createButton}
+			</div>
 		) : (
-			catalogState !== undefined && (
-				<SectionFailure
-					state={catalogState}
-					what="as disciplinas"
-					onRetry={() => catalog.refetch()}
-				/>
-			)
-		));
-	const disciplines = combinedDisciplines(
-		draft,
-		projectDisciplines,
-	).disciplines;
-	const context: StepContext = {
-		draft,
-		errors: form.errors,
-		edit: form.edit,
-		onCommit: form.commitRules,
-		desktop,
-		existing,
-		disciplines,
-		catalog: {
-			state: catalogState,
-			retry: () => catalog.refetch(),
-		},
-		roomNames,
-		unitsByRule: plan.preview.unitsByRule,
-		tower,
-		named,
-		floorArea,
-		onFloorAreaChange: setFloorArea,
-		panel: {
-			plan,
-			facts,
-			extending,
-			failures: submit.failures,
-			checks,
-			goToField,
-			marks,
-			batch: {
-				draft,
-				edit: form.edit,
-				disciplines,
-				ready: catalogState === undefined,
-			},
-			blocker,
-			createButton: heldNotice ? (
-				<div className="grid gap-(--space-3)">
-					{heldNotice}
-					{createButton}
-				</div>
-			) : (
-				createButton
-			),
-		},
-	};
+			createButton
+		),
+	});
 
 	return (
 		<div className="grid gap-(--space-5)">
 			<WizardAlerts
 				restored={form.restored}
-				stale={stale}
+				stale={form.stale}
 				extending={extending}
-				submission={submission}
+				submission={attempt.submission}
 				submit={submit}
 				onDiscard={guard.askToDiscard}
 				onReopen={onReopen}
@@ -231,11 +131,11 @@ export function StructureWizard({
 			{!submit.openingCheck && (
 				<fieldset disabled={locked} className="min-w-0">
 					{desktop ? (
-						<DesktopLayout steps={steps} context={context} />
+						<DesktopLayout steps={wizard.steps} context={context} />
 					) : (
 						<MobileLayout
-							steps={steps}
-							wizardStep={wizardStep}
+							steps={wizard.steps}
+							wizardStep={wizard.wizardStep}
 							context={context}
 							locked={locked}
 							validate={submit.validate}
