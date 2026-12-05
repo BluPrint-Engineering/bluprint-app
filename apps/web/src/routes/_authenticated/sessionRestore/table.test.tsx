@@ -5,12 +5,16 @@ import { rememberFailedSubmission } from "@/features/auth";
 import { sessionDraftKinds } from "@/features/auth/sessionDraft";
 import { renderAt, signedIn } from "@/test/renderApp";
 import { signInAgain } from "@/test/sessionExpiry";
-import { click, pick } from "@/test/sessionRestore/entry";
-import { PAGE_GROUPS, PAGES, ROWS, type Row } from "@/test/sessionRestore/rows";
 import {
+	click,
 	expectNothingOpen,
 	expectServerValue,
-} from "@/test/sessionRestore/run";
+	PAGE_GROUPS,
+	PAGES,
+	pick,
+	ROWS,
+	type Row,
+} from "@/test/sessionRestore";
 
 const opensByAddress = ([, page, entry]: Row) =>
 	PAGES[page]().entries[entry]?.openedByAddress === true;

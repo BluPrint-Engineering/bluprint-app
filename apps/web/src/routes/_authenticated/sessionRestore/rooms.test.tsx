@@ -1,3 +1,3 @@
-import { describeRestorationRows } from "@/test/sessionRestore/describe";
+import { describeRestorationRows } from "@/test/sessionRestore";
 
 describeRestorationRows(import.meta.url);

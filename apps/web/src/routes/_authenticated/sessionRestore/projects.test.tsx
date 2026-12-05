@@ -4,9 +4,11 @@ import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { renderAt } from "@/test/renderApp";
 import { signInAgain } from "@/test/sessionExpiry";
-import { describeRestorationRows } from "@/test/sessionRestore/describe";
-import { PAGES } from "@/test/sessionRestore/rows";
-import { expectNothingOpen } from "@/test/sessionRestore/run";
+import {
+	describeRestorationRows,
+	expectNothingOpen,
+	PAGES,
+} from "@/test/sessionRestore";
 import { typologyOf } from "@/test/structureApi/typologies";
 
 describeRestorationRows(import.meta.url);

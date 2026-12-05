@@ -5,7 +5,7 @@ import {
 	type Typology,
 	type TypologyList,
 } from "@bluprint/shared";
-import { type ApiHandler, json } from "@/test/renderApp";
+import { type ApiHandler, json, problem } from "@/test/renderApp";
 import { emptyStructure } from "./builders";
 import { combine } from "./combine";
 import { named, typologyId } from "./ids";
@@ -42,10 +42,6 @@ export function typologiesApi(
 		(init?.method ?? "GET") === "GET"
 			? json(list)
 			: undefined;
-}
-
-export function typologyProblem(status: number, code: string) {
-	return json({ type: "about:blank", title: "Error", status, code }, status);
 }
 
 export interface TypologyWrite {
@@ -117,16 +113,14 @@ export function typologyServer(
 		const id = url.pathname.slice(list.length + 1);
 		const found = typologies.find((each) => each.id === id);
 		if (!found) {
-			return method === "PATCH"
-				? typologyProblem(404, TYPOLOGY_NOT_FOUND)
-				: undefined;
+			return method === "PATCH" ? problem(404, TYPOLOGY_NOT_FOUND) : undefined;
 		}
 		if (method === "PATCH" && body) {
 			if (typeof body.version !== "number") {
-				return typologyProblem(400, "VALIDATION_FAILED");
+				return problem(400, "VALIDATION_FAILED");
 			}
 			if (body.version !== found.version) {
-				return typologyProblem(409, TYPOLOGY_CHANGED);
+				return problem(409, TYPOLOGY_CHANGED);
 			}
 			const typology = changed(found, body);
 			typologies = typologies.map((each) => (each.id === id ? typology : each));
