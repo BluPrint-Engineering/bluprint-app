@@ -1,0 +1,99 @@
+import type { TowerFloor } from "../draft/floorRanges";
+import type { TowerDraft } from "../draft/wizardDraftFormat";
+import {
+	entranceHallAddress,
+	floorAddress,
+	groundAddress,
+} from "./planAddresses";
+import { floorAreas } from "./planAreas";
+import type { PlanContext } from "./planContext";
+import { floorName, GROUND_FLOOR, GROUND_HALL } from "./planNames";
+import type { PlanFloor } from "./planTypes";
+import { planUnit } from "./planUnits";
+
+export function groundFloor(
+	context: PlanContext,
+	tower: TowerDraft,
+	towerId: string,
+	position: number,
+): PlanFloor {
+	const groundKey = groundAddress(tower.key);
+	const groundId = context.add(
+		groundKey,
+		towerId,
+		"floor",
+		GROUND_FLOOR,
+		position,
+	);
+	const hallKey = entranceHallAddress(tower.key);
+	context.add(
+		hallKey,
+		groundId,
+		"common_area",
+		GROUND_HALL,
+		0,
+		context.typologies.resolvedId(tower.entranceTypology, "common_area"),
+	);
+	context.tally.spend.entranceHalls++;
+	return {
+		key: groundKey,
+		label: GROUND_FLOOR,
+		added: false,
+		units: [],
+		areas: [
+			{
+				key: hallKey,
+				name: GROUND_HALL,
+				kind: "entranceHall",
+				typologyKey: tower.entranceTypology,
+			},
+		],
+	};
+}
+
+export interface FloorPlace {
+	tower: TowerDraft;
+	towerIndex: number;
+	towerId: string;
+	position: number | undefined;
+	range: string;
+}
+
+export function numberedFloor(
+	context: PlanContext,
+	{ tower, towerIndex, towerId, position, range }: FloorPlace,
+	{ number, stacks }: TowerFloor,
+): PlanFloor {
+	const floorKey = floorAddress(tower.key, number);
+	const floorId = context.add(
+		floorKey,
+		towerId,
+		"floor",
+		floorName(number),
+		position,
+	);
+	const place = { tower, floor: number, floorId, range };
+	const units = stacks.map((stack, at) => planUnit(context, place, stack, at));
+
+	const areas = floorAreas(tower, towerIndex, number, context.draft.floorAreas);
+	areas.forEach((area, at) => {
+		context.add(
+			area.key,
+			floorId,
+			"common_area",
+			area.name,
+			stacks.length + at,
+			context.typologies.resolvedId(area.typologyKey, "common_area"),
+		);
+		if (area.kind === "floorHall") context.tally.spend.floorHalls++;
+		else context.tally.spend.otherAreas++;
+	});
+
+	return {
+		key: floorKey,
+		label: `${number}º`,
+		added: context.draft.extend !== undefined,
+		units,
+		areas,
+	};
+}

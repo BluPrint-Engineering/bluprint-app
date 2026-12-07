@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
-import { GROUND_FLOOR, type PlanTower } from "../plan/buildPlan";
+import type { PlanTower } from "../plan/buildPlan";
+import { GROUND_FLOOR } from "../plan/planNames";
 import type { PlanCommonArea } from "../plan/planTypes";
 import { AreaCell, UnitCell } from "./PlanCells";
 

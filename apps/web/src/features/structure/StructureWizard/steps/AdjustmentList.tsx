@@ -9,8 +9,9 @@ import {
 	withoutAdjustment,
 } from "../draft/wizardDraftDisciplines";
 import type { WizardDraft } from "../draft/wizardDraftFormat";
-import { buildPlan, floorName, GROUND_FLOOR } from "../plan/buildPlan";
+import { buildPlan } from "../plan/buildPlan";
 import { groundAddress, towerAddress } from "../plan/planAddresses";
+import { floorName, GROUND_FLOOR } from "../plan/planNames";
 import type { CatalogLoad } from "./DisciplineList";
 import { DraftBatch, draftTowerName } from "./DraftBatch";
 

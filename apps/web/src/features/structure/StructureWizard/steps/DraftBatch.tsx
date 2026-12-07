@@ -15,12 +15,12 @@ import {
 } from "../draft/wizardDraftDisciplines";
 import type { WizardDraft } from "../draft/wizardDraftFormat";
 import { SINGLE_TOWER_NAME } from "../draft/wizardDraftStart";
-import { floorName, GROUND_FLOOR } from "../plan/buildPlan";
 import {
 	floorAddress,
 	groundAddress,
 	towerAddress,
 } from "../plan/planAddresses";
+import { floorName, GROUND_FLOOR } from "../plan/planNames";
 
 export function draftTowerName(draft: WizardDraft, index: number): string {
 	const typed = draft.towers[index]?.name.trim() ?? "";
