@@ -220,7 +220,7 @@ describe("/projects route", () => {
 			await screen.findByRole("button", { name: "Gerente: Todos" }),
 		);
 		await userEvent.click(
-			await screen.findByRole("menuitemradio", { name: "Carla Mendes" }),
+			await screen.findByRole("option", { name: "Carla Mendes" }),
 		);
 
 		await waitFor(() => {

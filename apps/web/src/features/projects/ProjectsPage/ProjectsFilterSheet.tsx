@@ -1,43 +1,26 @@
-import { projectSortSchema, projectSorts } from "@bluprint/shared";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { SlidersHorizontal } from "lucide-react";
-import { useId, useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-	Drawer,
-	DrawerBody,
-	DrawerContent,
-	DrawerDescription,
-	DrawerFooter,
-	DrawerHeader,
-	DrawerTitle,
-	DrawerTrigger,
-} from "@/components/ui/drawer";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
+import { cn } from "@/lib/utils";
 import { projectManagersQueryOptions, projectsTotalQueryOptions } from "../api";
 import {
-	ALL_MANAGERS,
-	clearFilters,
 	countActiveFilters,
-	managerChoice,
 	type ProjectsFilters,
 	sameFilters,
 	withManager,
 } from "../filters";
-import { StatusFilter } from "./StatusFilter";
-import { SORT_LABELS } from "./sortLabels";
+import { FiltersSheetView } from "./FiltersSheetView";
+import { ManagerSheetView } from "./manager/ManagerSheetView";
 
 export interface ProjectsFilterSheetProps {
 	filters: ProjectsFilters;
 	admin: boolean;
 	onApply: (filters: ProjectsFilters) => void;
 	total: number | undefined;
-}
-
-function filterCountText(count: number) {
-	if (count === 0) return "Nenhum filtro ativo";
-	return count === 1 ? "1 filtro ativo" : `${count} filtros ativos`;
 }
 
 export function ProjectsFilterSheet({
@@ -47,15 +30,14 @@ export function ProjectsFilterSheet({
 	total,
 }: ProjectsFilterSheetProps) {
 	const [open, setOpen] = useState(false);
+	const [choosingManager, setChoosingManager] = useState(false);
 	const [chosen, setChosen] = useState(filters);
-	const statusLabelId = useId();
-	const sortLabelId = useId();
-	const managerLabelId = useId();
+	const titleRef = useRef<HTMLHeadingElement>(null);
+	const managerFieldRef = useRef<HTMLButtonElement>(null);
 	const { data: managers } = useQuery(projectManagersQueryOptions(admin));
 
 	// the search is not the sheet's: it follows the address, so a search that lands while the sheet is open is neither reverted nor left out of the count
 	const draft = { ...chosen, q: filters.q };
-	const setDraft = setChosen;
 
 	const pending = !sameFilters(draft, filters);
 	const preview = useQuery({
@@ -63,16 +45,27 @@ export function ProjectsFilterSheet({
 		enabled: open && pending,
 		placeholderData: keepPreviousData,
 	});
-	const shown = pending ? preview.data : total;
 
 	const activeCount = countActiveFilters(filters);
-	const draftActiveCount = countActiveFilters(draft);
+
+	function showManagers() {
+		flushSync(() => setChoosingManager(true));
+		titleRef.current?.focus();
+	}
+
+	function backToFilters() {
+		flushSync(() => setChoosingManager(false));
+		managerFieldRef.current?.focus();
+	}
 
 	return (
 		<Drawer
 			open={open}
 			onOpenChange={(next) => {
-				if (next) setDraft(filters);
+				if (next) {
+					setChosen(filters);
+					setChoosingManager(false);
+				}
 				setOpen(next);
 			}}
 		>
@@ -95,86 +88,36 @@ export function ProjectsFilterSheet({
 					)}
 				</Button>
 			</DrawerTrigger>
-			<DrawerContent>
-				<DrawerHeader>
-					<DrawerTitle>Filtros</DrawerTitle>
-					<DrawerDescription>
-						{filterCountText(draftActiveCount)}
-					</DrawerDescription>
-				</DrawerHeader>
-				<DrawerBody>
-					{admin && (
-						<div className="grid gap-(--space-1)">
-							<span id={managerLabelId} className="text-sm font-medium">
-								Gerente
-							</span>
-							<RadioGroup
-								aria-labelledby={managerLabelId}
-								value={managerChoice(draft)}
-								onValueChange={(choice) => setDraft(withManager(draft, choice))}
-								className="-mx-(--space-3) w-auto"
-							>
-								<RadioGroupItem value={ALL_MANAGERS}>
-									Todos os gerentes
-								</RadioGroupItem>
-								{managers?.map(({ id, name }) => (
-									<RadioGroupItem key={id} value={id}>
-										{name}
-									</RadioGroupItem>
-								))}
-							</RadioGroup>
-						</div>
-					)}
-					<div className="grid gap-(--space-1)">
-						<span id={statusLabelId} className="text-sm font-medium">
-							Status
-						</span>
-						<StatusFilter
-							aria-labelledby={statusLabelId}
-							value={draft.status}
-							onChange={(status) => setDraft({ ...draft, status })}
-						/>
-					</div>
-					<div className="grid gap-(--space-1)">
-						<span id={sortLabelId} className="text-sm font-medium">
-							Ordenar
-						</span>
-						<RadioGroup
-							aria-labelledby={sortLabelId}
-							value={draft.sort}
-							onValueChange={(value) =>
-								setDraft({ ...draft, sort: projectSortSchema.parse(value) })
-							}
-							className="-mx-(--space-3) w-auto"
-						>
-							{projectSorts.map((option) => (
-								<RadioGroupItem key={option} value={option}>
-									{SORT_LABELS[option]}
-								</RadioGroupItem>
-							))}
-						</RadioGroup>
-					</div>
-				</DrawerBody>
-				<DrawerFooter>
-					<Button
-						variant="outline"
-						disabled={draftActiveCount === 0}
-						onClick={() => setDraft(clearFilters(draft))}
-					>
-						Limpar filtros
-					</Button>
-					<Button
-						className="flex-1"
-						onClick={() => {
+			<DrawerContent
+				// vaul writes an inline height when the keyboard closes, which would keep the filters as tall as the list
+				className={cn(choosingManager ? "h-[calc(100dvh-48px)]" : "h-auto!")}
+			>
+				{choosingManager ? (
+					<ManagerSheetView
+						titleRef={titleRef}
+						managers={managers}
+						value={draft.manager}
+						onSelect={(choice) => {
+							setChosen(withManager(draft, choice));
+							backToFilters();
+						}}
+						onBack={backToFilters}
+					/>
+				) : (
+					<FiltersSheetView
+						draft={draft}
+						admin={admin}
+						managers={managers}
+						managerFieldRef={managerFieldRef}
+						total={pending ? preview.data : total}
+						onDraftChange={setChosen}
+						onChooseManager={showManagers}
+						onApply={() => {
 							if (pending) onApply(draft);
 							setOpen(false);
 						}}
-					>
-						{shown === undefined
-							? "Ver obras"
-							: `Ver ${shown} ${shown === 1 ? "obra" : "obras"}`}
-					</Button>
-				</DrawerFooter>
+					/>
+				)}
 			</DrawerContent>
 		</Drawer>
 	);
