@@ -1,18 +1,16 @@
-import type { DroppedRoom, LocationDetail, Room } from "@bluprint/shared";
+import type { LocationDetail } from "@bluprint/shared";
 import { useRef } from "react";
-import { toast } from "sonner";
-import { isRoomNameTaken } from "../api/errors";
-import { useGiveRoomBackMutation, useRemoveRoomMutation } from "../api/rooms";
 import { plural } from "../plural";
 import { holderText } from "./holderText";
 import { RenameRoomDialog } from "./RenameRoomDialog";
-import { type RoomHolder, roomNameTakenText } from "./roomNames";
+import type { RoomHolder } from "./roomNames";
 import { AddRoomRow } from "./rooms/AddRoomRow";
 import { DroppedRooms } from "./rooms/DroppedRooms";
 import { RoomList } from "./rooms/RoomList";
 import { RoomMenu } from "./rooms/RoomMenu";
 import { RoomRow } from "./rooms/RoomRow";
 import { useRenamingRoom } from "./rooms/useRenamingRoom";
+import { useRoomRemoval } from "./rooms/useRoomRemoval";
 
 export function RoomsCard({
 	projectId,
@@ -28,28 +26,11 @@ export function RoomsCard({
 	const text = holderText(holder);
 	const [renaming, setRenaming] = useRenamingRoom(location.rooms);
 	const roomTriggers = useRef(new Map<string, HTMLButtonElement>());
-	const remove = useRemoveRoomMutation(projectId, location.id);
-	const giveBack = useGiveRoomBackMutation(projectId, location.id);
-
-	function removeRoom(room: Room) {
-		remove.mutate(room.id, {
-			onError: () =>
-				toast.error(
-					`Não foi possível remover o cômodo ${room.name}. Confira sua conexão e tente de novo.`,
-				),
-		});
-	}
-
-	function giveRoomBack(dropped: DroppedRoom) {
-		giveBack.mutate(dropped.typologyRoomId, {
-			onError: (failure) =>
-				toast.error(
-					isRoomNameTaken(failure)
-						? `Não foi possível devolver o cômodo ${dropped.name}. ${roomNameTakenText(holder)}`
-						: `Não foi possível devolver o cômodo ${dropped.name}. Confira sua conexão e tente de novo.`,
-				),
-		});
-	}
+	const { removeRoom, giveRoomBack, givingBack } = useRoomRemoval(
+		projectId,
+		location.id,
+		holder,
+	);
 
 	return (
 		<section className="grid content-start gap-(--space-3)">
@@ -109,7 +90,7 @@ export function RoomsCard({
 					typologyName={typology.name}
 					droppedRooms={droppedRooms}
 					editable={editable}
-					pending={giveBack.isPending}
+					pending={givingBack}
 					onGiveBack={giveRoomBack}
 				/>
 			)}
