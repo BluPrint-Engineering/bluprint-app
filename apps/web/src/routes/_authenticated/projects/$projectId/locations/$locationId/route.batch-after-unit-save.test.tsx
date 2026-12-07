@@ -1,7 +1,5 @@
-import { focusManager, onlineManager } from "@tanstack/react-query";
 import { screen, waitFor } from "@testing-library/react";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	applyButton,
 	box,
@@ -9,6 +7,7 @@ import {
 	detailOf,
 	OBRA,
 	openFromCard,
+	resetBatchState,
 	serverFor,
 	toggle,
 	user,
@@ -20,16 +19,8 @@ import {
 	signedIn,
 	stubApi,
 } from "@/test/renderApp";
-import { setViewport } from "@/test/viewport";
 
-afterEach(() => {
-	focusManager.setFocused(undefined);
-	onlineManager.setOnline(true);
-	vi.unstubAllGlobals();
-	localStorage.clear();
-	toast.dismiss();
-	setViewport("desktop");
-});
+afterEach(resetBatchState);
 
 describe("what the batch reads after a unit's own discipline is saved (ADR 0099)", () => {
 	test("reads the floor again when Hidráulica turned off on the unit's page is saved after the floor batch opened, and one tap turns it back on", async () => {

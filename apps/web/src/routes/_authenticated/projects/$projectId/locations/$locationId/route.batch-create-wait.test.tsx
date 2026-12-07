@@ -1,7 +1,5 @@
-import { focusManager, onlineManager } from "@tanstack/react-query";
 import { screen, waitFor } from "@testing-library/react";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	applyButton,
 	box,
@@ -14,21 +12,14 @@ import {
 	mode,
 	OBRA,
 	openFromCard,
+	resetBatchState,
 	serverFor,
 	toggle,
 	user,
 } from "@/test/locationBatch";
 import { type ApiHandler, renderAt, signedIn, stubApi } from "@/test/renderApp";
-import { setViewport } from "@/test/viewport";
 
-afterEach(() => {
-	focusManager.setFocused(undefined);
-	onlineManager.setOnline(true);
-	vi.unstubAllGlobals();
-	localStorage.clear();
-	toast.dismiss();
-	setViewport("desktop");
-});
+afterEach(resetBatchState);
 
 describe("what the batch waits for after creating a discipline (ADR 0099)", () => {
 	test.each<[string, boolean]>([

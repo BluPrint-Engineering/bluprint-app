@@ -1,8 +1,7 @@
 import type { TypologyList } from "@bluprint/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	cozinha,
 	locationApi,
@@ -16,6 +15,7 @@ import {
 } from "@/test/locationRooms";
 import { nth } from "@/test/nth";
 import { type ApiHandler, json, problem } from "@/test/renderApp";
+import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
 import { room } from "@/test/structureApi/builders";
 
 const TYPOLOGIES: TypologyList = {
@@ -45,10 +45,7 @@ const TYPOLOGIES: TypologyList = {
 	],
 };
 
-afterEach(() => {
-	vi.unstubAllGlobals();
-	toast.dismiss();
-});
+afterEach(resetStubsAndToasts);
 
 describe("trocar tipologia (U4)", () => {
 	async function openTypeDialog() {

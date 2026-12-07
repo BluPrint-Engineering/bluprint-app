@@ -1,14 +1,11 @@
 import { screen } from "@testing-library/react";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import { build, obra, pathOf } from "@/test/locationRemove";
 import { renderAt, signedIn, stubApi } from "@/test/renderApp";
+import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
 import { writableApi } from "@/test/structureApi/writable";
 
-afterEach(() => {
-	vi.unstubAllGlobals();
-	toast.dismiss();
-});
+afterEach(resetStubsAndToasts);
 
 describe("in a delivered obra", () => {
 	test("offers no menu to remove from", async () => {

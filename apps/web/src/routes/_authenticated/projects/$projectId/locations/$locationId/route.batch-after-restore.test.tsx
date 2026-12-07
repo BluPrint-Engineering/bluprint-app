@@ -1,7 +1,5 @@
-import { focusManager, onlineManager } from "@tanstack/react-query";
 import { screen, waitFor } from "@testing-library/react";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import { subtreeDisciplinesQueryOptions } from "@/features/structure/api/disciplines";
 import {
 	applyButton,
@@ -11,6 +9,7 @@ import {
 	expectReading,
 	OBRA,
 	removeUnit,
+	resetBatchState,
 	serverFor,
 	toggle,
 	turnOffAt,
@@ -23,16 +22,8 @@ import {
 	signedIn,
 	stubApi,
 } from "@/test/renderApp";
-import { setViewport } from "@/test/viewport";
 
-afterEach(() => {
-	focusManager.setFocused(undefined);
-	onlineManager.setOnline(true);
-	vi.unstubAllGlobals();
-	localStorage.clear();
-	toast.dismiss();
-	setViewport("desktop");
-});
+afterEach(resetBatchState);
 
 describe("what the batch reads after a removed unit is brought back (ADR 0099)", () => {
 	test("waits for a new tower read and the floor's locations when Desfazer brings 203 back with Hidráulica off, and one tap turns it on there", async () => {

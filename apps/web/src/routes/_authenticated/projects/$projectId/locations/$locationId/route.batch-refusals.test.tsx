@@ -1,7 +1,5 @@
-import { focusManager, onlineManager } from "@tanstack/react-query";
 import { screen, waitFor } from "@testing-library/react";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	applyButton,
 	box,
@@ -11,6 +9,7 @@ import {
 	OBRA,
 	open,
 	openFromCard,
+	resetBatchState,
 	type Server,
 	serverFor,
 	toggle,
@@ -18,20 +17,12 @@ import {
 } from "@/test/locationBatch";
 import { nth } from "@/test/nth";
 import { type ApiHandler, renderAt, signedIn, stubApi } from "@/test/renderApp";
-import { setViewport } from "@/test/viewport";
 
 function response(status: number, body: object) {
 	return new Response(JSON.stringify(body), { status });
 }
 
-afterEach(() => {
-	focusManager.setFocused(undefined);
-	onlineManager.setOnline(true);
-	vi.unstubAllGlobals();
-	localStorage.clear();
-	toast.dismiss();
-	setViewport("desktop");
-});
+afterEach(resetBatchState);
 
 describe("what the batch refuses", () => {
 	test("tells that nothing changed, reloads the structure and keeps the surviving locations marked when one is gone", async () => {

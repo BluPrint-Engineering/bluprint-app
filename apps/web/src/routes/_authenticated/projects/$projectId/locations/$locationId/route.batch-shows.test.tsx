@@ -1,7 +1,5 @@
-import { focusManager, onlineManager } from "@tanstack/react-query";
 import { screen, waitFor, within } from "@testing-library/react";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	applyButton,
 	box,
@@ -12,6 +10,7 @@ import {
 	OBRA,
 	open,
 	openFromCard,
+	resetBatchState,
 	select,
 	serverFor,
 	toggle,
@@ -19,16 +18,8 @@ import {
 } from "@/test/locationBatch";
 import { nth } from "@/test/nth";
 import { type ApiHandler, renderAt, signedIn, stubApi } from "@/test/renderApp";
-import { setViewport } from "@/test/viewport";
 
-afterEach(() => {
-	focusManager.setFocused(undefined);
-	onlineManager.setOnline(true);
-	vi.unstubAllGlobals();
-	localStorage.clear();
-	toast.dismiss();
-	setViewport("desktop");
-});
+afterEach(resetBatchState);
 
 describe("what the batch shows, read from the server, after the ruling that it changes only what the person touched (ADR 0099)", () => {
 	test("says it is reading and keeps Aplicar off until the units and common areas are read", async () => {

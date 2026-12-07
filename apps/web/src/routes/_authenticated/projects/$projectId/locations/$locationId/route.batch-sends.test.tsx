@@ -1,13 +1,13 @@
-import { focusManager, onlineManager } from "@tanstack/react-query";
+import { focusManager } from "@tanstack/react-query";
 import { screen, waitFor } from "@testing-library/react";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	applyButton,
 	cardButton,
 	OBRA,
 	open,
 	openFromCard,
+	resetBatchState,
 	serverFor,
 	toggle,
 	user,
@@ -15,16 +15,8 @@ import {
 import { nth } from "@/test/nth";
 import { type ApiHandler, renderAt, signedIn, stubApi } from "@/test/renderApp";
 import { catalogDiscipline } from "@/test/structureApi/disciplines";
-import { setViewport } from "@/test/viewport";
 
-afterEach(() => {
-	focusManager.setFocused(undefined);
-	onlineManager.setOnline(true);
-	vi.unstubAllGlobals();
-	localStorage.clear();
-	toast.dismiss();
-	setViewport("desktop");
-});
+afterEach(resetBatchState);
 
 describe("what the batch sends", () => {
 	test("sends a floor with only the disciplines the person touched, and tells the number the server answered", async () => {

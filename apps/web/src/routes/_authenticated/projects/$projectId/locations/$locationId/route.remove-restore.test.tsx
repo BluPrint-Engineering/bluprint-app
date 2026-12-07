@@ -1,14 +1,11 @@
 import { screen, waitFor } from "@testing-library/react";
-import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { build, obra, pathOf, pick } from "@/test/locationRemove";
 import { renderAt, signedIn, stubApi } from "@/test/renderApp";
+import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
 import { writableApi } from "@/test/structureApi/writable";
 
-afterEach(() => {
-	vi.unstubAllGlobals();
-	toast.dismiss();
-});
+afterEach(resetStubsAndToasts);
 
 describe("giving a common area's place back", () => {
 	afterEach(() => {

@@ -3,9 +3,11 @@ import type {
 	LocationDetail,
 	ProjectSummary,
 } from "@bluprint/shared";
+import { focusManager, onlineManager } from "@tanstack/react-query";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect } from "vitest";
+import { toast } from "sonner";
+import { expect, vi } from "vitest";
 import { nth } from "@/test/nth";
 import { project } from "@/test/projectsApi";
 import {
@@ -25,6 +27,7 @@ import {
 	disciplinesApi,
 } from "@/test/structureApi/disciplines";
 import { writableApi } from "@/test/structureApi/writable";
+import { setViewport } from "@/test/viewport";
 
 export const OBRA: ProjectSummary = { ...project(3), name: "Casa Moinhos" };
 
@@ -252,4 +255,13 @@ export async function removeUnit(name: string) {
 			screen.queryByRole("button", { name: `Ações da unidade ${name}` }),
 		).toBeNull(),
 	);
+}
+
+export function resetBatchState() {
+	focusManager.setFocused(undefined);
+	onlineManager.setOnline(true);
+	vi.unstubAllGlobals();
+	localStorage.clear();
+	toast.dismiss();
+	setViewport("desktop");
 }

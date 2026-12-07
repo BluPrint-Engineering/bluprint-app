@@ -1,6 +1,4 @@
-import { focusManager, onlineManager } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	applyButton,
 	box,
@@ -10,20 +8,13 @@ import {
 	mode,
 	open,
 	openFromCard,
+	resetBatchState,
 	select,
 	serverFor,
 	toggle,
 } from "@/test/locationBatch";
-import { setViewport } from "@/test/viewport";
 
-afterEach(() => {
-	focusManager.setFocused(undefined);
-	onlineManager.setOnline(true);
-	vi.unstubAllGlobals();
-	localStorage.clear();
-	toast.dismiss();
-	setViewport("desktop");
-});
+afterEach(resetBatchState);
 
 describe("how the batch opens", () => {
 	test("from a unit, opens on Locais at its floor with it marked and the boxes as its list", async () => {

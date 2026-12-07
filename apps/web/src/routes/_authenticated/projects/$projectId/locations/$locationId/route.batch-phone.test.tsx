@@ -1,23 +1,15 @@
-import { focusManager, onlineManager } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	applyButton,
 	mode,
 	open,
 	openFromCard,
+	resetBatchState,
 	serverFor,
 } from "@/test/locationBatch";
 import { setViewport } from "@/test/viewport";
 
-afterEach(() => {
-	focusManager.setFocused(undefined);
-	onlineManager.setOnline(true);
-	vi.unstubAllGlobals();
-	localStorage.clear();
-	toast.dismiss();
-	setViewport("desktop");
-});
+afterEach(resetBatchState);
 
 describe("on a phone", () => {
 	test("opens the same batch as a drawer", async () => {

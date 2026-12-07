@@ -1,7 +1,5 @@
-import { focusManager, onlineManager } from "@tanstack/react-query";
 import { screen, waitFor, within } from "@testing-library/react";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	applyButton,
 	box,
@@ -10,21 +8,14 @@ import {
 	expectReading,
 	inside,
 	OBRA,
+	resetBatchState,
 	serverFor,
 	toggle,
 	user,
 } from "@/test/locationBatch";
 import { type ApiHandler, renderAt, signedIn, stubApi } from "@/test/renderApp";
-import { setViewport } from "@/test/viewport";
 
-afterEach(() => {
-	focusManager.setFocused(undefined);
-	onlineManager.setOnline(true);
-	vi.unstubAllGlobals();
-	localStorage.clear();
-	toast.dismiss();
-	setViewport("desktop");
-});
+afterEach(resetBatchState);
 
 describe("what the batch reads after the page creates a discipline (ADR 0099)", () => {
 	test("drops a tower read still on its way from a closed batch when the page creates a discipline, so the batch opened again shows the new one everywhere", async () => {

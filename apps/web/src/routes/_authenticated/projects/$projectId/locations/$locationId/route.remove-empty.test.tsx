@@ -1,7 +1,6 @@
 import { NO_UNITS_LEFT } from "@bluprint/shared";
 import { screen, waitFor } from "@testing-library/react";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	build,
 	failure,
@@ -12,6 +11,7 @@ import {
 } from "@/test/locationRemove";
 import { nth } from "@/test/nth";
 import { problem, renderAt, signedIn, stubApi } from "@/test/renderApp";
+import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
 import {
 	droppedRoom,
 	floor,
@@ -21,10 +21,7 @@ import {
 } from "@/test/structureApi/builders";
 import { writableApi } from "@/test/structureApi/writable";
 
-afterEach(() => {
-	vi.unstubAllGlobals();
-	toast.dismiss();
-});
+afterEach(resetStubsAndToasts);
 
 describe("removing an empty location at once (R1)", () => {
 	test("deletes a unit from the floor's list without asking, and says so with Desfazer", async () => {

@@ -1,8 +1,7 @@
 import { ROOM_NAME_TAKEN } from "@bluprint/shared";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	cozinha,
 	locationApi,
@@ -15,11 +14,9 @@ import {
 	unitDetail,
 } from "@/test/locationRooms";
 import { json, problem } from "@/test/renderApp";
+import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
 
-afterEach(() => {
-	vi.unstubAllGlobals();
-	toast.dismiss();
-});
+afterEach(resetStubsAndToasts);
 
 describe("giving a room back", () => {
 	test("brings back a room the unit took out", async () => {

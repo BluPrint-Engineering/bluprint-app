@@ -1,8 +1,7 @@
 import { ROOM_NAME_TAKEN } from "@bluprint/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	cozinha,
 	lavanderia,
@@ -14,12 +13,10 @@ import {
 	unitDetail,
 } from "@/test/locationRooms";
 import { json, problem } from "@/test/renderApp";
+import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
 import { setViewport } from "@/test/viewport";
 
-afterEach(() => {
-	vi.unstubAllGlobals();
-	toast.dismiss();
-});
+afterEach(resetStubsAndToasts);
 
 describe("renaming a room", () => {
 	test("renames a room of the typology only in this unit, and says so (G3)", async () => {

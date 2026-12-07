@@ -1,7 +1,5 @@
-import { focusManager, onlineManager } from "@tanstack/react-query";
 import { screen, waitFor, within } from "@testing-library/react";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	applyButton,
 	cardButton,
@@ -9,11 +7,11 @@ import {
 	disciplinesRead,
 	open,
 	openFromCard,
+	resetBatchState,
 	serverFor,
 	toggle,
 	user,
 } from "@/test/locationBatch";
-import { setViewport } from "@/test/viewport";
 
 async function openFromMenu(menu: string) {
 	await user.click(await screen.findByRole("button", { name: menu }));
@@ -24,14 +22,7 @@ async function openFromMenu(menu: string) {
 	return dialog();
 }
 
-afterEach(() => {
-	focusManager.setFocused(undefined);
-	onlineManager.setOnline(true);
-	vi.unstubAllGlobals();
-	localStorage.clear();
-	toast.dismiss();
-	setViewport("desktop");
-});
+afterEach(resetBatchState);
 
 describe("the focus after the batch closes", () => {
 	const ENTRIES = [

@@ -1,7 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	cozinha,
 	lavanderia,
@@ -17,13 +16,11 @@ import {
 } from "@/test/locationRooms";
 import { nth } from "@/test/nth";
 import { json, problem, renderAt, signedIn, stubApi } from "@/test/renderApp";
+import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
 
 const unit904 = nth(ninth.units, 1);
 
-afterEach(() => {
-	vi.unstubAllGlobals();
-	toast.dismiss();
-});
+afterEach(resetStubsAndToasts);
 
 describe("voltar à tipologia", () => {
 	test("is offered only when the unit has changes, and drops them", async () => {

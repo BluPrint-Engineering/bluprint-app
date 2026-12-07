@@ -1,7 +1,6 @@
 import { PROJECT_DELIVERED } from "@bluprint/shared";
 import { screen, waitFor, within } from "@testing-library/react";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	build,
 	failure,
@@ -11,12 +10,10 @@ import {
 	user,
 } from "@/test/locationRemove";
 import { problem, renderAt, signedIn, stubApi } from "@/test/renderApp";
+import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
 import { writableApi } from "@/test/structureApi/writable";
 
-afterEach(() => {
-	vi.unstubAllGlobals();
-	toast.dismiss();
-});
+afterEach(resetStubsAndToasts);
 
 describe("when removing fails (R8)", () => {
 	test("keeps the unit where it was and says so in a toast", async () => {

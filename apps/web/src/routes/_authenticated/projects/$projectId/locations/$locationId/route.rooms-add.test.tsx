@@ -1,8 +1,7 @@
 import { ROOM_NAME_TAKEN } from "@bluprint/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	addField,
 	lavanderia,
@@ -18,6 +17,7 @@ import {
 } from "@/test/locationRooms";
 import { nth } from "@/test/nth";
 import { json, problem, renderAt, signedIn, stubApi } from "@/test/renderApp";
+import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
 import { locationIn, room } from "@/test/structureApi/builders";
 
 const hall = nth(ninth.commonAreas, 0);
@@ -34,10 +34,7 @@ const addFieldGone = () =>
 		screen.queryByRole("combobox", { name: "Adicionar cômodo" }),
 	).not.toBeInTheDocument();
 
-afterEach(() => {
-	vi.unstubAllGlobals();
-	toast.dismiss();
-});
+afterEach(resetStubsAndToasts);
 
 describe("adding a room (U3)", () => {
 	test("opens the field in the list with the focus on it, and Fechar closes it back to the button", async () => {

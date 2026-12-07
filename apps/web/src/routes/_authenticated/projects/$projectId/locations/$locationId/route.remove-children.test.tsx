@@ -1,16 +1,13 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import { build, obra, pathOf, pick, user } from "@/test/locationRemove";
 import { renderAt, signedIn, stubApi } from "@/test/renderApp";
+import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
 import { floor, structureOf, tower } from "@/test/structureApi/builders";
 import { writableApi } from "@/test/structureApi/writable";
 import { setViewport } from "@/test/viewport";
 
-afterEach(() => {
-	vi.unstubAllGlobals();
-	toast.dismiss();
-});
+afterEach(resetStubsAndToasts);
 
 describe("removing a location with children (R2)", () => {
 	test("asks to confirm a floor, counting its units and common area, and says all of them go back to the reservation", async () => {

@@ -1,6 +1,4 @@
-import { focusManager, onlineManager } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	applyButton,
 	box,
@@ -8,21 +6,14 @@ import {
 	mode,
 	open,
 	openFromCard,
+	resetBatchState,
 	select,
 	serverFor,
 	user,
 } from "@/test/locationBatch";
 import { nth } from "@/test/nth";
-import { setViewport } from "@/test/viewport";
 
-afterEach(() => {
-	focusManager.setFocused(undefined);
-	onlineManager.setOnline(true);
-	vi.unstubAllGlobals();
-	localStorage.clear();
-	toast.dismiss();
-	setViewport("desktop");
-});
+afterEach(resetBatchState);
 
 describe("choosing the tower and the floor", () => {
 	test("offers a tower choice only when the project has more than one", async () => {

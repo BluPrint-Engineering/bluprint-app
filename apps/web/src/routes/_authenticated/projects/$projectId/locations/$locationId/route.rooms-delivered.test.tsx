@@ -1,8 +1,7 @@
 import { LOCATION_NOT_FOUND, PROJECT_DELIVERED } from "@bluprint/shared";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { toast } from "sonner";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import {
 	addField,
 	lavanderia,
@@ -15,11 +14,9 @@ import {
 	unit903,
 } from "@/test/locationRooms";
 import { type ApiHandler, json, problem } from "@/test/renderApp";
+import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
 
-afterEach(() => {
-	vi.unstubAllGlobals();
-	toast.dismiss();
-});
+afterEach(resetStubsAndToasts);
 
 describe("a project delivered under an old tab", () => {
 	test("turns the page read-only when a write answers PROJECT_DELIVERED", async () => {
