@@ -3,7 +3,7 @@ import type { TargetReading } from "./useTargetDisciplines";
 
 type Target = () => HTMLElement | null | undefined;
 
-const boxesIn = (section: HTMLElement | null) => [
+export const boxesIn = (section: HTMLElement | null) => [
 	...(section?.querySelectorAll<HTMLElement>('[role="checkbox"]') ?? []),
 ];
 

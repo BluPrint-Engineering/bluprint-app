@@ -12,7 +12,7 @@ import {
 } from "react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { disciplinesQueryOptions } from "../api/disciplines";
-import { DisciplineBatchDialog } from "../disciplines/DisciplineBatchDialog";
+import { DisciplineBatchDialog } from "../disciplines/batch/DisciplineBatchDialog";
 import { BATCH_MENU_LABEL } from "../disciplines/disciplinesText";
 
 interface DisciplineBatch {

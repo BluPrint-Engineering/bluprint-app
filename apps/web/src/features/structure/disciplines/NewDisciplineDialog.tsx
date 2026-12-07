@@ -13,9 +13,9 @@ import {
 	FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { uuidV7 } from "@/lib/uuidV7";
 import { FormDialog } from "../components/FormDialog";
+import { DisciplineScopeField, type Scope } from "./DisciplineScopeField";
 
 export interface ExistingDiscipline {
 	id: string;
@@ -30,21 +30,6 @@ export const DISCIPLINE_LIMIT_TEXT =
 	"Esta obra já tem 10 disciplinas extras, o máximo.";
 
 const GENERAL = "Geral";
-
-const SCOPES = [
-	{
-		value: "everywhere",
-		label: "Na obra toda",
-		description: "Ligada em unidades e áreas comuns, inclusive nas novas.",
-	},
-	{
-		value: "where-on",
-		label: "Só onde for ligada",
-		description: "Desligada até você ligar em cada local ou em lote.",
-	},
-] as const;
-
-type Scope = (typeof SCOPES)[number]["value"];
 
 const takenText = (name: string) => `${name} já existe nesta obra.`;
 
@@ -79,7 +64,6 @@ export function NewDisciplineDialog({
 	returnFocus: () => HTMLElement | null | undefined;
 }) {
 	const formId = useId();
-	const legendId = useId();
 	const [id] = useState(() => initial?.id ?? uuidV7());
 	const [name, setName] = useState(initial?.name ?? "");
 	const [scope, setScope] = useState<Scope | undefined>(
@@ -174,46 +158,12 @@ export function NewDisciplineDialog({
 					</FieldDescription>
 				)}
 			</Field>
-			<div className="grid gap-(--space-2)">
-				<span id={legendId} className="text-sm font-medium">
-					Onde se aplica
-				</span>
-				<RadioGroup
-					aria-labelledby={legendId}
-					aria-required="true"
-					className="gap-(--space-2)"
-					value={scope ?? ""}
-					disabled={pending}
-					onValueChange={(next) => {
-						if (next === "everywhere" || next === "where-on") setScope(next);
-					}}
-				>
-					{SCOPES.map((option) => (
-						<RadioGroupItem
-							key={option.value}
-							value={option.value}
-							aria-labelledby={`${formId}-${option.value}`}
-							aria-describedby={`${formId}-${option.value}-description`}
-							className="items-start rounded-lg border border-border bg-card py-(--space-3) hover:bg-muted data-[state=checked]:border-primary data-[state=checked]:bg-accent"
-						>
-							<span className="grid gap-(--space-1)">
-								<span
-									id={`${formId}-${option.value}`}
-									className="text-base font-medium"
-								>
-									{option.label}
-								</span>
-								<span
-									id={`${formId}-${option.value}-description`}
-									className="text-sm text-muted-foreground"
-								>
-									{option.description}
-								</span>
-							</span>
-						</RadioGroupItem>
-					))}
-				</RadioGroup>
-			</div>
+			<DisciplineScopeField
+				formId={formId}
+				value={scope}
+				disabled={pending}
+				onChange={setScope}
+			/>
 			<p className="text-sm text-pretty text-muted-foreground">
 				Essa escolha não muda depois. Andares e torres começam só com Hidráulica
 				e Elétrica.

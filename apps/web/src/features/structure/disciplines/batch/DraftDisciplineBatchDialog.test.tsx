@@ -6,14 +6,14 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import type {
 	DisciplineAdjustment,
 	DisciplineLocation,
-} from "../StructureWizard/draft/disciplineAdjustments";
+} from "../../StructureWizard/draft/disciplineAdjustments";
+import type { NewDisciplineRefusal } from "../NewDisciplineDialog";
 import {
 	type AppliedAdjustment,
 	type DraftBatchDiscipline,
 	type DraftBatchTower,
 	DraftDisciplineBatchDialog,
 } from "./DraftDisciplineBatchDialog";
-import type { NewDisciplineRefusal } from "./NewDisciplineDialog";
 
 const user = userEvent.setup({ delay: null });
 

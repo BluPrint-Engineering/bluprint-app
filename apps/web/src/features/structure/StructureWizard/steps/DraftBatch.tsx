@@ -4,7 +4,7 @@ import {
 	type AppliedAdjustment,
 	type DraftBatchTower,
 	DraftDisciplineBatchDialog,
-} from "../../disciplines/DraftDisciplineBatchDialog";
+} from "../../disciplines/batch/DraftDisciplineBatchDialog";
 import type { DisciplineDefaults } from "../draft/disciplineAdjustments";
 import { disciplineLocations } from "../draft/disciplineLocations";
 import { towerFloors } from "../draft/floorRanges";
