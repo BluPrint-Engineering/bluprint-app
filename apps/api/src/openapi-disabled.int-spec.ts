@@ -7,8 +7,6 @@ import { bootApp } from "../test/boot-app";
 let app: INestApplication;
 let server: Server;
 
-const BOOT_TIMEOUT = 30_000;
-
 beforeAll(async () => {
 	process.env.API_DOCS_ENABLED = "false";
 	const { AppModule } = await import("./app.module.js");
@@ -20,7 +18,7 @@ beforeAll(async () => {
 	app = await bootApp(moduleRef);
 
 	server = app.getHttpServer() as Server;
-}, BOOT_TIMEOUT);
+});
 
 afterAll(async () => {
 	await app.close();

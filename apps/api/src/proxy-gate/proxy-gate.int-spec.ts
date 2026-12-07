@@ -12,7 +12,6 @@ const PROXY_SECRET = "s".repeat(40);
 const SIGN_UP = "/api/auth/sign-up/email";
 const SIGN_IN = "/api/auth/sign-in/email";
 const PASSWORD = "senha-de-obra-123";
-const BOOT_TIMEOUT = 30_000;
 
 let app: INestApplication;
 let server: Server;
@@ -39,7 +38,7 @@ beforeAll(async () => {
 		.send({ email, password: PASSWORD, name: "Engenheira de Obra" });
 	expect(signUp.status).toBe(200);
 	await signUps.record((signUp.body as { user: { id: string } }).user.id);
-}, BOOT_TIMEOUT);
+});
 
 afterAll(async () => {
 	try {
