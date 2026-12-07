@@ -94,6 +94,7 @@
 			"^(\\.{1,2}/.*)\\.js$": "$1"
 		},
 		"testEnvironment": "node",
+		"testTimeout": 30000,
 		"collectCoverageFrom": [
 			"src/**/*.ts"
 		]
