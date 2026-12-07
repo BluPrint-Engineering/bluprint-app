@@ -19,6 +19,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Client, Pool } from "pg";
 import request from "supertest";
 import { z } from "zod";
+import { SignUps } from "../../test/auth-support";
 import { bootApp } from "../../test/boot-app";
 import { AppModule } from "../app.module";
 import { createDatabase, DATABASE, type Database } from "../db/database.module";
@@ -67,6 +68,7 @@ const ORIGIN = process.env.CORS_ORIGIN ?? "http://localhost:5173";
 let app: INestApplication;
 let server: Server;
 let db: Database;
+let signUps: SignUps | undefined;
 let forwardedFor = 1;
 
 let account: { email: string; userId: string };
@@ -83,6 +85,7 @@ beforeAll(async () => {
 
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
+	signUps = new SignUps(server, db);
 
 	const email = `${randomUUID()}@example.com`;
 	signedIn = request.agent(server);
@@ -94,10 +97,15 @@ beforeAll(async () => {
 		email,
 		userId: authUserSchema.parse(signUpResponse.body).user.id,
 	};
+	await signUps.record(account.userId);
 });
 
 afterAll(async () => {
-	await app.close();
+	try {
+		await signUps?.removeAll();
+	} finally {
+		await app.close();
+	}
 });
 
 function setCookieLines(res: request.Response): string[] {
@@ -141,11 +149,9 @@ async function signUp(name: string) {
 		.set("X-Forwarded-For", freshIp())
 		.send({ email, password: PASSWORD, name });
 	expect(res.status).toBe(200);
-	return {
-		email,
-		userId: authUserSchema.parse(res.body).user.id,
-		res,
-	};
+	const userId = authUserSchema.parse(res.body).user.id;
+	await signUps!.record(userId);
+	return { email, userId, res };
 }
 
 async function withClient<T>(
@@ -217,7 +223,9 @@ describe("signing up", () => {
 			});
 
 		expect(res.status).toBe(200);
-		expect(authUserSchema.parse(res.body).user.isPlatformAdmin).toBe(false);
+		const signedUp = authUserSchema.parse(res.body).user;
+		await signUps!.record(signedUp.id);
+		expect(signedUp.isPlatformAdmin).toBe(false);
 	});
 });
 

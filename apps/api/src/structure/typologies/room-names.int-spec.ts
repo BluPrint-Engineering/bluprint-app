@@ -11,21 +11,16 @@ import request from "supertest";
 import { bootApp } from "../../../test/boot-app";
 import { AppModule } from "../../app.module";
 import { DATABASE, Database } from "../../db/database.module";
-import {
-	member,
-	organization,
-	project,
-	projectMember,
-	user,
-} from "../../db/schema";
+import { member, organization, project, projectMember } from "../../db/schema";
 import { location } from "../location.entity";
 import { room } from "../rooms/room.entity";
 import { typology, typologyRoom } from "./typology.entity";
-import { organizationOf, Person, signUp } from "../../../test/auth-support";
+import { organizationOf, Person, SignUps } from "../../../test/auth-support";
 
 let app: INestApplication;
 let server: Server;
 let db: Database;
+let signUps: SignUps | undefined;
 let manager: Person;
 let unlinked: Person;
 let outsider: Person;
@@ -44,11 +39,12 @@ beforeAll(async () => {
 
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
+	signUps = new SignUps(server, db);
 
-	const admin = await signUp(server, "Admin da Construtora");
-	manager = await signUp(server, "Gerente Vinculada");
-	unlinked = await signUp(server, "Gerente Sem Vínculo");
-	outsider = await signUp(server, "Pessoa de Outra Construtora");
+	const admin = await signUps.add("Admin da Construtora");
+	manager = await signUps.add("Gerente Vinculada");
+	unlinked = await signUps.add("Gerente Sem Vínculo");
+	outsider = await signUps.add("Pessoa de Outra Construtora");
 
 	const organizationId = await organizationOf(db, admin.userId);
 	for (const person of [manager, unlinked]) {
@@ -128,11 +124,11 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-	await db.delete(project).where(eq(project.id, outsiderProjectId));
-	await db.delete(project).where(eq(project.id, projectId));
-	await db.delete(project).where(eq(project.id, emptyProjectId));
-	await db.delete(user).where(eq(user.id, unlinked.userId));
-	await app.close();
+	try {
+		await signUps?.removeAll();
+	} finally {
+		await app.close();
+	}
 });
 
 describe("GET /projects/:id/room-names", () => {

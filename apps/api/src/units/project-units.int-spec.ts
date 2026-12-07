@@ -18,19 +18,20 @@ import { bootApp } from "../../test/boot-app";
 import { AppModule } from "../app.module";
 import { ProblemException } from "../common/problems/problem.exception";
 import { DATABASE, Database, DatabaseAdapter } from "../db/database.module";
-import { project, projectMember, user } from "../db/schema";
+import { project, projectMember } from "../db/schema";
 import { location } from "../structure/location.entity";
 import { UnitsService } from "./units.service";
 import {
 	joinOrganization,
 	organizationOf,
 	Person,
-	signUp,
+	SignUps,
 } from "../../test/auth-support";
 
 let app: INestApplication;
 let server: Server;
 let db: Database;
+let signUps: SignUps | undefined;
 let txHost: TransactionHost<DatabaseAdapter>;
 let units: UnitsService;
 
@@ -124,14 +125,15 @@ beforeAll(async () => {
 
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
+	signUps = new SignUps(server, db);
 	txHost = app.get<TransactionHost<DatabaseAdapter>>(TransactionHost);
 	units = app.get(UnitsService);
 
-	admin = await signUp(server, "Admin da Construtora");
-	manager = await signUp(server, "Gerente Vinculada");
-	assistant = await signUp(server, "Assistente Vinculado");
-	unlinked = await signUp(server, "Gerente Sem Vínculo");
-	outsider = await signUp(server, "Pessoa de Outra Construtora");
+	admin = await signUps.add("Admin da Construtora");
+	manager = await signUps.add("Gerente Vinculada");
+	assistant = await signUps.add("Assistente Vinculado");
+	unlinked = await signUps.add("Gerente Sem Vínculo");
+	outsider = await signUps.add("Pessoa de Outra Construtora");
 
 	organizationId = await organizationOf(db, admin.userId);
 	await joinOrganization(db, manager, organizationId, "manager");
@@ -191,10 +193,11 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-	for (const { userId } of [admin, manager, assistant, unlinked, outsider]) {
-		await db.delete(user).where(eq(user.id, userId));
+	try {
+		await signUps?.removeAll();
+	} finally {
+		await app.close();
 	}
-	await app.close();
 });
 
 describe("GET /api/projects/:id/units", () => {

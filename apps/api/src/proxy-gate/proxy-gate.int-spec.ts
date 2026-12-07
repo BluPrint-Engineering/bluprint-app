@@ -4,7 +4,9 @@ import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { problemDetailsSchema } from "@bluprint/shared";
 import request from "supertest";
+import { SignUps } from "../../test/auth-support";
 import { bootApp } from "../../test/boot-app";
+import { DATABASE, Database } from "../db/database.module";
 
 const PROXY_SECRET = "s".repeat(40);
 const SIGN_UP = "/api/auth/sign-up/email";
@@ -15,6 +17,7 @@ const BOOT_TIMEOUT = 30_000;
 let app: INestApplication;
 let server: Server;
 let email: string;
+let signUps: SignUps | undefined;
 
 beforeAll(async () => {
 	process.env.PROXY_SECRET = PROXY_SECRET;
@@ -27,6 +30,7 @@ beforeAll(async () => {
 	app = await bootApp(moduleRef);
 
 	server = app.getHttpServer() as Server;
+	signUps = new SignUps(server, app.get<Database>(DATABASE));
 
 	email = `${randomUUID()}@example.com`;
 	const signUp = await request(server)
@@ -34,11 +38,16 @@ beforeAll(async () => {
 		.set("X-Proxy-Secret", PROXY_SECRET)
 		.send({ email, password: PASSWORD, name: "Engenheira de Obra" });
 	expect(signUp.status).toBe(200);
+	await signUps.record((signUp.body as { user: { id: string } }).user.id);
 }, BOOT_TIMEOUT);
 
 afterAll(async () => {
-	await app.close();
-	delete process.env.PROXY_SECRET;
+	try {
+		await signUps?.removeAll();
+	} finally {
+		await app.close();
+		delete process.env.PROXY_SECRET;
+	}
 });
 
 function signInFrom(ip: string) {

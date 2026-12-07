@@ -11,18 +11,18 @@ import {
 } from "@bluprint/shared";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import request from "supertest";
 import { bootApp } from "../../test/boot-app";
 import { AppModule } from "../app.module";
 import { DATABASE, Database } from "../db/database.module";
-import { license, member, project, projectMember, user } from "../db/schema";
+import { license, member, project, projectMember } from "../db/schema";
 import { location } from "../structure/location.entity";
 import {
 	joinOrganization,
 	organizationOf,
 	Person,
-	signUp,
+	SignUps,
 } from "../../test/auth-support";
 
 const RESERVATIONS = "/api/organization/units/reservations";
@@ -31,6 +31,7 @@ const RACE_PROJECT = "Galpão da Corrida de Reservas";
 let app: INestApplication;
 let server: Server;
 let db: Database;
+let signUps: SignUps | undefined;
 
 let admin: Person;
 let manager: Person;
@@ -130,11 +131,12 @@ beforeAll(async () => {
 
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
+	signUps = new SignUps(server, db);
 
-	admin = await signUp(server, "Admin da Construtora");
-	manager = await signUp(server, "Gerente de Obra");
-	assistant = await signUp(server, "Assistente de Obra");
-	outsider = await signUp(server, "Admin de Outra Construtora");
+	admin = await signUps.add("Admin da Construtora");
+	manager = await signUps.add("Gerente de Obra");
+	assistant = await signUps.add("Assistente de Obra");
+	outsider = await signUps.add("Admin de Outra Construtora");
 
 	organizationId = await organizationOf(db, admin.userId);
 	otherOrganizationId = await organizationOf(db, outsider.userId);
@@ -176,15 +178,11 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-	for (const { userId } of [admin, manager, assistant, outsider]) {
-		await db.delete(user).where(eq(user.id, userId));
+	try {
+		await signUps?.removeAll();
+	} finally {
+		await app.close();
 	}
-	await db
-		.delete(project)
-		.where(
-			inArray(project.id, [aurora, jardins, atlantica, entregue, foreign]),
-		);
-	await app.close();
 });
 
 beforeEach(resetReservations);
