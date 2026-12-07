@@ -1,5 +1,5 @@
 import type { ProjectManager } from "@bluprint/shared";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
 	Command,
 	CommandEmpty,
@@ -25,6 +25,7 @@ export function ManagerPicker({
 	size,
 }: ManagerPickerProps) {
 	const [search, setSearch] = useState("");
+	const listRef = useRef<HTMLDivElement>(null);
 	const term = search.trim();
 	const chosen = value ?? ALL_MANAGERS;
 	const matching = managers?.filter(({ name }) => matchesSearch(name, term));
@@ -40,7 +41,13 @@ export function ManagerPicker({
 			<CommandInput
 				placeholder="Buscar gerente"
 				enterKeyHint="search"
-				onValueChange={setSearch}
+				onValueChange={(next) => {
+					setSearch(next);
+					// cmdk 1.1.1 scrolls to the previously highlighted item on a new search, hiding the first matches
+					requestAnimationFrame(() => {
+						if (listRef.current) listRef.current.scrollTop = 0;
+					});
+				}}
 				wrapperClassName={
 					size === "md"
 						? "mx-(--page-pad) my-(--space-2) h-(--control-h) rounded-lg border border-input focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50"
@@ -49,6 +56,7 @@ export function ManagerPicker({
 				className={cn(size === "sm" && "text-sm")}
 			/>
 			<CommandList
+				ref={listRef}
 				label="Gerentes"
 				className={
 					size === "md"
