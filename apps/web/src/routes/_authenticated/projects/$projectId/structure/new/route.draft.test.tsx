@@ -4,7 +4,13 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { structureDraftKey } from "@/features/structure";
 import { withRange } from "@/features/structure/StructureWizard/draft/wizardDraftEdits";
 import { nth } from "@/test/nth";
-import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
+import {
+	json,
+	pressBrowserBack,
+	renderAt,
+	signedIn,
+	stubApi,
+} from "@/test/renderApp";
 import { structureOf, tower } from "@/test/structureApi/builders";
 import {
 	createButton,
@@ -215,7 +221,7 @@ describe("structure wizard", () => {
 			);
 			await typeInto("Primeiro andar", "1");
 
-			act(() => router.history.back());
+			await pressBrowserBack(router);
 
 			expect(
 				await screen.findByText("Descartar o que você montou?"),
@@ -228,7 +234,7 @@ describe("structure wizard", () => {
 				localStorage.getItem(structureDraftKey(signedIn.user.id, OBRA.id)),
 			).not.toBeNull();
 
-			act(() => router.history.back());
+			await pressBrowserBack(router);
 			await user.click(
 				await screen.findByRole("button", { name: "Descartar" }),
 			);

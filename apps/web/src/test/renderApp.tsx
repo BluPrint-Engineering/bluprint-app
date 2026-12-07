@@ -1,7 +1,11 @@
 import type { Organization } from "@bluprint/shared";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
-import { render } from "@testing-library/react";
+import {
+	createMemoryHistory,
+	type RouterHistory,
+	RouterProvider,
+} from "@tanstack/react-router";
+import { act, render } from "@testing-library/react";
 import { vi } from "vitest";
 import { createApp } from "@/lib/app";
 
@@ -100,4 +104,30 @@ export function renderAt(path: string, { browserHistory = false } = {}) {
 		</QueryClientProvider>,
 	);
 	return { router, queryClient };
+}
+
+function browserIndex(): number | undefined {
+	return window.history.state?.__TSR_index;
+}
+
+function popStateTo(reached: (index: number) => boolean) {
+	return new Promise<void>((resolve) => {
+		function onPopState() {
+			const index = browserIndex();
+			if (index === undefined || !reached(index)) return;
+			window.removeEventListener("popstate", onPopState);
+			resolve();
+		}
+		window.addEventListener("popstate", onPopState);
+	});
+}
+
+export async function pressBrowserBack(router: { history: RouterHistory }) {
+	const shown = router.history.location.state.__TSR_index;
+	await act(async () => {
+		if (browserIndex() !== shown) await popStateTo((index) => index === shown);
+		const left = popStateTo((index) => index < shown);
+		router.history.back();
+		await left;
+	});
 }
