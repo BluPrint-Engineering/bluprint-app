@@ -5,7 +5,6 @@ import { flushSync } from "react-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
-import { cn } from "@/lib/utils";
 import { projectManagersQueryOptions, projectsTotalQueryOptions } from "../api";
 import {
 	countActiveFilters,
@@ -90,7 +89,7 @@ export function ProjectsFilterSheet({
 			</DrawerTrigger>
 			<DrawerContent
 				// vaul writes an inline height when the keyboard closes, which would keep the filters as tall as the list
-				className={cn(choosingManager ? "h-[calc(100dvh-48px)]" : "h-auto!")}
+				className={choosingManager ? "h-[calc(100dvh-48px)]" : "h-auto!"}
 			>
 				{choosingManager ? (
 					<ManagerSheetView
