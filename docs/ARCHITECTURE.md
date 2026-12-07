@@ -76,7 +76,7 @@ utils/           pure functions, no state or I/O
 
 One folder per domain with its `index.ts` (`health/`, `projects/`) and one file per contract, named after the DTO that consumes it minus `.dto` (`health/health-query.ts` backs `apps/api/src/health/dto/health-query.dto.ts`). What crosses domains sits at the root (`roles.ts`). Never a folder per kind (`requests/`, `responses/`). Every consumer imports from `@bluprint/shared`, so moving a file inside the package changes no import outside it.
 
-**Size limits** (Biome for web, shared and e2e; ESLint for the API), as warnings until the oversized files are split: code 300 lines per file and 80 per function; tests, test helpers and e2e 500 lines per file with no per-function limit; blank lines skipped. A file that grows past them splits by subject, never by arbitrary halves.
+**Size limits** (Biome for web, shared and e2e; ESLint for the API), as errors: code 300 lines per file and 80 per function; tests, test helpers and e2e 500 lines per file with no per-function limit; blank lines skipped. A file that grows past them splits by subject, never by arbitrary halves.
 
 ## 2. High-Level System Diagram
 

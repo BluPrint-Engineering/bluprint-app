@@ -25,13 +25,13 @@
 			"preset": "recommended",
 			"style": {
 				"noExcessiveLinesPerFile": {
-					"level": "warn",
+					"level": "error",
 					"options": { "maxLines": 300, "skipBlankLines": true }
 				}
 			},
 			"complexity": {
 				"noExcessiveLinesPerFunction": {
-					"level": "warn",
+					"level": "error",
 					"options": { "maxLines": 80, "skipBlankLines": true }
 				}
 			}
@@ -50,7 +50,7 @@
 				"rules": {
 					"style": {
 						"noExcessiveLinesPerFile": {
-							"level": "warn",
+							"level": "error",
 							"options": { "maxLines": 500, "skipBlankLines": true }
 						}
 					},
