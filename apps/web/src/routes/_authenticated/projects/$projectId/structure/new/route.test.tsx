@@ -163,6 +163,26 @@ describe("structure wizard", () => {
 			expect(within(facade).getAllByText("Hall")).toHaveLength(3);
 		});
 
+		test("asks for the numbering right after the tower count, before the first tower (#351)", async () => {
+			const { handler } = wizardApi();
+			open(handler);
+
+			const numbering = await screen.findByRole("radiogroup", {
+				name: "Numeração das unidades",
+			});
+
+			expect(
+				screen
+					.getByRole("button", { name: "Uma torre a mais" })
+					.compareDocumentPosition(numbering),
+			).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+			expect(
+				numbering.compareDocumentPosition(
+					screen.getByText("Faixas de andares"),
+				),
+			).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+		});
+
 		test("renumbers the units when the numbering changes", async () => {
 			const { handler } = wizardApi();
 			open(handler);

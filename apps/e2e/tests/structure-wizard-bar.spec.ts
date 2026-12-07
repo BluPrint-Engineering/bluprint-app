@@ -86,3 +86,39 @@ test("on a phone, scrolling to the end of each step leaves its last control whol
 		await expectLastControlAboveTheBar(page, step);
 	}
 });
+
+test("on a phone, a refused numbering change brings its message above the bottom bar, every time (#351)", async ({
+	page,
+	isMobile,
+}) => {
+	test.skip(!isMobile, "the bottom bar exists only on a phone");
+	await openBlankWizard(page);
+	const created = page.getByText("Obra “Casa da Barra” criada.");
+	await page
+		.getByRole("listitem")
+		.filter({ has: created })
+		.getByRole("button")
+		.click();
+	await expect(created).toBeHidden();
+	await page.getByLabel("Finais").fill("01, 28");
+	const refusal = page.getByText(/Com letras, o máximo é 26, de A a Z\./);
+	const bar = page
+		.getByRole("button", { name: /^Continuar · / })
+		.locator("xpath=ancestor::div[contains(@class, 'fixed')][1]");
+
+	for (const attempt of ["first", "second"]) {
+		await page.evaluate("window.scrollTo(0, 0)");
+		const box = await page.getByRole("radio", { name: "1A, 1B" }).boundingBox();
+		if (!box) throw new Error("not on the page");
+		await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+
+		await expect(refusal).toBeVisible();
+		await expect
+			.poll(
+				async () =>
+					(await bottomOf(refusal)) <= ((await bar.boundingBox())?.y ?? 0),
+				{ message: `the ${attempt} refusal sits whole above the bottom bar` },
+			)
+			.toBe(true);
+	}
+});

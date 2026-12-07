@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FieldDescription, FieldError } from "@/components/ui/field";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
@@ -15,11 +15,16 @@ export function NumberingField({
 	edit: Edit;
 	desktop: boolean;
 }) {
-	const [refusal, setRefusal] = useState<string>();
+	const [refusal, setRefusal] = useState<{ message: string }>();
+	const error = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		if (refusal) error.current?.scrollIntoView?.({ block: "nearest" });
+	}, [refusal]);
 
 	function changeNumbering(next: WizardDraft["numbering"]) {
 		const change = withNumbering(draft, next);
-		setRefusal(change.refusal);
+		setRefusal(change.refusal ? { message: change.refusal } : undefined);
 		const { draft: changed } = change;
 		if (changed) edit(() => changed);
 	}
@@ -46,7 +51,15 @@ export function NumberingField({
 					1A, 1B
 				</ToggleGroupItem>
 			</ToggleGroup>
-			{refusal && <FieldError id="numbering-error">{refusal}</FieldError>}
+			{refusal && (
+				<FieldError
+					ref={error}
+					id="numbering-error"
+					className="scroll-mb-[calc(var(--bottom-bar-height,0px)+var(--space-3))]"
+				>
+					{refusal.message}
+				</FieldError>
+			)}
 			<FieldDescription>
 				Vale para a obra toda. Depois, qualquer nome se troca na própria
 				unidade.
