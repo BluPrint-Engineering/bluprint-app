@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { locationDetailSchema } from "@bluprint/shared";
+import { locationDetailSchema, type NewLocation } from "@bluprint/shared";
 import {
 	manager,
 	structurePath,
@@ -10,6 +10,7 @@ import {
 	readStructure,
 	locationPath,
 	remove,
+	ninthFloor,
 	useRemoveLocationWorld,
 } from "../../test/remove-location-support";
 
@@ -125,5 +126,47 @@ describe("DELETE /api/projects/:id/locations/:locationId", () => {
 			]);
 			expect(unitNames(await readStructure(projectId))).toEqual(["903", "904"]);
 		});
+	});
+
+	describe("the order of what stays", () => {
+		it.each([
+			["in the order they were removed", ["902", "904"]],
+			["in the reverse order", ["904", "902"]],
+		])(
+			"brings back two removed units of the same floor, undone %s, to their places",
+			async (_label, undoOrder) => {
+				const projectId = await newProject(100);
+				const { units } = await ninthFloor(projectId, [
+					"901",
+					"902",
+					"903",
+					"904",
+					"905",
+				]);
+				const removed = new Map<string, NewLocation>();
+				for (const name of ["902", "904"]) {
+					const unit = units.find((each) => each.name === name)!;
+					const { position } = locationDetailSchema.parse(
+						(await manager.agent.get(locationPath(projectId, unit.id))).body,
+					);
+					expect((await remove(manager, projectId, unit.id)).status).toBe(200);
+					removed.set(name, { ...unit, position });
+				}
+
+				for (const name of undoOrder) {
+					expect(
+						(await create(manager, projectId, [removed.get(name)!])).status,
+					).toBe(201);
+				}
+
+				expect(unitNames(await readStructure(projectId))).toEqual([
+					"901",
+					"902",
+					"903",
+					"904",
+					"905",
+				]);
+			},
+		);
 	});
 });

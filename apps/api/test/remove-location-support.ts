@@ -132,6 +132,19 @@ export async function twoTowers(projectId: string) {
 	return { a, b, hall, guarita, byName };
 }
 
+export async function ninthFloor(
+	projectId: string,
+	names = ["901", "902", "903", "904"],
+) {
+	const tower = entry(null, "tower", "Torre A");
+	const floor = entry(tower.id, "floor", "9º andar");
+	const units = names.map((name, at) => entry(floor.id, "unit", name, at));
+	expect(
+		(await create(manager, projectId, [tower, floor, ...units])).status,
+	).toBe(201);
+	return { floor, units };
+}
+
 export function problemOf(body: unknown) {
 	return problemDetailsSchema.parse(body);
 }

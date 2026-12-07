@@ -1,8 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
 	LOCATION_NOT_FOUND,
-	locationDetailSchema,
-	type NewLocation,
 	NO_UNITS_LEFT,
 	PROJECT_DELIVERED,
 	PROJECT_NOT_FOUND,
@@ -35,6 +33,7 @@ import {
 	remove,
 	exists,
 	balanceOf,
+	ninthFloor,
 	useRemoveLocationWorld,
 } from "../../test/remove-location-support";
 
@@ -206,19 +205,6 @@ describe("DELETE /api/projects/:id/locations/:locationId", () => {
 	});
 
 	describe("the order of what stays", () => {
-		async function ninthFloor(
-			projectId: string,
-			names = ["901", "902", "903", "904"],
-		) {
-			const tower = entry(null, "tower", "Torre A");
-			const floor = entry(tower.id, "floor", "9º andar");
-			const units = names.map((name, at) => entry(floor.id, "unit", name, at));
-			expect(
-				(await create(manager, projectId, [tower, floor, ...units])).status,
-			).toBe(201);
-			return { floor, units };
-		}
-
 		async function positionsUnder(parentId: string) {
 			const rows = await db
 				.select({ name: location.name, position: location.position })
@@ -296,46 +282,6 @@ describe("DELETE /api/projects/:id/locations/:locationId", () => {
 				"4:904",
 			]);
 		});
-
-		it.each([
-			["in the order they were removed", ["902", "904"]],
-			["in the reverse order", ["904", "902"]],
-		])(
-			"brings back two removed units of the same floor, undone %s, to their places",
-			async (_label, undoOrder) => {
-				const projectId = await newProject(100);
-				const { units } = await ninthFloor(projectId, [
-					"901",
-					"902",
-					"903",
-					"904",
-					"905",
-				]);
-				const removed = new Map<string, NewLocation>();
-				for (const name of ["902", "904"]) {
-					const unit = units.find((each) => each.name === name)!;
-					const { position } = locationDetailSchema.parse(
-						(await manager.agent.get(locationPath(projectId, unit.id))).body,
-					);
-					expect((await remove(manager, projectId, unit.id)).status).toBe(200);
-					removed.set(name, { ...unit, position });
-				}
-
-				for (const name of undoOrder) {
-					expect(
-						(await create(manager, projectId, [removed.get(name)!])).status,
-					).toBe(201);
-				}
-
-				expect(unitNames(await readStructure(projectId))).toEqual([
-					"901",
-					"902",
-					"903",
-					"904",
-					"905",
-				]);
-			},
-		);
 	});
 
 	describe("who may remove", () => {
