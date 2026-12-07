@@ -4,7 +4,7 @@ import {
 	type SeedStructure,
 } from "./seed-structure";
 
-const apartmentRooms = [
+export const apartmentRooms = [
 	"Sala",
 	"Cozinha",
 	"Área de serviço",

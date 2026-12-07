@@ -151,11 +151,18 @@ function unitAndAreaRows(
 
 function locationIdsByRef(
 	structure: SeedStructure,
+	rootIds: string[],
 	towerAreaIds: string[],
 	unitAndAreaIds: string[],
 	owners: RowOwner[],
 ): Map<string, string> {
 	const idsByRef = new Map<string, string>();
+	(structure.commonAreas ?? []).forEach((name, i) =>
+		idsByRef.set(
+			locationRefKey({ name }),
+			rootIds[structure.towers.length + i]!,
+		),
+	);
 	structure.towers
 		.flatMap((tower) =>
 			(tower.commonAreas ?? []).map((name) => ({ tower: tower.name, name })),
@@ -201,6 +208,7 @@ export async function insertStructure(
 		structure,
 		locationIdsByRef(
 			structure,
+			towers.rootIds,
 			towers.towerAreaIds,
 			unitAndAreaIds,
 			units.owners,

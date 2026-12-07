@@ -33,6 +33,30 @@ bun run --filter @bluprint/api test -- -t "<name>"   # single test; web uses bun
 
 Every root script builds `packages/shared` first, because both apps consume it from `dist/`; run `bun run --filter @bluprint/shared build` once before a bare `bunx vitest` or `tsc` inside a workspace, or `@bluprint/shared` fails to resolve.
 
+## Seeding a remote database
+
+`db:seed` **deletes every account and organization** and recreates the fixture. Against a host other than localhost it stops before writing anything unless:
+
+- `SEED_ALLOW_HOST` equals the `DATABASE_URL` hostname and `SEED_PASSWORD` passes the [password policy](docs/adr/0052-password-policy.md);
+- the last migration applied to the database is the last one in your checkout, so seed from a clean checkout of the deployed commit, after its release finished;
+- every existing account has an e-mail ending in `.test`, which keeps a real customer's data safe.
+
+Keep the values in 1Password and give the 1Password CLI a file that holds only `op://` references, outside the repository:
+
+```bash
+# seed.env
+DATABASE_URL=op://<vault>/<item>/<direct connection URL field>
+SEED_ALLOW_HOST=op://<vault>/<item>/<hostname field>
+SEED_PASSWORD=op://<vault>/<item>/<password field>
+```
+
+```bash
+bun install
+BETTER_AUTH_SECRET="$(openssl rand -base64 32)" op run --env-file=<path>/seed.env -- bun run --filter @bluprint/api db:seed
+```
+
+`BETTER_AUTH_SECRET` only has to exist for the seed to boot: a throwaway value is enough, because the seed ends by deleting every session. `op run` hands the values to the seed process alone and masks them in its output.
+
 ## Project structure
 
 ```
