@@ -201,9 +201,15 @@ describe("a typology of the right kind, step by step", () => {
 		});
 
 		expect(res.status).toBe(200);
-		expect(
-			updateTypologyResultSchema.parse(res.body).updatedLocationCount,
-		).toBe(1);
+		const { typology, updatedLocationCount } = updateTypologyResultSchema.parse(
+			res.body,
+		);
+		expect(typology.rooms.map(({ name }) => name)).toEqual([
+			"Passagem",
+			"Elevadores",
+			"Escada",
+		]);
+		expect(updatedLocationCount).toBe(1);
 		const hall = await detailOf(ids.hall);
 		expect(roomNames(hall)).toEqual(["Corredor", "Escada", "Lixeira"]);
 		expect(hall.droppedRooms).toEqual([
@@ -279,6 +285,7 @@ describe("a typology of the right kind, step by step", () => {
 		const removed = await detailOf(ids.hall);
 
 		const deleted = await admin.delete(path(`locations/${ids.hall}`));
+		const gone = await admin.get(path(`locations/${ids.hall}`));
 		const undone = await admin.post(path("structure")).send({
 			locations: [
 				{
@@ -307,7 +314,9 @@ describe("a typology of the right kind, step by step", () => {
 			],
 		});
 
-		expect([deleted.status, undone.status]).toEqual([200, 201]);
+		expect([deleted.status, gone.status, undone.status]).toEqual([
+			200, 404, 201,
+		]);
 		const hall = await detailOf(ids.hall);
 		expect(hall.typology).toEqual({ id: ids.hallType, name: "Hall padrão" });
 		expect(roomNames(hall)).toEqual(["Corredor", "Escada", "Lixeira"]);
