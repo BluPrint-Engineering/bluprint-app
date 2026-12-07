@@ -273,19 +273,19 @@ export function useStructureWorld() {
 
 	afterAll(async () => {
 		try {
-			if (organizationIds.length > 0) {
-				await db
-					.delete(organization)
-					.where(inArray(organization.id, organizationIds));
-			}
-			for (const { userId } of [
-				admin,
-				manager,
-				assistant,
-				unlinked,
-				outsider,
-			]) {
-				await db.delete(user).where(eq(user.id, userId));
+			try {
+				if (organizationIds.length > 0) {
+					await db
+						.delete(organization)
+						.where(inArray(organization.id, organizationIds));
+				}
+			} finally {
+				const userIds = [admin, manager, assistant, unlinked, outsider].flatMap(
+					(person: Person | undefined) => (person ? [person.userId] : []),
+				);
+				if (userIds.length > 0) {
+					await db.delete(user).where(inArray(user.id, userIds));
+				}
 			}
 		} finally {
 			await app.close();
