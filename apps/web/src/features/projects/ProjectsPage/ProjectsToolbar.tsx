@@ -22,8 +22,8 @@ import {
 import { ActiveFilterChips } from "./ActiveFilterChips";
 import { ManagerFilter } from "./manager/ManagerFilter";
 import { ProjectSearch } from "./ProjectSearch";
-import { ProjectsFilterSheet } from "./ProjectsFilterSheet";
 import { StatusFilter } from "./StatusFilter";
+import { ProjectsFilterSheet } from "./sheet/ProjectsFilterSheet";
 import { SORT_LABELS } from "./sortLabels";
 
 const STUCK_AFTER_PX = 64;

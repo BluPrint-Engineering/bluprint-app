@@ -18,10 +18,10 @@ import {
 	clearFilters,
 	countActiveFilters,
 	type ProjectsFilters,
-} from "../filters";
-import { managerName } from "./manager/managerName";
-import { StatusFilter } from "./StatusFilter";
-import { SORT_LABELS } from "./sortLabels";
+} from "../../filters";
+import { managerName } from "../manager/managerName";
+import { StatusFilter } from "../StatusFilter";
+import { SORT_LABELS } from "../sortLabels";
 
 function filterCountText(count: number) {
 	if (count === 0) return "Nenhum filtro ativo";

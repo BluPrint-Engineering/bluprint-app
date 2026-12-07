@@ -5,15 +5,18 @@ import { flushSync } from "react-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
-import { projectManagersQueryOptions, projectsTotalQueryOptions } from "../api";
+import {
+	projectManagersQueryOptions,
+	projectsTotalQueryOptions,
+} from "../../api";
 import {
 	countActiveFilters,
 	type ProjectsFilters,
 	sameFilters,
 	withManager,
-} from "../filters";
+} from "../../filters";
+import { ManagerSheetView } from "../manager/ManagerSheetView";
 import { FiltersSheetView } from "./FiltersSheetView";
-import { ManagerSheetView } from "./manager/ManagerSheetView";
 
 export interface ProjectsFilterSheetProps {
 	filters: ProjectsFilters;
