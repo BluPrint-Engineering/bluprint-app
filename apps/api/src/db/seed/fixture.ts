@@ -7,6 +7,7 @@ import {
 	verticeJardins,
 	vilaNova,
 } from "./fixture-structures";
+import { referencia, referenciaPeople } from "./fixture-reference";
 import type { SeedStructure } from "./seed-structure";
 
 export const FIXTURE_PASSWORD = "canteiro-de-obras-azul";
@@ -36,10 +37,17 @@ interface SeedDelivery {
 	at: Date;
 }
 
+interface SeedProjectUse {
+	email: string;
+	at: Date;
+}
+
 interface SeedProject {
 	name: string;
 	reservedUnits: number;
 	delivered?: SeedDelivery | undefined;
+	lastActivityAt?: Date;
+	uses?: SeedProjectUse[];
 	members: SeedProjectMember[];
 	structure?: SeedStructure;
 }
@@ -67,6 +75,7 @@ export const people: SeedPerson[] = [
 	{ name: "Lucas Ferraz", email: "lucas@vertice.test" },
 	{ name: "Karina Duarte", email: "karina@alfa.test" },
 	{ name: "Helena Martins", email: "helena@consultoria.test" },
+	...referenciaPeople,
 ];
 
 export const organizations: SeedOrganization[] = [
@@ -195,4 +204,5 @@ export const organizations: SeedOrganization[] = [
 		members: [{ email: "karina@alfa.test", role: "admin" }],
 		projects: [],
 	},
+	referencia,
 ];

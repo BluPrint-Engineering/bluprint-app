@@ -11,10 +11,11 @@ import { envSchema } from "../../lib/env";
 import { OrganizationsRepository } from "../../organizations/organizations.repository";
 import { ProjectsRepository } from "../../projects/projects.repository";
 import { DATABASE, Database, DatabaseAdapter } from "../database.module";
-import { member, organization, projectMember, session, user } from "../schema";
+import { member, organization, session, user } from "../schema";
 import { organizations, people, platformAdmin } from "./fixture";
 import { describeAccountRoles } from "./seed-summary";
-import { insertStructure } from "./seed-insert";
+import { assertSafeToWipe } from "./seed-guards";
+import { seedOrganizations } from "./seed-organizations";
 import { assertReservationsFit } from "./seed-units";
 import { resolveSeedTarget } from "./seed-target";
 
@@ -77,61 +78,6 @@ async function signUpPeople(
 	return userIdByEmail;
 }
 
-async function seedOrganizations(
-	txHost: TransactionHost<DatabaseAdapter>,
-	organizationsRepository: OrganizationsRepository,
-	licensesRepository: LicensesRepository,
-	projectsRepository: ProjectsRepository,
-	userIdByEmail: Map<string, string>,
-): Promise<void> {
-	for (const org of organizations) {
-		const createdOrganization = await organizationsRepository.insert({
-			name: org.name,
-		});
-
-		for (const units of org.licenses) {
-			await licensesRepository.insert(createdOrganization.id, units);
-		}
-
-		for (const orgMember of org.members) {
-			await txHost.tx.insert(member).values({
-				organizationId: createdOrganization.id,
-				userId: userIdByEmail.get(orgMember.email)!,
-				role: orgMember.role,
-			});
-		}
-
-		for (const seedProject of org.projects) {
-			const createdProject = await projectsRepository.insert({
-				organizationId: createdOrganization.id,
-				name: seedProject.name,
-				reservedUnits: seedProject.reservedUnits,
-				...(seedProject.delivered && {
-					status: "delivered",
-					deliveredBy: userIdByEmail.get(seedProject.delivered.by)!,
-					deliveredAt: seedProject.delivered.at,
-				}),
-			});
-
-			if (seedProject.structure) {
-				await insertStructure(
-					txHost.tx,
-					createdProject.id,
-					seedProject.structure,
-				);
-			}
-
-			for (const projectMemberSeed of seedProject.members) {
-				await txHost.tx.insert(projectMember).values({
-					projectId: createdProject.id,
-					userId: userIdByEmail.get(projectMemberSeed.email)!,
-					role: projectMemberSeed.role,
-				});
-			}
-		}
-	}
-}
-
 function reportSeed(target: ReturnType<typeof resolveSeedTarget>): void {
 	if (target.kind === "local") {
 		console.log(
@@ -164,6 +110,7 @@ async function main(): Promise<void> {
 
 	try {
 		await app.get(ClsService).run(async () => {
+			if (target.kind === "remote") await assertSafeToWipe(db, target.host);
 			// organization cascades to member/license/project/project_member; user cascades to session/account
 			await db.execute(
 				sql`TRUNCATE TABLE "user", "verification", "organization" CASCADE`,
@@ -174,13 +121,13 @@ async function main(): Promise<void> {
 				.set({ isPlatformAdmin: true })
 				.where(eq(user.id, userIdByEmail.get(platformAdmin.email)!));
 			await txHost.withTransaction(() =>
-				seedOrganizations(
+				seedOrganizations({
 					txHost,
-					app.get(OrganizationsRepository),
-					app.get(LicensesRepository),
-					app.get(ProjectsRepository),
+					organizationsRepository: app.get(OrganizationsRepository),
+					licensesRepository: app.get(LicensesRepository),
+					projectsRepository: app.get(ProjectsRepository),
 					userIdByEmail,
-				),
+				}),
 			);
 			await db.delete(session);
 		});

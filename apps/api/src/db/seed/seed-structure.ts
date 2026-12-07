@@ -46,17 +46,11 @@ export interface SeedTower {
 	commonAreas?: string[];
 }
 
-export interface SeedLocationRef {
-	tower: string;
-	floor?: string;
-	name: string;
-}
-
 export interface SeedDiscipline {
 	name: string;
 	appliesEverywhere: boolean;
-	turnedOn?: SeedLocationRef[];
-	turnedOff?: SeedLocationRef[];
+	turnedOn?: SeedAreaRef[];
+	turnedOff?: SeedAreaRef[];
 }
 
 export interface SeedStructure {
@@ -90,19 +84,19 @@ export function commonAreasOf(structure: SeedStructure): SeedAreaRef[] {
 	];
 }
 
-export function referableLocations(
-	structure: SeedStructure,
-): SeedLocationRef[] {
-	return structure.towers.flatMap((tower) => [
-		...(tower.commonAreas ?? []).map((name) => ({ tower: tower.name, name })),
-		...tower.floors.flatMap((floor) =>
-			[...floor.units, ...(floor.commonAreas ?? [])].map((name) => ({
-				tower: tower.name,
-				floor: floor.name,
-				name,
-			})),
+export function referableLocations(structure: SeedStructure): SeedAreaRef[] {
+	return [
+		...commonAreasOf(structure),
+		...structure.towers.flatMap((tower) =>
+			tower.floors.flatMap((floor) =>
+				floor.units.map((name) => ({
+					tower: tower.name,
+					floor: floor.name,
+					name,
+				})),
+			),
 		),
-	]);
+	];
 }
 
 export function sameTypology(
