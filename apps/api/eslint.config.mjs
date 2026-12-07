@@ -45,11 +45,11 @@ export default tseslint.config(
 			// see docs/adr/0048-hooks-enforce-agent-guardrails.md
 			"jsdoc/informative-docs": "error",
 			"max-lines": [
-				"warn",
+				"error",
 				{ max: 300, skipBlankLines: true, skipComments: false },
 			],
 			"max-lines-per-function": [
-				"warn",
+				"error",
 				{ max: 80, skipBlankLines: true, skipComments: false, IIFEs: true },
 			],
 		},
@@ -58,7 +58,7 @@ export default tseslint.config(
 		files: ["**/*.spec.ts", "**/*.int-spec.ts", "test/**"],
 		rules: {
 			"max-lines": [
-				"warn",
+				"error",
 				{ max: 500, skipBlankLines: true, skipComments: false },
 			],
 			"max-lines-per-function": "off",
