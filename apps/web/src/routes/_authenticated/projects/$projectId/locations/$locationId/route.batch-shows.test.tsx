@@ -91,6 +91,38 @@ describe("what the batch shows, read from the server, after the ruling that it c
 		);
 	});
 
+	test("puts the focus back on Tentar de novo when the read fails again (#395)", async () => {
+		const server = serverFor();
+		let held: Promise<Response> | undefined;
+		let failAgain: () => void = () => {};
+		const failing: ApiHandler = (url, init) => {
+			if (!isSubtreeRead(url)) return server.handler(url, init);
+			return held ?? Promise.reject(new TypeError("Failed to fetch"));
+		};
+		stubApi(signedIn, { api: failing });
+		renderAt(`/projects/${OBRA.id}/locations/${server.second.id}`);
+		await screen.findByRole("heading", { level: 1, name: "2º andar" });
+		await waitFor(() => expect(cardButton()).toBeEnabled());
+		await user.click(cardButton());
+		const retry = await inside().findByRole("button", {
+			name: "Tentar de novo",
+		});
+		held = new Promise<Response>((_, reject) => {
+			failAgain = () => reject(new TypeError("Failed to fetch"));
+		});
+
+		await user.click(retry);
+		await waitFor(() => expect(inside().getByRole("status")).toHaveFocus());
+		held = undefined;
+		failAgain();
+
+		await waitFor(() =>
+			expect(
+				inside().getByRole("button", { name: "Tentar de novo" }),
+			).toHaveFocus(),
+		);
+	});
+
 	test("rereads the boxes the person did not touch when the floor changes, and keeps the ones touched", async () => {
 		const server = serverFor();
 		await open(server, server.second.id, "2º andar");

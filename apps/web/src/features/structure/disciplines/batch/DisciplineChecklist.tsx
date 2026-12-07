@@ -73,7 +73,7 @@ export function DisciplineChecklist({
 	return (
 		<div className="grid gap-(--space-3)">
 			{loading && (
-				<p role="status" tabIndex={-1} className="sr-only">
+				<p key="reading" role="status" tabIndex={-1} className="sr-only">
 					{BATCH_READING}
 				</p>
 			)}
