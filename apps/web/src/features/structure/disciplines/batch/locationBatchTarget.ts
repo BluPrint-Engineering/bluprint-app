@@ -42,28 +42,42 @@ export function opening(from: LocationDetail) {
 	};
 }
 
-export function targetIdsOf(
-	mode: LocationBatchMode,
-	tower: StructureTower | undefined,
-	floor: StructureFloor | undefined,
-	marked: readonly string[],
-): string[] {
-	if (mode === "floor") return placesOf(floor).map(({ id }) => id);
-	if (mode === "tower") {
-		return tower ? placesOfTower(tower).map(({ id }) => id) : [];
+export function batchReach({
+	mode,
+	tower,
+	floor,
+	places,
+	ownId,
+	chosen,
+}: {
+	mode: LocationBatchMode;
+	tower: StructureTower | undefined;
+	floor: StructureFloor | undefined;
+	places: readonly { id: string }[];
+	ownId: string | undefined;
+	chosen: ReadonlySet<string>;
+}): { targetIds: string[]; target: DisciplineBatch["target"] | undefined } {
+	if (mode === "floor") {
+		return {
+			targetIds: places.map(({ id }) => id),
+			target: floor && { type: "floor", locationId: floor.id },
+		};
 	}
-	return [...marked];
-}
-
-export function targetOf(
-	mode: LocationBatchMode,
-	tower: StructureTower | undefined,
-	floor: StructureFloor | undefined,
-	targetIds: string[],
-): DisciplineBatch["target"] | undefined {
-	if (mode === "floor") return floor && { type: "floor", locationId: floor.id };
-	if (mode === "tower") return tower && { type: "tower", locationId: tower.id };
-	return targetIds.length > 0
-		? { type: "locations", locationIds: targetIds }
-		: undefined;
+	if (mode === "tower") {
+		return {
+			targetIds: tower ? placesOfTower(tower).map(({ id }) => id) : [],
+			target: tower && { type: "tower", locationId: tower.id },
+		};
+	}
+	const targetIds = [
+		...(ownId === undefined ? [] : [ownId]),
+		...places.filter(({ id }) => chosen.has(id)).map(({ id }) => id),
+	];
+	return {
+		targetIds,
+		target:
+			targetIds.length > 0
+				? { type: "locations", locationIds: targetIds }
+				: undefined,
+	};
 }

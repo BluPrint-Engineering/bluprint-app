@@ -1,11 +1,6 @@
 import type { LocationDetail, Structure } from "@bluprint/shared";
 import { useState } from "react";
-import {
-	opening,
-	placesOf,
-	targetIdsOf,
-	targetOf,
-} from "./locationBatchTarget";
+import { batchReach, opening, placesOf } from "./locationBatchTarget";
 
 export function useLocationBatchPlace(
 	structure: Structure,
@@ -31,10 +26,14 @@ export function useLocationBatchPlace(
 			...structure.commonAreas,
 			...towers.flatMap(({ commonAreas }) => commonAreas),
 		].some(({ id }) => id === from.id);
-	const targetIds = targetIdsOf(mode, tower, floor, [
-		...(ownRow && includeOwn ? [from.id] : []),
-		...places.filter(({ id }) => chosen.has(id)).map(({ id }) => id),
-	]);
+	const { targetIds, target } = batchReach({
+		mode,
+		tower,
+		floor,
+		places,
+		ownId: ownRow && includeOwn ? from.id : undefined,
+		chosen,
+	});
 
 	function chooseTower(towerId: string) {
 		setSelected({
@@ -73,7 +72,7 @@ export function useLocationBatchPlace(
 		chooseTower,
 		chooseFloor,
 		targetIds,
-		target: targetOf(mode, tower, floor, targetIds),
+		target,
 	};
 }
 
