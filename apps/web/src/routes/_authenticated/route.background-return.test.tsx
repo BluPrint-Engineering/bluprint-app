@@ -128,6 +128,7 @@ describe("return from the background", () => {
 		setDocumentHidden(true);
 		now += 5 * 60 * 1000 - 1;
 		setDocumentHidden(false);
+		await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 
 		expect(screen.getByText("Obras")).toBeVisible();
 		expect(

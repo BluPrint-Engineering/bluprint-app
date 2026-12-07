@@ -18,12 +18,17 @@ describe("a project with no structure (E1)", () => {
 
 		renderAt(OBRA_PATH);
 
+		const wizard = await screen.findByRole("link", {
+			name: "Montar estrutura",
+		});
+		const oneTower = screen.getByRole("button", {
+			name: "Adicionar uma torre por vez",
+		});
+		expect(oneTower).toBeEnabled();
 		expect(
-			await screen.findByRole("link", { name: "Montar estrutura" }),
-		).toBeInTheDocument();
-		expect(
-			screen.getByRole("button", { name: "Adicionar uma torre por vez" }),
-		).toBeEnabled();
+			wizard.compareDocumentPosition(oneTower) &
+				Node.DOCUMENT_POSITION_FOLLOWING,
+		).toBeTruthy();
 	});
 
 	test("adds the first tower, named Torre A, and then shows its façade home", async () => {

@@ -84,7 +84,15 @@ describe("units screen", () => {
 			await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
 
 			const alert = await screen.findByText(SAVE_FAILED);
-			expect(alert.closest(".fixed")).not.toBeNull();
+			const bar = alert.closest(".fixed");
+			if (!(bar instanceof HTMLElement)) throw new Error("No pinned bar");
+			for (const name of ["Descartar", "Salvar"]) {
+				expect(
+					alert.compareDocumentPosition(
+						within(bar).getByRole("button", { name }),
+					) & Node.DOCUMENT_POSITION_FOLLOWING,
+				).toBeTruthy();
+			}
 		});
 
 		test("saves and drops the bar (RS6)", async () => {

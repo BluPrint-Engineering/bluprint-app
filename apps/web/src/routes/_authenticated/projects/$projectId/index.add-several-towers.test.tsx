@@ -124,19 +124,23 @@ describe("several towers (E2)", () => {
 			name: "Adicionar área comum",
 		});
 		expect(field).toHaveValue("");
-		await user.type(field, "Portaria");
+		await user.type(field, "Academia");
 		await user.keyboard("{Enter}");
 
+		const areas = sectionOf("Áreas comuns da obra");
+		await within(areas).findByRole("link", { name: "Academia" });
 		expect(
-			await within(sectionOf("Áreas comuns da obra")).findByRole("link", {
-				name: "Portaria",
-			}),
-		).toBeInTheDocument();
-		expect(nth(nth(api.created, 0).locations, 0)).toMatchObject({
+			within(areas)
+				.getAllByRole("link")
+				.map((link) => link.textContent),
+		).toEqual(["Guarita", "Academia"]);
+		const sent = nth(nth(api.created, 0).locations, 0);
+		expect(sent).toMatchObject({
 			parentId: null,
 			type: "common_area",
-			name: "Portaria",
+			name: "Academia",
 		});
+		expect(sent).not.toHaveProperty("position");
 	});
 
 	test("adds a common area of the obra from the end of its list", async () => {

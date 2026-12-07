@@ -263,7 +263,8 @@ describe("buildDuplicate of a floor", () => {
 	});
 
 	test("gives two units of one copy different copy names", () => {
-		const terreo = floor("Térreo", ["Loja", "Loja cópia 1"]);
+		const sameStart = "Loja de esquina com vitrine para a Rua das Palmeiras";
+		const terreo = floor("Térreo", [`${sameStart} Norte`, `${sameStart} Sul`]);
 		const structure = structureOf([tower("Torre A", [terreo])]);
 
 		const { locations } = buildDuplicate(
@@ -275,6 +276,6 @@ describe("buildDuplicate of a floor", () => {
 
 		expect(
 			locations.filter(({ type }) => type === "unit").map(({ name }) => name),
-		).toEqual(["Loja cópia 2", "Loja cópia 1 cópia 1"]);
+		).toEqual([`${sameStart} cópia 1`, `${sameStart} cópia 2`]);
 	});
 });
