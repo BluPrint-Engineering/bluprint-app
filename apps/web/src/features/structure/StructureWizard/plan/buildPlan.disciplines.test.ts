@@ -1,6 +1,7 @@
 import type { DisciplineDefaults } from "../draft/disciplineAdjustments";
-import type { AdjustmentDraft, WizardDraft } from "../draft/wizardDraft";
+import type { AdjustmentDraft } from "../draft/wizardDraftDisciplines";
 import { draftOf } from "../draft/wizardDraftFixtures";
+import type { WizardDraft } from "../draft/wizardDraftFormat";
 import { buildPlan } from "./buildPlan";
 
 const identity = (key: string) => key;

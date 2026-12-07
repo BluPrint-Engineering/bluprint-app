@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { toast } from "sonner";
 import { afterEach, expect, test, vi } from "vitest";
-import { withTowerCount } from "@/features/structure/StructureWizard/draft/wizardDraft";
+import { withTowerCount } from "@/features/structure/StructureWizard/draft/wizardDraftEdits";
 import {
 	addRule,
 	chooseFinals,

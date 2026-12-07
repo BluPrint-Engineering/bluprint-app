@@ -1,9 +1,6 @@
-import {
-	initialDraft,
-	type RangeDraft,
-	type TowerDraft,
-	type WizardDraft,
-} from "../draft/wizardDraft";
+import type { RangeDraft } from "../draft/floorRanges";
+import type { TowerDraft, WizardDraft } from "../draft/wizardDraftFormat";
+import { initialDraft } from "../draft/wizardDraftStart";
 import { buildPlan, reserveUsed } from "./buildPlan";
 
 const identity = (key: string) => key;
