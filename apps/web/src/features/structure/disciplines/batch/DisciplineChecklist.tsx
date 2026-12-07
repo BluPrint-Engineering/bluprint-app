@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import type { Ref } from "react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { CheckRow } from "../../components/CheckRow";
 import {
 	BATCH_READ_FAILED,
@@ -16,6 +17,17 @@ export interface ChecklistRow {
 	name: string;
 	checked: boolean | "indeterminate";
 	detail?: string | undefined;
+}
+
+function SkeletonRow() {
+	return (
+		<li className="border-t border-border first:border-t-0">
+			<div className="flex min-h-14 items-center gap-(--space-3) px-(--space-4) py-(--space-2)">
+				<Skeleton className="size-4 shrink-0 rounded-[4px]" />
+				<Skeleton className="h-4 w-32" />
+			</div>
+		</li>
+	);
 }
 
 export function DisciplineChecklist({
@@ -39,17 +51,6 @@ export function DisciplineChecklist({
 	newRef?: Ref<HTMLButtonElement>;
 	disabled?: boolean;
 }) {
-	if (reading === "reading") {
-		return (
-			<p
-				role="status"
-				tabIndex={-1}
-				className="text-sm text-muted-foreground outline-none"
-			>
-				{BATCH_READING}
-			</p>
-		);
-	}
 	if (reading === "failed") {
 		return (
 			<div className="grid gap-(--space-3)">
@@ -68,23 +69,34 @@ export function DisciplineChecklist({
 			</div>
 		);
 	}
+	const loading = reading === "reading";
 	return (
 		<div className="grid gap-(--space-3)">
+			{loading && (
+				<p role="status" tabIndex={-1} className="sr-only">
+					{BATCH_READING}
+				</p>
+			)}
 			<ul
-				aria-label={label}
+				aria-label={loading ? undefined : label}
+				aria-hidden={loading || undefined}
 				className="overflow-hidden rounded-xl bg-card shadow-(--ring-hairline)"
 			>
-				{rows.map(({ id, name, checked, detail }) => (
-					<CheckRow
-						key={id}
-						checked={checked}
-						detail={detail}
-						disabled={disabled}
-						onCheckedChange={() => onToggle(id)}
-					>
-						{name}
-					</CheckRow>
-				))}
+				{rows.map(({ id, name, checked, detail }) =>
+					loading ? (
+						<SkeletonRow key={id} />
+					) : (
+						<CheckRow
+							key={id}
+							checked={checked}
+							detail={detail}
+							disabled={disabled}
+							onCheckedChange={() => onToggle(id)}
+						>
+							{name}
+						</CheckRow>
+					),
+				)}
 			</ul>
 			<p className="text-sm text-pretty text-muted-foreground">
 				{BATCH_TOUCH_NOTE}
@@ -95,11 +107,11 @@ export function DisciplineChecklist({
 				</p>
 			) : (
 				<Button
-					ref={newRef}
+					ref={loading ? undefined : newRef}
 					type="button"
 					variant="ghost"
 					size="lg"
-					disabled={disabled}
+					disabled={disabled || loading}
 					className="text-primary max-md:w-full md:justify-self-start"
 					onClick={onNew}
 				>

@@ -22,7 +22,7 @@ import { type ApiHandler, renderAt, signedIn, stubApi } from "@/test/renderApp";
 afterEach(resetBatchState);
 
 describe("what the batch shows, read from the server, after the ruling that it changes only what the person touched (ADR 0099)", () => {
-	test("says it is reading and keeps Aplicar off until the units and common areas are read", async () => {
+	test("holds the list's place and keeps Aplicar off until the units and common areas are read (#395)", async () => {
 		let release: () => void = () => {};
 		const held = new Promise<void>((resolve) => {
 			release = resolve;
@@ -44,8 +44,18 @@ describe("what the batch shows, read from the server, after the ruling that it c
 		);
 		expect(inside().queryByRole("checkbox")).toBeNull();
 		expect(applyButton()).toBeDisabled();
+		const placeholders = inside().getAllByRole("listitem", { hidden: true });
+		expect(
+			inside().getByRole("button", { name: "Nova disciplina" }),
+		).toBeDisabled();
+		expect(
+			inside().getByText("Geral vale em todo local e não entra na lista."),
+		).toBeVisible();
 		release();
-		expect(await disciplinesRead()).toBeVisible();
+		const read = await disciplinesRead();
+		expect(within(read).getAllByRole("listitem")).toHaveLength(
+			placeholders.length,
+		);
 		expect(box("Pintura")).toBePartiallyChecked();
 	});
 

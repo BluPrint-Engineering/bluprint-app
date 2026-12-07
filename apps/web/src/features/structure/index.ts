@@ -6,8 +6,8 @@ export {
 export { TypologiesSection } from "./ConfigurationSections/Typologies/TypologiesSection";
 export { LocationPage } from "./LocationPage/LocationPage";
 export { type LocationSearch, readLocationSearch } from "./LocationPage/origin";
-export { FacadeSkeleton } from "./locations/Facade";
 export { STRUCTURE_LOCKED } from "./lockedText";
+export { ProjectHomeSkeleton } from "./ProjectStructure/ProjectHomeSkeleton";
 export { ProjectStructure } from "./ProjectStructure/ProjectStructure";
 export { STRUCTURE_DRAFT_VERSION } from "./StructureWizard/draft/wizardDraftFormat";
 export { StructureWizardPage } from "./StructureWizard/StructureWizardPage";

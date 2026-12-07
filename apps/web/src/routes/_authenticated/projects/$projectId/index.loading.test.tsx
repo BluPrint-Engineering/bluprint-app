@@ -44,6 +44,11 @@ function requestedProjectIds(
 		.filter((path) => /^\/api\/projects\/[^/]+$/.test(path));
 }
 
+const placeholderTowerCards = () =>
+	within(
+		screen.getByRole("status", { name: "Carregando estrutura" }),
+	).getAllByRole("listitem", { hidden: true });
+
 describe("project home", () => {
 	afterEach(resetGlobalsAndConnection);
 
@@ -63,9 +68,7 @@ describe("project home", () => {
 		expect(
 			await screen.findByRole("heading", { level: 1, name: OBRA.name }),
 		).toBeInTheDocument();
-		expect(
-			screen.getByRole("status", { name: "Carregando estrutura" }),
-		).toBeInTheDocument();
+		expect(placeholderTowerCards()).toHaveLength(3);
 	});
 
 	test("explains a failed structure load under the project's header, and retries on demand", async () => {
@@ -167,6 +170,7 @@ describe("project home", () => {
 		expect(
 			await screen.findByRole("status", { name: "Carregando obra" }),
 		).toBeInTheDocument();
+		expect(placeholderTowerCards()).toHaveLength(3);
 		expect(screen.getByRole("link", { name: "Obras" })).toBeInTheDocument();
 		expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
 	});

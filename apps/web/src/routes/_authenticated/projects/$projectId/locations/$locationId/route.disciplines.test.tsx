@@ -105,6 +105,24 @@ describe("the Disciplinas card of a unit", () => {
 		).not.toBeInTheDocument();
 	});
 
+	test("keeps Nova disciplina as the list's last row and the batch button outlined outside it (#394)", async () => {
+		const { handler } = serverFor({ [unit201.id]: ALL_ON });
+		await open(handler, unit201.id, "201");
+		await screen.findByText("3 de 3");
+
+		const rows = within(list()).getAllByRole("listitem");
+		expect(
+			within(nth(rows, rows.length - 1)).getByRole("button", {
+				name: "Nova disciplina",
+			}),
+		).toBeInTheDocument();
+		const batch = screen.getByRole("button", {
+			name: "Aplicar a outros locais",
+		});
+		expect(list()).not.toContainElement(batch);
+		expect(batch).toHaveAttribute("data-variant", "outline");
+	});
+
 	test("sits below the Tipologia card", async () => {
 		const { handler } = serverFor({ [unit201.id]: ALL_ON });
 		await open(handler, unit201.id, "201");
