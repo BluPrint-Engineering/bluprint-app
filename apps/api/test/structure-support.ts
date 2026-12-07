@@ -51,7 +51,7 @@ export let salao: string;
 export let hall: string;
 export let otherProjectTower: string;
 
-let organizationIds: string[];
+const organizationIds: string[] = [];
 
 export const structurePath = (id: string) => `/api/projects/${id}/structure`;
 export const locationPath = (id: string, locationId: string) =>
@@ -82,12 +82,15 @@ export function useStructureWorld() {
 		db = app.get<Database>(DATABASE);
 
 		admin = await signUp(server, "Admin da Construtora");
+		const organizationId = await organizationOf(db, admin.userId);
+		organizationIds.push(organizationId);
 		manager = await signUp(server, "Gerente Vinculada");
 		assistant = await signUp(server, "Assistente Vinculado");
 		unlinked = await signUp(server, "Gerente Sem Vínculo");
 		outsider = await signUp(server, "Pessoa de Outra Construtora");
+		const outsiderOrganizationId = await organizationOf(db, outsider.userId);
+		organizationIds.push(outsiderOrganizationId);
 
-		const organizationId = await organizationOf(db, admin.userId);
 		await joinOrganization(db, manager, organizationId, "manager");
 		await joinOrganization(db, assistant, organizationId, "assistant");
 		await joinOrganization(db, unlinked, organizationId, "manager");
@@ -110,8 +113,6 @@ export function useStructureWorld() {
 			{ projectId: otherProjectId, userId: manager.userId, role: "manager" },
 		]);
 
-		const outsiderOrganizationId = await organizationOf(db, outsider.userId);
-		organizationIds = [organizationId, outsiderOrganizationId];
 		const [outsiderProject] = await db
 			.insert(project)
 			.values({
@@ -271,12 +272,23 @@ export function useStructureWorld() {
 	});
 
 	afterAll(async () => {
-		for (const { userId } of [admin, manager, assistant, unlinked, outsider]) {
-			await db.delete(user).where(eq(user.id, userId));
+		try {
+			if (organizationIds.length > 0) {
+				await db
+					.delete(organization)
+					.where(inArray(organization.id, organizationIds));
+			}
+			for (const { userId } of [
+				admin,
+				manager,
+				assistant,
+				unlinked,
+				outsider,
+			]) {
+				await db.delete(user).where(eq(user.id, userId));
+			}
+		} finally {
+			await app.close();
 		}
-		await db
-			.delete(organization)
-			.where(inArray(organization.id, organizationIds));
-		await app.close();
 	});
 }
