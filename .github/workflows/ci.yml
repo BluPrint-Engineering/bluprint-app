@@ -129,6 +129,8 @@ jobs:
           job-container: "true"
 
       - name: E2E
+        env:
+          DEBUG: pw:browser
         run: bun run e2e
 
       - name: Upload Playwright report
