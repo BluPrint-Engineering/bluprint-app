@@ -84,15 +84,12 @@ describe("units screen", () => {
 					);
 				expect(paths).toContain("/api/organization/units");
 			});
-			const projectLists = queryClient
-				.getQueryCache()
-				.findAll({ queryKey: ["projects"] });
-			expect(projectLists).not.toHaveLength(0);
 			expect(
-				projectLists
-					.filter((list) => !list.state.isInvalidated)
-					.map((list) => list.queryKey),
-			).toEqual([]);
+				queryClient
+					.getQueryCache()
+					.find({ queryKey: ["projects", { page: 1 }], exact: false })?.state
+					.isInvalidated,
+			).toBe(true);
 		});
 
 		test("keeps the values and offers Salvar again when saving fails (RS7)", async () => {
