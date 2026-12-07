@@ -120,10 +120,6 @@ export function sameFilters(a: ProjectsFilters, b: ProjectsFilters): boolean {
 /** Never a user id, so this sentinel can't collide with a real manager. */
 export const ALL_MANAGERS = "all";
 
-export function managerChoice(filters: ProjectsFilters): string {
-	return filters.manager ?? ALL_MANAGERS;
-}
-
 export function withManager(
 	filters: ProjectsFilters,
 	choice: string,

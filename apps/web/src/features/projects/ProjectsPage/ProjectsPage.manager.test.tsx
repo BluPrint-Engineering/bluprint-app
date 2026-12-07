@@ -170,17 +170,22 @@ describe("the manager filter", () => {
 		const search = within(list).getByRole("combobox", {
 			name: "Buscar gerente",
 		});
-		await userEvent.type(search, "vini");
-
-		expect(
+		const shown = () =>
 			within(list)
 				.getAllByRole("option")
-				.map((option) => option.textContent),
-		).toEqual(["Vinícius Araújo"]);
+				.map((option) => option.textContent);
+		await userEvent.type(search, "vini");
+		expect(shown()).toEqual(["Vinícius Araújo"]);
+
+		await userEvent.clear(search);
+		await userEvent.type(search, "araujo");
+		expect(shown()).toEqual(["Vinícius Araújo"]);
 
 		await userEvent.type(search, "zz");
 		expect(within(list).queryByRole("option")).not.toBeInTheDocument();
-		expect(list).toHaveTextContent("Nenhum gerente encontrado para “vinizz”.");
+		expect(list).toHaveTextContent(
+			"Nenhum gerente encontrado para “araujozz”.",
+		);
 	});
 
 	test("applies with Enter and closes with Esc without changing anything (#396)", async () => {
