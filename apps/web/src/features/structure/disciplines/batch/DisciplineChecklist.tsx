@@ -1,14 +1,14 @@
 import { Plus } from "lucide-react";
 import type { Ref } from "react";
 import { Button } from "@/components/ui/button";
-import { CheckRow } from "../components/CheckRow";
+import { CheckRow } from "../../components/CheckRow";
 import {
 	BATCH_READ_FAILED,
 	BATCH_READING,
 	BATCH_TOUCH_NOTE,
 	GENERAL_NOTE,
-} from "./disciplinesText";
-import { DISCIPLINE_LIMIT_TEXT } from "./NewDisciplineDialog";
+} from "../disciplinesText";
+import { DISCIPLINE_LIMIT_TEXT } from "../NewDisciplineDialog";
 import type { TargetReading } from "./useTargetDisciplines";
 
 export interface ChecklistRow {

@@ -1,7 +1,10 @@
 import type { LocationDetail } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
-import { subtreeDisciplinesQueryOptions } from "../api/disciplines";
-import { locationQueryOptions, structureQueryOptions } from "../api/structure";
+import { subtreeDisciplinesQueryOptions } from "../../api/disciplines";
+import {
+	locationQueryOptions,
+	structureQueryOptions,
+} from "../../api/structure";
 import type { Reach } from "./batchChoices";
 
 // TanStack Query: with an endless staleTime, isStale is true only from an invalidation until a read lands
