@@ -90,6 +90,7 @@ export function TowersStep({
 						edit((current) => withTowerCount(current, next))
 					}
 				/>
+				<NumberingField draft={draft} edit={edit} desktop={desktop} />
 				{draft.towers.map((tower, index) => (
 					<TowerCard
 						{...card}
@@ -100,7 +101,6 @@ export function TowersStep({
 						onCreateType={createType}
 					/>
 				))}
-				<NumberingField draft={draft} edit={edit} desktop={desktop} />
 			</div>
 			{nameDialog}
 		</>
