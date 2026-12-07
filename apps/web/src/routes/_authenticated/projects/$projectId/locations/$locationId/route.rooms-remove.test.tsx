@@ -1,3 +1,4 @@
+import { ROOM_NOT_FOUND } from "@bluprint/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "vitest";
@@ -101,6 +102,27 @@ describe("removing a room", () => {
 			),
 		).toBeInTheDocument();
 		expect(roomNames()).toContain("LavanderiaSó desta unidade");
+	});
+
+	test("says the room no longer exists when another session already removed it", async () => {
+		const details = { [unit903.id]: { rooms: [sala, lavanderia] } };
+		const { handler } = locationApi({
+			details,
+			answer: () => {
+				details[unit903.id] = { rooms: [sala] };
+				return problem(404, ROOM_NOT_FOUND);
+			},
+		});
+		await openUnit(handler);
+
+		await openRoomMenu("Lavanderia", "Remover cômodo");
+
+		expect(
+			await screen.findByText(
+				"O cômodo Lavanderia não existe mais nesta unidade.",
+			),
+		).toBeInTheDocument();
+		expect(screen.queryByText(/Confira sua conexão/)).not.toBeInTheDocument();
 	});
 
 	test("reloads the room when it is already gone", async () => {

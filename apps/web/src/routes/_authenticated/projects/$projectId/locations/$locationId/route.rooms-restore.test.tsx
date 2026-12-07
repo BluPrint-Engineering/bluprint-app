@@ -1,4 +1,8 @@
-import { ROOM_NAME_TAKEN } from "@bluprint/shared";
+import {
+	type LocationDetail,
+	ROOM_NAME_TAKEN,
+	ROOM_NOT_FOUND,
+} from "@bluprint/shared";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "vitest";
@@ -54,6 +58,80 @@ describe("giving a room back", () => {
 				body: null,
 			},
 		]);
+	});
+
+	test("says the room is already back when another session gave it back", async () => {
+		const details = {
+			[unit903.id]: {
+				rooms: [sala, cozinha],
+				droppedRooms: [sacadaTaken],
+				changes: 1,
+			},
+		};
+		const { handler } = locationApi({
+			details,
+			answer: () => {
+				details[unit903.id] = {
+					rooms: [
+						sala,
+						cozinha,
+						{ ...sacada, typologyRoomId: sacadaTaken.typologyRoomId },
+					],
+					droppedRooms: [],
+					changes: 0,
+				};
+				return problem(404, ROOM_NOT_FOUND);
+			},
+		});
+		await openUnit(handler);
+
+		await userEvent.click(
+			screen.getByRole("button", { name: "Devolver o cômodo Sacada" }),
+		);
+
+		expect(
+			await screen.findByText(
+				"O cômodo Sacada já está de volta nesta unidade.",
+			),
+		).toBeInTheDocument();
+		expect(screen.queryByText(/não existe mais/)).not.toBeInTheDocument();
+		expect(screen.queryByText(/Confira sua conexão/)).not.toBeInTheDocument();
+	});
+
+	test("says the room no longer exists when another session left the unit without a typology", async () => {
+		const details: Record<string, Partial<LocationDetail>> = {
+			[unit903.id]: {
+				rooms: [sala, cozinha],
+				droppedRooms: [sacadaTaken],
+				changes: 1,
+			},
+		};
+		const { handler } = locationApi({
+			details,
+			answer: () => {
+				details[unit903.id] = {
+					typology: null,
+					rooms: [sala, cozinha].map((own) => ({
+						...own,
+						typologyRoomId: null,
+					})),
+					droppedRooms: [],
+					changes: 0,
+				};
+				return problem(404, ROOM_NOT_FOUND);
+			},
+		});
+		await openUnit(handler);
+
+		await userEvent.click(
+			screen.getByRole("button", { name: "Devolver o cômodo Sacada" }),
+		);
+
+		expect(
+			await screen.findByText("O cômodo Sacada não existe mais nesta unidade."),
+		).toBeInTheDocument();
+		expect(screen.queryByText(/já está de volta/)).not.toBeInTheDocument();
+		expect(screen.queryByText(/Confira sua conexão/)).not.toBeInTheDocument();
 	});
 
 	test("toasts that the name is taken when the unit made a room of that name since", async () => {
