@@ -6,16 +6,15 @@ import {
 } from "@bluprint/shared";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { eq } from "drizzle-orm";
 import { bootApp } from "../../test/boot-app";
 import { AppModule } from "../app.module";
 import { DATABASE, Database } from "../db/database.module";
-import { project, projectMember, user } from "../db/schema";
+import { project, projectMember } from "../db/schema";
 import {
 	joinOrganization,
 	organizationOf,
 	Person,
-	signUp,
+	SignUps,
 } from "../../test/auth-support";
 
 const PROJECTS = "/api/projects";
@@ -23,6 +22,7 @@ const PROJECTS = "/api/projects";
 let app: INestApplication;
 let server: Server;
 let db: Database;
+let signUps: SignUps | undefined;
 
 let admin: Person;
 let manager: Person;
@@ -50,11 +50,12 @@ beforeAll(async () => {
 
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
+	signUps = new SignUps(server, db);
 
-	admin = await signUp(server, "Admin da Construtora");
-	manager = await signUp(server, "Gerente Vinculada");
-	onlyDelivered = await signUp(server, "Assistente da Obra Entregue");
-	outsider = await signUp(server, "Admin de Outra Construtora");
+	admin = await signUps.add("Admin da Construtora");
+	manager = await signUps.add("Gerente Vinculada");
+	onlyDelivered = await signUps.add("Assistente da Obra Entregue");
+	outsider = await signUps.add("Admin de Outra Construtora");
 
 	const organizationId = await organizationOf(db, admin.userId);
 
@@ -100,10 +101,11 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-	for (const { userId } of [admin, manager, onlyDelivered, outsider]) {
-		await db.delete(user).where(eq(user.id, userId));
+	try {
+		await signUps?.removeAll();
+	} finally {
+		await app.close();
 	}
-	await app.close();
 });
 
 describe("GET /api/projects status", () => {

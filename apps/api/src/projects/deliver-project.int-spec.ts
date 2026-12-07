@@ -20,14 +20,14 @@ import { bootApp } from "../../test/boot-app";
 import { AppModule } from "../app.module";
 import { ProblemException } from "../common/problems/problem.exception";
 import { DATABASE, Database, DatabaseAdapter } from "../db/database.module";
-import { license, project, projectMember, user } from "../db/schema";
+import { license, project, projectMember } from "../db/schema";
 import { location } from "../structure/location.entity";
 import { UnitsService } from "../units/units.service";
 import {
 	joinOrganization,
 	organizationOf,
 	Person,
-	signUp,
+	SignUps,
 } from "../../test/auth-support";
 
 const PROJECTS = "/api/projects";
@@ -37,6 +37,7 @@ const RESERVATIONS = "/api/organization/units/reservations";
 let app: INestApplication;
 let server: Server;
 let db: Database;
+let signUps: SignUps | undefined;
 let txHost: TransactionHost<DatabaseAdapter>;
 let units: UnitsService;
 
@@ -148,14 +149,15 @@ beforeAll(async () => {
 
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
+	signUps = new SignUps(server, db);
 	txHost = app.get<TransactionHost<DatabaseAdapter>>(TransactionHost);
 	units = app.get(UnitsService);
 
-	admin = await signUp(server, "Admin da Construtora");
-	manager = await signUp(server, "Rafael Souza");
-	assistant = await signUp(server, "Assistente de Obra");
-	unlinked = await signUp(server, "Gerente Sem Vínculo");
-	outsider = await signUp(server, "Admin de Outra Construtora");
+	admin = await signUps.add("Admin da Construtora");
+	manager = await signUps.add("Rafael Souza");
+	assistant = await signUps.add("Assistente de Obra");
+	unlinked = await signUps.add("Gerente Sem Vínculo");
+	outsider = await signUps.add("Admin de Outra Construtora");
 
 	organizationId = await organizationOf(db, admin.userId);
 	await joinOrganization(db, manager, organizationId, "manager");
@@ -207,10 +209,11 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-	for (const { userId } of [admin, manager, assistant, unlinked, outsider]) {
-		await db.delete(user).where(eq(user.id, userId));
+	try {
+		await signUps?.removeAll();
+	} finally {
+		await app.close();
 	}
-	await app.close();
 });
 
 beforeEach(reset);

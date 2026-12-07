@@ -14,14 +14,15 @@ import request from "supertest";
 import { bootApp } from "../../test/boot-app";
 import { AppModule } from "../app.module";
 import { DATABASE, Database } from "../db/database.module";
-import { license, member, project, projectMember, user } from "../db/schema";
-import { organizationOf, signUp } from "../../test/auth-support";
+import { license, member, project, projectMember } from "../db/schema";
+import { organizationOf, SignUps } from "../../test/auth-support";
 
 const PROJECTS = "/api/projects";
 
 let app: INestApplication;
 let server: Server;
 let db: Database;
+let signUps: SignUps | undefined;
 
 let creator: { userId: string; agent: ReturnType<typeof request.agent> };
 let exhausted: { userId: string; agent: ReturnType<typeof request.agent> };
@@ -53,12 +54,13 @@ beforeAll(async () => {
 
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
+	signUps = new SignUps(server, db);
 
-	creator = await signUp(server, "Admin Criador");
-	exhausted = await signUp(server, "Admin Sem Unidades");
-	contended = await signUp(server, "Admin Disputado");
-	rival = await signUp(server, "Admin Rival");
-	nonAdmin = await signUp(server, "Não Admin");
+	creator = await signUps.add("Admin Criador");
+	exhausted = await signUps.add("Admin Sem Unidades");
+	contended = await signUps.add("Admin Disputado");
+	rival = await signUps.add("Admin Rival");
+	nonAdmin = await signUps.add("Não Admin");
 
 	await setLicenseUnits(await organizationOf(db, exhausted.userId), 50);
 	await setLicenseUnits(await organizationOf(db, contended.userId), 100);
@@ -70,10 +72,11 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-	for (const { userId } of [creator, exhausted, contended, rival, nonAdmin]) {
-		await db.delete(user).where(eq(user.id, userId));
+	try {
+		await signUps?.removeAll();
+	} finally {
+		await app.close();
 	}
-	await app.close();
 });
 
 describe("POST /api/projects", () => {

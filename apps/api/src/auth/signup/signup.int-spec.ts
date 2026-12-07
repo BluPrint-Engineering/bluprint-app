@@ -4,10 +4,11 @@ import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { eq } from "drizzle-orm";
 import request from "supertest";
+import { SignUps } from "../../../test/auth-support";
 import { bootApp } from "../../../test/boot-app";
 import { AppModule } from "../../app.module";
 import { DATABASE, Database } from "../../db/database.module";
-import { license, member, organization, user } from "../../db/schema";
+import { license, member, organization } from "../../db/schema";
 import { MembersRepository } from "../../members/members.repository";
 import { SignupProvisioning } from "./signup-provisioning";
 
@@ -18,6 +19,7 @@ const PASSWORD = "senha-de-obra-123";
 let app: INestApplication;
 let server: Server;
 let db: Database;
+let signUps: SignUps | undefined;
 
 let account: { email: string; userId: string };
 
@@ -30,6 +32,7 @@ beforeAll(async () => {
 
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
+	signUps = new SignUps(server, db);
 
 	const email = `${randomUUID()}@example.com`;
 	const res = await request(server)
@@ -38,11 +41,15 @@ beforeAll(async () => {
 
 	expect(res.status).toBe(200);
 	account = { email, userId: (res.body as { user: { id: string } }).user.id };
+	await signUps.record(account.userId);
 });
 
 afterAll(async () => {
-	await db.delete(user).where(eq(user.id, account.userId));
-	await app.close();
+	try {
+		await signUps?.removeAll();
+	} finally {
+		await app.close();
+	}
 });
 
 async function tenantOf(userId: string) {
@@ -115,9 +122,7 @@ describe("when provisioning fails", () => {
 			.send({ email, password: PASSWORD, name: "Engenheira de Obra" });
 
 		expect(retry.status).toBe(200);
-		await db
-			.delete(user)
-			.where(eq(user.id, (retry.body as { user: { id: string } }).user.id));
+		await signUps!.record((retry.body as { user: { id: string } }).user.id);
 	});
 
 	test("leaves no organization behind when a later write fails", async () => {

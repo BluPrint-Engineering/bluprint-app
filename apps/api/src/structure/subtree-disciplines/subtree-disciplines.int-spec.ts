@@ -11,8 +11,8 @@ import { Test } from "@nestjs/testing";
 import request from "supertest";
 import { bootApp } from "../../../test/boot-app";
 import { AppModule } from "../../app.module";
-
-const PASSWORD = "senha-de-obra-123";
+import { DATABASE, Database } from "../../db/database.module";
+import { SignUps } from "../../../test/auth-support";
 
 type Agent = ReturnType<typeof request.agent>;
 type Kind = "tower" | "floor" | "unit" | "common_area";
@@ -29,14 +29,7 @@ let app: INestApplication;
 let server: Server;
 let admin: Agent;
 let outsider: Agent;
-
-async function signUp(name: string): Promise<Agent> {
-	const agent = request.agent(server);
-	await agent
-		.post("/api/auth/sign-up/email")
-		.send({ email: `${randomUUID()}@example.com`, password: PASSWORD, name });
-	return agent;
-}
+let signUps: SignUps | undefined;
 
 const entry = (
 	parentId: string | null,
@@ -152,13 +145,18 @@ beforeAll(async () => {
 
 	app = await bootApp(moduleRef);
 	server = app.getHttpServer() as Server;
+	signUps = new SignUps(server, app.get<Database>(DATABASE));
 
-	admin = await signUp("Admin da Construtora");
-	outsider = await signUp("Pessoa de Outra Construtora");
+	admin = (await signUps.add("Admin da Construtora")).agent;
+	outsider = (await signUps.add("Pessoa de Outra Construtora")).agent;
 });
 
 afterAll(async () => {
-	await app.close();
+	try {
+		await signUps?.removeAll();
+	} finally {
+		await app.close();
+	}
 });
 
 describe("GET /api/projects/:id/locations/:locationId/subtree-disciplines, what the batch dialog shows (ADR 0099)", () => {

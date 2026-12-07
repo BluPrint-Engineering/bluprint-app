@@ -3,11 +3,10 @@ import { Server } from "node:http";
 import { problemDetailsSchema } from "@bluprint/shared";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { eq } from "drizzle-orm";
 import request from "supertest";
+import { SignUps } from "../../../test/auth-support";
 import { bootApp } from "../../../test/boot-app";
 import { DATABASE, Database } from "../../db/database.module";
-import { user } from "../../db/schema";
 
 const SIGN_UP = "/api/auth/sign-up/email";
 const CHANGE_PASSWORD = "/api/auth/change-password";
@@ -17,9 +16,8 @@ const BREACHED_PASSWORD = "andaime-vazado-na-rede";
 
 let app: INestApplication;
 let server: Server;
-let db: Database;
+let signUps: SignUps | undefined;
 let signedIn: ReturnType<typeof request.agent>;
-let accountId: string;
 
 const BOOT_TIMEOUT = 30_000;
 
@@ -59,7 +57,7 @@ beforeAll(async () => {
 	app = await bootApp(moduleRef);
 
 	server = app.getHttpServer() as Server;
-	db = app.get<Database>(DATABASE);
+	signUps = new SignUps(server, app.get<Database>(DATABASE));
 
 	signedIn = request.agent(server);
 	const res = await signedIn.post(SIGN_UP).send({
@@ -68,13 +66,16 @@ beforeAll(async () => {
 		name: "Engenheira de Obra",
 	});
 	expect(res.status).toBe(200);
-	accountId = (res.body as { user: { id: string } }).user.id;
+	await signUps.record((res.body as { user: { id: string } }).user.id);
 }, BOOT_TIMEOUT);
 
 afterAll(async () => {
 	jest.restoreAllMocks();
-	await db.delete(user).where(eq(user.id, accountId));
-	await app.close();
+	try {
+		await signUps?.removeAll();
+	} finally {
+		await app.close();
+	}
 });
 
 describe("signing up", () => {

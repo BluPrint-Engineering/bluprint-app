@@ -43,9 +43,13 @@ export class SignUps {
 
 	async add(name: string): Promise<Person> {
 		const person = await signUp(this.server, name);
-		this.userIds.push(person.userId);
-		this.organizationIds.push(await organizationOf(this.db, person.userId));
+		await this.record(person.userId);
 		return person;
+	}
+
+	async record(userId: string): Promise<void> {
+		this.userIds.push(userId);
+		this.organizationIds.push(await organizationOf(this.db, userId));
 	}
 
 	async removeAll(): Promise<void> {

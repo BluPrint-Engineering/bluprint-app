@@ -5,7 +5,12 @@ import { inArray } from "drizzle-orm";
 import { AppModule } from "../src/app.module";
 import { DATABASE, Database } from "../src/db/database.module";
 import { organization, project, user } from "../src/db/schema";
-import { joinOrganization, organizationOf, SignUps } from "./auth-support";
+import {
+	joinOrganization,
+	organizationOf,
+	SignUps,
+	signUp,
+} from "./auth-support";
 import { bootApp } from "./boot-app";
 
 let app: INestApplication;
@@ -80,5 +85,17 @@ describe("SignUps", () => {
 				bystanderOrganizationId,
 			]),
 		).toEqual([bystanderOrganizationId]);
+	});
+
+	test("removing a suite's sign-ups deletes a person it recorded after they signed up elsewhere, with their organization", async () => {
+		const person = await signUp(server, "Pessoa Cadastrada pela Própria Suíte");
+		const organizationId = await organizationOf(db, person.userId);
+
+		const suite = new SignUps(server, db);
+		await suite.record(person.userId);
+		await suite.removeAll();
+
+		expect(await usersAmong([person.userId])).toEqual([]);
+		expect(await organizationsAmong([organizationId])).toEqual([]);
 	});
 });
