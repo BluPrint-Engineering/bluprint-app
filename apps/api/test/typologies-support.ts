@@ -24,7 +24,7 @@ import {
 	joinOrganization,
 	organizationOf,
 	Person,
-	signUp,
+	SignUps,
 } from "./auth-support";
 
 export let app: INestApplication;
@@ -216,6 +216,8 @@ export function problemOf(res: request.Response) {
 }
 
 export function useTypologiesWorld() {
+	let signUps: SignUps | undefined;
+
 	beforeAll(async () => {
 		const moduleRef = await Test.createTestingModule({
 			imports: [AppModule],
@@ -225,12 +227,13 @@ export function useTypologiesWorld() {
 
 		server = app.getHttpServer() as Server;
 		db = app.get<Database>(DATABASE);
+		signUps = new SignUps(server, db);
 
-		admin = await signUp(server, "Admin da Construtora");
-		manager = await signUp(server, "Gerente Vinculada");
-		assistant = await signUp(server, "Assistente Vinculado");
-		unlinked = await signUp(server, "Gerente Sem Vínculo");
-		outsider = await signUp(server, "Pessoa de Outra Construtora");
+		admin = await signUps.add("Admin da Construtora");
+		manager = await signUps.add("Gerente Vinculada");
+		assistant = await signUps.add("Assistente Vinculado");
+		unlinked = await signUps.add("Gerente Sem Vínculo");
+		outsider = await signUps.add("Pessoa de Outra Construtora");
 
 		organizationId = await organizationOf(db, admin.userId);
 		await joinOrganization(db, manager, organizationId, "manager");
@@ -239,6 +242,10 @@ export function useTypologiesWorld() {
 	});
 
 	afterAll(async () => {
-		await app.close();
+		try {
+			await signUps?.removeAll();
+		} finally {
+			await app.close();
+		}
 	});
 }

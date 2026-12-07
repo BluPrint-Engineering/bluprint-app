@@ -10,7 +10,7 @@ import {
 	joinOrganization,
 	organizationOf,
 	Person,
-	signUp,
+	SignUps,
 } from "./auth-support";
 
 export interface Listed {
@@ -179,6 +179,8 @@ export const toggle = (
 export const BASE_ONLY = { Hidráulica: true, Elétrica: true };
 
 export function useLocationDisciplinesWorld() {
+	let signUps: SignUps | undefined;
+
 	beforeAll(async () => {
 		const moduleRef = await Test.createTestingModule({
 			imports: [AppModule],
@@ -188,11 +190,12 @@ export function useLocationDisciplinesWorld() {
 
 		server = app.getHttpServer() as Server;
 		db = app.get<Database>(DATABASE);
+		signUps = new SignUps(server, db);
 
-		admin = await signUp(server, "Admin da Construtora");
-		manager = await signUp(server, "Gerente Vinculada");
-		assistant = await signUp(server, "Assistente Vinculado");
-		outsider = await signUp(server, "Pessoa de Outra Construtora");
+		admin = await signUps.add("Admin da Construtora");
+		manager = await signUps.add("Gerente Vinculada");
+		assistant = await signUps.add("Assistente Vinculado");
+		outsider = await signUps.add("Pessoa de Outra Construtora");
 
 		organizationId = await organizationOf(db, admin.userId);
 		await joinOrganization(db, manager, organizationId, "manager");
@@ -200,6 +203,10 @@ export function useLocationDisciplinesWorld() {
 	});
 
 	afterAll(async () => {
-		await app.close();
+		try {
+			await signUps?.removeAll();
+		} finally {
+			await app.close();
+		}
 	});
 }

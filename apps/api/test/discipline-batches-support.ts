@@ -11,7 +11,7 @@ import {
 	joinOrganization,
 	organizationOf,
 	Person,
-	signUp,
+	SignUps,
 } from "./auth-support";
 
 export type Kind = "tower" | "floor" | "unit" | "common_area";
@@ -206,6 +206,8 @@ export const FLOOR_UNITS = ["201", "202", "203", "Hall"];
 export const TOWER_A_PLACES = [...FLOOR_UNITS, "301", "Salão"];
 
 export function useDisciplineBatchesWorld() {
+	let signUps: SignUps | undefined;
+
 	beforeAll(async () => {
 		const moduleRef = await Test.createTestingModule({
 			imports: [AppModule],
@@ -215,11 +217,12 @@ export function useDisciplineBatchesWorld() {
 
 		server = app.getHttpServer() as Server;
 		db = app.get<Database>(DATABASE);
+		signUps = new SignUps(server, db);
 
-		admin = await signUp(server, "Admin da Construtora");
-		manager = await signUp(server, "Gerente Vinculada");
-		assistant = await signUp(server, "Assistente Vinculado");
-		outsider = await signUp(server, "Pessoa de Outra Construtora");
+		admin = await signUps.add("Admin da Construtora");
+		manager = await signUps.add("Gerente Vinculada");
+		assistant = await signUps.add("Assistente Vinculado");
+		outsider = await signUps.add("Pessoa de Outra Construtora");
 
 		organizationId = await organizationOf(db, admin.userId);
 		await joinOrganization(db, manager, organizationId, "manager");
@@ -227,6 +230,10 @@ export function useDisciplineBatchesWorld() {
 	});
 
 	afterAll(async () => {
-		await app.close();
+		try {
+			await signUps?.removeAll();
+		} finally {
+			await app.close();
+		}
 	});
 }

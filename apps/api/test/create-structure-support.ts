@@ -16,13 +16,13 @@ import request from "supertest";
 import { bootApp } from "./boot-app";
 import { AppModule } from "../src/app.module";
 import { DATABASE, Database } from "../src/db/database.module";
-import { project, projectMember, user } from "../src/db/schema";
+import { project, projectMember } from "../src/db/schema";
 import { location } from "../src/structure/location.entity";
 import {
 	joinOrganization,
 	organizationOf,
 	Person,
-	signUp,
+	SignUps,
 } from "./auth-support";
 
 export let app: INestApplication;
@@ -168,6 +168,8 @@ export function refusedByLimit(
 }
 
 export function useCreateStructureWorld() {
+	let signUps: SignUps | undefined;
+
 	beforeAll(async () => {
 		const moduleRef = await Test.createTestingModule({
 			imports: [AppModule],
@@ -177,12 +179,13 @@ export function useCreateStructureWorld() {
 
 		server = app.getHttpServer() as Server;
 		db = app.get<Database>(DATABASE);
+		signUps = new SignUps(server, db);
 
-		admin = await signUp(server, "Admin da Construtora");
-		manager = await signUp(server, "Gerente Vinculada");
-		assistant = await signUp(server, "Assistente Vinculado");
-		unlinked = await signUp(server, "Gerente Sem Vínculo");
-		outsider = await signUp(server, "Pessoa de Outra Construtora");
+		admin = await signUps.add("Admin da Construtora");
+		manager = await signUps.add("Gerente Vinculada");
+		assistant = await signUps.add("Assistente Vinculado");
+		unlinked = await signUps.add("Gerente Sem Vínculo");
+		outsider = await signUps.add("Pessoa de Outra Construtora");
 
 		organizationId = await organizationOf(db, admin.userId);
 		await joinOrganization(db, manager, organizationId, "manager");
@@ -191,9 +194,10 @@ export function useCreateStructureWorld() {
 	});
 
 	afterAll(async () => {
-		for (const { userId } of [admin, manager, assistant, unlinked, outsider]) {
-			await db.delete(user).where(eq(user.id, userId));
+		try {
+			await signUps?.removeAll();
+		} finally {
+			await app.close();
 		}
-		await app.close();
 	});
 }

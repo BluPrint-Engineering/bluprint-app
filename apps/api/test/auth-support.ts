@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { Server } from "node:http";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import request from "supertest";
 import { Database } from "../src/db/database.module";
-import { member, organization } from "../src/db/schema";
+import { member, organization, user } from "../src/db/schema";
 
 const SIGN_UP = "/api/auth/sign-up/email";
 
@@ -30,6 +30,37 @@ export async function organizationOf(
 		where: eq(member.userId, userId),
 	});
 	return found!.organizationId;
+}
+
+export class SignUps {
+	private readonly userIds: string[] = [];
+	private readonly organizationIds: string[] = [];
+
+	constructor(
+		private readonly server: Server,
+		private readonly db: Database,
+	) {}
+
+	async add(name: string): Promise<Person> {
+		const person = await signUp(this.server, name);
+		this.userIds.push(person.userId);
+		this.organizationIds.push(await organizationOf(this.db, person.userId));
+		return person;
+	}
+
+	async removeAll(): Promise<void> {
+		try {
+			if (this.organizationIds.length > 0) {
+				await this.db
+					.delete(organization)
+					.where(inArray(organization.id, this.organizationIds));
+			}
+		} finally {
+			if (this.userIds.length > 0) {
+				await this.db.delete(user).where(inArray(user.id, this.userIds));
+			}
+		}
+	}
 }
 
 // TODO(#11): sign-up gives everyone an organization of their own; leave it to hold one membership (ADR 0012)

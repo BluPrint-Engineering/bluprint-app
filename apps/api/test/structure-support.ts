@@ -1,11 +1,11 @@
 import { Server } from "node:http";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { bootApp } from "./boot-app";
 import { AppModule } from "../src/app.module";
 import { DATABASE, Database } from "../src/db/database.module";
-import { organization, project, projectMember, user } from "../src/db/schema";
+import { project, projectMember } from "../src/db/schema";
 import { location } from "../src/structure/location.entity";
 import { droppedRoom, room } from "../src/structure/rooms/room.entity";
 import {
@@ -16,7 +16,7 @@ import {
 	joinOrganization,
 	organizationOf,
 	Person,
-	signUp,
+	SignUps,
 } from "./auth-support";
 
 export const anyId = expect.any(String) as string;
@@ -51,8 +51,6 @@ export let salao: string;
 export let hall: string;
 export let otherProjectTower: string;
 
-const organizationIds: string[] = [];
-
 export const structurePath = (id: string) => `/api/projects/${id}/structure`;
 export const locationPath = (id: string, locationId: string) =>
 	`/api/projects/${id}/locations/${locationId}`;
@@ -71,6 +69,8 @@ export async function insert(
 }
 
 export function useStructureWorld() {
+	let signUps: SignUps | undefined;
+
 	beforeAll(async () => {
 		const moduleRef = await Test.createTestingModule({
 			imports: [AppModule],
@@ -80,16 +80,15 @@ export function useStructureWorld() {
 
 		server = app.getHttpServer() as Server;
 		db = app.get<Database>(DATABASE);
+		signUps = new SignUps(server, db);
 
-		admin = await signUp(server, "Admin da Construtora");
+		admin = await signUps.add("Admin da Construtora");
 		const organizationId = await organizationOf(db, admin.userId);
-		organizationIds.push(organizationId);
-		manager = await signUp(server, "Gerente Vinculada");
-		assistant = await signUp(server, "Assistente Vinculado");
-		unlinked = await signUp(server, "Gerente Sem Vínculo");
-		outsider = await signUp(server, "Pessoa de Outra Construtora");
+		manager = await signUps.add("Gerente Vinculada");
+		assistant = await signUps.add("Assistente Vinculado");
+		unlinked = await signUps.add("Gerente Sem Vínculo");
+		outsider = await signUps.add("Pessoa de Outra Construtora");
 		const outsiderOrganizationId = await organizationOf(db, outsider.userId);
-		organizationIds.push(outsiderOrganizationId);
 
 		await joinOrganization(db, manager, organizationId, "manager");
 		await joinOrganization(db, assistant, organizationId, "assistant");
@@ -273,20 +272,7 @@ export function useStructureWorld() {
 
 	afterAll(async () => {
 		try {
-			try {
-				if (organizationIds.length > 0) {
-					await db
-						.delete(organization)
-						.where(inArray(organization.id, organizationIds));
-				}
-			} finally {
-				const userIds = [admin, manager, assistant, unlinked, outsider].flatMap(
-					(person: Person | undefined) => (person ? [person.userId] : []),
-				);
-				if (userIds.length > 0) {
-					await db.delete(user).where(inArray(user.id, userIds));
-				}
-			}
+			await signUps?.removeAll();
 		} finally {
 			await app.close();
 		}

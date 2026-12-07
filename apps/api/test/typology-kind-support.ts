@@ -1,17 +1,13 @@
-import { randomUUID } from "node:crypto";
 import { Server } from "node:http";
 import { type LocationDetail } from "@bluprint/shared";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { eq } from "drizzle-orm";
 import request from "supertest";
 import { bootApp } from "./boot-app";
 import { AppModule } from "../src/app.module";
 import { DATABASE, Database } from "../src/db/database.module";
-import { member, project } from "../src/db/schema";
-
-export const SIGN_UP = "/api/auth/sign-up/email";
-export const PASSWORD = "senha-de-obra-123";
+import { project } from "../src/db/schema";
+import { organizationOf, SignUps } from "./auth-support";
 
 export let app: INestApplication;
 export let server: Server;
@@ -31,6 +27,8 @@ export const roomNames = (detail: LocationDetail) =>
 	detail.rooms.map(({ name }) => name);
 
 export function useTypologyKindWorld() {
+	let signUps: SignUps | undefined;
+
 	beforeAll(async () => {
 		const moduleRef = await Test.createTestingModule({
 			imports: [AppModule],
@@ -40,21 +38,18 @@ export function useTypologyKindWorld() {
 
 		server = app.getHttpServer() as Server;
 		db = app.get<Database>(DATABASE);
+		signUps = new SignUps(server, db);
 
-		admin = request.agent(server);
-		const res = await admin.post(SIGN_UP).send({
-			email: `${randomUUID()}@example.com`,
-			password: PASSWORD,
-			name: "Admin da Construtora",
-		});
-		const userId = (res.body as { user: { id: string } }).user.id;
-		const found = await db.query.member.findFirst({
-			where: eq(member.userId, userId),
-		});
-		organizationId = found!.organizationId;
+		const person = await signUps.add("Admin da Construtora");
+		admin = person.agent;
+		organizationId = await organizationOf(db, person.userId);
 	});
 
 	afterAll(async () => {
-		await app.close();
+		try {
+			await signUps?.removeAll();
+		} finally {
+			await app.close();
+		}
 	});
 }
