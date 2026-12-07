@@ -4,14 +4,16 @@ import {
 	sameRoomName,
 } from "@bluprint/shared";
 import { useId, useState } from "react";
+import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
 import { isProjectDelivered } from "../../projects/api";
-import { isRoomNameTaken } from "../api/errors";
+import { isRoomGone, isRoomNameTaken } from "../api/errors";
 import { useRenameRoomMutation } from "../api/rooms";
 import { FormDialog } from "../components/FormDialog";
+import { holderText } from "./holderText";
 import { type RoomHolder, roomNameError, roomNameTakenText } from "./roomNames";
 
 export function RenameRoomDialog({
@@ -69,6 +71,9 @@ export function RenameRoomDialog({
 				onError: (failure) => {
 					if (isRoomNameTaken(failure)) {
 						setError(roomNameTakenText(holder));
+					} else if (isRoomGone(failure)) {
+						toast(holderText(holder).roomGone(room.name));
+						close();
 					} else if (isProjectDelivered(failure)) {
 						close();
 					}
@@ -80,6 +85,7 @@ export function RenameRoomDialog({
 	const failed =
 		rename.isError &&
 		!isRoomNameTaken(rename.error) &&
+		!isRoomGone(rename.error) &&
 		!isProjectDelivered(rename.error);
 
 	return (

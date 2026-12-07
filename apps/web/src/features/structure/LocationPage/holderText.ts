@@ -38,6 +38,7 @@ export function holderText(holder: RoomHolder) {
 			`${The} ${name} ficou sem tipologia.`,
 		returnedToTypology: (name: string, typology: string) =>
 			`${The} ${name} voltou à tipologia ${typology}.`,
+		roomGone: (name: string) => `O cômodo ${name} não existe mais ${inThis}.`,
 		returnFailed: (name: string) =>
 			`Não foi possível voltar ${the} ${name} à tipologia. Confira sua conexão e tente de novo.`,
 	};

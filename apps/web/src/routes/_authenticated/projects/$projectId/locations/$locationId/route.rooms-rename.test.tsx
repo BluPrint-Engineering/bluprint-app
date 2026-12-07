@@ -1,4 +1,4 @@
-import { ROOM_NAME_TAKEN } from "@bluprint/shared";
+import { ROOM_NAME_TAKEN, ROOM_NOT_FOUND } from "@bluprint/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "vitest";
@@ -76,6 +76,36 @@ describe("renaming a room", () => {
 			await within(dialog).findByText("Esse cômodo já está na unidade."),
 		).toBeInTheDocument();
 		expect(dialog).toBeInTheDocument();
+	});
+
+	test("closes and says the room no longer exists when another session removed it", async () => {
+		const details = { [unit903.id]: { rooms: [sala, lavanderia] } };
+		const { handler } = locationApi({
+			details,
+			answer: () => {
+				details[unit903.id] = { rooms: [sala] };
+				return problem(404, ROOM_NOT_FOUND);
+			},
+		});
+		await openUnit(handler);
+		await openRoomMenu("Lavanderia", "Renomear");
+		const dialog = await screen.findByRole("dialog", {
+			name: "Renomear o cômodo",
+		});
+		const field = within(dialog).getByRole("textbox", { name: "Nome" });
+
+		await userEvent.clear(field);
+		await userEvent.type(field, "Despensa{Enter}");
+
+		expect(
+			await screen.findByText(
+				"O cômodo Lavanderia não existe mais nesta unidade.",
+			),
+		).toBeInTheDocument();
+		await waitFor(() => {
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		});
+		expect(screen.queryByText(/Confira sua conexão/)).not.toBeInTheDocument();
 	});
 
 	test("closes without a request when the name did not change", async () => {
