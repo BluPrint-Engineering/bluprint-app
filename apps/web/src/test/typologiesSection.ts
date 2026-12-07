@@ -5,6 +5,7 @@ import { project } from "@/test/projectsApi";
 import {
 	type ApiHandler,
 	json,
+	problem,
 	renderAt,
 	signedIn,
 	stubApi,
@@ -163,3 +164,24 @@ export const copyList = (name = "Tipologia A") =>
 		.map((item) => item.textContent);
 export const typologyWrites = (writes: TypologyWrite[]) =>
 	writes.filter(({ method }) => method === "POST");
+
+export const SUITE = {
+	id: "0190b000-0000-7000-8000-00000000a002",
+	name: "Suíte",
+};
+export const CHANGED =
+	"Outra pessoa salvou enquanto você editava. Confira a lista atual antes de salvar de novo.";
+
+export function listGoesOffline(api: ReturnType<typeof typologiesApi>) {
+	const state = { offline: false };
+	const handler = combine(
+		(url, init) =>
+			state.offline &&
+			(init?.method ?? "GET") === "GET" &&
+			url.pathname === `/api/projects/${OBRA.id}/typologies`
+				? problem(500, "INTERNAL_ERROR")
+				: undefined,
+		api.handler,
+	);
+	return { handler, state };
+}
