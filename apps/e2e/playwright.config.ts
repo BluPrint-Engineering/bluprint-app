@@ -27,6 +27,8 @@ export default defineConfig({
 			name: "iPhone 13",
 			use: {
 				...devices["iPhone 13"],
+				// Linux WebKit r2359 (Playwright 1.63.0) can freeze the page while a menu animates open.
+				reducedMotion: "reduce",
 				storageState: ADMIN_STORAGE_STATE,
 			},
 			dependencies: ["setup"],
