@@ -1,11 +1,11 @@
 import { Server } from "node:http";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { bootApp } from "./boot-app";
 import { AppModule } from "../src/app.module";
 import { DATABASE, Database } from "../src/db/database.module";
-import { project, projectMember, user } from "../src/db/schema";
+import { organization, project, projectMember, user } from "../src/db/schema";
 import { location } from "../src/structure/location.entity";
 import { droppedRoom, room } from "../src/structure/rooms/room.entity";
 import {
@@ -50,6 +50,8 @@ export let guarita: string;
 export let salao: string;
 export let hall: string;
 export let otherProjectTower: string;
+
+let organizationIds: string[];
 
 export const structurePath = (id: string) => `/api/projects/${id}/structure`;
 export const locationPath = (id: string, locationId: string) =>
@@ -108,10 +110,12 @@ export function useStructureWorld() {
 			{ projectId: otherProjectId, userId: manager.userId, role: "manager" },
 		]);
 
+		const outsiderOrganizationId = await organizationOf(db, outsider.userId);
+		organizationIds = [organizationId, outsiderOrganizationId];
 		const [outsiderProject] = await db
 			.insert(project)
 			.values({
-				organizationId: await organizationOf(db, outsider.userId),
+				organizationId: outsiderOrganizationId,
 				name: "Casa Moinhos",
 			})
 			.returning({ id: project.id });
@@ -270,6 +274,9 @@ export function useStructureWorld() {
 		for (const { userId } of [admin, manager, assistant, unlinked, outsider]) {
 			await db.delete(user).where(eq(user.id, userId));
 		}
+		await db
+			.delete(organization)
+			.where(inArray(organization.id, organizationIds));
 		await app.close();
 	});
 }
