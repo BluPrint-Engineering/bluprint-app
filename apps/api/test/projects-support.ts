@@ -7,14 +7,8 @@ import request from "supertest";
 import { bootApp } from "./boot-app";
 import { AppModule } from "../src/app.module";
 import { DATABASE, Database } from "../src/db/database.module";
-import {
-	member,
-	organization,
-	project,
-	projectMember,
-	user,
-} from "../src/db/schema";
-import { organizationOf, signUp } from "./auth-support";
+import { member, organization, project, projectMember } from "../src/db/schema";
+import { organizationOf, SignUps } from "./auth-support";
 
 export const PROJECTS = "/api/projects";
 
@@ -70,6 +64,8 @@ export async function page(query: string) {
 }
 
 export function useProjectsWorld({ catalog }: { catalog: boolean }) {
+	let signUps: SignUps | undefined;
+
 	beforeAll(async () => {
 		const moduleRef = await Test.createTestingModule({
 			imports: [AppModule],
@@ -79,12 +75,13 @@ export function useProjectsWorld({ catalog }: { catalog: boolean }) {
 
 		server = app.getHttpServer() as Server;
 		db = app.get<Database>(DATABASE);
+		signUps = new SignUps(server, db);
 
-		admin = await signUp(server, "Admin da Construtora");
-		linked = await signUp(server, "Gerente Vinculada");
-		unlinked = await signUp(server, "Gerente Sem Vínculo");
-		outsider = await signUp(server, "Pessoa de Outra Construtora");
-		paginated = await signUp(server, "Admin com Muitas Obras");
+		admin = await signUps.add("Admin da Construtora");
+		linked = await signUps.add("Gerente Vinculada");
+		unlinked = await signUps.add("Gerente Sem Vínculo");
+		outsider = await signUps.add("Pessoa de Outra Construtora");
+		paginated = await signUps.add("Admin com Muitas Obras");
 
 		const organizationId = await organizationOf(db, admin.userId);
 
@@ -177,9 +174,10 @@ export function useProjectsWorld({ catalog }: { catalog: boolean }) {
 	});
 
 	afterAll(async () => {
-		for (const { userId } of [admin, linked, unlinked, outsider, paginated]) {
-			await db.delete(user).where(eq(user.id, userId));
+		try {
+			await signUps?.removeAll();
+		} finally {
+			await app.close();
 		}
-		await app.close();
 	});
 }
