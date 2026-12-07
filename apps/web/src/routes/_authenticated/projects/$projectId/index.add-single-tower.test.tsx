@@ -47,6 +47,9 @@ describe("a single tower (E3)", () => {
 
 		const link = await screen.findByRole("link", { name: "Adicionar andares" });
 
+		expect(link.nextElementSibling).toBe(
+			screen.getByRole("button", { name: "Adicionar" }),
+		);
 		expect(link).toHaveAttribute(
 			"href",
 			`/projects/${obra().id}/structure/new?tower=${structure.towers[0]?.id}`,

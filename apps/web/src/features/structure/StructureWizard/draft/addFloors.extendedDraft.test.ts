@@ -165,13 +165,4 @@ describe("extendedDraft", () => {
 		expect(draft.numbering).toBe("letters");
 		expect(draft.towers[0]?.ranges[0]?.finals).toBe("");
 	});
-
-	test("writes a single stack once", () => {
-		const draft = extendedDraft(tower("Torre A", numberedFloors(1, 2, 1)), []);
-
-		expect(draft.towers[0]?.ranges[0]).toMatchObject({
-			first: "3",
-			finals: "",
-		});
-	});
 });

@@ -16,6 +16,7 @@ import {
 	JARDINS,
 	openUnits,
 	RESERVATIONS,
+	ready,
 	SAVE_FAILED,
 	type,
 } from "@/test/unitsScreen";
@@ -64,7 +65,11 @@ describe("units screen", () => {
 		});
 
 		test("refreshes the project list and the free units after saving", async () => {
-			const { fetchMock } = openUnits();
+			const { fetchMock, queryClient, router } = openUnits();
+			await ready();
+			await router.navigate({ to: "/projects" });
+			await screen.findByRole("heading", { level: 1, name: "Obras" });
+			await router.navigate({ to: "/units" });
 			await editBoth();
 			const before = fetchMock.mock.calls.length;
 
@@ -79,6 +84,12 @@ describe("units screen", () => {
 					);
 				expect(paths).toContain("/api/organization/units");
 			});
+			expect(
+				queryClient
+					.getQueryCache()
+					.find({ queryKey: ["projects", { page: 1 }], exact: false })?.state
+					.isInvalidated,
+			).toBe(true);
 		});
 
 		test("keeps the values and offers Salvar again when saving fails (RS7)", async () => {
