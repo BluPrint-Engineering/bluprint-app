@@ -14,8 +14,6 @@ let app: INestApplication;
 let server: Server;
 let db: Database;
 
-const BOOT_TIMEOUT = 30_000;
-
 beforeAll(async () => {
 	process.env.ALLOW_SELF_SIGNUP = "false";
 	const { AppModule } = await import("../../app.module.js");
@@ -28,7 +26,7 @@ beforeAll(async () => {
 
 	server = app.getHttpServer() as Server;
 	db = app.get<Database>(DATABASE);
-}, BOOT_TIMEOUT);
+});
 
 afterAll(async () => {
 	await app.close();

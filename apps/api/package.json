@@ -77,6 +77,9 @@
 		"setupFiles": [
 			"<rootDir>/test/setup-env.ts"
 		],
+		"setupFilesAfterEnv": [
+			"<rootDir>/test/int-spec-timeout.ts"
+		],
 		"transform": {
 			"^.+\\.ts$": [
 				"ts-jest",

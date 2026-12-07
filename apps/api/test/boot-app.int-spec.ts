@@ -7,8 +7,6 @@ import request from "supertest";
 import { AppModule } from "../src/app.module";
 import { bootApp } from "./boot-app";
 
-const BOOT_TIMEOUT = 30_000;
-
 let app: INestApplication;
 
 beforeAll(async () => {
@@ -17,7 +15,7 @@ beforeAll(async () => {
 	}).compile();
 
 	app = await bootApp(moduleRef);
-}, BOOT_TIMEOUT);
+});
 
 afterAll(async () => {
 	await app.close();

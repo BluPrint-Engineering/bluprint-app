@@ -19,8 +19,6 @@ let server: Server;
 let signUps: SignUps | undefined;
 let signedIn: ReturnType<typeof request.agent>;
 
-const BOOT_TIMEOUT = 30_000;
-
 function stubPwnedPasswords() {
 	const hash = createHash("sha1")
 		.update(BREACHED_PASSWORD)
@@ -67,7 +65,7 @@ beforeAll(async () => {
 	});
 	expect(res.status).toBe(200);
 	await signUps.record((res.body as { user: { id: string } }).user.id);
-}, BOOT_TIMEOUT);
+});
 
 afterAll(async () => {
 	jest.restoreAllMocks();
