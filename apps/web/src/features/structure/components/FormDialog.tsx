@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import {
 	Drawer,
+	DrawerBody,
 	DrawerContent,
 	DrawerDescription,
 	DrawerFooter,
@@ -149,9 +150,7 @@ export function FormDialog({
 						<DrawerDescription>{description}</DrawerDescription>
 					)}
 				</DrawerHeader>
-				<div className="grid min-h-0 overflow-y-auto px-(--page-pad) pt-(--space-2) pb-(--space-5)">
-					{form}
-				</div>
+				<DrawerBody>{form}</DrawerBody>
 				<DrawerFooter className="flex-col">
 					{actions("lg", "w-full")}
 				</DrawerFooter>

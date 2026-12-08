@@ -15,6 +15,7 @@ import { setViewport } from "@/test/viewport";
 const MANAGERS = [
 	{ id: "u-carla", name: "Carla Mendes" },
 	{ id: "u-diego", name: "Diego Almeida" },
+	{ id: "u-vinicius", name: "Vinícius Araújo" },
 ];
 
 function adminApi(total: number, filtered = total): ApiHandler {
@@ -39,6 +40,25 @@ function requestedPaths(
 	);
 }
 
+async function openToolbarList(trigger = "Gerente: Todos") {
+	await userEvent.click(await screen.findByRole("button", { name: trigger }));
+	const list = await screen.findByRole("dialog", { name: "Gerente" });
+	await within(list).findByRole("option", { name: "Carla Mendes" });
+	return list;
+}
+
+async function openPhoneSheet(trigger = "Filtros") {
+	await userEvent.click(screen.getByRole("button", { name: trigger }));
+	return screen.findByRole("dialog", { name: "Filtros" });
+}
+
+async function openSheetList(sheet: HTMLElement, field: string) {
+	await userEvent.click(
+		await within(sheet).findByRole("button", { name: field }),
+	);
+	await within(sheet).findByRole("option", { name: "Carla Mendes" });
+}
+
 describe("the manager filter", () => {
 	afterEach(() => {
 		vi.unstubAllGlobals();
@@ -49,16 +69,15 @@ describe("the manager filter", () => {
 		const { fetchMock } = stubAs("admin", adminApi(26, 3));
 
 		const { router } = renderAt("/projects");
-		await userEvent.click(
-			await screen.findByRole("button", { name: "Gerente: Todos" }),
-		);
-		const menu = await screen.findByRole("menu");
-		expect(within(menu).getByText("Gerente")).toBeInTheDocument();
+		const list = await openToolbarList();
 		expect(
-			within(menu).getByRole("menuitemradio", { name: "Todos os gerentes" }),
+			within(list).getByRole("combobox", { name: "Buscar gerente" }),
+		).toHaveFocus();
+		expect(
+			within(list).getByRole("option", { name: "Todos os gerentes" }),
 		).toBeChecked();
 		await userEvent.click(
-			await within(menu).findByRole("menuitemradio", { name: "Carla Mendes" }),
+			within(list).getByRole("option", { name: "Carla Mendes" }),
 		);
 
 		expect(
@@ -143,26 +162,81 @@ describe("the manager filter", () => {
 		expect(asked?.searchParams.has("manager")).toBe(false);
 	});
 
-	test("shows the manager section in the phone's sheet, applied on “Ver N obras”", async () => {
+	test("searches by any part of the name, ignoring accents (#396)", async () => {
+		stubAs("admin", adminApi(26, 3));
+
+		renderAt("/projects");
+		const list = await openToolbarList();
+		const search = within(list).getByRole("combobox", {
+			name: "Buscar gerente",
+		});
+		const shown = () =>
+			within(list)
+				.getAllByRole("option")
+				.map((option) => option.textContent);
+		await userEvent.type(search, "vini");
+		expect(shown()).toEqual(["Vinícius Araújo"]);
+
+		await userEvent.clear(search);
+		await userEvent.type(search, "araujo");
+		expect(shown()).toEqual(["Vinícius Araújo"]);
+
+		await userEvent.type(search, "zz");
+		expect(within(list).queryByRole("option")).not.toBeInTheDocument();
+		expect(list).toHaveTextContent(
+			"Nenhum gerente encontrado para “araujozz”.",
+		);
+	});
+
+	test("applies with Enter and closes with Esc without changing anything (#396)", async () => {
+		stubAs("admin", adminApi(26, 3));
+
+		const { router } = renderAt("/projects");
+		await openToolbarList();
+		await userEvent.keyboard("{ArrowDown}{Escape}");
+
+		await waitFor(() => {
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		});
+		expect(router.state.location.search).toEqual({});
+		const trigger = screen.getByRole("button", { name: "Gerente: Todos" });
+		expect(trigger).toHaveFocus();
+
+		await openToolbarList();
+		await userEvent.keyboard("diego{Enter}");
+
+		await waitFor(() => {
+			expect(router.state.location.search).toEqual({ manager: "u-diego" });
+		});
+		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		expect(
+			screen.getByRole("button", { name: "Gerente: Diego Almeida" }),
+		).toHaveFocus();
+	});
+
+	test("chooses a manager inside the phone's sheet, applied on “Ver N obras” (#396)", async () => {
 		setViewport("phone");
 		stubAs("admin", adminApi(26, 3));
 
 		const { router } = renderAt("/projects");
 		await screen.findByText("Obra 1");
-		await userEvent.click(screen.getByRole("button", { name: "Filtros" }));
-		const sheet = await screen.findByRole("dialog", { name: "Filtros" });
-		const managers = await within(sheet).findByRole("radiogroup", {
-			name: "Gerente",
-		});
+		const sheet = await openPhoneSheet();
+		await openSheetList(sheet, "Gerente: Todos os gerentes");
+		expect(sheet).toHaveAccessibleName("Gerente");
 		expect(
-			within(managers).getByRole("radio", { name: "Todos os gerentes" }),
-		).toBeChecked();
+			within(sheet).getByRole("heading", { name: "Gerente" }),
+		).toHaveFocus();
 
 		await userEvent.click(
-			await within(managers).findByRole("radio", { name: "Carla Mendes" }),
+			within(sheet).getByRole("option", { name: "Carla Mendes" }),
 		);
 
+		expect(sheet).toHaveAccessibleName("Filtros");
 		expect(sheet).toHaveAccessibleDescription("1 filtro ativo");
+		expect(
+			within(sheet).getByRole("button", { name: "Gerente: Carla Mendes" }),
+		).toHaveFocus();
+		expect(router.state.location.search).toEqual({});
 		await userEvent.click(
 			await within(sheet).findByRole("button", { name: "Ver 3 obras" }),
 		);
@@ -174,37 +248,89 @@ describe("the manager filter", () => {
 		).toBeInTheDocument();
 	});
 
+	test("the phone's sheet keeps the choice on “Voltar” and reopens on the filters (#396)", async () => {
+		setViewport("phone");
+		stubAs("admin", adminApi(26, 3));
+
+		renderAt("/projects?manager=u-carla");
+		await screen.findByText("3 obras");
+		let sheet = await openPhoneSheet("Filtros, 1 ativo");
+		await openSheetList(sheet, "Gerente: Carla Mendes");
+		expect(
+			within(sheet).getByRole("option", { name: "Carla Mendes" }),
+		).toBeChecked();
+		await userEvent.click(
+			within(sheet).getByRole("button", { name: "Voltar aos filtros" }),
+		);
+		expect(
+			within(sheet).getByRole("button", { name: "Gerente: Carla Mendes" }),
+		).toHaveFocus();
+
+		await openSheetList(sheet, "Gerente: Carla Mendes");
+		await userEvent.click(
+			within(sheet).getByRole("button", { name: "Fechar" }),
+		);
+		await waitFor(() => {
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		});
+		sheet = await openPhoneSheet("Filtros, 1 ativo");
+		expect(sheet).toHaveAccessibleName("Filtros");
+	});
+
 	test("the phone's sheet clears the manager with “Limpar filtros”", async () => {
 		setViewport("phone");
 		stubAs("admin", adminApi(26, 3));
 
 		renderAt("/projects?manager=u-carla");
 		await screen.findByText("3 obras");
-		await userEvent.click(
-			screen.getByRole("button", { name: "Filtros, 1 ativo" }),
-		);
-		const sheet = await screen.findByRole("dialog", { name: "Filtros" });
+		const sheet = await openPhoneSheet("Filtros, 1 ativo");
 
 		await userEvent.click(
 			within(sheet).getByRole("button", { name: "Limpar filtros" }),
 		);
 
 		expect(
-			within(sheet).getByRole("radio", { name: "Todos os gerentes" }),
-		).toBeChecked();
+			within(sheet).getByRole("button", {
+				name: "Gerente: Todos os gerentes",
+			}),
+		).toBeInTheDocument();
 	});
 
-	test("the phone's sheet has no manager section for a manager", async () => {
+	test("the phone's sheet has no manager field for a manager", async () => {
 		setViewport("phone");
 		stubAs("manager", adminApi(26));
 
 		renderAt("/projects");
 		await screen.findByText("Obra 1");
-		await userEvent.click(screen.getByRole("button", { name: "Filtros" }));
-		const sheet = await screen.findByRole("dialog", { name: "Filtros" });
+		const sheet = await openPhoneSheet();
 
 		expect(
-			within(sheet).queryByRole("radiogroup", { name: "Gerente" }),
+			within(sheet).queryByRole("button", { name: /^Gerente:/ }),
+		).not.toBeInTheDocument();
+	});
+
+	test("each active filter on the phone is a chip that removes only itself (#396)", async () => {
+		setViewport("phone");
+		stubAs("admin", adminApi(26, 3));
+
+		const { router } = renderAt("/projects?status=delivered&manager=u-carla");
+		await userEvent.click(
+			await screen.findByRole("button", {
+				name: "Remover filtro Gerente: Carla Mendes",
+			}),
+		);
+
+		await waitFor(() => {
+			expect(router.state.location.search).toEqual({ status: "delivered" });
+		});
+		await userEvent.click(
+			screen.getByRole("button", { name: "Remover filtro Status: Entregue" }),
+		);
+		await waitFor(() => {
+			expect(router.state.location.search).toEqual({});
+		});
+		expect(
+			screen.queryByRole("button", { name: /^Remover filtro/ }),
 		).not.toBeInTheDocument();
 	});
 

@@ -75,18 +75,20 @@ function DrawerContent({
 function DrawerHeader({
 	className,
 	children,
+	leading,
 	...props
-}: React.ComponentProps<"div">) {
+}: React.ComponentProps<"div"> & { leading?: React.ReactNode }) {
 	return (
 		<div
 			data-slot="drawer-header"
 			className={cn(
-				"flex items-start justify-between gap-(--space-3) pt-(--space-1) pr-(--space-2) pb-(--space-2) pl-(--page-pad)",
+				"flex shrink-0 items-start justify-between gap-(--space-3) border-b border-transparent pt-(--space-1) pr-(--space-2) pb-(--space-2) pl-(--page-pad) has-[~[data-scrolled]]:border-border",
 				className,
 			)}
 			{...props}
 		>
-			<div className="grid gap-0.5 pt-2.5">{children}</div>
+			{leading}
+			<div className="grid min-w-0 flex-1 gap-0.5 pt-2.5">{children}</div>
 			<DrawerPrimitive.Close asChild>
 				<Button variant="ghost" size="icon" aria-label="Fechar">
 					<XIcon aria-hidden="true" className="size-5" />
@@ -96,7 +98,11 @@ function DrawerHeader({
 	);
 }
 
-function DrawerBody({ className, ...props }: React.ComponentProps<"div">) {
+function DrawerBody({
+	className,
+	onScroll,
+	...props
+}: React.ComponentProps<"div">) {
 	return (
 		<div
 			data-slot="drawer-body"
@@ -104,6 +110,11 @@ function DrawerBody({ className, ...props }: React.ComponentProps<"div">) {
 				"grid min-h-0 flex-1 content-start gap-(--space-6) overflow-auto px-(--page-pad) pt-(--space-2) pb-(--space-5)",
 				className,
 			)}
+			onScroll={(event) => {
+				const body = event.currentTarget;
+				body.toggleAttribute("data-scrolled", body.scrollTop > 0);
+				onScroll?.(event);
+			}}
 			{...props}
 		/>
 	);

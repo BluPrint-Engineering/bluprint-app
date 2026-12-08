@@ -6,10 +6,11 @@ On `/projects` a user narrows the list by name, by status (`Em andamento`, `Entr
 
 - `filters-search` filters by name as the user types, and `Limpar busca` clears it.
 - `filters-status` switches between projects in progress, delivered and all.
-- `filters-manager` (admin only) shows the projects of one manager.
+- `filters-manager` (admin only) shows the projects of one manager, picked from a searchable list that ignores accents and case.
 - `filters-sort` reorders the list.
 - `filters-clear` resets every filter with `Limpar filtros`.
 - `filters-phone-sheet` applies the same choices from the phone sheet, whose button previews the count (`Ver 2 obras`).
+- `filters-phone-chips` shows each active status or manager filter as a chip under the phone search; tapping one removes only that filter.
 - `filters-phone-sticky` keeps the search field at the top of the phone viewport after the app header scrolls away. This is a capture check, not a CI test.
 - `filters-empty` shows `Nenhuma obra encontrada` when nothing matches.
 
@@ -27,11 +28,12 @@ Preconditions:
 - Run with `--as admin`; `filters-manager` does not exist for a manager.
 
 - **Search.** `page.getByRole("textbox", { name: "Buscar obra pelo nome" }).fill("Aurora")`. The list narrows to `Edifício Aurora` and the address gains `q=Aurora`. `page.getByRole("button", { name: "Limpar busca" }).click()` restores `14 obras`.
-- **Desktop manager.** `page.getByRole("button", { name: "Gerente: Todos" }).click()`, then `page.getByRole("menuitemradio", { name: "Diego Almeida" }).click()`. The address matches `/projects?manager=`, `2 obras` is visible with `Edifício Aurora` and `Condomínio Porto Belo`, and `Residencial Jardins` is hidden.
+- **Desktop manager.** `page.getByRole("button", { name: "Gerente: Todos" }).click()` opens `page.getByRole("dialog", { name: "Gerente" })` with `getByRole("combobox", { name: "Buscar gerente" })` focused. Fill `die`, then `page.getByRole("option", { name: "Diego Almeida" }).click()` (or press Enter). The address matches `/projects?manager=`, `2 obras` is visible with `Edifício Aurora` and `Condomínio Porto Belo`, and `Residencial Jardins` is hidden. Esc closes the list without changing the address.
 - **Desktop clear.** `page.getByRole("button", { name: "Limpar filtros" }).click()`. The address is `/projects` and `14 obras` is back.
 - **Desktop status.** `page.getByRole("radio", { name: "Entregue" }).click()`. The address gains `status=delivered` and the delivered projects (`Residencial Vila Nova`, `Edifício Lagoa Azul`, `Condomínio Bela Vista`) are listed.
 - **Desktop sort.** The trigger reads `Ordenar: Meu uso recente` and the address has no `sort`. `page.getByRole("button", { name: /^Ordenar:/ }).click()`, then `page.getByRole("menuitemradio", { name: "Nome A–Z" }).click()`. The address gains `sort=name` and the first card is `Condomínio Porto Belo`. `Atividade recente` stays in the menu.
-- **Phone sheet.** `page.getByRole("button", { name: "Filtros" }).click()`; in `page.getByRole("dialog", { name: "Filtros" })` click `getByRole("radio", { name: "Diego Almeida" })`, then `getByRole("button", { name: "Ver 2 obras" })`. The address matches `/projects?manager=` and `page.getByText("2 obras", { exact: true })` is visible. With a filter active the button is named `Filtros, 1 ativo`.
+- **Phone sheet.** `page.getByRole("button", { name: "Filtros" }).click()`; in `page.getByRole("dialog", { name: "Filtros" })` the order is Status, Gerente, Ordenar. Click `getByRole("button", { name: "Gerente: Todos os gerentes" })`: the same sheet becomes `dialog` `Gerente`, with `Voltar aos filtros` and a search that is not focused. Click `getByRole("option", { name: "Diego Almeida" })`, which returns to `Filtros`, then `getByRole("button", { name: "Ver 2 obras" })`. The address matches `/projects?manager=` and `page.getByText("2 obras", { exact: true })` is visible. With a filter active the button is named `Filtros, 1 ativo`.
+- **Phone chips.** With a filter applied, `page.getByRole("button", { name: "Remover filtro Gerente: Diego Almeida" }).click()` drops `manager` from the address and keeps the other filters.
 - **Phone sticky filters** (`device === "phone"`). Scroll a card below the first screen into view. The app header leaves the viewport and `page.getByRole("textbox", { name: "Buscar obra pelo nome" })` stays at the top. `shot` before and after the scroll.
 - **No match.** Search `zzz`. `Nenhuma obra encontrada` is visible.
 
