@@ -1,5 +1,5 @@
 import {
-	FacadeSkeleton,
+	ProjectHomeSkeleton,
 	ProjectStructure,
 	STRUCTURE_LOCKED,
 } from "../../structure";
@@ -10,7 +10,7 @@ export function ProjectPage({ projectId }: { projectId: string }) {
 		<ProjectScreen
 			projectId={projectId}
 			section="home"
-			loading={<FacadeSkeleton />}
+			loading={<ProjectHomeSkeleton />}
 			lockLine={(project) =>
 				project.status === "delivered" ? STRUCTURE_LOCKED : undefined
 			}

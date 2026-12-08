@@ -4,9 +4,9 @@ import { LoadFailure } from "@/components/LoadFailure";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { isBlankStructure, structureQueryOptions } from "../api/structure";
 import { useReopenRestoredAdd } from "../locations/AddRow";
-import { FacadeSkeleton } from "../locations/Facade";
 import { useAdding, useFocusOnClose } from "../locations/useAdding";
 import { BlankStructure } from "./BlankStructure";
+import { ProjectHomeSkeleton } from "./ProjectHomeSkeleton";
 import { SeveralTowers } from "./SeveralTowers";
 import { SingleTower } from "./SingleTower";
 
@@ -54,7 +54,7 @@ export function ProjectStructure({ project }: { project: ProjectSummary }) {
 
 	const state = firstLoadState(query);
 	return state === "loading" ? (
-		<FacadeSkeleton />
+		<ProjectHomeSkeleton />
 	) : (
 		<LoadFailure
 			state={state}

@@ -22,7 +22,7 @@ import { type ApiHandler, renderAt, signedIn, stubApi } from "@/test/renderApp";
 afterEach(resetBatchState);
 
 describe("what the batch shows, read from the server, after the ruling that it changes only what the person touched (ADR 0099)", () => {
-	test("says it is reading and keeps Aplicar off until the units and common areas are read", async () => {
+	test("holds the list's place and keeps Aplicar off until the units and common areas are read (#395)", async () => {
 		let release: () => void = () => {};
 		const held = new Promise<void>((resolve) => {
 			release = resolve;
@@ -44,8 +44,18 @@ describe("what the batch shows, read from the server, after the ruling that it c
 		);
 		expect(inside().queryByRole("checkbox")).toBeNull();
 		expect(applyButton()).toBeDisabled();
+		const placeholders = inside().getAllByRole("listitem", { hidden: true });
+		expect(
+			inside().getByRole("button", { name: "Nova disciplina" }),
+		).toBeDisabled();
+		expect(
+			inside().getByText("Geral vale em todo local e não entra na lista."),
+		).toBeVisible();
 		release();
-		expect(await disciplinesRead()).toBeVisible();
+		const read = await disciplinesRead();
+		expect(within(read).getAllByRole("listitem")).toHaveLength(
+			placeholders.length,
+		);
 		expect(box("Pintura")).toBePartiallyChecked();
 	});
 
@@ -78,6 +88,38 @@ describe("what the batch shows, read from the server, after the ruling that it c
 		expect(box("Pintura")).toBePartiallyChecked();
 		await waitFor(() =>
 			expect(nth(within(list).getAllByRole("checkbox"), 0)).toHaveFocus(),
+		);
+	});
+
+	test("puts the focus back on Tentar de novo when the read fails again (#395)", async () => {
+		const server = serverFor();
+		let held: Promise<Response> | undefined;
+		let failAgain: () => void = () => {};
+		const failing: ApiHandler = (url, init) => {
+			if (!isSubtreeRead(url)) return server.handler(url, init);
+			return held ?? Promise.reject(new TypeError("Failed to fetch"));
+		};
+		stubApi(signedIn, { api: failing });
+		renderAt(`/projects/${OBRA.id}/locations/${server.second.id}`);
+		await screen.findByRole("heading", { level: 1, name: "2º andar" });
+		await waitFor(() => expect(cardButton()).toBeEnabled());
+		await user.click(cardButton());
+		const retry = await inside().findByRole("button", {
+			name: "Tentar de novo",
+		});
+		held = new Promise<Response>((_, reject) => {
+			failAgain = () => reject(new TypeError("Failed to fetch"));
+		});
+
+		await user.click(retry);
+		await waitFor(() => expect(inside().getByRole("status")).toHaveFocus());
+		held = undefined;
+		failAgain();
+
+		await waitFor(() =>
+			expect(
+				inside().getByRole("button", { name: "Tentar de novo" }),
+			).toHaveFocus(),
 		);
 	});
 

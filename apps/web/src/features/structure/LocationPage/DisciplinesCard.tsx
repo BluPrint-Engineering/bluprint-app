@@ -133,23 +133,24 @@ function NewDisciplineEntry({
 	});
 
 	return (
-		<>
+		<li className={ITEM}>
 			{atLimit ? (
-				<p className="text-sm text-pretty text-muted-foreground">
+				<p className="px-(--space-4) py-(--space-3) text-sm text-pretty text-muted-foreground">
 					{DISCIPLINE_LIMIT_TEXT}
 				</p>
 			) : (
-				<Button
-					ref={opener}
-					type="button"
-					variant="ghost"
-					size="lg"
-					className="text-primary max-md:w-full md:justify-self-start"
-					onClick={() => setDialog({})}
-				>
-					<Plus aria-hidden="true" />
-					Nova disciplina
-				</Button>
+				<div className="py-1.5 pl-(--space-2)">
+					<Button
+						ref={opener}
+						type="button"
+						variant="ghost"
+						className="text-primary"
+						onClick={() => setDialog({})}
+					>
+						<Plus className="size-4.5" aria-hidden="true" />
+						Nova disciplina
+					</Button>
+				</div>
 			)}
 			{dialog && (
 				<NewDisciplineDialog
@@ -160,7 +161,7 @@ function NewDisciplineEntry({
 					returnFocus={() => opener.current ?? card.current}
 				/>
 			)}
-		</>
+		</li>
 	);
 }
 
@@ -169,10 +170,10 @@ function BatchEntry({ type }: { type: LocationDetail["type"] }) {
 	return (
 		<Button
 			type="button"
-			variant="ghost"
+			variant="outline"
 			size="lg"
 			disabled={!batch.ready}
-			className="text-primary max-md:w-full md:justify-self-start"
+			className="max-md:w-full md:justify-self-start"
 			onClick={(event) => batch.open(event.currentTarget)}
 		>
 			<SlidersHorizontal aria-hidden="true" />
@@ -228,6 +229,13 @@ export function DisciplinesCard({
 						<ReadOnlyRow key={discipline.id} discipline={discipline} />
 					),
 				)}
+				{editable && (
+					<NewDisciplineEntry
+						projectId={projectId}
+						location={location}
+						card={card}
+					/>
+				)}
 			</ul>
 			{turnedOn.length > 0 ? (
 				<p className="text-sm text-pretty text-muted-foreground">
@@ -241,13 +249,6 @@ export function DisciplinesCard({
 			)}
 			{ownList && (
 				<p className="text-sm text-pretty text-muted-foreground">{ownList}</p>
-			)}
-			{editable && (
-				<NewDisciplineEntry
-					projectId={projectId}
-					location={location}
-					card={card}
-				/>
 			)}
 			{editable && <BatchEntry type={location.type} />}
 		</section>
