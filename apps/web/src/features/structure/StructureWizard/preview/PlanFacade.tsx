@@ -84,15 +84,15 @@ function TowerFloors({
 			ref={ref}
 			aria-label={`Fachada da ${tower.name}`}
 			style={{ "--columns": columns } as React.CSSProperties}
-			className="grid min-w-0 gap-1 [--char:8px] [--gap:4px] [--label:68px] [--min-cell:44px] [--pad:10px] md:gap-[3px] md:[--char:7px] md:[--gap:3px] md:[--label:40px] md:[--min-cell:28px] md:[--pad:6px]"
+			className="grid min-w-0 gap-(--gap) [--char:8px] [--gap:4px] [--label:68px] [--min-cell:44px] [--pad:10px] md:[--char:7px] md:[--gap:3px] md:[--label:40px] md:[--min-cell:28px] md:[--pad:6px]"
 		>
 			{floors.map((floor) => (
 				<li
 					key={floor.label}
 					className={cn(
-						"grid grid-cols-[var(--label)_minmax(0,1fr)] items-start gap-x-1 gap-y-1 [content-visibility:auto] [contain-intrinsic-block-size:auto_44px] md:gap-x-[3px] md:gap-y-[3px] md:[contain-intrinsic-block-size:auto_26px]",
+						"grid grid-cols-[var(--label)_minmax(0,1fr)] items-start gap-x-(--gap) gap-y-(--gap) [content-visibility:auto] [contain-intrinsic-block-size:auto_44px] md:[contain-intrinsic-block-size:auto_26px]",
 						stacked &&
-							"not-last:border-b not-last:border-border not-last:pb-1 md:not-last:pb-[3px]",
+							"not-last:border-b not-last:border-border not-last:pb-(--gap)",
 					)}
 				>
 					<span
@@ -104,7 +104,7 @@ function TowerFloors({
 						{floor.label}
 					</span>
 					{floor.units.length > 0 && (
-						<span className="grid min-w-0 grid-cols-[repeat(var(--columns),minmax(0,1fr))] gap-1 md:gap-[3px]">
+						<span className="grid min-w-0 grid-cols-[repeat(var(--columns),minmax(0,1fr))] gap-(--gap)">
 							{floor.units.map((unit) => (
 								<UnitCell
 									key={unit.name}
@@ -118,7 +118,7 @@ function TowerFloors({
 						</span>
 					)}
 					{floor.areas.length > 0 && (
-						<span className="col-start-2 flex min-w-0 flex-wrap gap-1 md:gap-[3px]">
+						<span className="col-start-2 flex min-w-0 flex-wrap gap-(--gap)">
 							{floor.areas.map((area) => (
 								<AreaCell
 									key={area.key}

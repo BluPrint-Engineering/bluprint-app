@@ -35,7 +35,7 @@ export function Facade({
 			ref={ref}
 			aria-label={label}
 			style={{ "--columns": columns } as React.CSSProperties}
-			className="grid gap-1.5 [--char:9px] [--gap:6px] [--label:76px] [--min-cell:44px] [--pad:10px] md:[--label:88px] md:[--pad:18px]"
+			className="grid gap-(--gap) [--char:9px] [--gap:6px] [--label:76px] [--min-cell:44px] [--pad:10px] md:[--label:88px] md:[--pad:18px]"
 		>
 			{floors.map((floor) => {
 				const short = floorLabel(floor.name);
@@ -44,9 +44,9 @@ export function Facade({
 					<li
 						key={floor.id}
 						className={cn(
-							"grid grid-cols-[var(--label)_minmax(0,1fr)] items-start gap-x-1.5 gap-y-1",
+							"grid grid-cols-[var(--label)_minmax(0,1fr)] items-start gap-x-(--gap) gap-y-(--gap)",
 							stacked &&
-								"not-last:border-b not-last:border-border not-last:pb-1.5",
+								"not-last:border-b not-last:border-border not-last:pb-(--gap)",
 						)}
 					>
 						<Link
@@ -63,7 +63,7 @@ export function Facade({
 							<span className="line-clamp-2 min-w-0 break-words">{short}</span>
 						</Link>
 						{floor.units.length > 0 && (
-							<div className="grid min-w-0 grid-cols-[repeat(var(--columns),minmax(0,132px))] gap-1.5">
+							<div className="grid min-w-0 grid-cols-[repeat(var(--columns),minmax(0,132px))] gap-(--gap)">
 								{floor.units.map((unit) => (
 									<Link
 										key={unit.id}
@@ -86,7 +86,7 @@ export function Facade({
 						{floor.commonAreas.length > 0 && (
 							<div
 								className={cn(
-									"col-start-2 flex min-w-0 flex-wrap gap-1.5 *:min-w-0",
+									"col-start-2 flex min-w-0 flex-wrap gap-(--gap) *:min-w-0",
 									floor.units.length === 0 && "*:flex-1",
 								)}
 							>
