@@ -140,8 +140,7 @@ describe("buildPlan typologies", () => {
 			{
 				ruleKeys: ["rule-a", "rule-b"],
 				tower: "tower-0",
-				finals: [2],
-				floors: [1],
+				stacks: [{ final: 2, floors: [1] }],
 			},
 		]);
 	});

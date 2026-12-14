@@ -22,6 +22,7 @@ import { wizardSteps } from "./steps/wizardSteps";
 import { useAttempt } from "./submit/useAttempt";
 import { useStructureSubmit } from "./submit/useStructureSubmit";
 import { useLeaveGuard } from "./useLeaveGuard";
+import { useShowPreview } from "./useShowPreview";
 
 const NO_TYPOLOGIES: readonly Typology[] = [];
 const NO_DISCIPLINES: readonly DisciplineDefaults[] = [];
@@ -105,6 +106,7 @@ export function useStructureWizard({
 		named,
 		onPreview: desktop || wizardStep.step === steps.length - 1,
 	});
+	const showPreview = useShowPreview(desktop, wizardStep, steps.length, checks);
 	const submit = useStructureSubmit({
 		projectId: project.id,
 		named,
@@ -127,6 +129,7 @@ export function useStructureWizard({
 		steps,
 		wizardStep,
 		goToField,
+		showPreview,
 		guard,
 		plan,
 		marks,

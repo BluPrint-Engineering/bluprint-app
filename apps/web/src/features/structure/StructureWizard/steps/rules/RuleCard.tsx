@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { TriangleAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
@@ -27,7 +27,7 @@ interface RuleCardProps {
 	draft: WizardDraft;
 	unitTypes: readonly CatalogTypology[];
 	units: number;
-	conflicts: readonly string[];
+	conflict: string | undefined;
 	edit: Edit;
 }
 
@@ -37,7 +37,7 @@ function RuleHeader({
 	unitTypes,
 	units,
 	edit,
-}: Omit<RuleCardProps, "draft" | "conflicts">) {
+}: Omit<RuleCardProps, "draft" | "conflict">) {
 	const typology = unitTypes.find((item) => item.key === rule.typology);
 	return (
 		<div className="grid grid-cols-[minmax(0,1fr)_44px] items-start gap-(--space-2)">
@@ -114,11 +114,9 @@ function RuleFloors({
 function RuleMessages({
 	rule,
 	errors,
-	conflicts,
 }: {
 	rule: RuleDraft;
 	errors: ReturnType<typeof ruleErrors>;
-	conflicts: readonly string[];
 }) {
 	const messages = (["towers", "finals"] as const).flatMap(
 		(field: RuleField) => {
@@ -126,29 +124,15 @@ function RuleMessages({
 			return message ? [{ field, message }] : [];
 		},
 	);
-	return (
-		<>
-			{conflicts.length > 0 && (
-				<div
-					id={`${rule.key}-conflicts`}
-					className="grid gap-(--space-1) text-sm text-destructive"
-				>
-					{conflicts.map((line) => (
-						<p key={line}>{line}</p>
-					))}
-				</div>
-			)}
-			{messages.map(({ field, message }) => (
-				<FieldError key={field} id={`${ruleFieldId(rule.key, field)}-error`}>
-					{message}
-				</FieldError>
-			))}
-		</>
-	);
+	return messages.map(({ field, message }) => (
+		<FieldError key={field} id={`${ruleFieldId(rule.key, field)}-error`}>
+			{message}
+		</FieldError>
+	));
 }
 
 export function RuleCard(props: RuleCardProps) {
-	const { rule, number, draft, unitTypes, conflicts, edit } = props;
+	const { rule, number, draft, unitTypes, conflict, edit } = props;
 	const errors = ruleErrors([rule]);
 	const options = ruleOptions(rule.towers, towerShapes(draft));
 	const set = (patch: Partial<RuleDraft>) =>
@@ -163,7 +147,7 @@ export function RuleCard(props: RuleCardProps) {
 			? undefined
 			: `${ruleFieldId(rule.key, field)}-error`;
 	const showTower = draft.towers.length > 1 || rule.towers.length === 0;
-	const finalsInvalid = errorId("finals") !== undefined || conflicts.length > 0;
+	const finalsInvalid = errorId("finals") !== undefined;
 
 	return (
 		<fieldset
@@ -173,10 +157,16 @@ export function RuleCard(props: RuleCardProps) {
 			className={cn(
 				"grid min-w-0 gap-(--space-3) rounded-lg bg-background p-(--space-4) shadow-(--ring-hairline)",
 				FOCUS_CARD,
-				conflicts.length > 0 && "ring-1 ring-destructive",
+				conflict !== undefined && "ring-1 ring-destructive",
 			)}
 		>
 			<RuleHeader {...props} />
+			{conflict !== undefined && (
+				<p className="flex items-center gap-(--space-1) text-sm font-medium text-destructive">
+					<TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
+					{conflict}
+				</p>
+			)}
 			<Field>
 				<FieldLabel htmlFor={`${rule.key}-type`}>Tipologia</FieldLabel>
 				<select
@@ -219,14 +209,7 @@ export function RuleCard(props: RuleCardProps) {
 					finals={options.finals}
 					numbering={draft.numbering}
 					invalid={finalsInvalid}
-					describedBy={
-						[
-							errorId("finals"),
-							conflicts.length > 0 ? `${rule.key}-conflicts` : undefined,
-						]
-							.filter(Boolean)
-							.join(" ") || undefined
-					}
+					describedBy={errorId("finals")}
 					onChange={(finals) => set({ finals })}
 				/>
 			</Field>
@@ -236,7 +219,7 @@ export function RuleCard(props: RuleCardProps) {
 				floors={options.floors}
 				set={set}
 			/>
-			<RuleMessages rule={rule} errors={errors} conflicts={conflicts} />
+			<RuleMessages rule={rule} errors={errors} />
 		</fieldset>
 	);
 }

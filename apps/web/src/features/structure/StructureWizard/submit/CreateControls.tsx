@@ -10,6 +10,7 @@ import {
 } from "../../locations/reserveText";
 import { plural } from "../../plural";
 import type { PlanState } from "../preview/usePlanPreview";
+import { firstRuleInConflict } from "../steps/rules/conflictText";
 import { ruleCardId } from "../steps/rules/RuleCard";
 import type { GoToField } from "../steps/useGoToField";
 
@@ -21,12 +22,14 @@ export function BlockerAlert({
 	plan,
 	admin,
 	reservationButton,
+	rules,
 	goToField,
 	onChangeReservation,
 }: {
 	plan: PlanState;
 	admin: boolean;
 	reservationButton: React.RefObject<HTMLButtonElement | null>;
+	rules: readonly { key: string }[];
 	goToField: GoToField;
 	onChangeReservation: () => void;
 }) {
@@ -34,8 +37,8 @@ export function BlockerAlert({
 	if (!blocked) return null;
 
 	function showRules() {
-		const first = preview.conflicts[0]?.ruleKeys[0];
-		goToField("types", first !== undefined ? ruleCardId(first) : undefined);
+		const first = firstRuleInConflict(rules, preview.conflicts);
+		goToField("types", first && ruleCardId(first));
 	}
 
 	return (
@@ -45,7 +48,6 @@ export function BlockerAlert({
 					<CircleAlert aria-hidden="true" />
 					<AlertTitle>Regras em conflito</AlertTitle>
 					<AlertDescription>
-						Duas regras dão tipologia às mesmas unidades.{" "}
 						<button type="button" className={LINK_BUTTON} onClick={showRules}>
 							Ver regras
 						</button>

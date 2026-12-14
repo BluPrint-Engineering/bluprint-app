@@ -41,6 +41,9 @@ function stepContext(
 		catalog: { state: catalogState, retry: () => catalog.refetch() },
 		roomNames: wizard.roomNames,
 		unitsByRule: plan.preview.unitsByRule,
+		conflicts: plan.preview.conflicts,
+		previewShown: !plan.tooLarge,
+		onShowPreview: wizard.showPreview,
 		tower,
 		named,
 		floorArea: floorArea[0],
@@ -85,6 +88,7 @@ export function StructureWizard(props: StructureWizardProps) {
 			plan={plan}
 			admin={admin}
 			reservationButton={reservationButton}
+			rules={form.draft.rules}
 			goToField={wizard.goToField}
 			onChangeReservation={() => setReservationOpen(true)}
 		/>

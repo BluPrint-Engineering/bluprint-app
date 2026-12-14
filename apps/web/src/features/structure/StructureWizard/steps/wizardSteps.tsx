@@ -1,4 +1,5 @@
 import type { StructureTower, Typology } from "@bluprint/shared";
+import type { TowerConflict } from "../draft/assignmentRules";
 import type { DisciplineDefaults } from "../draft/disciplineAdjustments";
 import { hallRepeatLine, newFloorsLead, towerNowLine } from "../draft/towerNow";
 import type { Edit } from "../draft/useWizardDraft";
@@ -24,6 +25,9 @@ export interface StepContext {
 	catalog: CatalogLoad;
 	roomNames: readonly string[];
 	unitsByRule: Readonly<Record<string, number>>;
+	conflicts: TowerConflict[];
+	previewShown: boolean;
+	onShowPreview: () => void;
 	tower: StructureTower | undefined;
 	named: boolean;
 	floorArea: FloorAreaInput | undefined;
@@ -107,6 +111,9 @@ const types: WizardStep = {
 		existing,
 		roomNames,
 		unitsByRule,
+		conflicts,
+		previewShown,
+		onShowPreview,
 	}) => (
 		<TypologiesStep
 			draft={draft}
@@ -116,6 +123,9 @@ const types: WizardStep = {
 			existing={existing}
 			roomNames={roomNames}
 			unitsByRule={unitsByRule}
+			conflicts={conflicts}
+			previewShown={previewShown}
+			onShowPreview={onShowPreview}
 		/>
 	),
 };

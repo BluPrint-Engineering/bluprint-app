@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useBottomBarHeight } from "@/lib/useBottomBarHeight";
 import { cn } from "@/lib/utils";
+import { PREVIEW_TITLE_ID } from "./preview/PreviewPanel";
 import { StepSection } from "./steps/StepSection";
 import type { WizardStepState } from "./steps/useWizardStep";
 import type { StepContext, WizardStep } from "./steps/wizardSteps";
@@ -68,6 +69,7 @@ export function MobileLayout({
 					title={current.title}
 					description={current.describe(context)}
 					desktop={false}
+					titleId={current.id === "preview" ? PREVIEW_TITLE_ID : undefined}
 				>
 					{current.render(context)}
 				</StepSection>

@@ -80,6 +80,14 @@ Nothing else was invented. There is no Tabs or Table here, because no screen ask
 - Use the glossary's words, always: *obra* (not projeto/site), *unidade*, *disciplina*, *planta*, *pin*, *pendência*, *empresa executora*, *gerente de obra*, *assistente de obra*, *obreiro*. Avoided synonyms are listed in `CONTEXT.md` and they are avoided on purpose.
 - Numbers are counted out loud: **"4 pendências abertas"**, **"12 pins, 8 fotos, 2 plantas"** — a confirmation says exactly what will be lost (RF-214).
 
+**Lean errors.** An error says what is wrong once, in the place where it is fixed, and sends the rest to the screen. Mobile first: the 390px layout decides the length.
+
+- **One notice per problem.** One sentence with the real number, plus one sentence on what to change. Never the same fact again in a card, a field and a panel. Example: **"Regras 1 e 2 pegam as mesmas 15 unidades."** and **"Mude os finais ou os andares de uma delas."**
+- **The notice sits where the fix is made**, with a link that takes you to what it describes (**"Ver na prévia"**). Elsewhere the same problem is a title and a link at most (**"Regras em conflito"** · **"Ver regras"**).
+- **The item at fault is marked, not explained.** A red border and a one-line label with an icon, such as **"Conflito com a regra 2"**. No paragraph under it and no red field inside it.
+- **Show the detail, do not write it.** Unit lists, floor ranges and finais belong to the drawing: the preview paints the units in conflict. The count is the only number in the text, and it comes from the real units, never from a union of ranges.
+- **Never color alone** (RNF-07): red always comes with the icon and the words.
+
 ## Visual foundations
 
 **The brand is one blue and one navy.** Sampled from the logo: `#0A8CFE` light, `#0068F0` core, `#0040E8` deep, `#081830` ink. The gradient (`--brand-gradient`, 155°, light → deep) belongs to the mark and to brand surfaces — the auth panel, the report cover. It never appears behind UI content, and there is no second accent hue.
