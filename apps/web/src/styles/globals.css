@@ -78,6 +78,7 @@
 }
 
 :root {
+	color-scheme: light;
 	--background: #ffffff;
 	--foreground: #081830;
 	--card: #ffffff;
@@ -184,6 +185,7 @@
 }
 
 .dark {
+	color-scheme: dark;
 	--background: #081830;
 	--foreground: #edf1f7;
 	--card: #0e2340;
@@ -295,4 +297,13 @@
 	h3 {
 		@apply text-lg font-semibold;
 	}
+}
+
+/* useTheme sets this class for the frames around a theme switch, so every surface repaints in the
+   same frame instead of fading at its own pace (the sticky search band and the account menu lagged). */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+	transition: none;
 }
