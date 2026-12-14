@@ -153,7 +153,7 @@ afterEach(() => {
 });
 
 describe("the draft mode of the Disciplinas em lote dialog", () => {
-	test("offers Um andar and Uma torre, and no Locais", () => {
+	test("offers Um andar and Uma torre, and no Locais", async () => {
 		show();
 
 		expect(
@@ -162,11 +162,10 @@ describe("the draft mode of the Disciplinas em lote dialog", () => {
 				.map((radio) => radio.textContent),
 		).toEqual(["Um andar", "Uma torre"]);
 		expect(choice("Um andar")).toBeChecked();
+		await user.click(within(batch()).getByRole("button", { name: /^Ajuda/ }));
 		expect(
-			within(batch()).getByText(
-				"O lote muda as unidades e áreas comuns dali. A lista do próprio andar ou torre não muda.",
-			),
-		).toBeInTheDocument();
+			within(batch()).getByText(/e não a lista do próprio andar/),
+		).toBeVisible();
 	});
 
 	test("offers only the towers and floors it received", async () => {

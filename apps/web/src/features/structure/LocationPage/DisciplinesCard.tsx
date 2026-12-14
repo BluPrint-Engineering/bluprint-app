@@ -8,6 +8,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { Check, Info, Plus, SlidersHorizontal, X } from "lucide-react";
 import { type RefObject, useId, useRef, useState } from "react";
+import { HelpTip } from "@/components/HelpTip";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -18,9 +19,9 @@ import {
 } from "../api/disciplines";
 import {
 	batchCardLabel,
-	generalSentence,
 	NONE_TURNED_ON,
 	OFF_HERE,
+	ownListHelp,
 	ownListSentence,
 } from "../disciplines/disciplinesText";
 import {
@@ -198,6 +199,11 @@ export function DisciplinesCard({
 	const turnedOn = disciplines.filter(({ applies }) => applies);
 	const ownList = ownListSentence(location.type);
 	const headingId = useId();
+	const headingText = (
+		<h2 id={headingId} className="text-lg font-semibold tracking-tight">
+			Disciplinas
+		</h2>
+	);
 	const card = useRef<HTMLElement>(null);
 
 	return (
@@ -208,10 +214,12 @@ export function DisciplinesCard({
 			className="grid content-start gap-(--space-3) outline-none"
 		>
 			<div className="flex items-baseline justify-between gap-(--space-3)">
-				<h2 id={headingId} className="text-lg font-semibold tracking-tight">
-					Disciplinas
-				</h2>
-				<span className="text-sm text-muted-foreground">
+				<div className="min-w-0 flex-1">
+					<HelpTip section="Disciplinas" title={headingText}>
+						{ownListHelp(location.type)}
+					</HelpTip>
+				</div>
+				<span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">
 					{turnedOn.length} de {disciplines.length}
 				</span>
 			</div>
@@ -240,11 +248,7 @@ export function DisciplinesCard({
 					/>
 				)}
 			</ul>
-			{turnedOn.length > 0 ? (
-				<p className="text-sm text-pretty text-muted-foreground">
-					{generalSentence(turnedOn.map(({ name }) => name))}
-				</p>
-			) : (
+			{turnedOn.length === 0 && (
 				<Alert>
 					<Info aria-hidden="true" />
 					<AlertDescription>{NONE_TURNED_ON}</AlertDescription>

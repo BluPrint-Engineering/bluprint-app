@@ -8,6 +8,7 @@ import {
 	disciplinesByLocation,
 } from "../../StructureWizard/draft/disciplineAdjustments";
 import {
+	BATCH_HELP,
 	BATCH_PENDING,
 	BATCH_TITLE,
 	batchApplyLabel,
@@ -118,6 +119,7 @@ export function DraftDisciplineBatchDialog({
 		<>
 			<FormDialog
 				title={BATCH_TITLE}
+				help={BATCH_HELP}
 				submitLabel={batchApplyLabel(count)}
 				SubmitIcon={Check}
 				pendingLabel={BATCH_PENDING}

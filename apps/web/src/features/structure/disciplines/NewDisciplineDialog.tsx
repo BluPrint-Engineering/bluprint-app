@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { uuidV7 } from "@/lib/uuidV7";
 import { FormDialog } from "../components/FormDialog";
 import { DisciplineScopeField, type Scope } from "./DisciplineScopeField";
+import { NEW_DISCIPLINE_HELP } from "./disciplinesText";
 
 export interface ExistingDiscipline {
 	id: string;
@@ -111,6 +112,7 @@ export function NewDisciplineDialog({
 	return (
 		<FormDialog
 			title="Nova disciplina"
+			help={NEW_DISCIPLINE_HELP}
 			submitLabel="Criar"
 			SubmitIcon={Plus}
 			pendingLabel="Criando…"
@@ -167,11 +169,7 @@ export function NewDisciplineDialog({
 				onChange={setScope}
 			/>
 			<p className="text-sm text-pretty text-muted-foreground">
-				Essa escolha não muda depois. Andares e torres começam só com Hidráulica
-				e Elétrica.
-			</p>
-			<p className="text-sm text-pretty text-muted-foreground">
-				Cor e planta própria se ajustam na configuração da obra, em Disciplinas.
+				Essa escolha não muda depois.
 			</p>
 		</FormDialog>
 	);

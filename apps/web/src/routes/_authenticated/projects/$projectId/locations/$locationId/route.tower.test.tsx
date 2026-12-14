@@ -237,7 +237,9 @@ describe("tower page", () => {
 			await screen.findByRole("list", { name: "Fachada da Torre A" }),
 		).toBeInTheDocument();
 		expect(
-			within(screen.getByRole("main")).queryByRole("button"),
+			within(screen.getByRole("main")).queryByRole("button", {
+				name: (name) => !name.startsWith("Ajuda:"),
+			}),
 		).not.toBeInTheDocument();
 	});
 

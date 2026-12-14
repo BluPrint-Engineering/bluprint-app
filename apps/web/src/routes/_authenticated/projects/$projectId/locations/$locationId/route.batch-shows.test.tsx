@@ -49,7 +49,7 @@ describe("what the batch shows, read from the server, after the ruling that it c
 			inside().getByRole("button", { name: "Nova disciplina" }),
 		).toBeDisabled();
 		expect(
-			inside().getByText("Geral vale em todo local e não entra na lista."),
+			inside().getByText("O lote muda só as disciplinas que você tocar."),
 		).toBeVisible();
 		release();
 		const read = await disciplinesRead();

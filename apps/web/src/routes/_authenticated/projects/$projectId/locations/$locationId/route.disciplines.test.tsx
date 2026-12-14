@@ -92,10 +92,12 @@ describe("the Disciplinas card of a unit", () => {
 
 		expect(await screen.findByText("3 de 3")).toBeInTheDocument();
 		for (const { name } of ALL_ON) expect(box(name)).toBeChecked();
+		expect(screen.queryByText(/Pin novo aqui oferece/)).not.toBeInTheDocument();
+		await userEvent.click(
+			screen.getByRole("button", { name: "Ajuda: Disciplinas" }),
+		);
 		expect(
-			screen.getByText(
-				"Geral vale em todo local e não entra na lista. Pin novo aqui oferece Hidráulica, Elétrica e Pintura.",
-			),
+			await screen.findByText("Geral vale em todo local e não entra na lista."),
 		).toBeInTheDocument();
 		expect(
 			screen.queryByText("Desligada neste local."),
@@ -159,11 +161,7 @@ describe("the Disciplinas card of a unit", () => {
 		expect(within(list()).getAllByText("Desligada neste local.")).toHaveLength(
 			1,
 		);
-		expect(
-			screen.getByText(
-				"Geral vale em todo local e não entra na lista. Pin novo aqui oferece Hidráulica e Elétrica.",
-			),
-		).toBeInTheDocument();
+		expect(screen.queryByText(/Pin novo aqui oferece/)).not.toBeInTheDocument();
 	});
 
 	test("ticks a discipline that was off", async () => {
@@ -332,9 +330,7 @@ describe("the Disciplinas card of the other locations", () => {
 
 		expect(await screen.findByText("2 de 3")).toBeInTheDocument();
 		expect(
-			screen.getByText(
-				"Esta lista vale só para o andar. As unidades e áreas comuns têm suas próprias listas.",
-			),
+			screen.getByText("Esta lista vale só para o andar."),
 		).toBeInTheDocument();
 		const areas = screen.getByRole("heading", {
 			level: 2,
@@ -366,9 +362,7 @@ describe("the Disciplinas card of the other locations", () => {
 			),
 		).toBeInTheDocument();
 		expect(
-			screen.getByText(
-				"Esta lista vale só para o andar. As unidades e áreas comuns têm suas próprias listas.",
-			),
+			screen.getByText("Esta lista vale só para o andar."),
 		).toBeInTheDocument();
 	});
 
@@ -381,9 +375,7 @@ describe("the Disciplinas card of the other locations", () => {
 
 		expect(await screen.findByText("2 de 3")).toBeInTheDocument();
 		expect(
-			screen.getByText(
-				"Esta lista vale só para a torre. Os andares, unidades e áreas comuns têm suas próprias listas.",
-			),
+			screen.getByText("Esta lista vale só para a torre."),
 		).toBeInTheDocument();
 		await userEvent.click(box("Elétrica"));
 		expect(

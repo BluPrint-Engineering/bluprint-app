@@ -81,13 +81,17 @@ describe("Nova disciplina on the Disciplinas card", () => {
 			within(dialog()).getByText("Ex.: Pintura, Gesso, Impermeabilização."),
 		).toBeInTheDocument();
 		expect(
-			within(dialog()).getByText(
-				"Essa escolha não muda depois. Andares e torres começam só com Hidráulica e Elétrica.",
-			),
+			within(dialog()).getByText("Essa escolha não muda depois."),
 		).toBeInTheDocument();
 		expect(
+			within(dialog()).getByText("Inclusive nas novas."),
+		).toBeInTheDocument();
+		await user.click(
+			within(dialog()).getByRole("button", { name: "Ajuda: Nova disciplina" }),
+		);
+		expect(
 			within(dialog()).getByText(
-				"Cor e planta própria se ajustam na configuração da obra, em Disciplinas.",
+				"Andares e torres começam só com Hidráulica e Elétrica. Cor e planta própria se ajustam na configuração da obra, em Disciplinas.",
 			),
 		).toBeInTheDocument();
 

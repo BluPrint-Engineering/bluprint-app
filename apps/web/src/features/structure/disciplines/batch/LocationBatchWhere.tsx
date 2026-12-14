@@ -1,5 +1,4 @@
 import {
-	BATCH_SCOPE_NOTE,
 	EMPTY_FLOOR,
 	EMPTY_TOWER,
 	NO_FLOORS,
@@ -67,7 +66,6 @@ export function LocationBatchWhere({
 			{mode === "tower" && tower && targetIds.length === 0 && (
 				<BatchNote>{EMPTY_TOWER}</BatchNote>
 			)}
-			{mode !== "locations" && <BatchNote>{BATCH_SCOPE_NOTE}</BatchNote>}
 		</div>
 	);
 }

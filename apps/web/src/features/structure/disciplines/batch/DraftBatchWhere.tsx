@@ -1,5 +1,4 @@
 import {
-	BATCH_SCOPE_NOTE,
 	batchMarkedLabel,
 	batchMarkedNote,
 	EMPTY_FLOOR,
@@ -61,7 +60,6 @@ export function DraftBatchWhere({
 			{mode === "tower" && tower && count === 0 && (
 				<BatchNote>{EMPTY_TOWER}</BatchNote>
 			)}
-			{mode !== "marked" && <BatchNote>{BATCH_SCOPE_NOTE}</BatchNote>}
 		</div>
 	);
 }
