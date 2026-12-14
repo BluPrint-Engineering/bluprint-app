@@ -837,7 +837,7 @@ async function oneTower({ page, expect, query, phone, shot, capture, continueTo,
 	await capture("w5-rules");
 	await continueTo("Disciplinas", "Prévia");
 	await expect(page.getByText("Regras em conflito")).toBeVisible();
-	await expect(page.getByText("Duas regras dão tipologia às mesmas unidades.")).toBeVisible();
+	await expect(page.getByRole("alert").getByText("Ver regras")).toBeVisible();
 	await expect(page.getByRole("button", { name: "Criar estrutura" })).toBeDisabled();
 	await capture("w5c-conflict");
 	await page.getByRole("button", { name: "Ver regras" }).click();
