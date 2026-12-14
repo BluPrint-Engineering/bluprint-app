@@ -42,7 +42,7 @@ export function UnitCell({
 			onClick={() => onPress(address)}
 			className={cn(
 				BLOCK,
-				"flex items-center justify-center gap-0.5 border bg-card px-1 font-mono text-[13px] font-medium hover:bg-muted md:px-0.5 md:text-[11px] md:font-normal",
+				"relative grid place-items-center border bg-card px-1 font-mono text-[13px] font-medium hover:bg-muted md:px-0.5 md:text-[11px] md:font-normal",
 				added ? "border-dashed border-primary" : "border-input",
 				marked && MARKED,
 				unit.conflict && "border-destructive",
@@ -50,7 +50,7 @@ export function UnitCell({
 		>
 			{unit.conflict && (
 				<TriangleAlert
-					className="size-3 shrink-0 text-destructive md:size-2.5"
+					className="absolute top-0.5 left-0.5 size-2.5 text-destructive md:top-px md:left-px md:size-2"
 					aria-hidden="true"
 				/>
 			)}
