@@ -4,6 +4,7 @@ import {
 	type FloorAreaDraft,
 	restoreWizardDraft,
 	storeWizardDraft,
+	type TowerAreaDraft,
 	type WizardDraft,
 } from "../draft/wizardDraftFormat";
 import { nextAreaKey } from "../draft/wizardDraftKeys";
@@ -15,6 +16,17 @@ const area = (key: string, name: string): AreaDraft => ({
 	key,
 	name,
 	typology: null,
+});
+
+const towerArea = (
+	key: string,
+	name: string,
+	towers: TowerAreaDraft["towers"] = "all",
+): TowerAreaDraft => ({
+	key,
+	name,
+	typology: null,
+	towers,
 });
 
 const floorArea = (
@@ -61,11 +73,14 @@ describe("the address of a common area", () => {
 				{ last: "1", finals: "01", ground: false, hall: false },
 				{ last: "1", finals: "01", ground: false, hall: false },
 			),
-			towerAreas: [area("a1", "Garagem"), area("a2", "Salão de festas")],
+			towerAreas: [
+				towerArea("a1", "Garagem"),
+				towerArea("a2", "Salão de festas"),
+			],
 		};
 		const without = {
 			...both,
-			towerAreas: [area("a2", "Salão de festas")],
+			towerAreas: [towerArea("a2", "Salão de festas")],
 		};
 
 		expect(
@@ -86,7 +101,7 @@ describe("the address of a common area", () => {
 				{ last: "1", finals: "01", ground: false, hall: false },
 				{ last: "1", finals: "01", ground: false, hall: false },
 			),
-			towerAreas: [area("a1", "Salão de festas")],
+			towerAreas: [towerArea("a1", "Salão de festas")],
 		};
 
 		const plan = buildPlan(draft, identity);
@@ -152,7 +167,7 @@ describe("the request with common areas", () => {
 				{ last: "1", finals: "01", ground: false, hall: false },
 			),
 			projectAreas: [area("p1", "Guarita"), area("p2", "Piscina")],
-			towerAreas: [area("t1", "Salão de festas")],
+			towerAreas: [towerArea("t1", "Salão de festas")],
 			floorAreas: [floorArea("f1", "Terraço", { tower: "tower-1" })],
 		};
 
@@ -223,7 +238,7 @@ describe("restoring areas", () => {
 	test("brings back the same areas and does not repeat a key for one created later", () => {
 		const draft = small({
 			projectAreas: [area("area-500", "Guarita")],
-			towerAreas: [area("area-501", "Salão de festas")],
+			towerAreas: [towerArea("area-501", "Salão de festas")],
 		});
 
 		const restored = restoreWizardDraft(storeWizardDraft(draft));

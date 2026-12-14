@@ -22,7 +22,7 @@ export function TaggedAreas({
 	onTypologyChange,
 	onCreateType,
 }: {
-	field: "projectAreas" | "towerAreas";
+	field: "projectAreas";
 	title: string;
 	description: string;
 	typologyId: string;

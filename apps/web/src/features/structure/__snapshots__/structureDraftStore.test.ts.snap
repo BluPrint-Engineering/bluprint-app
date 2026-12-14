@@ -54,6 +54,12 @@ exports[`structure draft storage > records the persisted schema shape for versio
       "name": true,
       "ranges": true,
     },
+    "towerArea": {
+      "key": true,
+      "name": true,
+      "towers": true,
+      "typology": true,
+    },
     "typology": {
       "key": true,
       "locationType": true,
@@ -443,6 +449,20 @@ exports[`structure draft storage > records the persisted schema shape for versio
                 "name": {
                   "type": "string",
                 },
+                "towers": {
+                  "anyOf": [
+                    {
+                      "const": "all",
+                      "type": "string",
+                    },
+                    {
+                      "items": {
+                        "type": "string",
+                      },
+                      "type": "array",
+                    },
+                  ],
+                },
                 "typology": {
                   "type": [
                     "string",
@@ -454,6 +474,7 @@ exports[`structure draft storage > records the persisted schema shape for versio
                 "key",
                 "name",
                 "typology",
+                "towers",
               ],
               "type": "object",
             },

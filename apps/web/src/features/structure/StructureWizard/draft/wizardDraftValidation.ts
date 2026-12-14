@@ -15,6 +15,7 @@ import {
 	rangeOverlap,
 	readRange,
 } from "./floorRanges";
+import { towerAreaErrors, towerAreaFieldId } from "./towerChoice";
 import type { ExtendFacts } from "./towerNow";
 import type { RuleDraft, WizardDraft } from "./wizardDraftFormat";
 
@@ -160,6 +161,7 @@ export function validateDraft(
 	});
 
 	Object.assign(errors, ruleErrors(draft.rules));
+	Object.assign(errors, towerAreaErrors(draft));
 
 	return errors;
 }
@@ -250,6 +252,10 @@ export function firstInvalidField(
 				{ id: rangeFieldId(range.key, "finals"), section: "towers" as const },
 			]),
 		]),
+		...draft.towerAreas.map((area) => ({
+			id: towerAreaFieldId(area.key),
+			section: "areas" as const,
+		})),
 		...listedFloorAreas(draft).map((area) => ({
 			id: floorAreaFieldId(area.key),
 			section: "areas" as const,

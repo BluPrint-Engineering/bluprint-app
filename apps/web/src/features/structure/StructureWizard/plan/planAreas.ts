@@ -1,8 +1,10 @@
 import { sameAreaFloor } from "../draft/areaFloor";
+import { coversTower } from "../draft/towerChoice";
 import type {
 	AreaDraft,
 	AreaFloor,
 	FloorAreaDraft,
+	TowerAreaDraft,
 	TowerDraft,
 } from "../draft/wizardDraftFormat";
 import {
@@ -64,13 +66,15 @@ export function floorAreas(
 
 export const towerCommonAreas = (
 	tower: string,
-	areas: readonly AreaDraft[],
+	areas: readonly TowerAreaDraft[],
 ): PlanCommonArea[] =>
-	areas.map((area) => ({
-		key: towerAreaAddress(tower, area.key),
-		name: area.name.trim(),
-		typologyKey: area.typology,
-	}));
+	areas
+		.filter((area) => coversTower(area.towers, tower))
+		.map((area) => ({
+			key: towerAreaAddress(tower, area.key),
+			name: area.name.trim(),
+			typologyKey: area.typology,
+		}));
 
 export const projectCommonAreas = (
 	areas: readonly AreaDraft[],

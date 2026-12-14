@@ -13,6 +13,7 @@ import {
 	restoreWizardDraft,
 	STRUCTURE_DRAFT_VERSION,
 	storeWizardDraft,
+	type TowerAreaDraft,
 	type TowerDraft,
 	type TypologyDraft,
 	type WizardDraft,
@@ -68,6 +69,12 @@ const fields = {
 		name: true,
 		typology: true,
 	} satisfies Record<keyof AreaDraft, true>,
+	towerArea: {
+		key: true,
+		name: true,
+		typology: true,
+		towers: true,
+	} satisfies Record<keyof TowerAreaDraft, true>,
 	typology: {
 		key: true,
 		name: true,
@@ -148,7 +155,9 @@ describe("structure draft storage", () => {
 			projectAreas: [
 				{ key: "area-1", name: "Salão de festas", typology: "type-hall" },
 			],
-			towerAreas: [{ key: "area-2", name: "Garagem", typology: null }],
+			towerAreas: [
+				{ key: "area-2", name: "Garagem", typology: null, towers: "all" },
+			],
 			floorAreas: [
 				{
 					key: "area-1",

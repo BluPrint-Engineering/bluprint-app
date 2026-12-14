@@ -151,7 +151,12 @@ describe("buildPlan from floor ranges", () => {
 			const plan = buildPlan(
 				draftOf([{ ranges }, { first: "1", last: "1", finals: "01" }], {
 					towerAreas: [
-						{ key: "area-8", name: "Salão de festas", typology: null },
+						{
+							key: "area-8",
+							name: "Salão de festas",
+							typology: null,
+							towers: "all",
+						},
 					],
 				}),
 				identity,
@@ -225,7 +230,12 @@ describe("buildPlan from floor ranges", () => {
 				{
 					projectAreas: [{ key: "area-9", name: "Guarita", typology: null }],
 					towerAreas: [
-						{ key: "area-10", name: "Salão de festas", typology: null },
+						{
+							key: "area-10",
+							name: "Salão de festas",
+							typology: null,
+							towers: "all",
+						},
 					],
 					floorAreas: [
 						{

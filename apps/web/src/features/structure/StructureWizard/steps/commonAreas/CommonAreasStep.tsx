@@ -19,6 +19,7 @@ import { FloorAreaForm } from "./FloorAreaForm";
 import { FloorAreaList } from "./FloorAreaList";
 import { EMPTY_FLOOR_AREA, type FloorAreaInput } from "./floorAreaInput";
 import { TaggedAreas } from "./TaggedAreas";
+import { TowerAreas } from "./TowerAreas";
 
 type Edit = (update: (draft: WizardDraft) => WizardDraft) => boolean;
 
@@ -146,14 +147,8 @@ export function CommonAreasStep({
 				/>
 			)}
 			{draft.towers.length > 1 && (
-				<TaggedAreas
+				<TowerAreas
 					{...shared}
-					field="towerAreas"
-					title="Em cada torre"
-					description="Criada uma vez em cada torre."
-					typologyId="tower-area-typology"
-					addLabel="Área comum de cada torre"
-					placeholder="Ex.: Salão de festas"
 					typology={chosen(towerType)}
 					onTypologyChange={setTowerType}
 					onCreateType={(select) => openCreate(select, setTowerType)}
