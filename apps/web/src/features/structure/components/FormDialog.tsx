@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import type { FormEvent, ReactNode } from "react";
+import { type FormEvent, type ReactNode, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -52,22 +52,31 @@ function focusNow(formId: string, event: Event) {
 	field.focus();
 }
 
-// Focusing during the slide-in raises the keyboard while the sheet is still moving, and
-// iOS then scrolls the page under it.
-function focusAfterSlide(formId: string, event: Event) {
+// Focusing a field during the slide-in raises the keyboard while the sheet is still moving,
+// and iOS then scrolls the page under it. The sheet takes focus first, and the field gets it
+// after the slide only if nobody moved focus meanwhile.
+function focusAfterSlide(
+	formId: string,
+	event: Event,
+	cancelRef: { current: (() => void) | undefined },
+) {
 	const field = firstField(formId);
-	if (!field) return;
+	const sheet = field?.closest<HTMLElement>("[data-slot=drawer-content]");
+	if (!field || !sheet) return;
 	event.preventDefault();
-	let done = false;
+	sheet.focus({ preventScroll: true });
+	let timer = 0;
 	const focus = () => {
-		if (done) return;
-		done = true;
-		field.focus({ preventScroll: true });
+		cancelRef.current?.();
+		if (document.activeElement === sheet) field.focus({ preventScroll: true });
 	};
-	field
-		.closest<HTMLElement>("[data-slot=drawer-content]")
-		?.addEventListener("animationend", focus, { once: true });
-	window.setTimeout(focus, 600);
+	cancelRef.current = () => {
+		window.clearTimeout(timer);
+		sheet.removeEventListener("animationend", focus);
+		cancelRef.current = undefined;
+	};
+	sheet.addEventListener("animationend", focus);
+	timer = window.setTimeout(focus, 600);
 }
 
 export function FormDialog({
@@ -85,7 +94,7 @@ export function FormDialog({
 	children,
 }: FormDialogProps) {
 	const desktop = useIsDesktop();
-	const keyboardBox = useVisualViewportBox();
+	const keyboardBox = useVisualViewportBox(formId);
 
 	function focusOpener(event: Event) {
 		event.preventDefault();
@@ -93,8 +102,10 @@ export function FormDialog({
 	}
 
 	const focusFirstField = (event: Event) => focusNow(formId, event);
+	const cancelFocus = useRef<() => void>(undefined);
+	useEffect(() => () => cancelFocus.current?.(), []);
 	const focusFirstFieldAfterSlide = (event: Event) =>
-		focusAfterSlide(formId, event);
+		focusAfterSlide(formId, event, cancelFocus);
 
 	const form = (
 		<form
