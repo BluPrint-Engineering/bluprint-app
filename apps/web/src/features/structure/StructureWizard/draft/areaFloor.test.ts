@@ -1,4 +1,8 @@
-import { floorAreaProblem, towerFloorChoices } from "./areaFloor";
+import {
+	areaFloorLabel,
+	floorAreaProblem,
+	towerFloorChoices,
+} from "./areaFloor";
 import { draftOf } from "./wizardDraftFixtures";
 import type { TowerDraft } from "./wizardDraftFormat";
 
@@ -92,5 +96,10 @@ describe("basements in the floor list", () => {
 
 		expect(floorAreaProblem(draft, garage(1), [garage(1)])?.field).toBe("name");
 		expect(floorAreaProblem(draft, garage(2), [garage(1)])).toBeUndefined();
+	});
+
+	test("keep naming a removed basement by its depth", () => {
+		expect(areaFloorLabel({ kind: "basement", depth: 2 }, 1)).toBe("Subsolo 2");
+		expect(areaFloorLabel({ kind: "basement", depth: 1 }, 1)).toBe("Subsolo");
 	});
 });

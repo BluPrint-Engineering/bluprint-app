@@ -24,6 +24,13 @@ const MOST_NAMED = 3;
 const places = (count: number) =>
 	`${count} ${count === 1 ? "local" : "locais"}`;
 
+function basementDepth(tower: string, floor: string): number | undefined {
+	const prefix = basementAddress(tower, 0).slice(0, -1);
+	if (!floor.startsWith(prefix)) return undefined;
+	const depth = Number(floor.slice(prefix.length));
+	return Number.isInteger(depth) ? depth : undefined;
+}
+
 function floorLabel(draft: WizardDraft, floor: string): string | undefined {
 	const index = draft.towers.findIndex(({ key }) =>
 		floor.startsWith(`${towerAddress(key)}:`),
@@ -31,10 +38,7 @@ function floorLabel(draft: WizardDraft, floor: string): string | undefined {
 	const tower = draft.towers[index];
 	if (!tower) return undefined;
 	const name = draftTowerName(draft, index);
-	const basement = Array.from(
-		{ length: tower.basements },
-		(_, at) => at + 1,
-	).find((depth) => floor === basementAddress(tower.key, depth));
+	const basement = basementDepth(tower.key, floor);
 	const where =
 		basement !== undefined
 			? basementName(basement, tower.basements)
