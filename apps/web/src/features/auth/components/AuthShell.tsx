@@ -23,6 +23,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
 					backgroundImage: "var(--brand-band-bleed), var(--brand-band)",
 				}}
 			>
+				<div aria-hidden="true" className="auth-art" />
 				<header
 					className="flex min-h-12 w-full items-center justify-end text-white/90
 						min-[900px]:absolute min-[900px]:top-2.5 min-[900px]:right-2.5 min-[900px]:z-3 min-[900px]:min-h-0 min-[900px]:w-auto"
@@ -46,12 +47,8 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
 				<img
 					src="/brand/logo-lockup-white.svg"
 					alt="BluPrint"
-					className="hidden h-13.5 w-auto self-center min-[900px]:block"
+					className="relative z-1 hidden h-13.5 w-auto self-center min-[900px]:block"
 				/>
-				<p className="hidden max-w-[34ch] text-base leading-normal text-white/92 min-[900px]:block">
-					Pendências da obra mapeadas com pins sobre plantas, por unidade e por
-					disciplina.
-				</p>
 			</aside>
 			<main className="flex flex-1 place-items-start justify-center px-(--page-pad) pt-(--space-6) pb-(--space-10) min-[900px]:relative min-[900px]:place-items-center min-[900px]:px-(--page-pad-desktop) min-[900px]:py-(--page-pad-desktop)">
 				<div className="w-full max-w-(--content-max)">{children}</div>
