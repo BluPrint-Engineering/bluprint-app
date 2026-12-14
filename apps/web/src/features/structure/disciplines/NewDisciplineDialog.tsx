@@ -137,7 +137,6 @@ export function NewDisciplineDialog({
 				<FieldLabel htmlFor={`${formId}-name`}>Nome</FieldLabel>
 				<Input
 					id={`${formId}-name`}
-					autoFocus
 					autoComplete="off"
 					enterKeyHint="done"
 					maxLength={DISCIPLINE_NAME_MAX_LENGTH + 20}
