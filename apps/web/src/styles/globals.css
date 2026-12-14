@@ -296,3 +296,37 @@
 		@apply text-lg font-semibold;
 	}
 }
+
+/* Login art: desktop only, and only the active theme's file is requested —
+   a background-image on a display:none element is never fetched. The layer is
+   positioned against the page, not the panel, so the theme toggle stays put. */
+.auth-art {
+	display: none;
+}
+@media (min-width: 900px) {
+	.auth-art {
+		display: block;
+		position: absolute;
+		z-index: 0;
+		left: 0;
+		bottom: 0;
+		width: 44%;
+		aspect-ratio: 1600 / 1594;
+		max-height: calc(100% - 150px);
+		background-position: left bottom;
+		background-size: 125% auto;
+		background-repeat: no-repeat;
+		background-image: image-set(
+			url("/brand/login-art-light.avif") type("image/avif"),
+			url("/brand/login-art-light.webp") type("image/webp")
+		);
+		mask-image: linear-gradient(to bottom, transparent 0%, #000 22%);
+		pointer-events: none;
+	}
+	.dark .auth-art {
+		background-image: image-set(
+			url("/brand/login-art-dark.avif") type("image/avif"),
+			url("/brand/login-art-dark.webp") type("image/webp")
+		);
+	}
+}
