@@ -78,11 +78,11 @@ test("shows project disciplines and their defaults without General", async () =>
 	const list = within(section);
 	expect(await list.findByText("Pintura")).toBeInTheDocument();
 	expectRow("Hidráulica", {
-		applies: "Em todas as unidades e áreas comuns",
+		applies: "Em todos os locais",
 		standard: true,
 	});
 	expectRow("Elétrica", {
-		applies: "Em todas as unidades e áreas comuns",
+		applies: "Em todos os locais",
 		standard: true,
 	});
 	expectRow("Pintura", {
@@ -173,7 +173,7 @@ test("retrying a failed catalog lists the project disciplines", async () => {
 	await user.click(section.getByRole("button", { name: "Tentar de novo" }));
 	expect(await section.findByText("Hidráulica")).toBeInTheDocument();
 	expectRow("Elétrica", {
-		applies: "Em todas as unidades e áreas comuns",
+		applies: "Em todos os locais",
 		standard: true,
 	});
 	expect(section.queryByText(FAILURE)).not.toBeInTheDocument();

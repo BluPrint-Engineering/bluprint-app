@@ -5,7 +5,7 @@ import {
 	type LocationDiscipline,
 	MAX_EXTRA_DISCIPLINES,
 } from "@bluprint/shared";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Check, Info, Plus, SlidersHorizontal, X } from "lucide-react";
 import { type RefObject, useId, useRef, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -16,7 +16,6 @@ import {
 	disciplinesQueryOptions,
 	useSetLocationDisciplineMutation,
 } from "../api/disciplines";
-import { locationQueryOptions } from "../api/reads";
 import {
 	batchCardLabel,
 	generalSentence,
@@ -128,27 +127,12 @@ function NewDisciplineEntry({
 		setDialog(null);
 	}
 
-	const queryClient = useQueryClient();
-	const turnOn = useSetLocationDisciplineMutation(projectId, location);
-	const locationKey = locationQueryOptions(projectId, location.id).queryKey;
-
-	const send = useCreateDiscipline(projectId, {
-		onCreated: (created) => {
-			setDialog(null);
-			const bornOnHere =
-				created.appliesEverywhere &&
-				(location.type === "unit" || location.type === "common_area");
-			if (bornOnHere) return;
-			turnOn.mutate(
-				{ disciplineId: created.id, applies: true },
-				{
-					onSettled: () =>
-						queryClient.invalidateQueries({ queryKey: locationKey }),
-				},
-			);
-		},
+	const create = useCreateDiscipline(projectId, {
+		onCreated: () => setDialog(null),
 		onDelivered: close,
 	});
+	const send = (discipline: CreateDiscipline) =>
+		create({ ...discipline, turnedOnAt: location.id });
 
 	return (
 		<li className={ITEM}>
@@ -176,6 +160,7 @@ function NewDisciplineEntry({
 					initial={dialog.initial}
 					onCreate={send}
 					onClose={close}
+					turnedOnHere
 					returnFocus={() => opener.current ?? card.current}
 				/>
 			)}

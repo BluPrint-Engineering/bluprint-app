@@ -116,7 +116,12 @@ describe("Nova disciplina on the Disciplinas card", () => {
 		expect(screen.getByRole("checkbox", { name: "Gesso" })).toBeChecked();
 		await waitFor(async () => expect(await newButton()).toHaveFocus());
 		expect(server.created).toEqual([
-			{ id: expect.any(String), name: "Gesso", appliesEverywhere: true },
+			{
+				id: expect.any(String),
+				name: "Gesso",
+				appliesEverywhere: true,
+				turnedOnAt: server.unit201.id,
+			},
 		]);
 
 		await user.click(screen.getByRole("link", { name: "2º andar" }));
@@ -137,7 +142,12 @@ describe("Nova disciplina on the Disciplinas card", () => {
 		expect(await screen.findByText("3 de 3")).toBeInTheDocument();
 		expect(screen.getByRole("checkbox", { name: "Piscina" })).toBeChecked();
 		expect(server.created).toEqual([
-			{ id: expect.any(String), name: "Piscina", appliesEverywhere: false },
+			{
+				id: expect.any(String),
+				name: "Piscina",
+				appliesEverywhere: false,
+				turnedOnAt: server.hall.id,
+			},
 		]);
 	});
 
@@ -416,7 +426,12 @@ describe("Nova disciplina on the Disciplinas card", () => {
 
 		expect(await screen.findByText("Disciplina Gesso criada.")).toBeVisible();
 		expect(server.created).toEqual([
-			{ id: expect.any(String), name: "Gesso", appliesEverywhere: true },
+			{
+				id: expect.any(String),
+				name: "Gesso",
+				appliesEverywhere: true,
+				turnedOnAt: server.unit201.id,
+			},
 		]);
 	});
 

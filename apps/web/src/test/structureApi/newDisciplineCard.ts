@@ -21,7 +21,6 @@ import {
 	baseCatalog,
 	catalogApi,
 	catalogDiscipline,
-	disciplinesApi,
 } from "@/test/structureApi/disciplines";
 import { structureApi } from "@/test/structureApi/structure";
 
@@ -68,7 +67,6 @@ export function serverFor({
 	});
 	const handler: ApiHandler = combine(
 		disciplines.handler,
-		disciplinesApi(OBRA.id, details).handler,
 		(url) =>
 			url.pathname === `/api/projects/${OBRA.id}` ? json(summary) : undefined,
 		structureApi(OBRA.id, structure, details),

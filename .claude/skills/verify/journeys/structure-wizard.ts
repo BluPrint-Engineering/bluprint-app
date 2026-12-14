@@ -236,7 +236,7 @@ async function newDiscipline({ page, expect, phone, shot, capture, continueTo, f
 	const newButton = page.getByRole("button", { name: "Nova disciplina" });
 	const dialog = page.getByRole("dialog", { name: "Nova disciplina" });
 	const nameField = dialog.getByLabel("Nome");
-	const everywhere = dialog.getByRole("radio", { name: "Na obra toda" });
+	const everywhere = dialog.getByRole("radio", { name: "Em todas as unidades e áreas comuns" });
 	const whereOn = dialog.getByRole("radio", { name: "Só onde for ligada" });
 	const create = dialog.getByRole("button", { name: "Criar" });
 	const limit = page.getByText("Esta obra já tem 10 disciplinas extras, o máximo.");
@@ -269,7 +269,7 @@ async function newDiscipline({ page, expect, phone, shot, capture, continueTo, f
 	await whereOn.click();
 	await create.click();
 	await expect(dialog).toHaveCount(0);
-	await expect(page.getByRole("listitem").filter({ hasText: "Gesso" }).getByText("Na obra toda")).toBeVisible();
+	await expect(page.getByRole("listitem").filter({ hasText: "Gesso" }).getByText("Em todas as unidades e áreas comuns")).toBeVisible();
 	await expect(page.getByRole("listitem").filter({ hasText: "Sauna" }).getByText("Só onde for ligada")).toBeVisible();
 	await expect(page.getByRole("listitem").filter({ hasText: "Hidráulica" }).getByRole("button", { name: /^Tirar a disciplina/ })).toHaveCount(0);
 	await capture("W6d-draft-disciplines");
@@ -704,7 +704,7 @@ async function disciplineRefusals({ page, expect, query, phone, capture, continu
 	const addToDraft = async (name) => {
 		await page.getByRole("button", { name: "Nova disciplina" }).click();
 		await dialog.getByLabel("Nome").fill(name);
-		await dialog.getByRole("radio", { name: "Na obra toda" }).click();
+		await dialog.getByRole("radio", { name: "Em todas as unidades e áreas comuns" }).click();
 		await dialog.getByRole("button", { name: "Criar" }).click();
 		await expect(dialog).toHaveCount(0);
 	};

@@ -84,6 +84,15 @@ export class LocationDisciplinesService {
 		await this.projects.beginStructureWrite(userId, projectId);
 		await this.units.lockEditable(projectId);
 
+		return this.setAppliesAt(projectId, locationId, disciplineId, applies);
+	}
+
+	async setAppliesAt(
+		projectId: string,
+		locationId: string,
+		disciplineId: string,
+		applies: boolean,
+	): Promise<LocationDisciplines> {
 		const found = await this.exceptions.findLocation(projectId, locationId);
 		if (!found) {
 			throw new ProblemException({

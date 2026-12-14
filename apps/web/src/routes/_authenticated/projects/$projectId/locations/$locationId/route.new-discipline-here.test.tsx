@@ -1,9 +1,10 @@
 import { focusManager } from "@tanstack/react-query";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import {
 	createButton,
+	dialog,
 	EVERYWHERE,
 	fill,
 	open,
@@ -45,17 +46,50 @@ describe("Nova disciplina turns itself on where it was created", () => {
 		},
 	);
 
-	test("created from the tower, the floor below keeps it off and the unit has it on", async () => {
+	test("created from the tower, the floor keeps it off and the unit has it on", async () => {
 		const server = serverFor();
 		await open(server.handler, server.towerA.id, "Torre A");
 		await screen.findByText("2 de 2");
 		await fill("Gesso", EVERYWHERE);
 		await user.click(createButton());
 		expect(await screen.findByText("3 de 3")).toBeInTheDocument();
+		expect(server.created).toEqual([
+			{
+				id: expect.any(String),
+				name: "Gesso",
+				appliesEverywhere: true,
+				turnedOnAt: server.towerA.id,
+			},
+		]);
 
 		await user.click(screen.getByRole("link", { name: "2º andar" }));
 		await screen.findByRole("heading", { level: 1, name: "2º andar" });
 		expect(await screen.findByText("2 de 3")).toBeInTheDocument();
 		expect(screen.getByRole("checkbox", { name: "Gesso" })).not.toBeChecked();
+
+		await user.click(await screen.findByRole("link", { name: /201/ }));
+		await screen.findByRole("heading", { level: 1, name: "201" });
+		expect(await screen.findByText("3 de 3")).toBeInTheDocument();
+		expect(screen.getByRole("checkbox", { name: "Gesso" })).toBeChecked();
+	});
+
+	test("a refused creation announces no success and leaves nothing turned on", async () => {
+		const server = serverFor({
+			answer: () => new Response("{}", { status: 500 }),
+		});
+		await open(server.handler, server.towerA.id, "Torre A");
+		await screen.findByText("2 de 2");
+
+		await fill("Gesso", "Só onde for ligada");
+		await user.click(createButton());
+
+		expect(
+			await within(dialog()).findByText(
+				"Não foi possível criar a disciplina. Confira a conexão e tente de novo.",
+			),
+		).toBeInTheDocument();
+		expect(screen.queryByText("Disciplina Gesso criada.")).toBeNull();
+		expect(screen.queryByRole("checkbox", { name: "Gesso" })).toBeNull();
+		expect(screen.getByText("2 de 2")).toBeInTheDocument();
 	});
 });

@@ -11,6 +11,8 @@ const SCOPES = [
 		value: "where-on",
 		label: "Só onde for ligada",
 		description: "Desligada até você ligar em cada local ou em lote.",
+		descriptionHere:
+			"Já nasce ligada aqui. Nos outros locais, só quando você ligar.",
 	},
 ] as const;
 
@@ -20,11 +22,13 @@ export function DisciplineScopeField({
 	formId,
 	value,
 	disabled,
+	turnedOnHere = false,
 	onChange,
 }: {
 	formId: string;
 	value: Scope | undefined;
 	disabled: boolean;
+	turnedOnHere?: boolean;
 	onChange: (scope: Scope) => void;
 }) {
 	const legendId = useId();
@@ -62,7 +66,9 @@ export function DisciplineScopeField({
 								id={`${formId}-${option.value}-description`}
 								className="text-sm text-muted-foreground"
 							>
-								{option.description}
+								{turnedOnHere && "descriptionHere" in option
+									? option.descriptionHere
+									: option.description}
 							</span>
 						</span>
 					</RadioGroupItem>

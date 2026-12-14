@@ -23,6 +23,10 @@ export const createDisciplineSchema = z.object({
 		description:
 			"True when the discipline applies at every unit and common area, false when it applies only where it is turned on. Fixed once created (ADR 0081).",
 	}),
+	turnedOnAt: z.uuid().optional().meta({
+		description:
+			"The location the discipline is created from. It is turned on there in the same transaction as the creation, whatever the discipline's scope; other locations follow the scope. Sending the same request again turns it on there again.",
+	}),
 });
 
 export type CreateDiscipline = z.infer<typeof createDisciplineSchema>;
