@@ -162,9 +162,12 @@ async function ruleTowers({ page, expect, shot, endOfStep, capture, continueTo, 
 	await leave();
 }
 
-async function ruleConflicts({ page, expect, capture, continueTo, fillRange, projectId, leave, openWizard }) {
+async function ruleConflicts({ page, expect, capture, continueTo, field, fillRange, projectId, leave, openWizard }) {
 	await openWizard(await projectId("Edifício Pátio Central"));
-	await fillRange({ first: "2", last: "10", finals: "01, 04" });
+	await fillRange({ first: "1", last: "5", finals: "01, 02, 03, 04" });
+	await page.getByRole("button", { name: "Faixa", exact: true }).click();
+	await fillRange({ last: "10", finals: "01, 02" }, 1);
+	await field("Finais", 1).blur();
 	await continueTo("Áreas comuns", "Tipologias");
 	await page.getByRole("button", { name: "Nova tipologia", exact: true }).click();
 	await page.getByRole("textbox", { name: "Nome", exact: true }).fill("Tipologia B");
@@ -172,14 +175,18 @@ async function ruleConflicts({ page, expect, capture, continueTo, fillRange, pro
 	await page.getByRole("button", { name: "Regra", exact: true }).click();
 	await page.getByRole("combobox", { name: "Tipologia da regra 2" }).selectOption({ label: "Tipologia B" });
 	await page.getByRole("button", { name: "Finais da regra 2" }).click();
+	await page.getByRole("menuitemcheckbox", { name: "02", exact: true }).click();
 	await page.getByRole("menuitemcheckbox", { name: "03", exact: true }).click();
-	await page.getByRole("menuitemcheckbox", { name: "04", exact: true }).click();
 	await page.keyboard.press("Escape");
 	await expect(page.getByRole("menu", { name: "Finais da regra 2" })).toHaveCount(0);
-	await expect(page.getByText("Regra 1 (Tipologia A) e regra 2 (Tipologia B): 203 a 1003 e 204 a 1004.")).toBeVisible();
+	await expect(page.getByText("Regras 1 e 2 pegam as mesmas 15 unidades.")).toBeVisible();
+	await expect(page.getByRole("group", { name: "Regra 1" }).getByText("Conflito com a regra 2")).toBeVisible();
+	await expect(page.getByRole("group", { name: "Regra 2" }).getByText("Conflito com a regra 1")).toBeVisible();
 	await capture("w5b-rules");
-	await continueTo("Disciplinas", "Prévia");
-	await expect(page.getByRole("button", { name: "203, regras em conflito" })).toBeVisible();
+	await page.getByRole("button", { name: "Ver na prévia" }).click();
+	await expect(page.getByRole("heading", { level: 2, name: "Prévia" })).toBeFocused();
+	await expect(page.getByRole("button", { name: "503, regras em conflito" })).toBeVisible();
+	await expect(page.getByRole("button", { name: "603, regras em conflito" })).toHaveCount(0);
 	await capture("w5b-preview");
 	await leave();
 }

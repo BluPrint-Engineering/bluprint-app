@@ -2,6 +2,7 @@ import type { Typology, TypologyLocationType } from "@bluprint/shared";
 import { useState } from "react";
 import { TypologyNameDialog } from "../../../ConfigurationSections/Typologies/TypologyNameDialog";
 import { CopyTypologyDialog } from "../../../typologies/CopyTypologyDialog";
+import type { TowerConflict } from "../../draft/assignmentRules";
 import {
 	catalogOf,
 	ofKind,
@@ -27,6 +28,8 @@ export function TypologiesStep({
 	existing,
 	roomNames,
 	unitsByRule,
+	conflicts,
+	previewShown,
 	onShowPreview,
 }: {
 	draft: WizardDraft;
@@ -36,6 +39,8 @@ export function TypologiesStep({
 	existing: readonly Typology[];
 	roomNames: readonly string[];
 	unitsByRule: Readonly<Record<string, number>>;
+	conflicts: TowerConflict[];
+	previewShown: boolean;
 	onShowPreview: () => void;
 }) {
 	const catalog = catalogOf(draft, existing);
@@ -77,6 +82,8 @@ export function TypologiesStep({
 				desktop={desktop}
 				unitTypes={ofKind(catalog, "unit")}
 				unitsByRule={unitsByRule}
+				conflicts={conflicts}
+				previewShown={previewShown}
 				onShowPreview={onShowPreview}
 			/>
 			{naming && (

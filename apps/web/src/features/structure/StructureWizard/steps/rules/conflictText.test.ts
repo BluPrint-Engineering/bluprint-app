@@ -2,7 +2,7 @@ import type {
 	AssignmentRule,
 	TowerConflict,
 } from "../../draft/assignmentRules";
-import { conflictText } from "./conflictText";
+import { conflictText, firstRuleInConflict } from "./conflictText";
 
 const rule = (key: string): AssignmentRule => ({
 	key,
@@ -130,5 +130,20 @@ describe("the order of the rules", () => {
 describe("no conflict", () => {
 	test("gives no text", () => {
 		expect(conflictText({ rules, conflicts: [] })).toBeNull();
+	});
+});
+
+describe("the rule that Ver regras shows first", () => {
+	test("follows the order of the cards, not the order of the keys", () => {
+		const cards = [rule("rule-9"), rule("rule-10"), rule("rule-2")];
+		expect(
+			firstRuleInConflict(cards, [
+				conflict(["rule-10", "rule-2"], "a", [[1, [1]]]),
+			]),
+		).toBe("rule-10");
+	});
+
+	test("gives none when no rule is in conflict", () => {
+		expect(firstRuleInConflict([rule("r1")], [])).toBeUndefined();
 	});
 });

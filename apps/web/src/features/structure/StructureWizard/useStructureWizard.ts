@@ -4,7 +4,6 @@ import type {
 	Typology,
 } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
-import { useCallback } from "react";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { disciplinesQueryOptions } from "../api/disciplines";
@@ -15,7 +14,6 @@ import { useDraftStorage } from "./draft/useDraftStorage";
 import { useWizardDraft } from "./draft/useWizardDraft";
 import type { WizardDraft } from "./draft/wizardDraftFormat";
 import { usePreviewMarks } from "./preview/Preview";
-import { PREVIEW_ID } from "./preview/PreviewPanel";
 import { useLocationCheck } from "./preview/useLocationCheck";
 import { usePlanPreview } from "./preview/usePlanPreview";
 import { useGoToField } from "./steps/useGoToField";
@@ -24,6 +22,7 @@ import { wizardSteps } from "./steps/wizardSteps";
 import { useAttempt } from "./submit/useAttempt";
 import { useStructureSubmit } from "./submit/useStructureSubmit";
 import { useLeaveGuard } from "./useLeaveGuard";
+import { useShowPreview } from "./useShowPreview";
 
 const NO_TYPOLOGIES: readonly Typology[] = [];
 const NO_DISCIPLINES: readonly DisciplineDefaults[] = [];
@@ -79,15 +78,6 @@ export function useStructureWizard({
 	const wizardStep = useWizardStep(steps.length - 1);
 	const goToField = useGoToField(steps, wizardStep.goTo);
 	useScrollToStepTop(wizardStep);
-	const showPreview = useCallback(() => {
-		if (desktop) {
-			document
-				.getElementById(PREVIEW_ID)
-				?.scrollIntoView?.({ block: "center" });
-		} else {
-			wizardStep.goTo(steps.length - 1);
-		}
-	}, [desktop, wizardStep, steps.length]);
 	const guard = useLeaveGuard({
 		dirty: form.dirty,
 		setDirty: form.setDirty,
@@ -116,6 +106,7 @@ export function useStructureWizard({
 		named,
 		onPreview: desktop || wizardStep.step === steps.length - 1,
 	});
+	const showPreview = useShowPreview(desktop, wizardStep, steps.length, checks);
 	const submit = useStructureSubmit({
 		projectId: project.id,
 		named,

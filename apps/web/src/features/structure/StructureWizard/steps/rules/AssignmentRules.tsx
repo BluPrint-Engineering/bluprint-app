@@ -2,21 +2,16 @@ import { CircleAlert, Plus } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import type { TowerConflict } from "../../draft/assignmentRules";
 import type { CatalogTypology } from "../../draft/typologyCatalog";
 import type { Edit } from "../../draft/useWizardDraft";
 import type { WizardDraft } from "../../draft/wizardDraftFormat";
 import { withNewRule } from "../../draft/wizardDraftRules";
-import { buildPlan } from "../../plan/buildPlan";
 import { FOCUS_BLOCK } from "../useGoToField";
 import { conflictText } from "./conflictText";
 import { RuleCard } from "./RuleCard";
 
 export const RULES_ID = "assignment-rules";
-
-function ruleConflicts(draft: WizardDraft) {
-	const plan = buildPlan(draft, (key) => key);
-	return conflictText({ conflicts: plan.conflicts, rules: draft.rules });
-}
 
 export function AssignmentRules({
 	draft,
@@ -24,6 +19,8 @@ export function AssignmentRules({
 	desktop,
 	unitTypes,
 	unitsByRule,
+	conflicts: found,
+	previewShown,
 	onShowPreview,
 }: {
 	draft: WizardDraft;
@@ -31,9 +28,11 @@ export function AssignmentRules({
 	desktop: boolean;
 	unitTypes: readonly CatalogTypology[];
 	unitsByRule: Readonly<Record<string, number>>;
+	conflicts: TowerConflict[];
+	previewShown: boolean;
 	onShowPreview: () => void;
 }) {
-	const conflicts = ruleConflicts(draft);
+	const conflicts = conflictText({ conflicts: found, rules: draft.rules });
 	return (
 		<div
 			id={RULES_ID}
@@ -58,13 +57,17 @@ export function AssignmentRules({
 						))}
 						<span className="block">
 							{conflicts.closing}{" "}
-							<button
-								type="button"
-								className="relative underline underline-offset-3 after:absolute after:-inset-y-3 after:inset-x-0 hover:text-foreground"
-								onClick={onShowPreview}
-							>
-								Ver na prévia
-							</button>
+							{previewShown ? (
+								<button
+									type="button"
+									className="relative underline underline-offset-3 after:absolute after:-inset-y-3 after:inset-x-0 hover:text-foreground"
+									onClick={onShowPreview}
+								>
+									Ver na prévia
+								</button>
+							) : (
+								"Reduza andares, unidades ou áreas comuns para ver a prévia."
+							)}
 						</span>
 					</AlertDescription>
 				</Alert>

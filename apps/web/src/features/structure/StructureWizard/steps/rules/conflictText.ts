@@ -80,3 +80,11 @@ export function conflictText({
 	}
 	return { lines, closing: CLOSING, cards };
 }
+
+export function firstRuleInConflict(
+	rules: readonly { key: string }[],
+	conflicts: readonly TowerConflict[],
+): string | undefined {
+	const inConflict = new Set(conflicts.flatMap((each) => each.ruleKeys));
+	return rules.find((rule) => inConflict.has(rule.key))?.key;
+}

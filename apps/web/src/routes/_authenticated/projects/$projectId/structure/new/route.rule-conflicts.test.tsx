@@ -1,9 +1,10 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { toast } from "sonner";
 import { afterEach, expect, test, vi } from "vitest";
 import { withTowerCount } from "@/features/structure/StructureWizard/draft/wizardDraftEdits";
 import {
 	addRule,
+	balance,
 	chooseFinals,
 	createButton,
 	describeTower,
@@ -78,12 +79,13 @@ test("shows the count of real units and a label on each card, from a saved draft
 	expect(ruleGroup(1)).toHaveClass("ring-destructive");
 	expect(finalsButton(1)).toHaveAttribute("aria-invalid", "false");
 	expect(screen.queryByText(/já têm a/)).not.toBeInTheDocument();
-	expect(
-		screen.getByRole("button", { name: "203, regras em conflito" }),
-	).toHaveClass("border-destructive");
-	expect(
-		screen.getByRole("button", { name: "204, regras em conflito" }),
-	).toHaveClass("border-destructive");
+	for (const unit of ["203", "204"]) {
+		const cell = screen.getByRole("button", {
+			name: `${unit}, regras em conflito`,
+		});
+		expect(cell).toHaveClass("border-destructive");
+		expect(cell.querySelector("svg")).not.toBeNull();
+	}
 	expect(
 		screen
 			.getAllByText("201")
@@ -164,7 +166,7 @@ test("shows and immediately clears the conflict", async () => {
 	expect(await createButton()).toBeEnabled();
 });
 
-test("on the phone, Ver na prévia opens the Prévia step", async () => {
+test("on the phone, Ver na prévia opens the Prévia step and focuses its title", async () => {
 	setViewport("phone");
 	seedConflict();
 	open(wizardApi().handler);
@@ -173,4 +175,46 @@ test("on the phone, Ver na prévia opens the Prévia step", async () => {
 		await screen.findByRole("button", { name: "Ver na prévia" }),
 	);
 	expect(await screen.findByText("Passo 5 de 5")).toBeInTheDocument();
+	await waitFor(() =>
+		expect(
+			screen.getByRole("heading", { level: 2, name: "Prévia" }),
+		).toHaveFocus(),
+	);
+});
+
+test("on the desktop, Ver na prévia focuses the title of the preview", async () => {
+	seedConflict();
+	open(wizardApi().handler);
+	await user.click(
+		await screen.findByRole("button", { name: "Ver na prévia" }),
+	);
+	await waitFor(() =>
+		expect(
+			screen.getByRole("heading", { level: 2, name: "Prévia" }),
+		).toHaveFocus(),
+	);
+});
+
+test("above 5.000 locations the notice asks to reduce instead of linking to a preview that is hidden", async () => {
+	const { handler } = wizardApi({ units: balance(9000, 9000) });
+	open(handler);
+	for (const [name, value] of [
+		["Primeiro andar", "1"],
+		["Último andar", "200"],
+		["Finais", "01, 30"],
+	] as const) {
+		fireEvent.change(await screen.findByRole("textbox", { name }), {
+			target: { value },
+		});
+	}
+	await addRule();
+	expect(await screen.findByText(/pegam as mesmas/)).toBeInTheDocument();
+	expect(
+		screen.getByText(
+			/Reduza andares, unidades ou áreas comuns para ver a prévia/,
+		),
+	).toBeInTheDocument();
+	expect(
+		screen.queryByRole("button", { name: "Ver na prévia" }),
+	).not.toBeInTheDocument();
 });

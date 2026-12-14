@@ -27,6 +27,7 @@ import type { LocationChecks } from "./useLocationCheck";
 import type { PlanState } from "./usePlanPreview";
 
 export const PREVIEW_ID = "plan-preview";
+export const PREVIEW_TITLE_ID = "plan-preview-title";
 
 export interface PreviewBatch {
 	draft: WizardDraft;
@@ -256,7 +257,13 @@ function PreviewAside({
 					checking && "invisible",
 				)}
 			>
-				<h2 className="text-lg font-semibold tracking-tight">Prévia</h2>
+				<h2
+					id={PREVIEW_TITLE_ID}
+					tabIndex={-1}
+					className="text-lg font-semibold tracking-tight outline-none"
+				>
+					Prévia
+				</h2>
 				<PreviewBody plan={plan} facts={facts} extending={extending} />
 				<Failures {...failures} />
 				{blocker}
