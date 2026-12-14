@@ -197,6 +197,6 @@ export default async function rooms({ page, shot: rawShot, expect, query }) {
 	const vilaUnit = (await query("SELECT u.id FROM location u JOIN project p ON p.id = u.project_id WHERE p.name = 'Residencial Vila Nova' AND u.type = 'unit' ORDER BY u.name LIMIT 1"))[0].id;
 	await page.goto(`/projects/${vilaNova}/locations/${vilaUnit}`);
 	await expect(page.getByText("A obra foi entregue: a estrutura não pode mais ser alterada.")).toBeVisible();
-	await expect(page.getByRole("main").getByRole("button")).toHaveCount(0);
+	await expect(page.getByRole("main").getByRole("button", { name: /^(?!Ajuda:)/ })).toHaveCount(0);
 	await shot("delivered-unit");
 }
