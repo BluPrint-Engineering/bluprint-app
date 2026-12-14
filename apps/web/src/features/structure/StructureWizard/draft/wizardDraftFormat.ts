@@ -72,7 +72,7 @@ export interface WizardDraft {
 	adjustments: AdjustmentDraft[];
 }
 
-export const STRUCTURE_DRAFT_VERSION = 6;
+export const STRUCTURE_DRAFT_VERSION = 7;
 
 const typologyKeySchema = z.string().nullable();
 const rangeSchema = z.strictObject({

@@ -102,6 +102,33 @@ describe("structure wizard tower areas", () => {
 		expect(towerButton("Salão de festas")).toHaveTextContent("Todas as torres");
 	});
 
+	test("does not promise a later tower when the area only lists the towers that remain", async () => {
+		open(wizardApi().handler);
+		await describeTower("2", "01, 02");
+		await addAnotherTower();
+		await addAnotherTower();
+		await addTowerArea("Salão de festas");
+		await chooseTowers("Salão de festas", "Torre C");
+		await user.click(screen.getByRole("button", { name: "Uma torre a menos" }));
+
+		await user.click(towerButton("Salão de festas"));
+		const menu = await towerMenu("Salão de festas");
+		expect(
+			within(menu).queryByText(
+				"Uma torre criada depois também ganha esta área.",
+			),
+		).not.toBeInTheDocument();
+		await user.keyboard("{Escape}");
+
+		await addAnotherTower();
+		const towerC = within(
+			screen.getByRole("complementary", { name: "Prévia" }),
+		).getByRole("list", { name: "Fachada da Torre C" });
+		expect(
+			within(towerC).queryByText("Salão de festas"),
+		).not.toBeInTheDocument();
+	});
+
 	test("asks for a tower and sends nothing when none is chosen", async () => {
 		const { handler, sent } = wizardApi();
 		open(handler);

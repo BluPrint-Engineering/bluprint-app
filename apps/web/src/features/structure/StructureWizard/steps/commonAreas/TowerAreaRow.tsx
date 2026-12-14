@@ -34,7 +34,7 @@ export function TowerAreaRow({
 	const typeName = typologyNameOf(catalog, area.typology);
 	return (
 		<li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-(--space-2) gap-y-(--space-2) py-(--space-2) pr-(--space-2) pl-(--space-4) md:flex md:gap-(--space-3)">
-			<span className="grid min-w-0 gap-0.5">
+			<span className="grid min-w-0 gap-0.5 md:flex-1">
 				<span className="font-medium [overflow-wrap:anywhere]">
 					{area.name}
 				</span>
@@ -60,9 +60,7 @@ export function TowerAreaRow({
 					chosen={chosen}
 					invalid={error !== undefined}
 					describedBy={error === undefined ? undefined : `${id}-error`}
-					footer={
-						chosen.length === towerKeys.length ? AREA_TOWER_FOOTER : undefined
-					}
+					footer={area.towers === "all" ? AREA_TOWER_FOOTER : undefined}
 					onChange={onTowers}
 				/>
 				{error !== undefined && (

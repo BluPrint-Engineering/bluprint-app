@@ -121,6 +121,34 @@ describe("withTowerCount", () => {
 	test("grows past a dozen towers", () => {
 		expect(withTowerCount(draftOf({}), 30).towers).toHaveLength(30);
 	});
+
+	test("drops a removed tower from a tower area and leaves all alone", () => {
+		const draft = draftOf({}, {}, {});
+		const withAreas: WizardDraft = {
+			...draft,
+			towerAreas: [
+				{
+					key: "area-1",
+					name: "Salão de festas",
+					typology: null,
+					towers: ["tower-0", "tower-2"],
+				},
+				{
+					key: "area-2",
+					name: "Academia",
+					typology: null,
+					towers: "all",
+				},
+			],
+		};
+
+		const shrunk = withTowerCount(withAreas, 2);
+
+		expect(shrunk.towerAreas.map((area) => area.towers)).toEqual([
+			["tower-0"],
+			"all",
+		]);
+	});
 });
 
 describe("ranges in the draft", () => {
