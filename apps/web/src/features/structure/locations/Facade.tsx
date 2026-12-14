@@ -35,7 +35,7 @@ export function Facade({
 			ref={ref}
 			aria-label={label}
 			style={{ "--columns": columns } as React.CSSProperties}
-			className="grid gap-(--gap) [--char:9px] [--gap:6px] [--label:76px] [--min-cell:44px] [--pad:10px] md:[--label:88px] md:[--pad:18px]"
+			className="grid gap-(--gap) [--char:8px] [--gap:6px] [--label:76px] [--min-cell:44px] [--pad:8px] md:[--label:88px] md:[--pad:16px]"
 		>
 			{floors.map((floor) => {
 				const short = floorLabel(floor.name);
