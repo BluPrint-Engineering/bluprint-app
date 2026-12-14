@@ -115,7 +115,6 @@ export function RenameRoomDialog({
 				<FieldLabel htmlFor={`${fieldId}-name`}>Nome</FieldLabel>
 				<Input
 					id={`${fieldId}-name`}
-					autoFocus
 					autoComplete="off"
 					enterKeyHint="done"
 					maxLength={ROOM_NAME_MAX_LENGTH + 20}

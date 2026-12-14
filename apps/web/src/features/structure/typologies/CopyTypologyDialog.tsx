@@ -83,7 +83,6 @@ export function CopyTypologyDialog({
 				<FieldLabel htmlFor={`${fieldId}-name`}>Nome da cópia</FieldLabel>
 				<Input
 					id={`${fieldId}-name`}
-					autoFocus
 					autoComplete="off"
 					enterKeyHint="done"
 					maxLength={TYPOLOGY_NAME_MAX_LENGTH + 20}

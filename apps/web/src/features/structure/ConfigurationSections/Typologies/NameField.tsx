@@ -28,7 +28,6 @@ export function NameField({
 			<FieldLabel htmlFor={`${id}-name`}>Nome</FieldLabel>
 			<Input
 				id={`${id}-name`}
-				autoFocus
 				autoComplete="off"
 				enterKeyHint="done"
 				maxLength={TYPOLOGY_NAME_MAX_LENGTH + 20}

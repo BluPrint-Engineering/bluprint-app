@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/drawer";
 import { Spinner } from "@/components/ui/spinner";
 import { useIsDesktop } from "@/lib/useIsDesktop";
+import { useVisualViewportBox } from "@/lib/useVisualViewportBox";
 
 interface FormDialogProps {
 	title: string;
@@ -34,6 +35,39 @@ interface FormDialogProps {
 	onClose: () => void;
 	returnFocus: () => HTMLElement | null | undefined;
 	children: ReactNode;
+}
+
+function firstField(formId: string) {
+	return document
+		.getElementById(formId)
+		?.querySelector<HTMLElement>(
+			"textarea, input:not([type=radio]):not([type=checkbox])",
+		);
+}
+
+function focusNow(formId: string, event: Event) {
+	const field = firstField(formId);
+	if (!field) return;
+	event.preventDefault();
+	field.focus();
+}
+
+// Focusing during the slide-in raises the keyboard while the sheet is still moving, and
+// iOS then scrolls the page under it.
+function focusAfterSlide(formId: string, event: Event) {
+	const field = firstField(formId);
+	if (!field) return;
+	event.preventDefault();
+	let done = false;
+	const focus = () => {
+		if (done) return;
+		done = true;
+		field.focus({ preventScroll: true });
+	};
+	field
+		.closest<HTMLElement>("[data-slot=drawer-content]")
+		?.addEventListener("animationend", focus, { once: true });
+	window.setTimeout(focus, 600);
 }
 
 export function FormDialog({
@@ -51,22 +85,16 @@ export function FormDialog({
 	children,
 }: FormDialogProps) {
 	const desktop = useIsDesktop();
+	const keyboardBox = useVisualViewportBox();
 
 	function focusOpener(event: Event) {
 		event.preventDefault();
 		returnFocus()?.focus();
 	}
 
-	function focusFirstField(event: Event) {
-		const field = document
-			.getElementById(formId)
-			?.querySelector<HTMLElement>(
-				"textarea, input:not([type=radio]):not([type=checkbox])",
-			);
-		if (!field) return;
-		event.preventDefault();
-		field.focus();
-	}
+	const focusFirstField = (event: Event) => focusNow(formId, event);
+	const focusFirstFieldAfterSlide = (event: Event) =>
+		focusAfterSlide(formId, event);
 
 	const form = (
 		<form
@@ -119,6 +147,7 @@ export function FormDialog({
 		return (
 			<Dialog open onOpenChange={handleOpenChange}>
 				<DialogContent
+					onOpenAutoFocus={focusFirstField}
 					onCloseAutoFocus={focusOpener}
 					{...(description === undefined && { "aria-describedby": undefined })}
 				>
@@ -138,9 +167,15 @@ export function FormDialog({
 	}
 
 	return (
-		<Drawer open onOpenChange={handleOpenChange} dismissible={!pending}>
+		<Drawer
+			open
+			onOpenChange={handleOpenChange}
+			dismissible={!pending}
+			repositionInputs={false}
+		>
 			<DrawerContent
-				onOpenAutoFocus={focusFirstField}
+				style={keyboardBox}
+				onOpenAutoFocus={focusFirstFieldAfterSlide}
 				onCloseAutoFocus={focusOpener}
 				{...(description === undefined && { "aria-describedby": undefined })}
 			>
@@ -151,8 +186,8 @@ export function FormDialog({
 					)}
 				</DrawerHeader>
 				<DrawerBody>{form}</DrawerBody>
-				<DrawerFooter className="flex-col">
-					{actions("lg", "w-full")}
+				<DrawerFooter className={keyboardBox ? "flex-row" : "flex-col"}>
+					{actions("lg", keyboardBox ? "flex-1" : "w-full")}
 				</DrawerFooter>
 			</DrawerContent>
 		</Drawer>
