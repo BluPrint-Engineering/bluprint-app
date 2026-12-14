@@ -5,8 +5,7 @@ import {
 	DropdownMenuContent,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ruleFieldId } from "../../draft/wizardDraftValidation";
-import { SELECT } from "../fieldStyles";
+import { SELECT } from "./fieldStyles";
 
 const MENU_ITEM = "min-h-(--tap-min) py-0 pr-10 pl-3 text-base";
 
@@ -24,21 +23,23 @@ function towersSummary(chosen: TowerOption[], all: boolean): string {
 	return `${[first, ...rest.slice(0, -1)].map(({ name }) => name).join(", ")} e ${last.name}`;
 }
 
-export function RuleTowersMenu({
-	ruleKey,
-	number,
+export function TowersMenu({
+	id,
+	label,
 	towers,
 	chosen,
 	invalid,
 	describedBy,
+	footer,
 	onChange,
 }: {
-	ruleKey: string;
-	number: number;
+	id: string;
+	label: string;
 	towers: TowerOption[];
 	chosen: string[];
 	invalid: boolean;
 	describedBy: string | undefined;
+	footer: string | undefined;
 	onChange: (towers: string[]) => void;
 }) {
 	const picked = towers.filter(({ key }) => chosen.includes(key));
@@ -58,8 +59,8 @@ export function RuleTowersMenu({
 			<DropdownMenuTrigger asChild>
 				<button
 					type="button"
-					id={ruleFieldId(ruleKey, "towers")}
-					aria-label={`Torres da regra ${number}`}
+					id={id}
+					aria-label={label}
 					aria-invalid={invalid}
 					aria-describedby={describedBy}
 					className={`${SELECT} flex items-center justify-between gap-(--space-2) text-left aria-invalid:border-destructive`}
@@ -71,7 +72,7 @@ export function RuleTowersMenu({
 					/>
 				</button>
 			</DropdownMenuTrigger>
-			<DropdownMenuContent aria-label={`Torres da regra ${number}`}>
+			<DropdownMenuContent aria-label={label}>
 				<DropdownMenuCheckboxItem
 					className={MENU_ITEM}
 					checked={all}
@@ -93,9 +94,11 @@ export function RuleTowersMenu({
 						{tower.name}
 					</DropdownMenuCheckboxItem>
 				))}
-				<p className="px-3 py-2 text-sm text-pretty text-muted-foreground">
-					Uma torre criada depois não entra nesta regra.
-				</p>
+				{footer !== undefined && (
+					<p className="px-3 py-2 text-sm text-pretty text-muted-foreground">
+						{footer}
+					</p>
+				)}
 			</DropdownMenuContent>
 		</DropdownMenu>
 	);

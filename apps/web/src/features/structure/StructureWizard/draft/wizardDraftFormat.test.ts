@@ -114,7 +114,9 @@ describe("a stored draft", () => {
 			projectAreas: [
 				{ key: "area-1", name: "Salão de festas", typology: "type-hall" },
 			],
-			towerAreas: [{ key: "area-2", name: "Garagem", typology: null }],
+			towerAreas: [
+				{ key: "area-2", name: "Garagem", typology: null, towers: "all" },
+			],
 			floorAreas: [
 				{
 					key: "area-1",
@@ -152,6 +154,30 @@ describe("a stored draft", () => {
 			storedWizardDraftSchema.safeParse({
 				...draft,
 				towers: draft.towers.map((tower) => ({ ...tower, ranges: [] })),
+			}).success,
+		).toBe(false);
+	});
+
+	test("refuses a tower area that does not name its towers", () => {
+		const stored = storeWizardDraft({
+			...draftOf({ last: "1" }),
+			towerAreas: [
+				{
+					key: "area-1",
+					name: "Salão de festas",
+					typology: null,
+					towers: "all",
+				},
+			],
+		});
+		const [area] = stored.towerAreas;
+		if (!area) throw new Error("the stored draft has a tower area");
+		const { towers: _towers, ...withoutTowers } = area;
+
+		expect(
+			storedWizardDraftSchema.safeParse({
+				...stored,
+				towerAreas: [withoutTowers],
 			}).success,
 		).toBe(false);
 	});

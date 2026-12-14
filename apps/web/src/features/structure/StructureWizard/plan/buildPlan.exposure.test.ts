@@ -109,7 +109,9 @@ describe("what the plan says of each common area", () => {
 			{ last: "1", finals: "01", ground: false, hall: false },
 		),
 		projectAreas: [{ key: "p1", name: " Guarita ", typology: "tG" }],
-		towerAreas: [{ key: "t1", name: "Salão de festas", typology: null }],
+		towerAreas: [
+			{ key: "t1", name: "Salão de festas", typology: null, towers: "all" },
+		],
 		floorAreas: [
 			{
 				key: "f1",
@@ -187,7 +189,9 @@ describe("the locations that receive a discipline", () => {
 			{ last: "1", finals: "01", ground: false, hall: false },
 		),
 		projectAreas: [{ key: "p1", name: "Guarita", typology: null }],
-		towerAreas: [{ key: "t1", name: "Salão de festas", typology: null }],
+		towerAreas: [
+			{ key: "t1", name: "Salão de festas", typology: null, towers: "all" },
+		],
 		floorAreas: [
 			{
 				key: "g1",

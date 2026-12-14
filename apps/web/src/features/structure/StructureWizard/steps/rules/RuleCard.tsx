@@ -14,10 +14,10 @@ import {
 	ruleFieldId,
 } from "../../draft/wizardDraftValidation";
 import { SELECT } from "../fieldStyles";
+import { TowersMenu } from "../TowersMenu";
 import { FOCUS_CARD } from "../useGoToField";
 import { FinalsMenu } from "./FinalsMenu";
 import { FloorSelect } from "./FloorSelect";
-import { RuleTowersMenu } from "./RuleTowersMenu";
 
 export const ruleCardId = (key: string) => `${key}-card`;
 
@@ -188,13 +188,14 @@ export function RuleCard(props: RuleCardProps) {
 					<FieldLabel htmlFor={ruleFieldId(rule.key, "towers")}>
 						Torres
 					</FieldLabel>
-					<RuleTowersMenu
-						ruleKey={rule.key}
-						number={number}
+					<TowersMenu
+						id={ruleFieldId(rule.key, "towers")}
+						label={`Torres da regra ${number}`}
 						towers={draft.towers}
 						chosen={rule.towers}
 						invalid={errorId("towers") !== undefined}
 						describedBy={errorId("towers")}
+						footer="Uma torre criada depois não entra nesta regra."
 						onChange={(towers) => set({ towers })}
 					/>
 				</Field>

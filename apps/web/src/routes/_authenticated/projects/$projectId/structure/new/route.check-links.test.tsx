@@ -49,7 +49,9 @@ function twoTowers(): WizardDraft {
 	return {
 		...draft,
 		projectAreas: [{ key: "garage", name: "Garagem", typology: null }],
-		towerAreas: [{ key: "party", name: "Salão de festas", typology: null }],
+		towerAreas: [
+			{ key: "party", name: "Salão de festas", typology: null, towers: "all" },
+		],
 		typologies: [
 			{ ...nth(draft.typologies, 0), rooms: ["Sala", "Cozinha", "Quarto"] },
 			{

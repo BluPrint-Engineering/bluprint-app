@@ -104,6 +104,14 @@ export function withTowerCount(draft: WizardDraft, count: number): WizardDraft {
 			...draft,
 			towers,
 			floorAreas: draft.floorAreas.filter((area) => kept.has(area.tower)),
+			towerAreas: draft.towerAreas.map((area) =>
+				area.towers === "all"
+					? area
+					: {
+							...area,
+							towers: area.towers.filter((key) => kept.has(key)),
+						},
+			),
 		};
 	}
 	const towers = [...draft.towers];

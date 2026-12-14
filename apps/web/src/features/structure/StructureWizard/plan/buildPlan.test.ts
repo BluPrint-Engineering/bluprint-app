@@ -86,7 +86,12 @@ describe("buildPlan", () => {
 			draftOf([{ last: "2" }, { last: "2" }], {
 				projectAreas: [{ key: "area-1", name: "Guarita", typology: null }],
 				towerAreas: [
-					{ key: "area-2", name: "Salão de festas", typology: null },
+					{
+						key: "area-2",
+						name: "Salão de festas",
+						typology: null,
+						towers: "all",
+					},
 				],
 				floorAreas: [
 					{
@@ -127,7 +132,12 @@ describe("buildPlan", () => {
 		const plan = buildPlan(
 			draftOf([{}], {
 				towerAreas: [
-					{ key: "area-3", name: "Salão de festas", typology: null },
+					{
+						key: "area-3",
+						name: "Salão de festas",
+						typology: null,
+						towers: "all",
+					},
 				],
 			}),
 			identity,
@@ -163,6 +173,85 @@ describe("buildPlan", () => {
 			"Hall de entrada",
 			"Salão de festas",
 		]);
+	});
+
+	test("creates a tower area only on the towers it covers, including a later tower when it covers all", () => {
+		const chosen = buildPlan(
+			draftOf(
+				[
+					{ last: "1", finals: "01" },
+					{ last: "1", finals: "01" },
+				],
+				{
+					towerAreas: [
+						{
+							key: "salao",
+							name: "Salão de festas",
+							typology: null,
+							towers: ["tower-0"],
+						},
+						{
+							key: "academia",
+							name: "Academia",
+							typology: null,
+							towers: ["tower-1"],
+						},
+					],
+				},
+			),
+			identity,
+		);
+		expect(
+			chosen.towers.map((tower) => tower.areas.map((area) => area.name)),
+		).toEqual([["Salão de festas"], ["Academia"]]);
+		expect(chosen.spend.otherAreas).toBe(2);
+
+		const followed = buildPlan(
+			draftOf(
+				[
+					{ last: "1", finals: "01" },
+					{ last: "1", finals: "01" },
+					{ last: "1", finals: "01" },
+				],
+				{
+					towerAreas: [
+						{
+							key: "salao",
+							name: "Salão de festas",
+							typology: null,
+							towers: "all",
+						},
+					],
+				},
+			),
+			identity,
+		);
+		expect(
+			followed.towers.map((tower) => tower.areas.map((area) => area.name)),
+		).toEqual([["Salão de festas"], ["Salão de festas"], ["Salão de festas"]]);
+		expect(followed.spend.otherAreas).toBe(3);
+
+		const none = buildPlan(
+			draftOf(
+				[
+					{ last: "1", finals: "01" },
+					{ last: "1", finals: "01" },
+				],
+				{
+					towerAreas: [
+						{
+							key: "salao",
+							name: "Salão de festas",
+							typology: null,
+							towers: [],
+						},
+					],
+				},
+			),
+			identity,
+		);
+		expect(none.towers.every((tower) => tower.areas.length === 0)).toBe(true);
+		expect(none.spend.otherAreas).toBe(0);
 	});
 
 	test("ignores a floor area whose tower or floor is not in the plan", () => {
@@ -235,7 +324,12 @@ describe("buildPlan", () => {
 				{
 					projectAreas: [{ key: "area-5", name: "Guarita", typology: null }],
 					towerAreas: [
-						{ key: "area-6", name: "Salão de festas", typology: null },
+						{
+							key: "area-6",
+							name: "Salão de festas",
+							typology: null,
+							towers: "all",
+						},
 					],
 				},
 			),

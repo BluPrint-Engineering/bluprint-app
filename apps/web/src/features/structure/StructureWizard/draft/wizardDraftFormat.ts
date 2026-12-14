@@ -43,6 +43,10 @@ export type AreaFloor =
 	| { kind: "numbered"; number: number }
 	| { kind: "ground" };
 
+export interface TowerAreaDraft extends AreaDraft {
+	towers: "all" | string[];
+}
+
 export interface FloorAreaDraft {
 	key: string;
 	tower: string;
@@ -60,7 +64,7 @@ export interface WizardDraft {
 	towers: TowerDraft[];
 	numbering: Numbering;
 	projectAreas: AreaDraft[];
-	towerAreas: AreaDraft[];
+	towerAreas: TowerAreaDraft[];
 	floorAreas: FloorAreaDraft[];
 	typologies: TypologyDraft[];
 	rules: RuleDraft[];
@@ -68,7 +72,7 @@ export interface WizardDraft {
 	adjustments: AdjustmentDraft[];
 }
 
-export const STRUCTURE_DRAFT_VERSION = 6;
+export const STRUCTURE_DRAFT_VERSION = 7;
 
 const typologyKeySchema = z.string().nullable();
 const rangeSchema = z.strictObject({
@@ -99,6 +103,13 @@ const areaFloorSchema = z.discriminatedUnion("kind", [
 	}),
 	z.strictObject({ kind: z.literal("ground") }),
 ]);
+
+const towerAreaSchema = z.strictObject({
+	key: z.string(),
+	name: z.string(),
+	typology: typologyKeySchema,
+	towers: z.union([z.literal("all"), z.array(z.string())]),
+});
 const floorAreaSchema = z.strictObject({
 	key: z.string(),
 	tower: z.string(),
@@ -124,7 +135,7 @@ export const storedWizardDraftSchema = z.strictObject({
 	towers: z.array(towerSchema).min(1),
 	numbering: z.enum(["digits", "letters"]),
 	projectAreas: z.array(areaSchema),
-	towerAreas: z.array(areaSchema),
+	towerAreas: z.array(towerAreaSchema),
 	floorAreas: z.array(floorAreaSchema),
 	typologies: z.array(typologySchema),
 	rules: z.array(ruleSchema),
