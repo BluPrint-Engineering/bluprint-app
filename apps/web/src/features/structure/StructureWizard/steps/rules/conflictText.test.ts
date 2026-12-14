@@ -135,12 +135,12 @@ describe("no conflict", () => {
 
 describe("the rule that Ver regras shows first", () => {
 	test("follows the order of the cards, not the order of the keys", () => {
-		const cards = [rule("rule-9"), rule("rule-10"), rule("rule-2")];
+		const cards = [rule("rule-2"), rule("rule-9"), rule("rule-10")];
 		expect(
 			firstRuleInConflict(cards, [
 				conflict(["rule-10", "rule-2"], "a", [[1, [1]]]),
 			]),
-		).toBe("rule-10");
+		).toBe("rule-2");
 	});
 
 	test("gives none when no rule is in conflict", () => {
