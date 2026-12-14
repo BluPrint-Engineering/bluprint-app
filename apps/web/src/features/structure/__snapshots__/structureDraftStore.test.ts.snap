@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`structure draft storage > records the persisted schema shape for version 7 1`] = `
+exports[`structure draft storage > records the persisted schema shape for version 8 1`] = `
 {
   "fields": {
     "adjustment": {
@@ -631,7 +631,7 @@ exports[`structure draft storage > records the persisted schema shape for versio
         "type": "object",
       },
       "version": {
-        "const": 7,
+        "const": 8,
         "type": "number",
       },
     },
