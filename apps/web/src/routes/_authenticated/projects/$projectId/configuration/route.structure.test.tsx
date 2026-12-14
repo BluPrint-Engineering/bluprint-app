@@ -24,6 +24,8 @@ import { setViewport } from "@/test/viewport";
 const OBRA: ProjectSummary = { ...project(7), name: "Casa Moinhos" };
 const CONFIG_PATH = `/projects/${OBRA.id}/configuration`;
 const LOCKED = "Só leitura.";
+const EDIT_HELP =
+	"Torre, andar e unidade têm “Adicionar” e um menu em cada item.";
 
 const casaMoinhos = structureOf(
 	[
@@ -82,6 +84,10 @@ describe("Estrutura on the configuration (C1)", () => {
 			card.getByText("Edite na própria torre, andar ou unidade."),
 		).toBeInTheDocument();
 		expect(card.queryByText(LOCKED)).not.toBeInTheDocument();
+		await userEvent.click(
+			card.getByRole("button", { name: "Ajuda: Estrutura" }),
+		);
+		expect(card.getByText(EDIT_HELP)).toBeVisible();
 	});
 
 	test("lets the assistant add floors to the tower that grew (C1)", async () => {
@@ -219,6 +225,9 @@ describe("Estrutura of a delivered project (C6)", () => {
 			card.queryByRole("link", { name: "Assistente" }),
 		).not.toBeInTheDocument();
 		expect(card.getByText(LOCKED)).toBeInTheDocument();
+		expect(
+			card.queryByRole("button", { name: "Ajuda: Estrutura" }),
+		).not.toBeInTheDocument();
 		expect(card.queryByText(/têm “Adicionar”/)).not.toBeInTheDocument();
 	});
 
@@ -235,6 +244,9 @@ describe("Estrutura of a delivered project (C6)", () => {
 			card.queryByRole("link", { name: "Montar estrutura" }),
 		).not.toBeInTheDocument();
 		expect(card.getByText(LOCKED)).toBeInTheDocument();
+		expect(
+			card.queryByRole("button", { name: "Ajuda: Estrutura" }),
+		).not.toBeInTheDocument();
 	});
 });
 

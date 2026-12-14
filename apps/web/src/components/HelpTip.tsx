@@ -18,7 +18,7 @@ export function HelpTip({
 	useEffect(() => {
 		if (!open) return;
 		function closeOnEscape(event: KeyboardEvent) {
-			if (event.key !== "Escape") return;
+			if (event.defaultPrevented || event.key !== "Escape") return;
 			setOpen(false);
 			trigger.current?.focus();
 		}

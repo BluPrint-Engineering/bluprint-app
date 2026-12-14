@@ -1,6 +1,6 @@
 import { type LocationDetail, MAX_ROOMS_PER_LOCATION } from "@bluprint/shared";
 import { Plus } from "lucide-react";
-import { useRef, useState } from "react";
+import { type KeyboardEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
 import { uuidV7 } from "@/lib/uuidV7";
@@ -13,6 +13,16 @@ import {
 	roomLimitText,
 	roomNameTakenText,
 } from "../roomNames";
+
+function closeOnEscape(
+	event: KeyboardEvent<HTMLFormElement>,
+	close: () => void,
+	busy: boolean,
+) {
+	if (event.key !== "Escape" || busy) return;
+	event.preventDefault();
+	close();
+}
 
 export function AddRoomRow({
 	projectId,
@@ -98,9 +108,7 @@ export function AddRoomRow({
 				noValidate
 				className="grid gap-(--space-3) px-(--space-4) pt-(--space-3) pb-(--space-4)"
 				onSubmit={(event) => event.preventDefault()}
-				onKeyDown={(event) => {
-					if (event.key === "Escape" && !add.isPending) close();
-				}}
+				onKeyDown={(event) => closeOnEscape(event, close, add.isPending)}
 			>
 				<RoomSuggestField
 					label="Adicionar cômodo"

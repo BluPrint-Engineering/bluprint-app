@@ -1,5 +1,5 @@
 export default async function structureConfiguration({ page, shot, expect, query }) {
-	const locked = "A obra foi entregue: a estrutura não pode mais ser alterada.";
+	const locked = "Só leitura.";
 	const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 	const projectId = async (name) =>
 		(await query("SELECT p.id FROM project p JOIN organization o ON o.id = p.organization_id WHERE p.name = $1 AND o.name = 'Construtora Horizonte'", [name]))[0].id;
@@ -122,9 +122,8 @@ export default async function structureConfiguration({ page, shot, expect, query
 	await expect(copyDialog).toBeVisible();
 	await expect(page.getByRole("textbox", { name: "Nome da cópia" })).toHaveValue("Tipologia A (cópia)");
 	await expect(page.getByRole("textbox", { name: "Nome da cópia" })).toBeFocused();
-	await expect(copyDialog.getByText("Único na obra, entre as tipologias de unidade e de área comum.")).toBeVisible();
 	await expect(copyDialog.getByText(`Leva ${plural(roomsOfA, "cômodo", "cômodos")}`)).toBeVisible();
-	await expect(copyDialog.getByText("Depois de copiar, as duas mudam separadas. As disciplinas ficam em cada local, não na tipologia.")).toBeVisible();
+	await expect(copyDialog.getByText("Depois de copiar, as duas mudam separadas.")).toBeVisible();
 	await page.waitForTimeout(400);
 	await shot("c3-copy-open");
 	await page.getByRole("textbox", { name: "Nome da cópia" }).fill("tipologia  b");
@@ -260,7 +259,7 @@ export default async function structureConfiguration({ page, shot, expect, query
 	await expect(section("Estrutura").getByRole("link", { name: "Assistente" })).toHaveCount(0);
 	await expect(section("Estrutura").getByRole("button", { name: "Assistente" })).toHaveCount(0);
 	await expect(section("Estrutura").getByText(locked)).toBeVisible();
-	await expect(section("Tipologias").getByText("A obra foi entregue: as tipologias não podem mais ser alteradas.")).toBeVisible();
+	await expect(section("Tipologias").getByText("Só leitura.")).toBeVisible();
 	await expect(section("Tipologias").getByRole("button", { name: /^Ações da / })).toHaveCount(0);
 	await expect(section("Tipologias").getByRole("button", { name: /^Nova tipologia/ })).toHaveCount(0);
 	await section("Tipologias").getByRole("button", { name: /^Tipologia A/ }).click();

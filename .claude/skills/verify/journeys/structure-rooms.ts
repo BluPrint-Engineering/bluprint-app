@@ -120,7 +120,7 @@ export default async function rooms({ page, shot: rawShot, expect, query }) {
 	const changeButton = page.getByRole("button", { name: "Trocar tipologia" });
 	await page.goto(`/projects/${jardins}/locations/${hall}`);
 	await expect(page.getByRole("heading", { level: 1, name: "Hall" })).toBeVisible();
-	await expect(page.getByText("Os cômodos acompanham a tipologia Hall padrão. O que foi mudado só nesta área comum continua assim quando a tipologia muda.")).toBeVisible();
+	await expect(page.getByText("Os cômodos seguem esta tipologia.")).toBeVisible();
 	await expect(page.getByText("3 alterações")).toBeVisible();
 	await expect(page.getByRole("list", { name: "Cômodos" }).getByRole("listitem").filter({ hasText: "Lixeira" })).toContainText("Só desta área comum");
 	await expect(page.getByRole("list", { name: "Tirados desta área comum" }).getByText("Elevadores")).toBeVisible();
@@ -184,7 +184,7 @@ export default async function rooms({ page, shot: rawShot, expect, query }) {
 	const area = (await query("SELECT l.id FROM location l JOIN project p ON p.id = l.project_id JOIN organization o ON o.id = p.organization_id WHERE p.name = 'Residencial Jardins' AND o.name = 'Construtora Horizonte' AND l.type = 'common_area' AND l.name = 'Salão de festas'"))[0].id;
 	await page.goto(`/projects/${jardins}/locations/${area}`);
 	await expect(page.getByRole("heading", { level: 1, name: "Salão de festas" })).toBeVisible();
-	await expect(page.getByText("Os cômodos acompanham a tipologia Salão de festas.")).toBeVisible();
+	await expect(page.getByText("Os cômodos seguem esta tipologia.")).toBeVisible();
 	await expect(page.getByRole("button", { name: "Voltar à tipologia" })).toHaveCount(0);
 	await shot("common-area");
 	await page.getByRole("button", { name: "Adicionar cômodo" }).click();

@@ -49,6 +49,21 @@ describe("HelpTip", () => {
 		expect(button).toHaveAttribute("aria-expanded", "false");
 	});
 
+	it("leaves the panel open when an Escape was already handled", async () => {
+		const user = userEvent.setup();
+		const button = renderTip();
+		const handled = (event: KeyboardEvent) => event.preventDefault();
+		window.addEventListener("keydown", handled, { capture: true });
+
+		try {
+			await user.click(button);
+			await user.keyboard("{Escape}");
+			expect(button).toHaveAttribute("aria-expanded", "true");
+		} finally {
+			window.removeEventListener("keydown", handled, { capture: true });
+		}
+	});
+
 	it("closes on Escape and returns focus to the button even when focus left it", async () => {
 		const user = userEvent.setup();
 		const button = renderTip();

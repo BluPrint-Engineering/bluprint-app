@@ -11,7 +11,7 @@ A visitor creates an account at `/signup` with name, e-mail and password, accept
 
 ## How to get to it (user POV)
 
-- Open `/signup` directly. Nothing links to it: `/login` says `Não tem conta? O acesso é por convite da sua construtora.`
+- Open `/signup` directly. Nothing links to it: `/login` says `Sem conta? Peça o convite à sua construtora.`
 
 ## Driving it with drive.ts
 

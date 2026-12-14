@@ -21,6 +21,8 @@ const DELIVERED_AT = "2026-10-14T15:00:00.000Z";
 const DELIVER_FAILED =
 	"Não foi possível entregar a obra. Confira sua conexão e tente de novo.";
 const ACTIVE_TEXT = "Entregue quando a obra for passada ao cliente.";
+const ACTIVE_HELP =
+	"Depois da entrega, a obra fica fechada e não pode ser reaberta.";
 const CLOSED_TEXT =
 	"A obra está fechada: nada mais pode ser alterado. Os relatórios continuam disponíveis.";
 
@@ -115,6 +117,10 @@ describe("the Status da obra card", () => {
 			).toBeInTheDocument();
 			expect(within(card).getByText("Em andamento")).toBeInTheDocument();
 			expect(within(card).getByText(ACTIVE_TEXT)).toBeInTheDocument();
+			await userEvent.click(
+				within(card).getByRole("button", { name: "Ajuda: Status da obra" }),
+			);
+			expect(within(card).getByText(ACTIVE_HELP)).toBeVisible();
 			expect(
 				within(card).getByRole("button", { name: "Entregar obra" }),
 			).toBeInTheDocument();
@@ -130,6 +136,10 @@ describe("the Status da obra card", () => {
 
 		const card = await statusCard();
 		expect(within(card).getByText(ACTIVE_TEXT)).toBeInTheDocument();
+		await userEvent.click(
+			within(card).getByRole("button", { name: "Ajuda: Status da obra" }),
+		);
+		expect(within(card).getByText(ACTIVE_HELP)).toBeVisible();
 		expect(
 			within(card).getByText(
 				"Só o gerente de obra ou o admin da construtora entrega a obra.",
@@ -173,6 +183,9 @@ describe("the Status da obra card", () => {
 			).toBeInTheDocument();
 			expect(
 				within(card).queryByRole("button", { name: "Entregar obra" }),
+			).not.toBeInTheDocument();
+			expect(
+				within(card).queryByRole("button", { name: "Ajuda: Status da obra" }),
 			).not.toBeInTheDocument();
 			expect(card).not.toHaveTextContent("Só o gerente de obra");
 			const details = screen.getByRole("region", { name: "Dados da obra" });

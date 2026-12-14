@@ -145,6 +145,14 @@ describe("the Tipologia card of a common area", () => {
 			screen.getByText("Os cômodos seguem esta tipologia."),
 		).toBeInTheDocument();
 		expect(screen.getByText("3 alterações")).toBeInTheDocument();
+		await userEvent.click(
+			screen.getByRole("button", { name: "Ajuda: Tipologia" }),
+		);
+		expect(
+			screen.getByText(
+				"O que foi mudado só nesta área comum continua assim quando a tipologia muda.",
+			),
+		).toBeVisible();
 		expect(changeButton()).toBeInTheDocument();
 		expect(
 			screen.getByRole("button", { name: "Voltar à tipologia" }),
@@ -201,6 +209,9 @@ describe("the Tipologia card of a common area", () => {
 		await open(locationApi().handler, deposito);
 
 		expect(screen.getByText("Sem tipologia")).toBeInTheDocument();
+		expect(
+			screen.queryByRole("button", { name: "Ajuda: Tipologia" }),
+		).not.toBeInTheDocument();
 		expect(
 			screen.getByText("Os cômodos desta área comum são só dela."),
 		).toBeInTheDocument();
