@@ -4,7 +4,7 @@ import {
 	sameRoomName,
 } from "@bluprint/shared";
 import { DISCIPLINE_LIMIT_TEXT } from "../../disciplines/NewDisciplineDialog";
-import { FLOOR_HALL } from "../plan/planAreas";
+import { floorAreaProblem } from "./areaFloor";
 import { blockedRules } from "./assignmentRules";
 import {
 	floorNumber,
@@ -14,7 +14,6 @@ import {
 	rangeFieldErrors,
 	rangeOverlap,
 	readRange,
-	towerFloors,
 } from "./floorRanges";
 import type { ExtendFacts } from "./towerNow";
 import type { RuleDraft, WizardDraft } from "./wizardDraftFormat";
@@ -32,7 +31,9 @@ export const rangeOverlapId = (key: string) => `${key}-overlap`;
 export const floorAreaFieldId = (key: string) => `floor-area-${key}`;
 
 export const listedFloorAreas = (draft: WizardDraft) =>
-	draft.floorAreas.filter((area) => area.tower < draft.towers.length);
+	draft.floorAreas.filter((area) =>
+		draft.towers.some((tower) => tower.key === area.tower),
+	);
 
 export type RuleField = "towers" | "finals";
 
@@ -45,51 +46,6 @@ export const disciplineFieldId = (id: string) => `discipline-${id}`;
 export const DISCIPLINE_ALERT_ID = "disciplines-alert";
 
 export type DraftErrors = Partial<Record<string, string>>;
-
-export interface FloorAreaProblem {
-	field: "name" | "floor";
-	message: string;
-}
-
-export function floorAreaProblem(
-	draft: WizardDraft,
-	area: { tower: number; floor: string; name: string },
-	before: { tower: number; floor: string; name: string }[],
-): FloorAreaProblem | undefined {
-	const tower = draft.towers[area.tower];
-	const floors = tower && towerFloors(tower.ranges, draft.numbering);
-	const numbers = floors?.map(({ number }) => number) ?? [];
-	const lowest = numbers[0];
-	const highest = numbers.at(-1);
-	if (!tower || lowest === undefined || highest === undefined) {
-		return { field: "floor", message: "Confira os andares da torre primeiro." };
-	}
-	const floor = Number(area.floor);
-	if (!numbers.includes(floor)) {
-		return {
-			field: "floor",
-			message:
-				highest - lowest + 1 === numbers.length
-					? `O andar precisa estar entre o ${lowest}º e o ${highest}º.`
-					: `O ${floor}º andar não está em nenhuma faixa da torre.`,
-		};
-	}
-	const taken = [
-		...(tower.hall ? [FLOOR_HALL] : []),
-		...before
-			.filter(
-				(other) => other.tower === area.tower && Number(other.floor) === floor,
-			)
-			.map((other) => other.name),
-	];
-	if (taken.some((name) => sameLocationName(name, area.name))) {
-		return {
-			field: "name",
-			message: "Esse andar já tem uma área comum com esse nome.",
-		};
-	}
-	return undefined;
-}
 
 function clashingUnit(
 	range: RangeDraft,

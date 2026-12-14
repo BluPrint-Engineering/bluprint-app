@@ -230,8 +230,8 @@ describe("buildPlan from floor ranges", () => {
 					floorAreas: [
 						{
 							key: "a",
-							tower: 1,
-							floor: "10",
+							tower: "tower-1",
+							floor: { kind: "numbered", number: 10 },
 							name: "Terraço",
 							typology: null,
 						},

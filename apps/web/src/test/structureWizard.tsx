@@ -199,7 +199,10 @@ export async function addFloorArea(name: string, floor: string) {
 		screen.getByRole("textbox", { name: "Nome da área comum" }),
 		name,
 	);
-	await user.type(screen.getByRole("textbox", { name: "Andar" }), floor);
+	await user.selectOptions(
+		screen.getByRole("combobox", { name: "Andar" }),
+		`${floor}º andar`,
+	);
 	await user.click(screen.getByRole("button", { name: "Adicionar ao andar" }));
 	await screen.findByText(`· Torre A, ${floor}º andar`);
 }

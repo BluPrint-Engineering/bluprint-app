@@ -39,10 +39,14 @@ export interface AreaDraft {
 	typology: string | null;
 }
 
+export type AreaFloor =
+	| { kind: "numbered"; number: number }
+	| { kind: "ground" };
+
 export interface FloorAreaDraft {
 	key: string;
-	tower: number;
-	floor: string;
+	tower: string;
+	floor: AreaFloor;
 	name: string;
 	typology: string | null;
 }
@@ -64,7 +68,7 @@ export interface WizardDraft {
 	adjustments: AdjustmentDraft[];
 }
 
-export const STRUCTURE_DRAFT_VERSION = 5;
+export const STRUCTURE_DRAFT_VERSION = 6;
 
 const typologyKeySchema = z.string().nullable();
 const rangeSchema = z.strictObject({
@@ -88,10 +92,17 @@ const areaSchema = z.strictObject({
 	name: z.string(),
 	typology: typologyKeySchema,
 });
+const areaFloorSchema = z.discriminatedUnion("kind", [
+	z.strictObject({
+		kind: z.literal("numbered"),
+		number: z.number().int().min(1),
+	}),
+	z.strictObject({ kind: z.literal("ground") }),
+]);
 const floorAreaSchema = z.strictObject({
 	key: z.string(),
-	tower: z.number().int(),
-	floor: z.string(),
+	tower: z.string(),
+	floor: areaFloorSchema,
 	name: z.string(),
 	typology: typologyKeySchema,
 });

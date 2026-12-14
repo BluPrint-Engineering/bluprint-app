@@ -222,8 +222,8 @@ describe("cleaning the adjustments with the rules", () => {
 	test("cleans when an edit changes the places that exist, such as taking out a floor area", () => {
 		const area = {
 			key: "f1",
-			tower: 0,
-			floor: "1",
+			tower: "tower-0",
+			floor: { kind: "numbered", number: 1 },
 			name: "Terraço",
 			typology: null,
 		};

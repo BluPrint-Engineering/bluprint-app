@@ -17,7 +17,7 @@ import { FOCUS_BLOCK } from "../useGoToField";
 import { AreaGroup } from "./AreaGroup";
 import { FloorAreaForm } from "./FloorAreaForm";
 import { FloorAreaList } from "./FloorAreaList";
-import { EMPTY_FLOOR_AREA, type FloorAreaInput } from "./floorAreaInput";
+import { type FloorAreaInput, newFloorArea } from "./floorAreaInput";
 import { TaggedAreas } from "./TaggedAreas";
 
 type Edit = (update: (draft: WizardDraft) => WizardDraft) => boolean;
@@ -84,7 +84,7 @@ function FloorAreas({
 					type="button"
 					variant="ghost"
 					className="justify-self-start text-primary"
-					onClick={() => onFloorAreaChange(EMPTY_FLOOR_AREA)}
+					onClick={() => onFloorAreaChange(newFloorArea(draft))}
 				>
 					<Plus className="size-5" aria-hidden="true" />
 					Área comum num andar

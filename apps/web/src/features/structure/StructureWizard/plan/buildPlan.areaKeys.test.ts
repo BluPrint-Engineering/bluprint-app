@@ -23,8 +23,8 @@ const floorArea = (
 	rest: Partial<FloorAreaDraft> = {},
 ): FloorAreaDraft => ({
 	key,
-	tower: 0,
-	floor: "1",
+	tower: "tower-0",
+	floor: { kind: "numbered", number: 1 },
 	name,
 	typology: null,
 	...rest,
@@ -153,7 +153,7 @@ describe("the request with common areas", () => {
 			),
 			projectAreas: [area("p1", "Guarita"), area("p2", "Piscina")],
 			towerAreas: [area("t1", "Salão de festas")],
-			floorAreas: [floorArea("f1", "Terraço", { tower: 1 })],
+			floorAreas: [floorArea("f1", "Terraço", { tower: "tower-1" })],
 		};
 
 		const plan = buildPlan(draft, identity);

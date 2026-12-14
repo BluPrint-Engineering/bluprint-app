@@ -44,7 +44,13 @@ const draft = {
 	projectAreas: [{ key: "garage", name: "Garagem", typology: null }],
 	towerAreas: [{ key: "party", name: "Salão de festas", typology: null }],
 	floorAreas: [
-		{ key: "terrace", tower: 0, floor: "17", name: "Terraço", typology: null },
+		{
+			key: "terrace",
+			tower: "tower-0",
+			floor: { kind: "numbered", number: 17 },
+			name: "Terraço",
+			typology: null,
+		},
 	],
 };
 const plan = buildPlan(draft, (key) => key);

@@ -21,7 +21,7 @@ export function disciplineLocations(
 	const several = draft.towers.length > 1;
 	const locations: DisciplineLocation[] = [];
 
-	draft.towers.forEach((tower, towerIndex) => {
+	draft.towers.forEach((tower) => {
 		const floors = towerFloors(tower.ranges, numbering);
 		if (!floors) return;
 		const towerAt = towerAddress(tower.key);
@@ -33,6 +33,18 @@ export function disciplineLocations(
 				tower: towerAt,
 				floor: groundAddress(tower.key),
 			});
+			for (const area of floorAreas(
+				tower,
+				{ kind: "ground" },
+				draft.floorAreas,
+			)) {
+				locations.push({
+					address: area.key,
+					type: "common_area",
+					tower: towerAt,
+					floor: groundAddress(tower.key),
+				});
+			}
 		}
 
 		for (const { number, stacks } of floors) {
@@ -45,9 +57,11 @@ export function disciplineLocations(
 					floor: floorAt,
 				});
 			}
-			const areas = floorAreas(tower, towerIndex, number, draft.floorAreas).map(
-				({ key }) => key,
-			);
+			const areas = floorAreas(
+				tower,
+				{ kind: "numbered", number },
+				draft.floorAreas,
+			).map(({ key }) => key);
 			for (const address of areas) {
 				locations.push({
 					address,

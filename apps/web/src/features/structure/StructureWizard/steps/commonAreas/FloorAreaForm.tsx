@@ -3,17 +3,43 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { typologyLimitReached } from "../../draft/wizardDraftEdits";
-import type { WizardDraft } from "../../draft/wizardDraftFormat";
 import {
+	type FloorChoice,
 	floorAreaProblem,
-	listedFloorAreas,
-} from "../../draft/wizardDraftValidation";
+	sameAreaFloor,
+	towerFloorChoices,
+} from "../../draft/areaFloor";
+import { typologyLimitReached } from "../../draft/wizardDraftEdits";
+import type { AreaFloor, WizardDraft } from "../../draft/wizardDraftFormat";
+import { listedFloorAreas } from "../../draft/wizardDraftValidation";
 import { CommonAreaTypologySelect } from "../CommonAreaTypologySelect";
 import { SELECT } from "../fieldStyles";
 import type { FloorAreaInput } from "./floorAreaInput";
 
 type FormErrors = { name?: string; floor?: string };
+
+function choiceValue(floor: AreaFloor): string {
+	switch (floor.kind) {
+		case "numbered":
+			return String(floor.number);
+		case "ground":
+			return "ground";
+		default: {
+			const unreachable: never = floor;
+			return unreachable;
+		}
+	}
+}
+
+function chosenFloor(
+	choices: FloorChoice[],
+	floor: AreaFloor | null,
+): AreaFloor | null {
+	if (floor && choices.some((choice) => sameAreaFloor(choice.floor, floor))) {
+		return floor;
+	}
+	return choices[0]?.floor ?? null;
+}
 
 function FloorAreaPlace({
 	draft,
@@ -26,6 +52,10 @@ function FloorAreaPlace({
 	error: string | undefined;
 	onChange: (value: FloorAreaInput) => void;
 }) {
+	const tower =
+		draft.towers.find((item) => item.key === value.tower) ?? draft.towers[0];
+	const choices = tower ? towerFloorChoices(tower, draft.numbering) : [];
+	const floor = chosenFloor(choices, value.floor);
 	return (
 		<div className="grid grid-cols-2 items-start gap-(--space-3)">
 			{draft.towers.length > 1 && (
@@ -34,13 +64,23 @@ function FloorAreaPlace({
 					<select
 						id="floor-area-tower"
 						className={SELECT}
-						value={value.tower}
-						onChange={(event) =>
-							onChange({ ...value, tower: Number(event.target.value) })
-						}
+						value={tower?.key ?? ""}
+						onChange={(event) => {
+							const next = draft.towers.find(
+								(item) => item.key === event.target.value,
+							);
+							const nextChoices = next
+								? towerFloorChoices(next, draft.numbering)
+								: [];
+							onChange({
+								...value,
+								tower: event.target.value,
+								floor: nextChoices[0]?.floor ?? null,
+							});
+						}}
 					>
-						{draft.towers.map((option, index) => (
-							<option key={option.key} value={index}>
+						{draft.towers.map((option) => (
+							<option key={option.key} value={option.key}>
 								{option.name}
 							</option>
 						))}
@@ -49,20 +89,27 @@ function FloorAreaPlace({
 			)}
 			<Field data-invalid={error !== undefined}>
 				<FieldLabel htmlFor="floor-area-floor">Andar</FieldLabel>
-				<Input
+				<select
 					id="floor-area-floor"
-					inputMode="numeric"
-					autoComplete="off"
-					maxLength={3}
+					className={SELECT}
 					aria-invalid={error !== undefined}
-					value={value.floor}
-					onChange={(event) =>
-						onChange({
-							...value,
-							floor: event.target.value.replace(/\D/g, ""),
-						})
-					}
-				/>
+					value={floor ? choiceValue(floor) : ""}
+					onChange={(event) => {
+						const picked = choices.find(
+							(choice) => choiceValue(choice.floor) === event.target.value,
+						);
+						if (picked) onChange({ ...value, floor: picked.floor });
+					}}
+				>
+					{choices.map((choice) => (
+						<option
+							key={choiceValue(choice.floor)}
+							value={choiceValue(choice.floor)}
+						>
+							{choice.label}
+						</option>
+					))}
+				</select>
 				{error && <FieldError>{error}</FieldError>}
 			</Field>
 		</div>
@@ -71,20 +118,22 @@ function FloorAreaPlace({
 
 function formErrors(
 	draft: WizardDraft,
-	{ tower, floor }: FloorAreaInput,
+	value: FloorAreaInput,
 	name: string,
 ): FormErrors {
 	const found: FormErrors = {};
 	if (name === "") found.name = "Informe o nome da área comum.";
-	if (floor === "") found.floor = "Informe o andar.";
-	else {
-		const problem = floorAreaProblem(
-			draft,
-			{ tower, floor, name },
-			listedFloorAreas(draft),
-		);
-		if (problem) found[problem.field] = problem.message;
+	if (!value.floor) {
+		found.floor = "Confira os andares da torre primeiro.";
+		return found;
 	}
+	const problem = floorAreaProblem(
+		draft,
+		{ tower: value.tower, floor: value.floor, name },
+		listedFloorAreas(draft),
+	);
+	if (problem?.field === "name") found.name = problem.message;
+	if (problem?.field === "floor") found.floor = problem.message;
 	return found;
 }
 
@@ -100,21 +149,27 @@ export function FloorAreaForm({
 	draft: WizardDraft;
 	value: FloorAreaInput;
 	onChange: (value: FloorAreaInput) => void;
-	onAdd: (area: FloorAreaInput) => void;
+	onAdd: (area: FloorAreaInput & { floor: AreaFloor }) => void;
 	onCancel: () => void;
 	commonTypes: { key: string; name: string }[];
 	onCreateType: (select: HTMLSelectElement) => void;
 }) {
 	const [errors, setErrors] = useState<FormErrors>({});
+	const tower =
+		draft.towers.find((item) => item.key === value.tower) ?? draft.towers[0];
+	const floor = chosenFloor(
+		tower ? towerFloorChoices(tower, draft.numbering) : [],
+		value.floor,
+	);
 
 	function submit(event: React.FormEvent) {
 		event.preventDefault();
-		const { tower, floor, typology } = value;
 		const name = tidyLocationName(value.name);
-		const found = formErrors(draft, value, name);
+		const placed = { ...value, floor };
+		const found = formErrors(draft, placed, name);
 		setErrors(found);
-		if (Object.keys(found).length > 0) return;
-		onAdd({ tower, floor, name, typology });
+		if (Object.keys(found).length > 0 || !placed.floor) return;
+		onAdd({ ...placed, name, floor: placed.floor });
 	}
 
 	return (
@@ -139,7 +194,7 @@ export function FloorAreaForm({
 			</Field>
 			<FloorAreaPlace
 				draft={draft}
-				value={value}
+				value={{ ...value, floor }}
 				error={errors.floor}
 				onChange={onChange}
 			/>

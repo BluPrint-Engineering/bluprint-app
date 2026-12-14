@@ -49,7 +49,10 @@ describe("structure wizard", () => {
 				screen.getByRole("combobox", { name: "Torre" }),
 				"Torre B",
 			);
-			await user.type(screen.getByRole("textbox", { name: "Andar" }), "12");
+			await user.selectOptions(
+				screen.getByRole("combobox", { name: "Andar" }),
+				"12º andar",
+			);
 			await user.click(
 				screen.getByRole("button", { name: "Adicionar ao andar" }),
 			);
@@ -67,7 +70,7 @@ describe("structure wizard", () => {
 			expect(screen.getByText(/^5 áreas comuns/)).toBeInTheDocument();
 		});
 
-		test("refuses an area that is already listed and a floor outside the tower", async () => {
+		test("refuses a repeated area and does not offer a floor outside the tower", async () => {
 			const { handler } = wizardApi();
 			open(handler);
 			await describeTower("12", "01, 04");
@@ -96,16 +99,17 @@ describe("structure wizard", () => {
 				screen.getByRole("textbox", { name: "Nome da área comum" }),
 				"Terraço",
 			);
-			await user.type(screen.getByRole("textbox", { name: "Andar" }), "13");
-			await user.click(
-				screen.getByRole("button", { name: "Adicionar ao andar" }),
-			);
-
+			const floors = screen.getByRole("combobox", { name: "Andar" });
 			expect(
-				screen.getByText("O andar precisa estar entre o 1º e o 12º."),
-			).toBeInTheDocument();
+				within(floors)
+					.getAllByRole("option")
+					.map((option) => option.textContent),
+			).not.toContain("13º andar");
 			expect(
-				screen.queryByText(/· Torre A, 13º andar/),
+				screen.queryByRole("textbox", { name: "Andar" }),
+			).not.toBeInTheDocument();
+			expect(
+				screen.queryByText("O andar precisa estar entre o 1º e o 12º."),
 			).not.toBeInTheDocument();
 		});
 
@@ -151,7 +155,10 @@ describe("structure wizard", () => {
 				screen.getByRole("textbox", { name: "Nome da área comum" }),
 				" terraço",
 			);
-			await user.type(screen.getByRole("textbox", { name: "Andar" }), "12");
+			await user.selectOptions(
+				screen.getByRole("combobox", { name: "Andar" }),
+				"12º andar",
+			);
 			await user.click(
 				screen.getByRole("button", { name: "Adicionar ao andar" }),
 			);
@@ -161,7 +168,10 @@ describe("structure wizard", () => {
 			).toBeInTheDocument();
 
 			await typeInto("Nome da área comum", "Hall");
-			await typeInto("Andar", "5");
+			await user.selectOptions(
+				screen.getByRole("combobox", { name: "Andar" }),
+				"5º andar",
+			);
 			await user.click(
 				screen.getByRole("button", { name: "Adicionar ao andar" }),
 			);
@@ -183,7 +193,10 @@ describe("structure wizard", () => {
 				screen.getByRole("textbox", { name: "Nome da área comum" }),
 				"Terraço",
 			);
-			await user.type(screen.getByRole("textbox", { name: "Andar" }), "12");
+			await user.selectOptions(
+				screen.getByRole("combobox", { name: "Andar" }),
+				"12º andar",
+			);
 
 			act(() => setViewport("phone"));
 			expect(await screen.findByText("Passo 1 de 5")).toBeInTheDocument();
@@ -192,7 +205,7 @@ describe("structure wizard", () => {
 			expect(
 				await screen.findByRole("textbox", { name: "Nome da área comum" }),
 			).toHaveValue("Terraço");
-			expect(screen.getByRole("textbox", { name: "Andar" })).toHaveValue("12");
+			expect(screen.getByRole("combobox", { name: "Andar" })).toHaveValue("12");
 			await user.click(
 				screen.getByRole("button", { name: "Adicionar ao andar" }),
 			);
@@ -201,17 +214,26 @@ describe("structure wizard", () => {
 			).toBeInTheDocument();
 		});
 
-		test("refuses a one-floor area while its tower's floors are not filled in", async () => {
+		test("offers only the ground floor while the tower's floors are not filled in", async () => {
 			const { handler } = wizardApi();
 			open(handler);
 			await user.click(
 				await screen.findByRole("button", { name: "Área comum num andar" }),
 			);
+
+			expect(
+				within(screen.getByRole("combobox", { name: "Andar" }))
+					.getAllByRole("option")
+					.map((option) => option.textContent),
+			).toEqual(["Térreo"]);
+
+			await user.click(
+				screen.getByRole("checkbox", { name: "Térreo sem unidades" }),
+			);
 			await user.type(
 				screen.getByRole("textbox", { name: "Nome da área comum" }),
 				"Terraço",
 			);
-			await user.type(screen.getByRole("textbox", { name: "Andar" }), "5");
 			await user.click(
 				screen.getByRole("button", { name: "Adicionar ao andar" }),
 			);
@@ -219,7 +241,68 @@ describe("structure wizard", () => {
 			expect(
 				screen.getByText("Confira os andares da torre primeiro."),
 			).toBeInTheDocument();
-			expect(screen.queryByText(/· Torre A, 5º andar/)).not.toBeInTheDocument();
+			expect(screen.queryByText(/· Torre A/)).not.toBeInTheDocument();
+		});
+
+		test("lists the tower's floors from the highest to the ground and resets on a tower change", async () => {
+			const { handler } = wizardApi();
+			open(handler);
+			await describeTower("3", "01");
+			await user.click(
+				screen.getByRole("button", { name: "Uma torre a mais" }),
+			);
+			await typeInto("Último andar", "2", 1);
+			await user.click(
+				screen.getByRole("button", { name: "Área comum num andar" }),
+			);
+
+			const floors = screen.getByRole("combobox", { name: "Andar" });
+			expect(
+				within(floors)
+					.getAllByRole("option")
+					.map((option) => option.textContent),
+			).toEqual(["3º andar", "2º andar", "1º andar", "Térreo"]);
+			expect(floors).toHaveValue("3");
+
+			await user.selectOptions(
+				screen.getByRole("combobox", { name: "Torre" }),
+				"Torre B",
+			);
+			expect(
+				within(floors)
+					.getAllByRole("option")
+					.map((option) => option.textContent),
+			).toEqual(["2º andar", "1º andar", "Térreo"]);
+			expect(floors).toHaveValue("2");
+		});
+
+		test("refuses the entrance hall name on the ground floor, on the name field", async () => {
+			const { handler } = wizardApi();
+			open(handler);
+			await describeTower("2", "01");
+			await user.click(
+				screen.getByRole("button", { name: "Área comum num andar" }),
+			);
+			await user.type(
+				screen.getByRole("textbox", { name: "Nome da área comum" }),
+				"Hall de entrada",
+			);
+			await user.selectOptions(
+				screen.getByRole("combobox", { name: "Andar" }),
+				"Térreo",
+			);
+			await user.click(
+				screen.getByRole("button", { name: "Adicionar ao andar" }),
+			);
+
+			expect(
+				screen.getByRole("textbox", { name: "Nome da área comum" }),
+			).toBeInvalid();
+			expect(screen.getByRole("combobox", { name: "Andar" })).toBeValid();
+			expect(
+				screen.getByText("Esse andar já tem uma área comum com esse nome."),
+			).toBeInTheDocument();
+			expect(screen.queryByText("· Torre A, Térreo")).not.toBeInTheDocument();
 		});
 	});
 });

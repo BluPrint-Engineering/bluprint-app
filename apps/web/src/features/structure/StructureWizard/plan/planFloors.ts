@@ -35,6 +35,18 @@ export function groundFloor(
 		context.typologies.resolvedId(tower.entranceTypology, "common_area"),
 	);
 	context.tally.spend.entranceHalls++;
+	const areas = floorAreas(tower, { kind: "ground" }, context.draft.floorAreas);
+	areas.forEach((area, at) => {
+		context.add(
+			area.key,
+			groundId,
+			"common_area",
+			area.name,
+			1 + at,
+			context.typologies.resolvedId(area.typologyKey, "common_area"),
+		);
+		context.tally.spend.otherAreas++;
+	});
 	return {
 		key: groundKey,
 		label: GROUND_FLOOR,
@@ -47,6 +59,7 @@ export function groundFloor(
 				kind: "entranceHall",
 				typologyKey: tower.entranceTypology,
 			},
+			...areas,
 		],
 	};
 }
@@ -61,7 +74,7 @@ export interface FloorPlace {
 
 export function numberedFloor(
 	context: PlanContext,
-	{ tower, towerIndex, towerId, position, range }: FloorPlace,
+	{ tower, towerId, position, range }: FloorPlace,
 	{ number, stacks }: TowerFloor,
 ): PlanFloor {
 	const floorKey = floorAddress(tower.key, number);
@@ -75,7 +88,11 @@ export function numberedFloor(
 	const place = { tower, floor: number, floorId, range };
 	const units = stacks.map((stack, at) => planUnit(context, place, stack, at));
 
-	const areas = floorAreas(tower, towerIndex, number, context.draft.floorAreas);
+	const areas = floorAreas(
+		tower,
+		{ kind: "numbered", number },
+		context.draft.floorAreas,
+	);
 	areas.forEach((area, at) => {
 		context.add(
 			area.key,
