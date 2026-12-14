@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import {
 	api,
@@ -51,8 +52,12 @@ describe("unit page", () => {
 		).toBeInTheDocument();
 		const typology = sectionOf("Tipologia");
 		expect(typology).toHaveTextContent("Tipologia A");
+		expect(typology).toHaveTextContent("Os cômodos seguem esta tipologia.");
+		await userEvent.click(
+			within(typology).getByRole("button", { name: "Ajuda: Tipologia" }),
+		);
 		expect(typology).toHaveTextContent(
-			"Os cômodos acompanham a tipologia Tipologia A. O que foi mudado só nesta unidade continua assim quando a tipologia muda.",
+			"O que foi mudado só nesta unidade continua assim quando a tipologia muda.",
 		);
 		expect(within(typology).queryByText(/alteraç/)).not.toBeInTheDocument();
 		expect(
@@ -161,7 +166,9 @@ describe("unit page", () => {
 
 		expect(await screen.findByText(LOCKED)).toBeInTheDocument();
 		expect(
-			within(screen.getByRole("main")).queryByRole("button"),
+			within(screen.getByRole("main")).queryByRole("button", {
+				name: (name) => !name.startsWith("Ajuda"),
+			}),
 		).not.toBeInTheDocument();
 		expect(
 			within(screen.getByRole("main")).queryByRole("link"),

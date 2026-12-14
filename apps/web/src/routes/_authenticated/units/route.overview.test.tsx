@@ -22,11 +22,6 @@ describe("units screen", () => {
 			expect(
 				screen.getByRole("heading", { level: 1, name: "Unidades" }),
 			).toBeInTheDocument();
-			expect(
-				screen.getByText(
-					"A reserva de cada obra sai das unidades contratadas. O que sobra fica livre.",
-				),
-			).toBeInTheDocument();
 			expect(within(figure("Contratadas")).getByText("2.000")).toBeVisible();
 			expect(within(figure("Reservadas")).getByText("1.700")).toBeVisible();
 			expect(within(figure("Livres")).getByText("300")).toBeVisible();

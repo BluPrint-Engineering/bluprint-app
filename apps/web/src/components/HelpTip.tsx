@@ -1,0 +1,81 @@
+import { CircleHelp } from "lucide-react";
+import { Collapsible } from "radix-ui";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
+
+export function HelpTip({
+	section,
+	title,
+	children,
+}: {
+	section: string;
+	title: ReactNode;
+	children: ReactNode;
+}) {
+	const [open, setOpen] = useState(false);
+	const trigger = useRef<HTMLButtonElement>(null);
+
+	useEffect(() => {
+		if (!open) return;
+		function closeOnEscape(event: KeyboardEvent) {
+			if (event.defaultPrevented || event.key !== "Escape") return;
+			setOpen(false);
+			trigger.current?.focus();
+		}
+		document.addEventListener("keydown", closeOnEscape);
+		return () => document.removeEventListener("keydown", closeOnEscape);
+	}, [open]);
+
+	return (
+		<Collapsible.Root
+			open={open}
+			onOpenChange={setOpen}
+			className="grid gap-(--space-2)"
+		>
+			<div className="flex items-center gap-(--space-1)">
+				{title}
+				<Collapsible.Trigger
+					ref={trigger}
+					type="button"
+					aria-label={`Ajuda: ${section}`}
+					className={cn(
+						"group/help relative -my-2.5 -mr-2 -ml-1.5 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full outline-none",
+						open
+							? "text-primary"
+							: "text-muted-foreground hover:text-foreground",
+					)}
+				>
+					<span
+						className={cn(
+							"grid size-7 place-items-center rounded-full transition-[background-color,transform] duration-(--duration-fast) ease-(--ease-standard) group-focus-visible/help:ring-[3px] group-focus-visible/help:ring-ring/35",
+							!open &&
+								"group-hover/help:bg-muted group-active/help:translate-y-px group-active/help:bg-border",
+						)}
+					>
+						<CircleHelp className="size-4.5" aria-hidden />
+					</span>
+				</Collapsible.Trigger>
+			</div>
+			<Collapsible.Content
+				className={cn(
+					"group/panel overflow-hidden",
+					"motion-safe:data-[state=open]:animate-collapsible-down motion-safe:data-[state=closed]:animate-collapsible-up",
+					"motion-safe:data-[state=open]:animation-duration-180 motion-safe:data-[state=closed]:animation-duration-120",
+					"motion-safe:[--tw-ease:var(--ease-standard)]",
+				)}
+			>
+				<div
+					className={cn(
+						"rounded-lg border bg-muted p-(--space-3) text-sm text-pretty",
+						"motion-safe:group-data-[state=open]/panel:animate-in motion-safe:group-data-[state=open]/panel:fade-in-0 motion-safe:group-data-[state=open]/panel:slide-in-from-top-1",
+						"motion-safe:group-data-[state=closed]/panel:animate-out motion-safe:group-data-[state=closed]/panel:fade-out-0 motion-safe:group-data-[state=closed]/panel:slide-out-to-top-1",
+						"motion-safe:group-data-[state=open]/panel:animation-duration-180 motion-safe:group-data-[state=closed]/panel:animation-duration-120",
+						"motion-safe:[--tw-ease:var(--ease-standard)]",
+					)}
+				>
+					{children}
+				</div>
+			</Collapsible.Content>
+		</Collapsible.Root>
+	);
+}

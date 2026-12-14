@@ -19,8 +19,7 @@ afterEach(() => {
 	toast.dismiss();
 });
 
-const LOCKED =
-	"A obra foi entregue: as tipologias não podem mais ser alteradas.";
+const LOCKED = "Só leitura.";
 
 describe("Tipologias of a delivered project (C9)", () => {
 	const delivered: ProjectSummary = {

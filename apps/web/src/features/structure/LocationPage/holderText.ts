@@ -22,8 +22,8 @@ const HOLDERS = {
 export function holderText(holder: RoomHolder) {
 	const { the, The, inThis, ofThis, inThe, typologyOf } = HOLDERS[holder];
 	return {
-		followsTypology: (typology: string) =>
-			`Os cômodos acompanham a tipologia ${typology}. O que foi mudado só ${inThis} continua assim quando a tipologia muda.`,
+		followsTypology: "Os cômodos seguem esta tipologia.",
+		followsTypologyHelp: `O que foi mudado só ${inThis} continua assim quando a tipologia muda.`,
 		ownRoomsOnly: `Os cômodos ${ofThis} são só dela.`,
 		ownRoomBadge: `Só ${ofThis}`,
 		ownRoomsOption: `Cômodos só ${ofThis}`,

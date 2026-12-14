@@ -30,10 +30,16 @@ describe("Tipologias in two groups (C1)", () => {
 		await openConfiguration(handler);
 
 		expect(
-			card().getByText(
-				"Cada unidade e cada área comum acompanha a sua tipologia. O que for mudado num local continua só nele.",
-			),
+			card().getByText("Unidades e áreas comuns seguem a sua tipologia."),
 		).toBeInTheDocument();
+		await userEvent.click(
+			card().getByRole("button", { name: "Ajuda: Tipologias" }),
+		);
+		expect(
+			card().getByText(
+				"O que for mudado num local continua só nele. As disciplinas ficam em cada local, não na tipologia.",
+			),
+		).toBeVisible();
 		expect(group("Unidades").getByText("4 tipologias")).toBeInTheDocument();
 		expect(group("Áreas comuns").getByText("4 tipologias")).toBeInTheDocument();
 		expect(rowsOf("Unidades")).toEqual([

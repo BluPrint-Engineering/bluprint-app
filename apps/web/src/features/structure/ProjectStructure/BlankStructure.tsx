@@ -25,7 +25,7 @@ export function BlankStructure({
 			<StateBlock
 				icon={Layers}
 				title="A obra ainda não tem estrutura"
-				description="Monte torres, andares, unidades e áreas comuns de uma vez. Depois, tudo se ajusta na fachada."
+				description="Monte torres, andares e unidades de uma vez."
 			>
 				<div className="grid w-full justify-items-center gap-(--space-2) md:w-auto">
 					<Button asChild size="lg" className="max-md:w-full">

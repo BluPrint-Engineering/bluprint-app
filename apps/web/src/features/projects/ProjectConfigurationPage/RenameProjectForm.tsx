@@ -52,7 +52,10 @@ export function RenameProjectForm({ project, onDone }: RenameProjectFormProps) {
 				rename.mutate(name, { onSuccess: finish }),
 			)}
 			onKeyDown={(event) => {
-				if (event.key === "Escape" && !rename.isPending) finish();
+				if (event.key === "Escape" && !rename.isPending) {
+					event.preventDefault();
+					finish();
+				}
 			}}
 		>
 			{rename.isError && (

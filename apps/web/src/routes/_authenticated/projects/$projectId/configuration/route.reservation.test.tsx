@@ -86,11 +86,7 @@ describe("the unidades row", () => {
 				name: "Dados da obra",
 			});
 			expect(within(card).getByText("Usou 380 unidades.")).toBeInTheDocument();
-			expect(
-				within(card).getByText(
-					"A obra foi entregue: o nome e a reserva não podem mais ser alterados.",
-				),
-			).toBeInTheDocument();
+			expect(within(card).getByText("Só leitura.")).toBeInTheDocument();
 			expect(
 				within(card).queryByRole("button", { name: "Alterar reserva" }),
 			).not.toBeInTheDocument();

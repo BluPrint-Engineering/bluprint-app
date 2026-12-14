@@ -64,11 +64,6 @@ describe("copying a tipologia", () => {
 			"selectionEnd",
 			"Tipologia A (cópia)".length,
 		);
-		expect(
-			dialog.getByText(
-				"Único na obra, entre as tipologias de unidade e de área comum.",
-			),
-		).toBeInTheDocument();
 		expect(dialog.getByText("Leva 7 cômodos")).toBeInTheDocument();
 		expect(copyList()).toEqual([
 			"Sala",
@@ -80,9 +75,7 @@ describe("copying a tipologia", () => {
 			"Despensa",
 		]);
 		expect(
-			dialog.getByText(
-				"Depois de copiar, as duas mudam separadas. As disciplinas ficam em cada local, não na tipologia.",
-			),
+			dialog.getByText("Depois de copiar, as duas mudam separadas."),
 		).toBeInTheDocument();
 		expect(dialog.getByRole("button", { name: "Copiar" })).toBeEnabled();
 		expect(dialog.getByRole("button", { name: "Cancelar" })).toBeEnabled();

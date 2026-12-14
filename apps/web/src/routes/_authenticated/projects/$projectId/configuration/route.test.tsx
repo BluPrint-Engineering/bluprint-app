@@ -442,8 +442,8 @@ describe("renaming in place", () => {
 
 		expect(await screen.findAllByText("Entregue")).toHaveLength(2);
 		expect(
-			screen.getByText(
-				"A obra foi entregue: o nome e a reserva não podem mais ser alterados.",
+			within(screen.getByRole("region", { name: "Dados da obra" })).getByText(
+				"Só leitura.",
 			),
 		).toBeInTheDocument();
 		expect(
@@ -511,11 +511,7 @@ describe("who may rename", () => {
 			expect(screen.getAllByText("Entregue")).toHaveLength(2);
 			const card = screen.getByRole("region", { name: "Dados da obra" });
 			expect(within(card).getByText("Casa Moinhos")).toBeInTheDocument();
-			expect(
-				within(card).getByText(
-					"A obra foi entregue: o nome e a reserva não podem mais ser alterados.",
-				),
-			).toBeInTheDocument();
+			expect(within(card).getByText("Só leitura.")).toBeInTheDocument();
 			expect(
 				within(card).queryByRole("button", { name: "Renomear" }),
 			).not.toBeInTheDocument();

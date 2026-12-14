@@ -63,7 +63,7 @@ export default async function structure({ page, shot, expect, query }) {
 	await shot("unit-changes");
 	await page.getByRole("link", { name: "9º andar" }).click();
 	await page.getByRole("link", { name: /^901/ }).click();
-	await expect(page.getByText("Os cômodos acompanham a tipologia Tipologia A.")).toBeVisible();
+	await expect(page.getByText("Os cômodos seguem esta tipologia.")).toBeVisible();
 	await expect(page.getByText("Só desta unidade")).toHaveCount(0);
 	await shot("unit-on-type");
 	await page.getByRole("link", { name: "9º andar" }).click();
@@ -119,7 +119,7 @@ export default async function structure({ page, shot, expect, query }) {
 	await page.goto(`/projects/${jardins}/locations/${await locationId("Residencial Jardins", "common_area", "Salão de festas")}`);
 	await expect(page.getByRole("heading", { level: 2, name: "Cômodos" })).toBeVisible();
 	await expect(page.getByRole("heading", { level: 2, name: "Tipologia" })).toBeVisible();
-	await expect(page.getByText("Os cômodos acompanham a tipologia Salão de festas. O que foi mudado só nesta área comum continua assim quando a tipologia muda.")).toBeVisible();
+	await expect(page.getByText("Os cômodos seguem esta tipologia.")).toBeVisible();
 	await expect(page.getByRole("list", { name: "Cômodos" }).getByRole("listitem")).toHaveCount(3);
 	await shot("common-area-rooms");
 

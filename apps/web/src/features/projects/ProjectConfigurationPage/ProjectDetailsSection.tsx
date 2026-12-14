@@ -12,7 +12,7 @@ import { SECTION_ID } from "./sections";
 
 function lockNote(project: ProjectSummary) {
 	if (project.status === "delivered") {
-		return "A obra foi entregue: o nome e a reserva não podem mais ser alterados.";
+		return "Só leitura.";
 	}
 	if (project.role === "assistant") {
 		return "Só o gerente de obra ou o admin da construtora renomeia a obra.";

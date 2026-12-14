@@ -46,22 +46,12 @@ describe("copying a tipologia", () => {
 			);
 
 			expect(await copyDialog().findByText(message)).toBeInTheDocument();
-			expect(
-				copyDialog().queryByText(
-					"Único na obra, entre as tipologias de unidade e de área comum.",
-				),
-			).not.toBeInTheDocument();
 			expect(nameField()).toHaveAttribute("aria-invalid", "true");
 			expect(writes).toEqual([]);
 
 			await userEvent.type(nameField(), "x");
 
 			expect(copyDialog().queryByText(message)).not.toBeInTheDocument();
-			expect(
-				copyDialog().getByText(
-					"Único na obra, entre as tipologias de unidade e de área comum.",
-				),
-			).toBeInTheDocument();
 		},
 	);
 

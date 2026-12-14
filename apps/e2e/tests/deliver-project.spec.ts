@@ -57,11 +57,7 @@ test("an admin delivers a project, and it stays closed after a reload", async ({
 		status.getByRole("button", { name: "Entregar obra" }),
 	).toHaveCount(0);
 	const details = page.getByRole("region", { name: "Dados da obra" });
-	await expect(
-		details.getByText(
-			"A obra foi entregue: o nome e a reserva não podem mais ser alterados.",
-		),
-	).toBeVisible();
+	await expect(details.getByText("Só leitura.")).toBeVisible();
 	await expect(details.getByRole("button", { name: "Renomear" })).toHaveCount(
 		0,
 	);

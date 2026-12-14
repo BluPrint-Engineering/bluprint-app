@@ -164,7 +164,7 @@ export default async function projectConfiguration({ page, shot, expect, query, 
 	await page.goto("/projects?status=delivered&q=Vila Nova");
 	await page.getByRole("link", { name: /Residencial Vila Nova/ }).click();
 	await page.getByRole("link", { name: "Configuração da obra" }).click();
-	await expect(card.getByText("A obra foi entregue: o nome e a reserva não podem mais ser alterados.")).toBeVisible();
+	await expect(card.getByText("Só leitura.")).toBeVisible();
 	await expect(card.getByText(/Usou \d+ unidades\./)).toBeVisible();
 	await expect(card.getByRole("button", { name: "Renomear" })).toHaveCount(0);
 	await expect(card.getByRole("button", { name: "Alterar reserva" })).toHaveCount(0);

@@ -2,12 +2,7 @@ import { sameRoomName, TYPOLOGY_NAME_MAX_LENGTH } from "@bluprint/shared";
 import { CircleAlert } from "lucide-react";
 import { useId, useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import {
-	Field,
-	FieldDescription,
-	FieldError,
-	FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { isProjectDelivered } from "../../projects/api";
 import { typologyNamesTakenOf } from "../api/errors";
@@ -95,13 +90,7 @@ export function CopyTypologyDialog({
 						setCopyName(event.target.value);
 					}}
 				/>
-				{error ? (
-					<FieldError>{error}</FieldError>
-				) : (
-					<FieldDescription>
-						Único na obra, entre as tipologias de unidade e de área comum.
-					</FieldDescription>
-				)}
+				{error && <FieldError>{error}</FieldError>}
 			</Field>
 			<div className="grid gap-(--space-2)">
 				<p className="text-sm font-medium">
@@ -112,8 +101,7 @@ export function CopyTypologyDialog({
 				</div>
 			</div>
 			<p className="text-sm text-pretty text-muted-foreground">
-				Depois de copiar, as duas mudam separadas. As disciplinas ficam em cada
-				local, não na tipologia.
+				Depois de copiar, as duas mudam separadas.
 			</p>
 		</FormDialog>
 	);

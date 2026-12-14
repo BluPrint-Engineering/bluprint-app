@@ -2,6 +2,7 @@ import type { LocationDetail } from "@bluprint/shared";
 import { LayoutGrid, Undo2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { HelpTip } from "@/components/HelpTip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -44,7 +45,18 @@ export function TypologyCard({
 
 	return (
 		<section className="grid content-start gap-(--space-3)">
-			<h2 className="text-lg font-semibold tracking-tight">Tipologia</h2>
+			{typology ? (
+				<HelpTip
+					section="Tipologia"
+					title={
+						<h2 className="text-lg font-semibold tracking-tight">Tipologia</h2>
+					}
+				>
+					{text.followsTypologyHelp}
+				</HelpTip>
+			) : (
+				<h2 className="text-lg font-semibold tracking-tight">Tipologia</h2>
+			)}
 			<div className="grid gap-(--space-3) rounded-xl bg-card p-(--space-4) shadow-(--ring-hairline)">
 				<div className="flex flex-wrap items-center gap-(--space-2)">
 					<span className="text-base font-semibold">
@@ -55,7 +67,7 @@ export function TypologyCard({
 					)}
 				</div>
 				<p className="text-sm text-pretty text-muted-foreground">
-					{typology ? text.followsTypology(typology.name) : text.ownRoomsOnly}
+					{typology ? text.followsTypology : text.ownRoomsOnly}
 				</p>
 				{editable && (
 					<div className="flex flex-wrap gap-(--space-2) max-md:*:flex-1">
