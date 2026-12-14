@@ -10,8 +10,6 @@ const SKELETON_ROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const CHIP =
 	"flex min-h-(--tap-min) min-w-0 items-center justify-center rounded-md px-(--space-2) text-sm outline-none focus-visible:shadow-(--shadow-focus)";
 
-const GAP = 6;
-
 export function Facade({
 	projectId,
 	tower,
@@ -29,7 +27,7 @@ export function Facade({
 		1,
 		...floors.flatMap((floor) => floor.units.map((unit) => unit.name.length)),
 	);
-	const { ref, columns } = useFacadeColumns(widest, longest, GAP);
+	const { ref, columns } = useFacadeColumns(widest, longest);
 	const stacked = Math.ceil(widest / columns) > 1;
 
 	return (
@@ -37,7 +35,7 @@ export function Facade({
 			ref={ref}
 			aria-label={label}
 			style={{ "--columns": columns } as React.CSSProperties}
-			className="grid gap-1.5 [--char:9px] [--label:76px] [--min-cell:44px] [--pad:10px] md:[--label:88px] md:[--pad:18px]"
+			className="grid gap-1.5 [--char:9px] [--gap:6px] [--label:76px] [--min-cell:44px] [--pad:10px] md:[--label:88px] md:[--pad:18px]"
 		>
 			{floors.map((floor) => {
 				const short = floorLabel(floor.name);
@@ -78,7 +76,9 @@ export function Facade({
 											"border border-input bg-card px-1 font-mono font-medium hover:bg-muted md:px-(--space-2)",
 										)}
 									>
-										<span className="truncate">{unit.name}</span>
+										<span className="min-w-0 text-center break-words">
+											{unit.name}
+										</span>
 									</Link>
 								))}
 							</div>

@@ -77,7 +77,10 @@ describe("tower page", () => {
 			.parentElement as HTMLElement;
 		const units = within(row).getByRole("link", { name: "Unidade 1201" })
 			.parentElement as HTMLElement;
-		expect(areas).not.toBe(units);
+		expect(units).not.toBe(row);
+		expect(areas.parentElement).toBe(row);
+		expect(units.parentElement).toBe(row);
+		expect(within(units).getAllByRole("link")).toHaveLength(2);
 		expect(within(areas).getAllByRole("link")).toHaveLength(2);
 		expect(
 			units.compareDocumentPosition(areas) & Node.DOCUMENT_POSITION_FOLLOWING,

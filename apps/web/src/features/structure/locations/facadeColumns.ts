@@ -23,21 +23,19 @@ interface Measure {
 	char: number;
 	pad: number;
 	minCell: number;
+	gap: number;
 }
 
-const UNMEASURED: Measure = { width: 0, label: 0, char: 0, pad: 0, minCell: 0 };
+const UNMEASURED: Measure = {
+	width: 0,
+	label: 0,
+	char: 0,
+	pad: 0,
+	minCell: 0,
+	gap: 0,
+};
 
-/**
- * Every floor of a tower shares one column count, so 1501 stays above 1401.
- * The sizes come from custom properties on the list (`--label`, `--char`,
- * `--pad`, `--min-cell`, in px) because they change with the breakpoint. An
- * unmeasured list (first paint, jsdom) keeps all units on one row.
- */
-export function useFacadeColumns(
-	widest: number,
-	longestName: number,
-	gap: number,
-) {
+export function useFacadeColumns(widest: number, longestName: number) {
 	const [m, setMeasure] = useState(UNMEASURED);
 	const observer = useRef<ResizeObserver | null>(null);
 
@@ -53,6 +51,7 @@ export function useFacadeColumns(
 				char: px(style, "--char"),
 				pad: px(style, "--pad"),
 				minCell: px(style, "--min-cell"),
+				gap: px(style, "--gap"),
 			});
 		};
 		measure();
@@ -64,6 +63,8 @@ export function useFacadeColumns(
 
 	const cell = Math.max(m.minCell, Math.ceil(longestName * m.char + m.pad));
 	const perRow =
-		m.width === 0 ? widest : cellsPerRow(m.width - m.label - gap, cell, gap);
+		m.width === 0
+			? widest
+			: cellsPerRow(m.width - m.label - m.gap, cell, m.gap);
 	return { ref, columns: balancedColumns(widest, perRow) };
 }

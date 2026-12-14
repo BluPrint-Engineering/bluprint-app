@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { balancedColumns, cellsPerRow } from "./facadeColumns";
 
-// Ponto 1 do PDF de erros da demo: 10 unidades por andar viravam "1…".
 describe("balancedColumns", () => {
 	it("splits 10 units that fit 7 per row into 2 rows of 5", () => {
 		expect(balancedColumns(10, 7)).toBe(5);

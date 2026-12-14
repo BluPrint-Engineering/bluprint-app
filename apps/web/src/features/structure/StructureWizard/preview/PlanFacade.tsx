@@ -5,8 +5,6 @@ import { GROUND_FLOOR } from "../plan/planNames";
 import type { PlanCommonArea } from "../plan/planTypes";
 import { AreaCell, UnitCell } from "./PlanCells";
 
-const GAP = 4;
-
 export interface CellActions {
 	onPress: (address: string) => void;
 	marked: (address: string) => boolean;
@@ -78,7 +76,7 @@ function TowerFloors({
 		1,
 		...floors.flatMap((floor) => floor.units.map((unit) => unit.name.length)),
 	);
-	const { ref, columns } = useFacadeColumns(widest, longest, GAP);
+	const { ref, columns } = useFacadeColumns(widest, longest);
 	const stacked = Math.ceil(widest / columns) > 1;
 
 	return (
@@ -86,7 +84,7 @@ function TowerFloors({
 			ref={ref}
 			aria-label={`Fachada da ${tower.name}`}
 			style={{ "--columns": columns } as React.CSSProperties}
-			className="grid min-w-0 gap-1 [--char:8px] [--label:68px] [--min-cell:44px] [--pad:10px] md:gap-[3px] md:[--char:7px] md:[--label:40px] md:[--min-cell:28px] md:[--pad:6px]"
+			className="grid min-w-0 gap-1 [--char:8px] [--gap:4px] [--label:68px] [--min-cell:44px] [--pad:10px] md:gap-[3px] md:[--char:7px] md:[--gap:3px] md:[--label:40px] md:[--min-cell:28px] md:[--pad:6px]"
 		>
 			{floors.map((floor) => (
 				<li
