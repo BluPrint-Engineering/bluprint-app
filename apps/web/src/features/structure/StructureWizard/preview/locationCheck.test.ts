@@ -1,4 +1,5 @@
 import { draftOf } from "../draft/wizardDraftFixtures";
+import type { WizardDraft } from "../draft/wizardDraftFormat";
 import { buildPlan } from "../plan/buildPlan";
 import { locationCheck } from "./locationCheck";
 
@@ -52,7 +53,7 @@ const draft = {
 			typology: null,
 		},
 	],
-};
+} satisfies WizardDraft;
 const plan = buildPlan(draft, (key) => key);
 const disciplines = [
 	{ id: "h", name: "Hidráulica" },
