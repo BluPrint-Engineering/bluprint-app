@@ -2,7 +2,6 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { useTheme } from "./useTheme";
 
-// BLA-198 point 8: the sticky search band and the account menu repainted after the rest of the screen.
 describe("useTheme", () => {
 	beforeEach(() => {
 		vi.useFakeTimers({

@@ -299,8 +299,6 @@
 	}
 }
 
-/* useTheme sets this class for the frames around a theme switch, so every surface repaints in the
-   same frame instead of fading at its own pace (the sticky search band and the account menu lagged). */
 .theme-switching,
 .theme-switching *,
 .theme-switching *::before,
