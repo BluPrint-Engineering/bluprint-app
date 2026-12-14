@@ -4,7 +4,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 const SCOPES = [
 	{
 		value: "everywhere",
-		label: "Na obra toda",
+		label: "Em todas as unidades e áreas comuns",
 		description: "Ligada em unidades e áreas comuns, inclusive nas novas.",
 	},
 	{

@@ -150,7 +150,9 @@ describe("creating a discipline from inside the batch", () => {
 			"Tinta",
 		);
 		await user.click(
-			within(creating).getByRole("radio", { name: "Na obra toda" }),
+			within(creating).getByRole("radio", {
+				name: "Em todas as unidades e áreas comuns",
+			}),
 		);
 		await user.click(within(creating).getByRole("button", { name: "Criar" }));
 

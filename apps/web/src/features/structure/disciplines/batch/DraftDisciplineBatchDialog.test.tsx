@@ -15,6 +15,8 @@ import {
 	DraftDisciplineBatchDialog,
 } from "./DraftDisciplineBatchDialog";
 
+const ALL = "Em todas as unidades e áreas comuns";
+
 const user = userEvent.setup({ delay: null });
 
 const TOWER_A: DraftBatchTower = {
@@ -414,9 +416,7 @@ describe("the draft mode of the Disciplinas em lote dialog", () => {
 			within(creating).getByRole("textbox", { name: "Nome" }),
 			"Telhado",
 		);
-		await user.click(
-			within(creating).getByRole("radio", { name: "Na obra toda" }),
-		);
+		await user.click(within(creating).getByRole("radio", { name: ALL }));
 		await user.click(within(creating).getByRole("button", { name: "Criar" }));
 
 		expect(
@@ -453,9 +453,7 @@ describe("the draft mode of the Disciplinas em lote dialog", () => {
 			within(creating).getByRole("textbox", { name: "Nome" }),
 			"Telhado",
 		);
-		await user.click(
-			within(creating).getByRole("radio", { name: "Na obra toda" }),
-		);
+		await user.click(within(creating).getByRole("radio", { name: ALL }));
 		await user.click(within(creating).getByRole("button", { name: "Criar" }));
 		await waitFor(() => expect(onCreateDiscipline).toHaveBeenCalled());
 		await user.click(applyButton());
