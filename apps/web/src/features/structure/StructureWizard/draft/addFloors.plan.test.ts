@@ -109,7 +109,13 @@ describe("buildPlan for added floors", () => {
 				range.finals = "01, 02";
 			});
 			each.floorAreas = [
-				{ key: "a", tower: 0, floor: "4", name: "Terraço", typology: null },
+				{
+					key: "a",
+					tower: each.towers[0]?.key ?? "",
+					floor: { kind: "numbered", number: 4 },
+					name: "Terraço",
+					typology: null,
+				},
 			];
 		});
 

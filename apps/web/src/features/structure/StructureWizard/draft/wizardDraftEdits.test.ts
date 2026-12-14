@@ -10,7 +10,11 @@ import {
 	withTowerCount,
 } from "./wizardDraftEdits";
 import { draftOf } from "./wizardDraftFixtures";
-import type { RuleDraft, WizardDraft } from "./wizardDraftFormat";
+import type {
+	FloorAreaDraft,
+	RuleDraft,
+	WizardDraft,
+} from "./wizardDraftFormat";
 import { withCleanRules, withNewRule } from "./wizardDraftRules";
 import { initialDraft } from "./wizardDraftStart";
 import {
@@ -84,6 +88,30 @@ describe("withTowerCount", () => {
 
 		expect(draft.towers).toHaveLength(1);
 		expect(withTowerCount(draft, 2).towers[1]?.ranges[0]?.last).toBe("12");
+	});
+
+	test("drops a one-floor area whose tower the count removes", () => {
+		const draft = withTowerCount(draftOf({}), 2);
+		const kept = draft.towers[0]?.key ?? "";
+		const removed = draft.towers[1]?.key ?? "";
+		const stay: FloorAreaDraft = {
+			key: "stay",
+			tower: kept,
+			floor: { kind: "numbered", number: 12 },
+			name: "Academia",
+			typology: null,
+		};
+		const gone: FloorAreaDraft = {
+			key: "gone",
+			tower: removed,
+			floor: { kind: "ground" },
+			name: "Terraço",
+			typology: null,
+		};
+
+		expect(
+			withTowerCount({ ...draft, floorAreas: [stay, gone] }, 1).floorAreas,
+		).toEqual([stay]);
 	});
 
 	test("never goes below one tower", () => {

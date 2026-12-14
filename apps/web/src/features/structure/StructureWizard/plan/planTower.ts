@@ -82,7 +82,6 @@ export function planTower(
 			context,
 			{
 				tower,
-				towerIndex,
 				towerId,
 				position: placed ? placed.get(floor.number) : position++,
 				range: rangeKeys.get(floor.number) ?? "",

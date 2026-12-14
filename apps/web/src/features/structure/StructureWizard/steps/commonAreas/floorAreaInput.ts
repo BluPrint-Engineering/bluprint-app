@@ -1,13 +1,15 @@
+import type { AreaFloor } from "../../draft/wizardDraftFormat";
+
 export type FloorAreaInput = {
 	name: string;
-	tower: number;
-	floor: string;
+	tower: string;
+	floor: AreaFloor | null;
 	typology: string | null;
 };
 
 export const EMPTY_FLOOR_AREA: FloorAreaInput = {
 	name: "",
-	tower: 0,
-	floor: "",
+	tower: "",
+	floor: null,
 	typology: null,
 };

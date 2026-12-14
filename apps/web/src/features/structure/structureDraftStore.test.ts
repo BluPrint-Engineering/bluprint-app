@@ -152,8 +152,8 @@ describe("structure draft storage", () => {
 			floorAreas: [
 				{
 					key: "area-1",
-					tower: 0,
-					floor: "1",
+					tower: tower.key,
+					floor: { kind: "numbered", number: 1 },
 					name: "Lavanderia",
 					typology: "server-hall",
 				},

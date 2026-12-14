@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`structure draft storage > records the persisted schema shape for version 5 1`] = `
+exports[`structure draft storage > records the persisted schema shape for version 6 1`] = `
 {
   "fields": {
     "adjustment": {
@@ -269,7 +269,40 @@ exports[`structure draft storage > records the persisted schema shape for versio
               "additionalProperties": false,
               "properties": {
                 "floor": {
-                  "type": "string",
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "const": "numbered",
+                          "type": "string",
+                        },
+                        "number": {
+                          "maximum": 9007199254740991,
+                          "minimum": 1,
+                          "type": "integer",
+                        },
+                      },
+                      "required": [
+                        "kind",
+                        "number",
+                      ],
+                      "type": "object",
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "const": "ground",
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "kind",
+                      ],
+                      "type": "object",
+                    },
+                  ],
                 },
                 "key": {
                   "type": "string",
@@ -278,9 +311,7 @@ exports[`structure draft storage > records the persisted schema shape for versio
                   "type": "string",
                 },
                 "tower": {
-                  "maximum": 9007199254740991,
-                  "minimum": -9007199254740991,
-                  "type": "integer",
+                  "type": "string",
                 },
                 "typology": {
                   "type": [
@@ -552,7 +583,7 @@ exports[`structure draft storage > records the persisted schema shape for versio
         "type": "object",
       },
       "version": {
-        "const": 5,
+        "const": 6,
         "type": "number",
       },
     },

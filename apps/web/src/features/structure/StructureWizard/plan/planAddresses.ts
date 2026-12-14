@@ -17,6 +17,9 @@ export const floorHallAddress = (tower: string, floor: number) =>
 export const floorAreaAddress = (tower: string, floor: number, area: string) =>
 	`${floorAddress(tower, floor)}:area:${area}`;
 
+export const groundAreaAddress = (tower: string, area: string) =>
+	`${groundAddress(tower)}:area:${area}`;
+
 export const towerAreaAddress = (tower: string, area: string) =>
 	`${towerAddress(tower)}:area:${area}`;
 

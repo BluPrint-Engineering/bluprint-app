@@ -1,15 +1,23 @@
 import { draftOf } from "./wizardDraftFixtures";
-import type { FloorAreaDraft, WizardDraft } from "./wizardDraftFormat";
+import type {
+	AreaFloor,
+	FloorAreaDraft,
+	WizardDraft,
+} from "./wizardDraftFormat";
 import { firstInvalidField, validateDraft } from "./wizardDraftValidation";
 
+function numbered(number: number): AreaFloor {
+	return { kind: "numbered", number };
+}
+
 function floorArea(
-	floor: string,
+	floor: number | "ground",
 	area: Partial<FloorAreaDraft> = {},
 ): FloorAreaDraft {
 	return {
 		key: `area-${floor}`,
-		tower: 0,
-		floor,
+		tower: "tower-0",
+		floor: floor === "ground" ? { kind: "ground" } : numbered(floor),
 		name: "Terraço",
 		typology: null,
 		...area,
@@ -122,7 +130,7 @@ describe("validateDraft", () => {
 
 describe("validateDraft on one-floor common areas", () => {
 	test("accepts an area inside its tower's floors", () => {
-		expect(validateDraft(withFloorAreas(draftOf({}), floorArea("12")))).toEqual(
+		expect(validateDraft(withFloorAreas(draftOf({}), floorArea(12)))).toEqual(
 			{},
 		);
 	});
@@ -132,7 +140,7 @@ describe("validateDraft on one-floor common areas", () => {
 			draftOf({
 				ranges: [{ last: "11" }, { first: "12", noUnits: true }],
 			}),
-			floorArea("12"),
+			floorArea(12),
 		);
 
 		expect(validateDraft(draft)).toEqual({});
@@ -141,7 +149,7 @@ describe("validateDraft on one-floor common areas", () => {
 	test("flags an area whose floor is now above the tower's last floor", () => {
 		const draft = withFloorAreas(
 			draftOf({ last: "15" }),
-			floorArea("20", { key: "terrace" }),
+			floorArea(20, { key: "terrace" }),
 		);
 
 		expect(validateDraft(draft)).toEqual({
@@ -152,7 +160,7 @@ describe("validateDraft on one-floor common areas", () => {
 	test("flags an area whose floor is now below the tower's first floor", () => {
 		const draft = withFloorAreas(
 			draftOf({ first: "3" }),
-			floorArea("2", { key: "terrace" }),
+			floorArea(2, { key: "terrace" }),
 		);
 
 		expect(validateDraft(draft)).toMatchObject({
@@ -168,7 +176,7 @@ describe("validateDraft on one-floor common areas", () => {
 					{ first: "9", last: "10" },
 				],
 			}),
-			floorArea("8", { key: "terrace" }),
+			floorArea(8, { key: "terrace" }),
 		);
 
 		expect(validateDraft(draft)).toEqual({
@@ -179,7 +187,7 @@ describe("validateDraft on one-floor common areas", () => {
 	test("flags an area whose tower has no valid floors yet", () => {
 		const draft = withFloorAreas(
 			draftOf({ last: "" }),
-			floorArea("5", { key: "terrace" }),
+			floorArea(5, { key: "terrace" }),
 		);
 
 		expect(validateDraft(draft)).toMatchObject({
@@ -191,8 +199,8 @@ describe("validateDraft on one-floor common areas", () => {
 	test("checks each area against its own tower", () => {
 		const draft = withFloorAreas(
 			draftOf({}, { last: "20" }),
-			floorArea("20", { key: "on-a", tower: 0 }),
-			floorArea("20", { key: "on-b", tower: 1 }),
+			floorArea(20, { key: "on-a", tower: "tower-0" }),
+			floorArea(20, { key: "on-b", tower: "tower-1" }),
 		);
 
 		expect(validateDraft(draft)).toEqual({
@@ -203,9 +211,9 @@ describe("validateDraft on one-floor common areas", () => {
 	test("flags a second area with the same name on one floor, ignoring case and spacing", () => {
 		const draft = withFloorAreas(
 			draftOf({}),
-			floorArea("12", { key: "first" }),
-			floorArea("12", { key: "second", name: " terraço " }),
-			floorArea("11", { key: "other-floor" }),
+			floorArea(12, { key: "first" }),
+			floorArea(12, { key: "second", name: " terraço " }),
+			floorArea(11, { key: "other-floor" }),
 		);
 
 		expect(validateDraft(draft)).toEqual({
@@ -213,8 +221,36 @@ describe("validateDraft on one-floor common areas", () => {
 		});
 	});
 
+	test("accepts an area on the ground floor", () => {
+		expect(
+			validateDraft(withFloorAreas(draftOf({}), floorArea("ground"))),
+		).toEqual({});
+	});
+
+	test("flags an area named like the entrance hall on the ground floor", () => {
+		const hall = floorArea("ground", {
+			key: "entrance",
+			name: "Hall de entrada",
+		});
+
+		expect(validateDraft(withFloorAreas(draftOf({}), hall))).toEqual({
+			"floor-area-entrance": "Esse andar já tem uma área comum com esse nome.",
+		});
+	});
+
+	test("flags a ground-floor area after the tower loses its ground floor", () => {
+		const draft = withFloorAreas(
+			draftOf({ ground: false }),
+			floorArea("ground", { key: "party" }),
+		);
+
+		expect(validateDraft(draft)).toEqual({
+			"floor-area-party": "O Térreo não existe nesta torre.",
+		});
+	});
+
 	test("flags an area named like the floor's hall only while the hall is on", () => {
-		const hall = floorArea("5", { key: "hall", name: "hall" });
+		const hall = floorArea(5, { key: "hall", name: "hall" });
 
 		expect(validateDraft(withFloorAreas(draftOf({}), hall))).toEqual({
 			"floor-area-hall": "Esse andar já tem uma área comum com esse nome.",
@@ -225,7 +261,10 @@ describe("validateDraft on one-floor common areas", () => {
 	});
 
 	test("ignores an area kept for a tower removed from the count", () => {
-		const draft = withFloorAreas(draftOf({}), floorArea("99", { tower: 1 }));
+		const draft = withFloorAreas(
+			draftOf({}),
+			floorArea(99, { tower: "tower-1" }),
+		);
 
 		expect(validateDraft(draft)).toEqual({});
 	});
@@ -242,7 +281,7 @@ describe("firstInvalidField", () => {
 	});
 
 	test("points to a range field before a common area", () => {
-		const draft = withFloorAreas(draftOf({ last: "" }), floorArea("5"));
+		const draft = withFloorAreas(draftOf({ last: "" }), floorArea(5));
 
 		expect(firstInvalidField(draft, validateDraft(draft))).toEqual({
 			id: "range-0-0-last",
@@ -253,7 +292,7 @@ describe("firstInvalidField", () => {
 	test("points to the common area row when the towers are valid", () => {
 		const draft = withFloorAreas(
 			draftOf({ last: "15" }),
-			floorArea("20", { key: "terrace" }),
+			floorArea(20, { key: "terrace" }),
 		);
 
 		expect(firstInvalidField(draft, validateDraft(draft))).toEqual({

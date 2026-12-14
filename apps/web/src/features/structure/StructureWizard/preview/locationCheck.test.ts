@@ -1,4 +1,5 @@
 import { draftOf } from "../draft/wizardDraftFixtures";
+import type { WizardDraft } from "../draft/wizardDraftFormat";
 import { buildPlan } from "../plan/buildPlan";
 import { locationCheck } from "./locationCheck";
 
@@ -44,9 +45,15 @@ const draft = {
 	projectAreas: [{ key: "garage", name: "Garagem", typology: null }],
 	towerAreas: [{ key: "party", name: "Salão de festas", typology: null }],
 	floorAreas: [
-		{ key: "terrace", tower: 0, floor: "17", name: "Terraço", typology: null },
+		{
+			key: "terrace",
+			tower: "tower-0",
+			floor: { kind: "numbered", number: 17 },
+			name: "Terraço",
+			typology: null,
+		},
 	],
-};
+} satisfies WizardDraft;
 const plan = buildPlan(draft, (key) => key);
 const disciplines = [
 	{ id: "h", name: "Hidráulica" },

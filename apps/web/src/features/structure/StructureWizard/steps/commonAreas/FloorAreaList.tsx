@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
+import { areaFloorLabel } from "../../draft/areaFloor";
 import { type catalogOf, typologyNameOf } from "../../draft/typologyCatalog";
 import type { WizardDraft } from "../../draft/wizardDraftFormat";
 import { SINGLE_TOWER_NAME } from "../../draft/wizardDraftStart";
@@ -23,9 +24,9 @@ export function FloorAreaList({
 	onRemove: (key: string) => void;
 }) {
 	const places = listedFloorAreas(draft);
-	const towerName = (index: number) =>
+	const towerName = (key: string) =>
 		draft.towers.length > 1
-			? (draft.towers[index]?.name ?? "")
+			? (draft.towers.find((tower) => tower.key === key)?.name ?? "")
 			: SINGLE_TOWER_NAME;
 	if (places.length === 0) {
 		return <span className="text-sm text-muted-foreground">Nenhuma.</span>;
@@ -49,7 +50,7 @@ export function FloorAreaList({
 									{areaLabel(area.name, typologyNameOf(catalog, area.typology))}
 								</span>
 								<span className="text-sm text-muted-foreground">
-									{` · ${towerName(area.tower)}, ${area.floor}º andar`}
+									{` · ${towerName(area.tower)}, ${areaFloorLabel(area.floor)}`}
 								</span>
 							</span>
 							{error && <FieldError id={`${id}-error`}>{error}</FieldError>}

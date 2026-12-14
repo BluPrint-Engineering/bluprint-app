@@ -89,7 +89,13 @@ describe("buildPlan", () => {
 					{ key: "area-2", name: "Salão de festas", typology: null },
 				],
 				floorAreas: [
-					{ key: "a", tower: 1, floor: "2", name: "Terraço", typology: null },
+					{
+						key: "a",
+						tower: "tower-1",
+						floor: { kind: "numbered", number: 2 },
+						name: "Terraço",
+						typology: null,
+					},
 				],
 			}),
 			identity,
@@ -130,12 +136,53 @@ describe("buildPlan", () => {
 		expect(namesOf(plan, "common_area")).toEqual([]);
 	});
 
+	test("puts a one-floor area on the ground floor", () => {
+		const plan = buildPlan(
+			draftOf([{ ground: true, hall: false, last: "1", finals: "01" }], {
+				floorAreas: [
+					{
+						key: "party",
+						tower: "tower-0",
+						floor: { kind: "ground" },
+						name: "Salão de festas",
+						typology: null,
+					},
+				],
+			}),
+			identity,
+		);
+
+		const area = plan.locations.find(
+			(location) => location.name === "Salão de festas",
+		);
+		const floor = plan.locations.find(
+			(location) => location.id === area?.parentId,
+		);
+		expect(floor).toMatchObject({ name: "Térreo", type: "floor" });
+		expect(plan.towers[0]?.floors[0]?.areas.map((item) => item.name)).toEqual([
+			"Hall de entrada",
+			"Salão de festas",
+		]);
+	});
+
 	test("ignores a floor area whose tower or floor is not in the plan", () => {
 		const plan = buildPlan(
 			draftOf([{ last: "2" }], {
 				floorAreas: [
-					{ key: "a", tower: 3, floor: "1", name: "Fantasma", typology: null },
-					{ key: "b", tower: 0, floor: "9", name: "Longe", typology: null },
+					{
+						key: "a",
+						tower: "tower-3",
+						floor: { kind: "numbered", number: 1 },
+						name: "Fantasma",
+						typology: null,
+					},
+					{
+						key: "b",
+						tower: "tower-0",
+						floor: { kind: "numbered", number: 9 },
+						name: "Longe",
+						typology: null,
+					},
 				],
 			}),
 			identity,
