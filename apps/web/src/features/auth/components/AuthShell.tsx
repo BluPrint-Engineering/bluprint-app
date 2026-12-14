@@ -4,10 +4,10 @@ import { useTheme } from "@/lib/useTheme";
 import { ThemeToggle } from "./ThemeToggle";
 
 export const authCardClassName =
-	"gap-(--space-5) rounded-none bg-transparent py-0 ring-0 " +
+	"gap-(--space-5) overflow-visible rounded-none bg-transparent py-0 ring-0 " +
 	"[&_[data-slot=card-header]]:px-0 [&_[data-slot=card-content]]:px-0 " +
 	"[&_[data-slot=card-footer]]:justify-center [&_[data-slot=card-footer]]:border-0 [&_[data-slot=card-footer]]:bg-transparent [&_[data-slot=card-footer]]:p-(--space-2) " +
-	"min-[900px]:rounded-xl min-[900px]:bg-card min-[900px]:py-(--card-spacing) min-[900px]:ring-1 min-[900px]:ring-foreground/10 " +
+	"min-[900px]:overflow-hidden min-[900px]:rounded-xl min-[900px]:bg-card min-[900px]:py-(--card-spacing) min-[900px]:ring-1 min-[900px]:ring-foreground/10 " +
 	"min-[900px]:[&_[data-slot=card-header]]:px-(--card-spacing) min-[900px]:[&_[data-slot=card-content]]:px-(--card-spacing) " +
 	"min-[900px]:[&_[data-slot=card-footer]]:border-t min-[900px]:[&_[data-slot=card-footer]]:bg-muted/50 min-[900px]:[&_[data-slot=card-footer]]:p-(--card-spacing)";
 
