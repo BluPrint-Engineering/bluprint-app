@@ -72,8 +72,14 @@ describe("how the batch opens", () => {
 		expect(box("Gesso")).toBePartiallyChecked();
 		expect(detailOf("Gesso")).toBe("Ligada em 1 de 4 locais.");
 		expect(
+			inside().queryByText(/O lote muda as unidades e áreas comuns dali/),
+		).not.toBeInTheDocument();
+		await userEvent.click(
+			inside().getByRole("button", { name: "Ajuda: Disciplinas em lote" }),
+		);
+		expect(
 			inside().getByText(
-				"O lote muda as unidades e áreas comuns dali. A lista do próprio andar ou torre não muda.",
+				"As outras disciplinas ficam como estão em cada local. O lote muda as unidades e áreas comuns dali, e não a lista do próprio andar ou torre. Geral vale em todo local e não entra na lista.",
 			),
 		).toBeVisible();
 		expect(applyButton()).toHaveTextContent("Aplicar a 4 locais");

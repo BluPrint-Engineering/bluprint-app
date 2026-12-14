@@ -43,8 +43,6 @@ export const BATCH_TITLE = "Disciplinas em lote";
 export const BATCH_MENU_LABEL = "Disciplinas em lote";
 export const BATCH_PENDING = "Aplicando…";
 export const BATCH_PLACES_NOTE = "Marque os locais deste andar.";
-export const BATCH_SCOPE_NOTE =
-	"O lote muda as unidades e áreas comuns dali. A lista do próprio andar ou torre não muda.";
 export const NO_TOWER = "Esta obra ainda não tem torre.";
 export const NO_FLOORS = "Esta torre ainda não tem andares.";
 export const EMPTY_FLOOR = "Este andar não tem unidade nem área comum.";

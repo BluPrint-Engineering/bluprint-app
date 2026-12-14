@@ -214,16 +214,15 @@ export function DisciplinesCard({
 			className="grid content-start gap-(--space-3) outline-none"
 		>
 			<div className="flex items-baseline justify-between gap-(--space-3)">
-				<HelpTip section="Disciplinas" title={headingText}>
-					{ownListHelp(location.type)}
-				</HelpTip>
-				<span className="text-sm text-muted-foreground">
+				<div className="min-w-0 flex-1">
+					<HelpTip section="Disciplinas" title={headingText}>
+						{ownListHelp(location.type)}
+					</HelpTip>
+				</div>
+				<span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">
 					{turnedOn.length} de {disciplines.length}
 				</span>
 			</div>
-			{ownList && (
-				<p className="text-sm text-pretty text-muted-foreground">{ownList}</p>
-			)}
 			<ul
 				aria-label="Disciplinas"
 				className="overflow-hidden rounded-xl bg-card shadow-(--ring-hairline)"
@@ -254,6 +253,9 @@ export function DisciplinesCard({
 					<Info aria-hidden="true" />
 					<AlertDescription>{NONE_TURNED_ON}</AlertDescription>
 				</Alert>
+			)}
+			{ownList && (
+				<p className="text-sm text-pretty text-muted-foreground">{ownList}</p>
 			)}
 			{editable && <BatchEntry type={location.type} />}
 		</section>

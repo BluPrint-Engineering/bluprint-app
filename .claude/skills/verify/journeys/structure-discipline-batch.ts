@@ -35,7 +35,7 @@ export default async function disciplineBatch({ page, shot: rawShot, expect, que
 	await expect(dialog.getByRole("combobox", { name: "Torre" })).toHaveValue(towerA);
 	await expect(dialog.getByRole("combobox", { name: "Andar" })).toHaveValue(ninth);
 	await expect(apply(count)).toBeDisabled();
-	await expect(dialog.getByText("O lote muda as unidades e áreas comuns dali. A lista do próprio andar ou torre não muda.")).toBeVisible();
+	await expect(dialog.getByText("O lote muda as unidades e áreas comuns dali. A lista do próprio andar ou torre não muda.")).toHaveCount(0);
 	await expect(dialog.getByText("O lote muda só as disciplinas que você tocar.", { exact: true })).toBeVisible();
 	await expect(box(dialog, "Pintura")).toHaveAttribute("aria-checked", "mixed");
 	await expect(dialog.getByText(`Ligada em ${count - 1} de ${count} locais.`)).toBeVisible();

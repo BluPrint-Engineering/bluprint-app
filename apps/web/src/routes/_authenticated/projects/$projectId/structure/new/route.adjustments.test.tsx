@@ -136,8 +136,14 @@ test("the floor selector offers the floors of the draft and nothing else", async
 			.map((option) => option.textContent),
 	).toEqual(["Térreo", "1º andar", "2º andar"]);
 	expect(
+		inBatch().queryByText(/O lote muda as unidades e áreas comuns dali/),
+	).not.toBeInTheDocument();
+	await user.click(
+		inBatch().getByRole("button", { name: "Ajuda: Disciplinas em lote" }),
+	);
+	expect(
 		inBatch().getByText(
-			"O lote muda as unidades e áreas comuns dali. A lista do próprio andar ou torre não muda.",
+			"As outras disciplinas ficam como estão em cada local. O lote muda as unidades e áreas comuns dali, e não a lista do próprio andar ou torre. Geral vale em todo local e não entra na lista.",
 		),
 	).toBeInTheDocument();
 });
