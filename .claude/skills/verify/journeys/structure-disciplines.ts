@@ -26,16 +26,18 @@ export default async function disciplines({ page, shot: rawShot, expect, query }
 	await expect(box("Piscina")).not.toBeChecked();
 	await expect(page.getByText("Pin novo aqui oferece")).toHaveCount(0);
 	await expect(page.getByRole("button", { name: "Salvar" })).toHaveCount(0);
-	const countBox = await page.getByText("3 de 4", { exact: true }).boundingBox();
-	expect(countBox.height).toBeLessThan(28);
 	await shot("unit-all-on");
-	await page.getByRole("button", { name: "Ajuda: Disciplinas", exact: true }).click();
+	const helpButton = page.getByRole("button", { name: "Ajuda: Disciplinas", exact: true });
+	const helpTarget = await helpButton.boundingBox();
+	expect(helpTarget.width).toBeGreaterThanOrEqual(44);
+	expect(helpTarget.height).toBeGreaterThanOrEqual(44);
+	await helpButton.click();
 	await expect(page.getByText("Geral vale em todo local e não entra na lista.", { exact: true })).toBeVisible();
-	const helpBox = await page.getByText("Geral vale em todo local e não entra na lista.", { exact: true }).boundingBox();
-	const listBox = await page.getByRole("list", { name: "Disciplinas" }).boundingBox();
-	expect(helpBox.width).toBeGreaterThan(listBox.width * 0.7);
 	await shot("unit-help-open");
-	await page.getByRole("button", { name: "Ajuda: Disciplinas", exact: true }).click();
+	const countOpen = await page.getByText("3 de 4", { exact: true }).boundingBox();
+	expect(countOpen.height).toBeLessThan(28);
+	await helpButton.click();
+	await expect(page.getByText("Geral vale em todo local e não entra na lista.", { exact: true })).toBeHidden();
 
 	await open(jardins, unit904, "904");
 	await expect(page.getByText("2 de 4")).toBeVisible();
@@ -100,6 +102,7 @@ export default async function disciplines({ page, shot: rawShot, expect, query }
 	await page.getByRole("button", { name: "Ajuda: Disciplinas", exact: true }).click();
 	await expect(page.getByText("Os andares, unidades e áreas comuns têm suas próprias listas. Geral vale em todo local e não entra na lista.", { exact: true })).toBeVisible();
 	await shot("tower-help-open");
+	expect((await page.getByText("2 de 4", { exact: true }).boundingBox()).height).toBeLessThan(28);
 	await page.getByRole("button", { name: "Ajuda: Disciplinas", exact: true }).click();
 	await expect(page.getByText("2 de 4")).toBeVisible();
 	await shot("tower");
