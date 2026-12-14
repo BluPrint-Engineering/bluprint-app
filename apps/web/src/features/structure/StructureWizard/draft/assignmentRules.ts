@@ -31,11 +31,15 @@ export interface UnitAssignment {
 	outcome: UnitOutcome;
 }
 
+export interface ConflictStack {
+	final: number;
+	floors: number[];
+}
+
 export interface TowerConflict {
 	ruleKeys: [string, string];
 	tower: string;
-	finals: number[];
-	floors: number[];
+	stacks: ConflictStack[];
 }
 
 export interface Assignments {
@@ -110,8 +114,7 @@ export function assignUnits(
 		{
 			ruleKeys: [string, string];
 			tower: string;
-			finals: number[];
-			floors: number[];
+			byFinal: Map<number, number[]>;
 		}
 	>();
 	for (const { unit, outcome } of assigned) {
@@ -121,11 +124,11 @@ export function assignUnits(
 			const entry = grouped.get(id) ?? {
 				ruleKeys: pair,
 				tower: unit.tower,
-				finals: [],
-				floors: [],
+				byFinal: new Map(),
 			};
-			entry.finals.push(unit.final);
-			entry.floors.push(unit.floor);
+			const floors = entry.byFinal.get(unit.final) ?? [];
+			floors.push(unit.floor);
+			entry.byFinal.set(unit.final, floors);
 			grouped.set(id, entry);
 		}
 	}
@@ -133,9 +136,11 @@ export function assignUnits(
 	const conflicts = [...grouped.values()]
 		.map(
 			(entry): TowerConflict => ({
-				...entry,
-				finals: unique(entry.finals),
-				floors: unique(entry.floors),
+				ruleKeys: entry.ruleKeys,
+				tower: entry.tower,
+				stacks: [...entry.byFinal.entries()]
+					.sort(([left], [right]) => left - right)
+					.map(([final, floors]) => ({ final, floors: unique(floors) })),
 			}),
 		)
 		.sort(

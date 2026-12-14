@@ -13,10 +13,12 @@ import {
 	ruleGroup,
 	scenario,
 	seedDraft,
+	toStepOnPhone,
 	typeInto,
 	user,
 	wizardApi,
 } from "@/test/structureWizard";
+import { setViewport } from "@/test/viewport";
 
 afterEach(() => {
 	localStorage.clear();
@@ -61,24 +63,21 @@ function seedConflict(options: { both?: boolean; reverse?: boolean } = {}) {
 	});
 }
 
-test("shows conflicts only in the selected tower and units from a saved draft", async () => {
+test("shows the count of real units and a label on each card, from a saved draft", async () => {
 	seedConflict();
 	open(wizardApi().handler);
 	expect(
-		await screen.findByText(
-			"Regra 1 (Tipologia A) e regra 2 (Tipologia B): 203 e 204, na Torre B.",
-		),
+		await screen.findByText("Regras 1 e 2 pegam as mesmas 2 unidades."),
 	).toBeInTheDocument();
 	expect(
-		within(ruleGroup(1)).getByText(
-			"Os finais 03 e 04 da Torre B, no 2º andar, já têm a Tipologia B pela regra 2.",
-		),
+		within(ruleGroup(1)).getByText("Conflito com a regra 2"),
 	).toBeInTheDocument();
 	expect(
-		within(ruleGroup(2)).getByText(
-			"Os finais 03 e 04 da Torre B, no 2º andar, já têm a Tipologia A pela regra 1.",
-		),
+		within(ruleGroup(2)).getByText("Conflito com a regra 1"),
 	).toBeInTheDocument();
+	expect(ruleGroup(1)).toHaveClass("ring-destructive");
+	expect(finalsButton(1)).toHaveAttribute("aria-invalid", "false");
+	expect(screen.queryByText(/já têm a/)).not.toBeInTheDocument();
 	expect(
 		screen.getByRole("button", { name: "203, regras em conflito" }),
 	).toHaveClass("border-destructive");
@@ -96,51 +95,43 @@ test("reversing rules preserves their conflict", async () => {
 	seedConflict({ reverse: true });
 	open(wizardApi().handler);
 	expect(
-		await screen.findByText(
-			"Regra 1 (Tipologia B) e regra 2 (Tipologia A): 203 e 204, na Torre B.",
-		),
+		await screen.findByText("Regras 1 e 2 pegam as mesmas 2 unidades."),
 	).toBeInTheDocument();
 	expect(
-		within(ruleGroup(1)).getByText(
-			"Os finais 03 e 04 da Torre B, no 2º andar, já têm a Tipologia A pela regra 2.",
-		),
+		within(ruleGroup(1)).getByText("Conflito com a regra 2"),
 	).toBeInTheDocument();
 });
 
-test("lists one line per tower for the same pair", async () => {
+test("adds the units of both towers into the one line of the pair", async () => {
 	seedConflict({ both: true });
 	open(wizardApi().handler);
 	expect(
-		await screen.findByText("Duas regras dão tipologia às mesmas unidades"),
+		await screen.findByText("Regras 1 e 2 pegam as mesmas 4 unidades."),
 	).toBeInTheDocument();
 	expect(
-		screen.getByText(
-			"Regra 1 (Tipologia A) e regra 2 (Tipologia B): 203 e 204, na Torre A.",
-		),
-	).toBeInTheDocument();
-	expect(
-		screen.getByText(
-			"Regra 1 (Tipologia A) e regra 2 (Tipologia B): 203 e 204, na Torre B.",
-		),
+		screen.getByText("Mude os finais ou os andares de uma delas.", {
+			exact: false,
+		}),
 	).toBeInTheDocument();
 });
 
-test("uses the plural title for several pairs", async () => {
+test("writes one line per pair of rules and one label per card for several pairs", async () => {
 	open(wizardApi().handler);
 	await describeTower("5", "01");
 	await addRule();
 	await addRule();
 	expect(
-		await screen.findByText("Há regras dando tipologia às mesmas unidades"),
+		await screen.findByText("Regras 1 e 3 pegam as mesmas 5 unidades."),
 	).toBeInTheDocument();
 	expect(
-		screen.getByText(
-			"Regra 1 (Tipologia A) e regra 3 (Tipologia A): 101 a 501.",
-		),
+		screen.getByText("Regras 1 e 2 pegam as mesmas 5 unidades."),
+	).toBeInTheDocument();
+	expect(
+		within(ruleGroup(1)).getByText("Conflito com as regras 2 e 3"),
 	).toBeInTheDocument();
 });
 
-test("omits the tower when adding floors", async () => {
+test("counts the units of the added floors when adding floors", async () => {
 	const { handler, towerB } = scenario({ remaining: 30 });
 	open(handler, pathFor(towerB.id));
 	await typeInto("Último andar", "12");
@@ -148,42 +139,38 @@ test("omits the tower when adding floors", async () => {
 	await user.tab();
 	await addRule();
 	expect(
-		await screen.findByText(
-			"Regra 1 (Tipologia A) e regra 3 (Tipologia A): 1101 a 1201 e 1103 a 1203.",
-		),
+		await screen.findByText("Regras 1 e 3 pegam as mesmas 4 unidades."),
 	).toBeInTheDocument();
 	expect(
-		within(ruleGroup(3)).getByText(
-			"Os finais 01 e 03, do 11º ao 12º andar, já têm a Tipologia A pela regra 1.",
-		),
+		within(ruleGroup(3)).getByText("Conflito com as regras 1 e 2"),
 	).toBeInTheDocument();
 });
 
-test("shows and immediately clears conflict details", async () => {
+test("shows and immediately clears the conflict", async () => {
 	const { handler } = wizardApi();
 	open(handler);
 	await describeTower("2", "01, 02");
 	await addRule();
 	expect(
-		await screen.findByText("Duas regras dão tipologia às mesmas unidades"),
+		await screen.findByText("Regras 1 e 2 pegam as mesmas 4 unidades."),
 	).toBeInTheDocument();
-	expect(
-		screen.getByText(
-			"Regra 1 (Tipologia A) e regra 2 (Tipologia A): 101 a 201 e 102 a 202.",
-		),
-	).toBeInTheDocument();
-	expect(
-		within(ruleGroup(1)).getByText(
-			"Os finais 01 e 02, do 1º ao 2º andar, já têm a Tipologia A pela regra 2.",
-		),
-	).toBeInTheDocument();
-	expect(finalsButton(1)).toHaveAttribute("aria-invalid", "true");
 	expect(await createButton()).toBeDisabled();
 	await chooseFinals(2, "02");
 	await chooseFinals(1, "01");
+	expect(screen.queryByText(/pegam as mesmas/)).not.toBeInTheDocument();
 	expect(
-		screen.queryByText("Duas regras dão tipologia às mesmas unidades"),
+		within(ruleGroup(1)).queryByText(/Conflito com/),
 	).not.toBeInTheDocument();
-	expect(finalsButton(1)).toHaveAttribute("aria-invalid", "false");
 	expect(await createButton()).toBeEnabled();
+});
+
+test("on the phone, Ver na prévia opens the Prévia step", async () => {
+	setViewport("phone");
+	seedConflict();
+	open(wizardApi().handler);
+	await toStepOnPhone("Tipologias");
+	await user.click(
+		await screen.findByRole("button", { name: "Ver na prévia" }),
+	);
+	expect(await screen.findByText("Passo 5 de 5")).toBeInTheDocument();
 });

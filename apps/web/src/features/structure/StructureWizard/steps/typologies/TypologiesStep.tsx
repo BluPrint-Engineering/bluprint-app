@@ -27,6 +27,7 @@ export function TypologiesStep({
 	existing,
 	roomNames,
 	unitsByRule,
+	onShowPreview,
 }: {
 	draft: WizardDraft;
 	errors: DraftErrors;
@@ -35,6 +36,7 @@ export function TypologiesStep({
 	existing: readonly Typology[];
 	roomNames: readonly string[];
 	unitsByRule: Readonly<Record<string, number>>;
+	onShowPreview: () => void;
 }) {
 	const catalog = catalogOf(draft, existing);
 	const taken = takenTypologyNames(draft, existing);
@@ -73,9 +75,9 @@ export function TypologiesStep({
 				draft={draft}
 				edit={edit}
 				desktop={desktop}
-				catalog={catalog}
 				unitTypes={ofKind(catalog, "unit")}
 				unitsByRule={unitsByRule}
+				onShowPreview={onShowPreview}
 			/>
 			{naming && (
 				<TypologyNameDialog

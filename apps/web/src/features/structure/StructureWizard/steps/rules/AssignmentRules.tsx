@@ -1,5 +1,5 @@
-import { Plus } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { CircleAlert, Plus } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { CatalogTypology } from "../../draft/typologyCatalog";
@@ -13,41 +13,27 @@ import { RuleCard } from "./RuleCard";
 
 export const RULES_ID = "assignment-rules";
 
-function ruleConflicts(
-	draft: WizardDraft,
-	catalog: readonly CatalogTypology[],
-) {
+function ruleConflicts(draft: WizardDraft) {
 	const plan = buildPlan(draft, (key) => key);
-	return conflictText({
-		conflicts: plan.conflicts,
-		rules: draft.rules,
-		typologyNames: Object.fromEntries(
-			catalog.map((item) => [item.key, item.name]),
-		),
-		towerNames: Object.fromEntries(
-			plan.towers.map((tower) => [tower.key, tower.name]),
-		),
-		numbering: draft.numbering,
-		sayTower: !draft.extend && draft.towers.length > 1,
-	});
+	return conflictText({ conflicts: plan.conflicts, rules: draft.rules });
 }
 
 export function AssignmentRules({
 	draft,
 	edit,
 	desktop,
-	catalog,
 	unitTypes,
 	unitsByRule,
+	onShowPreview,
 }: {
 	draft: WizardDraft;
 	edit: Edit;
 	desktop: boolean;
-	catalog: readonly CatalogTypology[];
 	unitTypes: readonly CatalogTypology[];
 	unitsByRule: Readonly<Record<string, number>>;
+	onShowPreview: () => void;
 }) {
-	const conflicts = ruleConflicts(draft, catalog);
+	const conflicts = ruleConflicts(draft);
 	return (
 		<div
 			id={RULES_ID}
@@ -63,12 +49,23 @@ export function AssignmentRules({
 			</div>
 			{conflicts && (
 				<Alert variant="destructive" role="status">
-					<AlertTitle>{conflicts.title}</AlertTitle>
+					<CircleAlert aria-hidden="true" />
 					<AlertDescription>
 						{conflicts.lines.map((line) => (
-							<p key={line}>{line}</p>
+							<span key={line} className="block">
+								{line}
+							</span>
 						))}
-						<p>{conflicts.closing}</p>
+						<span className="block">
+							{conflicts.closing}{" "}
+							<button
+								type="button"
+								className="relative underline underline-offset-3 after:absolute after:-inset-y-3 after:inset-x-0 hover:text-foreground"
+								onClick={onShowPreview}
+							>
+								Ver na prévia
+							</button>
+						</span>
 					</AlertDescription>
 				</Alert>
 			)}
@@ -86,7 +83,7 @@ export function AssignmentRules({
 						draft={draft}
 						unitTypes={unitTypes}
 						units={unitsByRule[rule.key] ?? 0}
-						conflicts={conflicts?.cards[rule.key] ?? []}
+						conflict={conflicts?.cards[rule.key]}
 						edit={edit}
 					/>
 				))}

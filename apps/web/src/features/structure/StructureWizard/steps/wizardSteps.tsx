@@ -24,6 +24,7 @@ export interface StepContext {
 	catalog: CatalogLoad;
 	roomNames: readonly string[];
 	unitsByRule: Readonly<Record<string, number>>;
+	onShowPreview: () => void;
 	tower: StructureTower | undefined;
 	named: boolean;
 	floorArea: FloorAreaInput | undefined;
@@ -107,6 +108,7 @@ const types: WizardStep = {
 		existing,
 		roomNames,
 		unitsByRule,
+		onShowPreview,
 	}) => (
 		<TypologiesStep
 			draft={draft}
@@ -116,6 +118,7 @@ const types: WizardStep = {
 			existing={existing}
 			roomNames={roomNames}
 			unitsByRule={unitsByRule}
+			onShowPreview={onShowPreview}
 		/>
 	),
 };

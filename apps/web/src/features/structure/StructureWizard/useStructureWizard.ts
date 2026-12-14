@@ -4,6 +4,7 @@ import type {
 	Typology,
 } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
+import { useCallback } from "react";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { disciplinesQueryOptions } from "../api/disciplines";
@@ -14,6 +15,7 @@ import { useDraftStorage } from "./draft/useDraftStorage";
 import { useWizardDraft } from "./draft/useWizardDraft";
 import type { WizardDraft } from "./draft/wizardDraftFormat";
 import { usePreviewMarks } from "./preview/Preview";
+import { PREVIEW_ID } from "./preview/PreviewPanel";
 import { useLocationCheck } from "./preview/useLocationCheck";
 import { usePlanPreview } from "./preview/usePlanPreview";
 import { useGoToField } from "./steps/useGoToField";
@@ -77,6 +79,15 @@ export function useStructureWizard({
 	const wizardStep = useWizardStep(steps.length - 1);
 	const goToField = useGoToField(steps, wizardStep.goTo);
 	useScrollToStepTop(wizardStep);
+	const showPreview = useCallback(() => {
+		if (desktop) {
+			document
+				.getElementById(PREVIEW_ID)
+				?.scrollIntoView?.({ block: "center" });
+		} else {
+			wizardStep.goTo(steps.length - 1);
+		}
+	}, [desktop, wizardStep, steps.length]);
 	const guard = useLeaveGuard({
 		dirty: form.dirty,
 		setDirty: form.setDirty,
@@ -127,6 +138,7 @@ export function useStructureWizard({
 		steps,
 		wizardStep,
 		goToField,
+		showPreview,
 		guard,
 		plan,
 		marks,

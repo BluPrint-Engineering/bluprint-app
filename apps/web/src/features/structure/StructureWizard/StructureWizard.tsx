@@ -41,6 +41,7 @@ function stepContext(
 		catalog: { state: catalogState, retry: () => catalog.refetch() },
 		roomNames: wizard.roomNames,
 		unitsByRule: plan.preview.unitsByRule,
+		onShowPreview: wizard.showPreview,
 		tower,
 		named,
 		floorArea: floorArea[0],

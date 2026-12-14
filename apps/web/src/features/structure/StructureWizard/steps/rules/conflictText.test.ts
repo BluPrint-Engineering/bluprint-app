@@ -2,16 +2,18 @@ import type {
 	AssignmentRule,
 	TowerConflict,
 } from "../../draft/assignmentRules";
-import { type ConflictTextInput, conflictText } from "./conflictText";
+import { conflictText } from "./conflictText";
 
-const rule = (key: string, typology: string): AssignmentRule => ({
+const rule = (key: string): AssignmentRule => ({
 	key,
 	towers: ["a", "b"],
 	finals: "all",
 	fromFloor: null,
 	toFloor: null,
-	typology,
+	typology: "x",
 });
+
+const rules = [rule("r1"), rule("r2"), rule("r3"), rule("r4")];
 
 const range = (from: number, to: number): number[] =>
 	Array.from({ length: to - from + 1 }, (_, at) => from + at);
@@ -19,269 +21,114 @@ const range = (from: number, to: number): number[] =>
 const conflict = (
 	ruleKeys: [string, string],
 	tower: string,
-	finals: number[],
-	floors: number[],
-): TowerConflict => ({ ruleKeys, tower, finals, floors });
-
-const input = (rest: Partial<ConflictTextInput> = {}): ConflictTextInput => ({
-	conflicts: [conflict(["r2", "r4"], "b", [2], range(2, 10))],
-	rules: [rule("r1", "x"), rule("r2", "tb"), rule("r3", "x"), rule("r4", "ta")],
-	typologyNames: { ta: "Tipologia A", tb: "Tipologia B", x: "Tipologia X" },
-	towerNames: { a: "Torre A", b: "Torre B" },
-	numbering: "digits",
-	sayTower: true,
-	...rest,
+	stacks: [number, number[]][],
+): TowerConflict => ({
+	ruleKeys,
+	tower,
+	stacks: stacks.map(([final, floors]) => ({ final, floors })),
 });
 
-const CLOSING =
-	"Cada unidade fica com uma tipologia só. Tire o final ou os andares repetidos de uma das regras para salvar.";
+describe("the example of #307", () => {
+	const text = conflictText({
+		rules,
+		conflicts: [
+			conflict(["r1", "r2"], "b", [
+				[2, range(1, 10)],
+				[3, range(1, 5)],
+			]),
+		],
+	});
 
-describe("one pair in one tower", () => {
-	test("writes the title, the alert line, the closing and a line for each card", () => {
-		expect(conflictText(input())).toEqual({
-			title: "Duas regras dão tipologia às mesmas unidades",
-			lines: [
-				"Regra 2 (Tipologia B) e regra 4 (Tipologia A): 202 a 1002, na Torre B.",
-			],
-			closing: CLOSING,
-			cards: {
-				r2: [
-					"O final 02 da Torre B, do 2º ao 10º andar, já tem a Tipologia A pela regra 4.",
-				],
-				r4: [
-					"O final 02 da Torre B, do 2º ao 10º andar, já tem a Tipologia B pela regra 2.",
-				],
-			},
+	test("counts the 10 units of final 02 and the 5 of final 03, not 10 floors for both finals", () => {
+		expect(text?.lines).toEqual(["Regras 1 e 2 pegam as mesmas 15 unidades."]);
+	});
+
+	test("labels both cards with the other rule", () => {
+		expect(text?.cards).toEqual({
+			r1: "Conflito com a regra 2",
+			r2: "Conflito com a regra 1",
 		});
+	});
+
+	test("tells what to change", () => {
+		expect(text?.closing).toBe("Mude os finais ou os andares de uma delas.");
+	});
+});
+
+describe("a floor with no unit in the middle of a stack", () => {
+	test("does not count the empty floor", () => {
+		const text = conflictText({
+			rules,
+			conflicts: [conflict(["r1", "r2"], "b", [[2, [1, 2, 4, 5]]])],
+		});
+		expect(text?.lines).toEqual(["Regras 1 e 2 pegam as mesmas 4 unidades."]);
+	});
+});
+
+describe("one unit", () => {
+	test("uses the singular", () => {
+		const text = conflictText({
+			rules,
+			conflicts: [conflict(["r1", "r2"], "b", [[2, [5]]])],
+		});
+		expect(text?.lines).toEqual(["Regras 1 e 2 pegam a mesma unidade."]);
 	});
 });
 
 describe("the same pair in two towers", () => {
-	const both = input({
+	test("adds the units of both towers in one line", () => {
+		const text = conflictText({
+			rules,
+			conflicts: [
+				conflict(["r2", "r4"], "a", [[2, range(2, 10)]]),
+				conflict(["r2", "r4"], "b", [[2, range(3, 8)]]),
+			],
+		});
+		expect(text?.lines).toEqual(["Regras 2 e 4 pegam as mesmas 15 unidades."]);
+	});
+});
+
+describe("several pairs", () => {
+	const text = conflictText({
+		rules,
 		conflicts: [
-			conflict(["r2", "r4"], "a", [2], range(2, 10)),
-			conflict(["r2", "r4"], "b", [2], range(3, 8)),
+			conflict(["r3", "r1"], "a", [[1, range(1, 3)]]),
+			conflict(["r1", "r2"], "a", [[1, range(1, 2)]]),
 		],
 	});
 
-	test("writes one alert line per tower and keeps the title of one pair", () => {
-		const text = conflictText(both);
-		expect(text?.title).toBe("Duas regras dão tipologia às mesmas unidades");
+	test("writes one line per pair, lowest rule first, with the lower number first in each", () => {
 		expect(text?.lines).toEqual([
-			"Regra 2 (Tipologia B) e regra 4 (Tipologia A): 202 a 1002, na Torre A.",
-			"Regra 2 (Tipologia B) e regra 4 (Tipologia A): 302 a 802, na Torre B.",
+			"Regras 1 e 2 pegam as mesmas 2 unidades.",
+			"Regras 1 e 3 pegam as mesmas 3 unidades.",
 		]);
 	});
 
-	test("writes one card line per tower", () => {
-		expect(conflictText(both)?.cards.r2).toEqual([
-			"O final 02 da Torre A, do 2º ao 10º andar, já tem a Tipologia A pela regra 4.",
-			"O final 02 da Torre B, do 3º ao 8º andar, já tem a Tipologia A pela regra 4.",
-		]);
-	});
-});
-
-describe("two pairs", () => {
-	test("uses the title of several pairs and one line per pair", () => {
-		const text = conflictText(
-			input({
-				conflicts: [
-					conflict(["r1", "r2"], "a", [1], range(1, 3)),
-					conflict(["r2", "r4"], "b", [2], range(2, 10)),
-				],
-			}),
-		);
-		expect(text?.title).toBe("Há regras dando tipologia às mesmas unidades");
-		expect(text?.lines).toEqual([
-			"Regra 1 (Tipologia X) e regra 2 (Tipologia B): 101 a 301, na Torre A.",
-			"Regra 2 (Tipologia B) e regra 4 (Tipologia A): 202 a 1002, na Torre B.",
-		]);
-	});
-
-	test("gives a rule in both pairs one card line for each", () => {
-		const text = conflictText(
-			input({
-				conflicts: [
-					conflict(["r1", "r2"], "a", [1], range(1, 3)),
-					conflict(["r2", "r4"], "b", [2], range(2, 10)),
-				],
-			}),
-		);
+	test("names every other rule on the card that fights with two", () => {
 		expect(text?.cards).toEqual({
-			r1: [
-				"O final 01 da Torre A, do 1º ao 3º andar, já tem a Tipologia B pela regra 2.",
-			],
-			r2: [
-				"O final 01 da Torre A, do 1º ao 3º andar, já tem a Tipologia X pela regra 1.",
-				"O final 02 da Torre B, do 2º ao 10º andar, já tem a Tipologia A pela regra 4.",
-			],
-			r4: [
-				"O final 02 da Torre B, do 2º ao 10º andar, já tem a Tipologia B pela regra 2.",
-			],
-		});
-	});
-});
-
-describe("two stacks in conflict", () => {
-	const twoStacks = input({
-		conflicts: [conflict(["r2", "r4"], "b", [3, 4], range(3, 10))],
-	});
-
-	test("writes one span per stack in the alert line", () => {
-		expect(conflictText(twoStacks)?.lines).toEqual([
-			"Regra 2 (Tipologia B) e regra 4 (Tipologia A): 303 a 1003 e 304 a 1004, na Torre B.",
-		]);
-	});
-
-	test("uses the plural in the card line", () => {
-		expect(conflictText(twoStacks)?.cards.r2).toEqual([
-			"Os finais 03 e 04 da Torre B, do 3º ao 10º andar, já têm a Tipologia A pela regra 4.",
-		]);
-	});
-
-	test("joins three stacks with commas and an and", () => {
-		const text = conflictText(
-			input({ conflicts: [conflict(["r2", "r4"], "b", [1, 2, 3], [5, 6])] }),
-		);
-		expect(text?.lines).toEqual([
-			"Regra 2 (Tipologia B) e regra 4 (Tipologia A): 501 a 601, 502 a 602 e 503 a 603, na Torre B.",
-		]);
-		expect(text?.cards.r2).toEqual([
-			"Os finais 01, 02 e 03 da Torre B, do 5º ao 6º andar, já têm a Tipologia A pela regra 4.",
-		]);
-	});
-});
-
-describe("one floor only", () => {
-	const oneFloor = input({
-		conflicts: [conflict(["r2", "r4"], "b", [2], [5])],
-	});
-
-	test("names only the unit in the alert line", () => {
-		expect(conflictText(oneFloor)?.lines).toEqual([
-			"Regra 2 (Tipologia B) e regra 4 (Tipologia A): 502, na Torre B.",
-		]);
-	});
-
-	test("says the floor in the card line", () => {
-		expect(conflictText(oneFloor)?.cards.r2).toEqual([
-			"O final 02 da Torre B, no 5º andar, já tem a Tipologia A pela regra 4.",
-		]);
-	});
-
-	test("lists the units of two stacks on the one floor", () => {
-		const text = conflictText(
-			input({ conflicts: [conflict(["r2", "r4"], "b", [2, 3], [5])] }),
-		);
-		expect(text?.lines).toEqual([
-			"Regra 2 (Tipologia B) e regra 4 (Tipologia A): 502 e 503, na Torre B.",
-		]);
-		expect(text?.cards.r2).toEqual([
-			"Os finais 02 e 03 da Torre B, no 5º andar, já têm a Tipologia A pela regra 4.",
-		]);
-	});
-});
-
-describe("without saying the tower", () => {
-	const unnamed = input({ sayTower: false });
-
-	test("leaves the tower out of the alert line", () => {
-		expect(conflictText(unnamed)?.lines).toEqual([
-			"Regra 2 (Tipologia B) e regra 4 (Tipologia A): 202 a 1002.",
-		]);
-	});
-
-	test("leaves the tower out of the card line", () => {
-		expect(conflictText(unnamed)?.cards).toEqual({
-			r2: [
-				"O final 02, do 2º ao 10º andar, já tem a Tipologia A pela regra 4.",
-			],
-			r4: [
-				"O final 02, do 2º ao 10º andar, já tem a Tipologia B pela regra 2.",
-			],
+			r1: "Conflito com as regras 2 e 3",
+			r2: "Conflito com a regra 1",
+			r3: "Conflito com a regra 1",
 		});
 	});
 });
 
 describe("the order of the rules", () => {
-	test("swapping the two rules gives the same texts with the numbers swapped", () => {
-		const swapped = input({
-			rules: [
-				rule("r1", "x"),
-				rule("r4", "ta"),
-				rule("r3", "x"),
-				rule("r2", "tb"),
-			],
+	test("numbers each rule by its place in the list, whatever order the conflict lists the keys", () => {
+		const text = conflictText({
+			rules: [rule("r1"), rule("r4"), rule("r3"), rule("r2")],
+			conflicts: [conflict(["r4", "r2"], "b", [[2, range(2, 10)]])],
 		});
-		expect(conflictText(swapped)).toEqual({
-			title: "Duas regras dão tipologia às mesmas unidades",
-			lines: [
-				"Regra 2 (Tipologia A) e regra 4 (Tipologia B): 202 a 1002, na Torre B.",
-			],
-			closing: CLOSING,
-			cards: {
-				r2: [
-					"O final 02 da Torre B, do 2º ao 10º andar, já tem a Tipologia A pela regra 2.",
-				],
-				r4: [
-					"O final 02 da Torre B, do 2º ao 10º andar, já tem a Tipologia B pela regra 4.",
-				],
-			},
+		expect(text?.lines).toEqual(["Regras 2 e 4 pegam as mesmas 9 unidades."]);
+		expect(text?.cards).toEqual({
+			r4: "Conflito com a regra 4",
+			r2: "Conflito com a regra 2",
 		});
-	});
-
-	test("puts the lower rule number first when the conflict lists the keys the other way", () => {
-		const text = conflictText(
-			input({ conflicts: [conflict(["r4", "r2"], "b", [2], range(2, 10))] }),
-		);
-		expect(text?.lines).toEqual([
-			"Regra 2 (Tipologia B) e regra 4 (Tipologia A): 202 a 1002, na Torre B.",
-		]);
-	});
-});
-
-describe("two rules with the same typology", () => {
-	test("write the conflict like any other", () => {
-		const text = conflictText(
-			input({
-				rules: [
-					rule("r1", "x"),
-					rule("r2", "ta"),
-					rule("r3", "x"),
-					rule("r4", "ta"),
-				],
-			}),
-		);
-		expect(text?.lines).toEqual([
-			"Regra 2 (Tipologia A) e regra 4 (Tipologia A): 202 a 1002, na Torre B.",
-		]);
-		expect(text?.cards.r2).toEqual([
-			"O final 02 da Torre B, do 2º ao 10º andar, já tem a Tipologia A pela regra 4.",
-		]);
-	});
-});
-
-describe("stacks in letters", () => {
-	const lettered = input({
-		numbering: "letters",
-		conflicts: [conflict(["r2", "r4"], "b", [2, 3], range(2, 10))],
-	});
-
-	test("names the units with the letter", () => {
-		expect(conflictText(lettered)?.lines).toEqual([
-			"Regra 2 (Tipologia B) e regra 4 (Tipologia A): 2B a 10B e 2C a 10C, na Torre B.",
-		]);
-	});
-
-	test("names the stacks with the letter in the card line", () => {
-		expect(conflictText(lettered)?.cards.r2).toEqual([
-			"Os finais B e C da Torre B, do 2º ao 10º andar, já têm a Tipologia A pela regra 4.",
-		]);
 	});
 });
 
 describe("no conflict", () => {
-	test("gives no title and no line", () => {
-		expect(conflictText(input({ conflicts: [] }))).toBeNull();
+	test("gives no text", () => {
+		expect(conflictText({ rules, conflicts: [] })).toBeNull();
 	});
 });

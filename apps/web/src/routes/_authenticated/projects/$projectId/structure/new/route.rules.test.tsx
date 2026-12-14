@@ -348,11 +348,7 @@ describe("structure wizard", () => {
 				expect(
 					within(alert).getByText("Regras em conflito"),
 				).toBeInTheDocument();
-				expect(
-					within(alert).getByText(
-						/Duas regras dão tipologia às mesmas unidades\./,
-					),
-				).toBeInTheDocument();
+				expect(alert).not.toHaveTextContent(/mesmas unidades/);
 				expect(await createButton()).toBeDisabled();
 				await user.click(await createButton());
 				expect(sent).toHaveLength(0);

@@ -45,7 +45,6 @@ export function BlockerAlert({
 					<CircleAlert aria-hidden="true" />
 					<AlertTitle>Regras em conflito</AlertTitle>
 					<AlertDescription>
-						Duas regras dão tipologia às mesmas unidades.{" "}
 						<button type="button" className={LINK_BUTTON} onClick={showRules}>
 							Ver regras
 						</button>

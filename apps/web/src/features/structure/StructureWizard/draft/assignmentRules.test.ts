@@ -214,8 +214,19 @@ describe("the hostile sequence", () => {
 			typology: "b",
 		});
 		expect(assignUnits(unitsOf(draft), [first, second]).conflicts).toEqual([
-			{ ruleKeys: ["r1", "r2"], tower: "A", finals: [2], floors: [1, 2] },
-			{ ruleKeys: ["r1", "r2"], tower: "B", finals: [2, 3], floors: [1, 2] },
+			{
+				ruleKeys: ["r1", "r2"],
+				tower: "A",
+				stacks: [{ final: 2, floors: [1, 2] }],
+			},
+			{
+				ruleKeys: ["r1", "r2"],
+				tower: "B",
+				stacks: [
+					{ final: 2, floors: [1, 2] },
+					{ final: 3, floors: [1, 2] },
+				],
+			},
 		]);
 	});
 });
@@ -228,7 +239,51 @@ describe("conflicts", () => {
 			rule({ key: "r2", finals: [2], fromFloor: 3, toFloor: 4, typology: "b" }),
 		];
 		expect(assignUnits(unitsOf(draft), rules).conflicts).toEqual([
-			{ ruleKeys: ["r1", "r2"], tower: "A", finals: [2], floors: [3, 4] },
+			{
+				ruleKeys: ["r1", "r2"],
+				tower: "A",
+				stacks: [{ final: 2, floors: [3, 4] }],
+			},
+		]);
+	});
+
+	test("keep the floors each stack really has when the floor ranges have different finals (#307)", () => {
+		const tower: DraftUnit[] = [
+			...[1, 2, 3, 4, 5].flatMap((floor) =>
+				[1, 2, 3, 4].map((final) => ({ tower: "B", floor, final })),
+			),
+			...[6, 7, 8, 9, 10].flatMap((floor) =>
+				[1, 2].map((final) => ({ tower: "B", floor, final })),
+			),
+		];
+		const rules = [
+			rule({ key: "r1", towers: ["B"] }),
+			rule({ key: "r2", towers: ["B"], finals: [2, 3], typology: "b" }),
+		];
+		expect(assignUnits(tower, rules).conflicts).toEqual([
+			{
+				ruleKeys: ["r1", "r2"],
+				tower: "B",
+				stacks: [
+					{ final: 2, floors: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+					{ final: 3, floors: [1, 2, 3, 4, 5] },
+				],
+			},
+		]);
+	});
+
+	test("leave out a floor with no unit in the middle of a stack", () => {
+		const tower = [1, 2, 4, 5].map((floor) => ({
+			tower: "B",
+			floor,
+			final: 2,
+		}));
+		const rules = [
+			rule({ key: "r1", towers: ["B"] }),
+			rule({ key: "r2", towers: ["B"], typology: "b" }),
+		];
+		expect(assignUnits(tower, rules).conflicts[0]?.stacks).toEqual([
+			{ final: 2, floors: [1, 2, 4, 5] },
 		]);
 	});
 
