@@ -58,13 +58,13 @@ describe("tower page", () => {
 		const facade = await screen.findByRole("list", {
 			name: "Fachada da Torre A",
 		});
-		expect(facade.style.getPropertyValue("--units")).toBe("4");
+		expect(facade.style.getPropertyValue("--columns")).toBe("4");
 		const rows = within(facade).getAllByRole("listitem");
 		expect(within(nth(rows, 0)).getAllByRole("link")).toHaveLength(2);
 		expect(within(nth(rows, 1)).getAllByRole("link")).toHaveLength(5);
 	});
 
-	test("stacks the common areas of a floor that has units in their own column, and spreads those of a floor without units over the row", async () => {
+	test("puts the common areas of a floor on their own line below its units", async () => {
 		stubApi(signedIn, { api: api(several) });
 
 		renderAt(pathOf(towerA.id));
@@ -72,15 +72,19 @@ describe("tower page", () => {
 		const facade = await screen.findByRole("list", {
 			name: "Fachada da Torre A",
 		});
-		const stacked = within(rowStartingWith(facade, "12º")).getByRole("link", {
-			name: "Hall",
-		}).parentElement;
-		expect(stacked).toHaveClass("grid");
-		expect(within(stacked as HTMLElement).getAllByRole("link")).toHaveLength(2);
+		const row = rowStartingWith(facade, "12º");
+		const areas = within(row).getByRole("link", { name: "Hall" })
+			.parentElement as HTMLElement;
+		const units = within(row).getByRole("link", { name: "Unidade 1201" })
+			.parentElement as HTMLElement;
+		expect(areas).not.toBe(units);
+		expect(within(areas).getAllByRole("link")).toHaveLength(2);
+		expect(
+			units.compareDocumentPosition(areas) & Node.DOCUMENT_POSITION_FOLLOWING,
+		).toBeTruthy();
 		const spread = within(rowStartingWith(facade, "Térreo")).getByRole("link", {
 			name: "Hall de entrada",
 		}).parentElement;
-		expect(spread).toHaveClass("flex");
 		expect(within(spread as HTMLElement).getAllByRole("link")).toHaveLength(2);
 	});
 

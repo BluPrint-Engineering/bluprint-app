@@ -2,12 +2,15 @@ import type { StructureTower } from "@bluprint/shared";
 import { Link } from "@tanstack/react-router";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useFacadeColumns } from "./facadeColumns";
 import { floorLabel, isNumberedFloor } from "./floorLabel";
 
 const SKELETON_ROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 const CHIP =
 	"flex min-h-(--tap-min) min-w-0 items-center justify-center rounded-md px-(--space-2) text-sm outline-none focus-visible:shadow-(--shadow-focus)";
+
+const GAP = 6;
 
 export function Facade({
 	projectId,
@@ -22,35 +25,31 @@ export function Facade({
 }) {
 	const floors = [...tower.floors].reverse();
 	const widest = Math.max(1, ...floors.map((floor) => floor.units.length));
+	const longest = Math.max(
+		1,
+		...floors.flatMap((floor) => floor.units.map((unit) => unit.name.length)),
+	);
+	const { ref, columns } = useFacadeColumns(widest, longest, GAP);
+	const stacked = Math.ceil(widest / columns) > 1;
 
 	return (
 		<ul
+			ref={ref}
 			aria-label={label}
-			style={{ "--units": widest } as React.CSSProperties}
-			className="grid gap-1.5 overflow-x-auto md:max-w-[calc(88px+var(--units)*138px+126px)]"
+			style={{ "--columns": columns } as React.CSSProperties}
+			className="grid gap-1.5 [--char:9px] [--label:76px] [--min-cell:44px] [--pad:10px] md:[--label:88px] md:[--pad:18px]"
 		>
 			{floors.map((floor) => {
 				const short = floorLabel(floor.name);
-				const areas = floor.commonAreas.map((area) => (
-					<Link
-						key={area.id}
-						to="/projects/$projectId/locations/$locationId"
-						params={{ projectId, locationId: area.id }}
-						search={{ from }}
-						title={area.name}
-						className={cn(
-							CHIP,
-							"justify-start bg-muted text-xs text-muted-foreground hover:bg-secondary hover:text-foreground",
-						)}
-					>
-						<span className="truncate">{area.name}</span>
-					</Link>
-				));
 
 				return (
 					<li
 						key={floor.id}
-						className="grid grid-cols-[56px_repeat(var(--units),minmax(46px,1fr))_64px] items-start gap-x-1.5 md:grid-cols-[88px_repeat(var(--units),minmax(0,132px))_120px]"
+						className={cn(
+							"grid grid-cols-[var(--label)_minmax(0,1fr)] items-start gap-x-1.5 gap-y-1",
+							stacked &&
+								"not-last:border-b not-last:border-border not-last:pb-1.5",
+						)}
 					>
 						<Link
 							to="/projects/$projectId/locations/$locationId"
@@ -59,37 +58,55 @@ export function Facade({
 							title={floor.name}
 							className={cn(
 								CHIP,
-								"sticky left-0 z-10 justify-start bg-card pr-1 font-semibold text-muted-foreground hover:bg-muted hover:text-foreground md:static md:pr-(--space-2)",
+								"justify-start px-0.5 text-left text-xs font-semibold md:text-sm text-muted-foreground hover:bg-muted hover:text-foreground md:px-(--space-2)",
 								isNumberedFloor(short) && "font-mono",
 							)}
 						>
-							<span className="truncate">{short}</span>
+							<span className="line-clamp-2 min-w-0 break-words">{short}</span>
 						</Link>
-						{floor.units.map((unit) => (
-							<Link
-								key={unit.id}
-								to="/projects/$projectId/locations/$locationId"
-								params={{ projectId, locationId: unit.id }}
-								search={{ from }}
-								aria-label={`Unidade ${unit.name}`}
+						{floor.units.length > 0 && (
+							<div className="grid min-w-0 grid-cols-[repeat(var(--columns),minmax(0,132px))] gap-1.5">
+								{floor.units.map((unit) => (
+									<Link
+										key={unit.id}
+										to="/projects/$projectId/locations/$locationId"
+										params={{ projectId, locationId: unit.id }}
+										search={{ from }}
+										aria-label={`Unidade ${unit.name}`}
+										className={cn(
+											CHIP,
+											"border border-input bg-card px-1 font-mono font-medium hover:bg-muted md:px-(--space-2)",
+										)}
+									>
+										<span className="truncate">{unit.name}</span>
+									</Link>
+								))}
+							</div>
+						)}
+						{floor.commonAreas.length > 0 && (
+							<div
 								className={cn(
-									CHIP,
-									"border border-input bg-card px-1 font-mono font-medium hover:bg-muted md:px-(--space-2)",
+									"col-start-2 flex min-w-0 flex-wrap gap-1.5 *:min-w-0",
+									floor.units.length === 0 && "*:flex-1",
 								)}
 							>
-								<span className="truncate">{unit.name}</span>
-							</Link>
-						))}
-						{areas.length > 0 &&
-							(floor.units.length > 0 ? (
-								<div className="col-start-[calc(var(--units)+2)] grid min-w-0 gap-1">
-									{areas}
-								</div>
-							) : (
-								<div className="col-[2/-1] flex min-w-0 gap-1 *:flex-1">
-									{areas}
-								</div>
-							))}
+								{floor.commonAreas.map((area) => (
+									<Link
+										key={area.id}
+										to="/projects/$projectId/locations/$locationId"
+										params={{ projectId, locationId: area.id }}
+										search={{ from }}
+										title={area.name}
+										className={cn(
+											CHIP,
+											"justify-start bg-muted text-xs text-muted-foreground hover:bg-secondary hover:text-foreground",
+										)}
+									>
+										<span className="truncate">{area.name}</span>
+									</Link>
+								))}
+							</div>
+						)}
 					</li>
 				);
 			})}
