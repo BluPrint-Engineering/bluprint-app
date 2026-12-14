@@ -36,9 +36,7 @@ describe("adding floors to a tower (W9)", () => {
 				}),
 			).toBeInTheDocument();
 			expect(
-				screen.getByText(
-					"A Torre B tem hoje do 1º ao 10º andar. Use andares que ela ainda não tem.",
-				),
+				screen.getByText("A Torre B tem hoje do 1º ao 10º andar."),
 			).toBeInTheDocument();
 			expect(screen.getByRole("link", { name: "Torre B" })).toHaveAttribute(
 				"href",
@@ -52,9 +50,12 @@ describe("adding floors to a tower (W9)", () => {
 			expect(
 				screen.queryByRole("heading", { level: 2, name: "Áreas comuns" }),
 			).not.toBeInTheDocument();
+			await user.click(
+				screen.getByRole("button", { name: "Ajuda: Novos andares" }),
+			);
 			expect(
 				screen.getByText(
-					"Os andares novos entram na Torre B pela ordem do número, com as suas faixas e finais.",
+					"Use andares que ela ainda não tem. Os andares novos entram na Torre B pela ordem do número, com as suas faixas e finais.",
 				),
 			).toBeInTheDocument();
 			expect(screen.getByRole("textbox", { name: "Do andar" })).toHaveValue(
@@ -286,11 +287,7 @@ describe("adding floors to a tower (W9)", () => {
 			expect(
 				await screen.findByRole("checkbox", { name: "Hall em cada andar" }),
 			).not.toBeChecked();
-			expect(
-				screen.getByText(
-					"Um Hall em cada andar da torre. Cada um usa 1 da reserva.",
-				),
-			).toBeInTheDocument();
+			expect(screen.getByText("Cada um usa 1 da reserva.")).toBeInTheDocument();
 			expect(screen.queryByText(/^Repete a escolha/)).not.toBeInTheDocument();
 		});
 
@@ -305,20 +302,19 @@ describe("adding floors to a tower (W9)", () => {
 			expect(
 				screen.getByText("A Torre B ainda não tem andares."),
 			).toBeInTheDocument();
+			await user.click(
+				screen.getByRole("button", { name: "Ajuda: Novos andares" }),
+			);
 			expect(
 				screen.getByText(
-					"Os andares novos entram na Torre B pela ordem do número, com as suas faixas e finais.",
+					"Use andares que ela ainda não tem. Os andares novos entram na Torre B pela ordem do número, com as suas faixas e finais.",
 				),
 			).toBeInTheDocument();
 			expect(screen.getByRole("textbox", { name: "Finais" })).toHaveValue("");
 			expect(
 				screen.getByRole("checkbox", { name: "Hall em cada andar" }),
 			).toBeChecked();
-			expect(
-				screen.getByText(
-					"Um Hall em cada andar da torre. Cada um usa 1 da reserva.",
-				),
-			).toBeInTheDocument();
+			expect(screen.getByText("Cada um usa 1 da reserva.")).toBeInTheDocument();
 			expect(screen.queryByText(/^Repete a escolha/)).not.toBeInTheDocument();
 		});
 
@@ -333,11 +329,7 @@ describe("adding floors to a tower (W9)", () => {
 			expect(
 				await screen.findByRole("checkbox", { name: "Hall em cada andar" }),
 			).toBeChecked();
-			expect(
-				screen.getByText(
-					"Um Hall em cada andar da torre. Cada um usa 1 da reserva.",
-				),
-			).toBeInTheDocument();
+			expect(screen.getByText("Cada um usa 1 da reserva.")).toBeInTheDocument();
 			expect(screen.queryByText(/^Repete a escolha/)).not.toBeInTheDocument();
 		});
 
@@ -387,9 +379,7 @@ describe("adding floors to a tower (W9)", () => {
 				}),
 			).toBeInTheDocument();
 			expect(
-				screen.getByText(
-					"A obra tem hoje do 1º ao 10º andar. Use andares que ela ainda não tem.",
-				),
+				screen.getByText("A obra tem hoje do 1º ao 10º andar."),
 			).toBeInTheDocument();
 			expect(
 				screen.getByRole("link", { name: "Casa Moinhos" }),

@@ -40,6 +40,7 @@ export interface WizardStep {
 	sections: readonly DraftSection[];
 	title: string;
 	describe: (context: StepContext) => string | undefined;
+	help: (context: StepContext) => string | undefined;
 	render: (context: StepContext) => React.ReactNode;
 }
 
@@ -47,10 +48,11 @@ const towers: WizardStep = {
 	id: "towers",
 	sections: ["towers"],
 	title: "Torres e andares",
-	describe: ({ tower, named }) =>
+	describe: () => undefined,
+	help: ({ tower, named }) =>
 		tower
-			? newFloorsLead(tower, named)
-			: "Cada torre com as suas faixas de andares e os finais de cada faixa. Uma torre nova começa igual à anterior, sem o Hall em cada andar.",
+			? `Use andares que ela ainda não tem. ${newFloorsLead(tower, named)}`
+			: "Uma torre nova começa igual à anterior, sem o Hall em cada andar. Com uma torre só, ela não aparece na navegação: a obra abre direto na fachada. Depois de criar, qualquer nome se troca na própria unidade.",
 	render: ({
 		draft,
 		errors,
@@ -83,8 +85,8 @@ const areas: WizardStep = {
 	id: "areas",
 	sections: ["areas"],
 	title: "Áreas comuns",
-	describe: () =>
-		"O hall de entrada e o Hall em cada andar estão no passo 1. Aqui entram as outras. Cada área comum criada usa 1 da reserva, como uma unidade.",
+	describe: () => "Cada área comum usa 1 da reserva.",
+	help: () => "O hall de entrada e o Hall em cada andar estão no passo 1.",
 	render: ({ draft, errors, edit, floorArea, onFloorAreaChange, existing }) => (
 		<CommonAreasStep
 			draft={draft}
@@ -101,6 +103,7 @@ const types: WizardStep = {
 	id: "types",
 	sections: ["types"],
 	title: "Tipologias",
+	help: () => undefined,
 	describe: () =>
 		"A lista de cômodos de cada tipo, num catálogo para unidades e outro para áreas comuns. Uma tipologia de área comum só vale para área comum.",
 	render: ({
@@ -134,6 +137,7 @@ const disciplines: WizardStep = {
 	id: "disciplines",
 	sections: ["disciplines"],
 	title: "Disciplinas",
+	help: () => undefined,
 	describe: () =>
 		"Unidades e áreas comuns novas começam com as disciplinas que valem em todas as unidades e áreas comuns. Andares e torres começam só com Hidráulica e Elétrica. Geral não entra na lista.",
 	render: ({ draft, errors, edit, disciplines, catalog }) => (
@@ -152,6 +156,7 @@ const preview: WizardStep = {
 	sections: [],
 	title: "Prévia",
 	describe: () => undefined,
+	help: () => undefined,
 	render: ({ panel }) => <PreviewPanel layout="step" {...panel} />,
 };
 
