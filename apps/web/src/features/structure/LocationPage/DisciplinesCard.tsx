@@ -127,10 +127,12 @@ function NewDisciplineEntry({
 		setDialog(null);
 	}
 
-	const send = useCreateDiscipline(projectId, {
+	const create = useCreateDiscipline(projectId, {
 		onCreated: () => setDialog(null),
 		onDelivered: close,
 	});
+	const send = (discipline: CreateDiscipline) =>
+		create({ ...discipline, turnedOnAt: location.id });
 
 	return (
 		<li className={ITEM}>
@@ -158,6 +160,7 @@ function NewDisciplineEntry({
 					initial={dialog.initial}
 					onCreate={send}
 					onClose={close}
+					turnedOnHere
 					returnFocus={() => opener.current ?? card.current}
 				/>
 			)}

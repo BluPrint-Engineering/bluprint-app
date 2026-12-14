@@ -100,7 +100,9 @@ test("creates a discipline for the whole project, turns it off at a unit, applie
 	await page.getByRole("button", { name: "Nova disciplina" }).click();
 	const creating = page.getByRole("dialog", { name: "Nova disciplina" });
 	await creating.getByRole("textbox", { name: "Nome" }).fill("Gesso");
-	await creating.getByRole("radio", { name: "Na obra toda" }).click();
+	await creating
+		.getByRole("radio", { name: "Em todas as unidades e áreas comuns" })
+		.click();
 	await creating.getByRole("button", { name: "Criar" }).click();
 	await expect(page.getByText("Disciplina Gesso criada.")).toBeVisible();
 	await expect(box(page, "Gesso")).toBeChecked();

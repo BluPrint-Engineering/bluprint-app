@@ -3,6 +3,7 @@ import {
 	DISCIPLINE_LIMIT_REACHED,
 	DISCIPLINE_NAME_TAKEN,
 	type CreateDiscipline,
+	type NewDiscipline,
 	type Discipline,
 	type DisciplineList,
 	EXTRA_DISCIPLINE_COLORS,
@@ -13,6 +14,7 @@ import { Injectable } from "@nestjs/common";
 import { ProblemException } from "../common/problems/problem.exception";
 import { ProjectsService } from "../projects/projects.service";
 import { UnitsService } from "../units/units.service";
+import { LocationDisciplinesService } from "./location-disciplines/location-disciplines.service";
 import {
 	type DisciplineRow,
 	DisciplinesRepository,
@@ -35,6 +37,7 @@ export class DisciplinesService {
 		private readonly projects: ProjectsService,
 		private readonly units: UnitsService,
 		private readonly disciplines: DisciplinesRepository,
+		private readonly locationDisciplines: LocationDisciplinesService,
 	) {}
 
 	async list(userId: string, projectId: string): Promise<DisciplineList> {
@@ -49,17 +52,32 @@ export class DisciplinesService {
 	async create(
 		userId: string,
 		projectId: string,
-		{ id, name, appliesEverywhere }: CreateDiscipline,
+		{ id, name, appliesEverywhere, turnedOnAt }: CreateDiscipline,
 	): Promise<Discipline> {
 		await this.projects.beginStructureWrite(userId, projectId);
 		await this.units.lockEditable(projectId);
 
-		return this.addExtra(projectId, { id, name, appliesEverywhere });
+		const alreadyThere = await this.disciplines.find(id);
+		const created = await this.addExtra(projectId, {
+			id,
+			name,
+			appliesEverywhere,
+		});
+		if (turnedOnAt && !alreadyThere) {
+			await this.locationDisciplines.setAppliesAt(
+				projectId,
+				turnedOnAt,
+				created.id,
+				true,
+			);
+		}
+
+		return created;
 	}
 
 	async addExtra(
 		projectId: string,
-		{ id, name, appliesEverywhere }: CreateDiscipline,
+		{ id, name, appliesEverywhere }: NewDiscipline,
 	): Promise<Discipline> {
 		const existing = await this.disciplines.find(id);
 		if (existing) {

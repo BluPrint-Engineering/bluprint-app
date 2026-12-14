@@ -287,7 +287,9 @@ async function createGesso() {
 		"Gesso",
 	);
 	await user.click(
-		within(newDialog()).getByRole("radio", { name: "Na obra toda" }),
+		within(newDialog()).getByRole("radio", {
+			name: "Em todas as unidades e áreas comuns",
+		}),
 	);
 	await user.click(within(newDialog()).getByRole("button", { name: "Criar" }));
 	await waitFor(() =>

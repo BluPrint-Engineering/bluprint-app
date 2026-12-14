@@ -54,6 +54,7 @@ export function NewDisciplineDialog({
 	onCreate,
 	onClose,
 	returnFocus,
+	turnedOnHere = false,
 }: {
 	existing: readonly ExistingDiscipline[];
 	initial?: CreateDiscipline | undefined;
@@ -62,6 +63,7 @@ export function NewDisciplineDialog({
 	) => Promise<NewDisciplineRefusal | undefined>;
 	onClose: () => void;
 	returnFocus: () => HTMLElement | null | undefined;
+	turnedOnHere?: boolean;
 }) {
 	const formId = useId();
 	const [id] = useState(() => initial?.id ?? uuidV7());
@@ -161,6 +163,7 @@ export function NewDisciplineDialog({
 				formId={formId}
 				value={scope}
 				disabled={pending}
+				turnedOnHere={turnedOnHere}
 				onChange={setScope}
 			/>
 			<p className="text-sm text-pretty text-muted-foreground">

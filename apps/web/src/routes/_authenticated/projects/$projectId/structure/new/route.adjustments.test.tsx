@@ -61,7 +61,9 @@ test("a discipline created for the whole works after the adjustment leaves 201 w
 	await openBatch();
 	await user.click(inBatch().getByRole("button", { name: "Nova disciplina" }));
 	await user.type(screen.getByRole("textbox", { name: "Nome" }), "Gesso");
-	await user.click(screen.getByRole("radio", { name: /Na obra toda/ }));
+	await user.click(
+		screen.getByRole("radio", { name: /Em todas as unidades e áreas comuns/ }),
+	);
 	await user.click(screen.getByRole("button", { name: "Criar" }));
 	await user.click(inBatch().getByRole("button", { name: "Cancelar" }));
 	await batchGone();

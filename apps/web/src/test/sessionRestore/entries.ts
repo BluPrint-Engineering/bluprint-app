@@ -16,7 +16,8 @@ export const CANCEL = click("button", "Cancelar");
 
 export function newDisciplineEntry(base: string): Entry {
 	const name = textField("Nome", "Gesso", "");
-	const everywhere = () => screen.findByRole("radio", { name: "Na obra toda" });
+	const everywhere = () =>
+		screen.findByRole("radio", { name: "Em todas as unidades e áreas comuns" });
 	return {
 		open: click("button", "Nova disciplina"),
 		fill: async () => {

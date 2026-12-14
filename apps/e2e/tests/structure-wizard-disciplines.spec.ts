@@ -83,7 +83,7 @@ async function continueTo(page: Page, step: string) {
 async function createDiscipline(
 	page: Page,
 	name: string,
-	where: "Na obra toda" | "Só onde for ligada",
+	where: "Em todas as unidades e áreas comuns" | "Só onde for ligada",
 ) {
 	await page.getByRole("button", { name: "Nova disciplina" }).click();
 	const dialog = page.getByRole("dialog", { name: "Nova disciplina" });
@@ -141,7 +141,11 @@ test("the disciplines adjusted in the wizard are the ones the server reads back 
 	await continueTo(page, "Tipologias");
 	await continueTo(page, "Disciplinas");
 
-	await createDiscipline(page, "Pintura", "Na obra toda");
+	await createDiscipline(
+		page,
+		"Pintura",
+		"Em todas as unidades e áreas comuns",
+	);
 	await createDiscipline(page, "Piscina", "Só onde for ligada");
 	await adjustTurningOff(
 		page,
@@ -149,7 +153,7 @@ test("the disciplines adjusted in the wizard are the ones the server reads back 
 		["Hidráulica", "Pintura"],
 		2,
 	);
-	await createDiscipline(page, "Gesso", "Na obra toda");
+	await createDiscipline(page, "Gesso", "Em todas as unidades e áreas comuns");
 	await adjustTurningOff(page, "tower", ["Pintura", "Pintura"], 7);
 
 	await continueTo(page, "Prévia");

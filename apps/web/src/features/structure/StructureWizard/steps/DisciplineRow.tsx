@@ -26,7 +26,11 @@ export function DisciplineRow({
 			<div className="grid min-w-0 gap-(--space-1) [overflow-wrap:anywhere]">
 				<p className="font-medium">{discipline.name}</p>
 				<p className="text-sm text-muted-foreground">
-					{discipline.appliesEverywhere ? "Na obra toda" : "Só onde for ligada"}
+					{discipline.type === "base"
+						? "Em todos os locais"
+						: discipline.appliesEverywhere
+							? "Em todas as unidades e áreas comuns"
+							: "Só onde for ligada"}
 				</p>
 				{error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
 			</div>

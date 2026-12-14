@@ -104,7 +104,7 @@ export function useCreateDisciplineMutation(projectId: string) {
 			});
 			void queryClient.invalidateQueries({ queryKey: ["projects"] });
 		},
-		onError: (error) => {
+		onError: (error, { turnedOnAt }) => {
 			if (isProjectDelivered(error)) {
 				return queryClient.invalidateQueries({
 					queryKey: projectQueryOptions(projectId).queryKey,
@@ -112,6 +112,11 @@ export function useCreateDisciplineMutation(projectId: string) {
 			}
 			if (isDisciplineRefusal(error)) {
 				return queryClient.invalidateQueries({ queryKey: catalogKey });
+			}
+			if (turnedOnAt && isNotFound(error)) {
+				return queryClient.invalidateQueries({
+					queryKey: locationQueryOptions(projectId, turnedOnAt).queryKey,
+				});
 			}
 		},
 	});

@@ -46,7 +46,9 @@ function show({
 const dialog = () => screen.getByRole("dialog", { name: "Nova disciplina" });
 const nameField = () => within(dialog()).getByRole("textbox", { name: "Nome" });
 const everywhere = () =>
-	within(dialog()).getByRole("radio", { name: "Na obra toda" });
+	within(dialog()).getByRole("radio", {
+		name: "Em todas as unidades e áreas comuns",
+	});
 const whereOn = () =>
 	within(dialog()).getByRole("radio", { name: "Só onde for ligada" });
 const createButton = () =>

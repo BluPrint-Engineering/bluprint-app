@@ -186,8 +186,9 @@ export function catalogApi(
 		catalog.push(discipline);
 		for (const node of everyNode(structure)) {
 			const applies =
-				body.appliesEverywhere &&
-				(node.type === "unit" || node.type === "common_area");
+				node.id === body.turnedOnAt ||
+				(body.appliesEverywhere &&
+					(node.type === "unit" || node.type === "common_area"));
 			details[node.id] = {
 				...details[node.id],
 				disciplines: [

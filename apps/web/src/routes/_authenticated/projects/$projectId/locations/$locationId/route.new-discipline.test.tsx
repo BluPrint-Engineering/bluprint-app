@@ -1,136 +1,33 @@
 import {
-	type CreateDiscipline,
 	DISCIPLINE_LIMIT_REACHED,
 	DISCIPLINE_NAME_TAKEN,
-	type Discipline,
-	type LocationDetail,
 	PROJECT_DELIVERED,
-	type ProjectSummary,
 } from "@bluprint/shared";
 import { focusManager } from "@tanstack/react-query";
 import { act, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { nth } from "@/test/nth";
-import { project } from "@/test/projectsApi";
-import {
-	type ApiHandler,
-	json,
-	renderAt,
-	signedIn,
-	stubApi,
-} from "@/test/renderApp";
+import { type ApiHandler, json, type stubApi } from "@/test/renderApp";
 import { signInAgain } from "@/test/sessionExpiry";
-import { floor, structureOf, tower } from "@/test/structureApi/builders";
-import { combine } from "@/test/structureApi/combine";
+import { catalogDiscipline } from "@/test/structureApi/disciplines";
 import {
-	baseCatalog,
-	catalogApi,
-	catalogDiscipline,
-} from "@/test/structureApi/disciplines";
-import { structureApi } from "@/test/structureApi/structure";
+	createButton,
+	dialog,
+	EVERYWHERE,
+	extrasNamed,
+	fill,
+	nameField,
+	newButton,
+	OBRA,
+	open,
+	refusal,
+	response,
+	scope,
+	serverFor,
+	user,
+} from "@/test/structureApi/newDisciplineCard";
 import { setViewport } from "@/test/viewport";
-
-const OBRA: ProjectSummary = { ...project(3), name: "Casa Moinhos" };
-
-const user = userEvent.setup({ delay: null });
-
-function serverFor({
-	summary = OBRA,
-	extras = [],
-	answer,
-}: {
-	summary?: ProjectSummary;
-	extras?: Discipline[];
-	answer?: (body: CreateDiscipline, attempt: number) => Response | undefined;
-} = {}) {
-	const second = floor("2º andar", ["201", "202"], ["Hall"]);
-	const towerA = tower("Torre A", [second]);
-	const structure = structureOf([towerA]);
-	const catalog = [...baseCatalog(), ...extras];
-	const listed = (applies: (discipline: Discipline) => boolean) =>
-		catalog
-			.filter(({ type }) => type !== "general")
-			.map((each) => ({
-				id: each.id,
-				name: each.name,
-				applies: applies(each),
-			}));
-	const leaf = listed(({ type, appliesEverywhere }) =>
-		type === "base" ? true : appliesEverywhere,
-	);
-	const parent = listed(({ type }) => type === "base");
-	const details: Record<string, Partial<LocationDetail>> = {
-		[nth(second.units, 0).id]: { disciplines: leaf },
-		[nth(second.commonAreas, 0).id]: { disciplines: leaf },
-		[second.id]: { disciplines: parent },
-		[towerA.id]: { disciplines: parent },
-	};
-	const disciplines = catalogApi(OBRA.id, structure, details, {
-		catalog,
-		...(answer && { answer }),
-	});
-	const handler: ApiHandler = combine(
-		disciplines.handler,
-		(url) =>
-			url.pathname === `/api/projects/${OBRA.id}` ? json(summary) : undefined,
-		structureApi(OBRA.id, structure, details),
-	);
-	return {
-		handler,
-		created: disciplines.created,
-		unit201: nth(second.units, 0),
-		hall: nth(second.commonAreas, 0),
-		second,
-		towerA,
-	};
-}
-
-function response(status: number, body: object) {
-	return new Response(JSON.stringify(body), { status });
-}
-
-function refusal(code: string, extra: object = {}) {
-	return response(409, {
-		type: "about:blank",
-		title: "Conflict",
-		status: 409,
-		code,
-		...extra,
-	});
-}
-
-async function open(handler: ApiHandler, locationId: string, title: string) {
-	const stubbed = stubApi(signedIn, { api: handler });
-	renderAt(`/projects/${OBRA.id}/locations/${locationId}`);
-	await screen.findByRole("heading", { level: 1, name: title });
-	return stubbed;
-}
-
-const newButton = () =>
-	screen.findByRole("button", { name: "Nova disciplina" });
-const dialog = () => screen.getByRole("dialog", { name: "Nova disciplina" });
-const nameField = () => within(dialog()).getByRole("textbox", { name: "Nome" });
-const scope = (name: "Na obra toda" | "Só onde for ligada") =>
-	within(dialog()).getByRole("radio", { name });
-const createButton = () =>
-	within(dialog()).getByRole("button", { name: /^(Criar|Criando…)$/ });
-
-async function fill(
-	name: string,
-	choice?: "Na obra toda" | "Só onde for ligada",
-) {
-	await user.click(await newButton());
-	await user.type(nameField(), name);
-	if (choice) await user.click(scope(choice));
-}
-
-function extrasNamed(count: number): Discipline[] {
-	return Array.from({ length: count }, (_, index) =>
-		catalogDiscipline(`Extra ${index + 1}`),
-	);
-}
 
 afterEach(() => {
 	focusManager.setFocused(undefined);
@@ -177,7 +74,7 @@ describe("Nova disciplina on the Disciplinas card", () => {
 
 		expect(nameField()).toHaveValue("");
 		expect(nameField()).toHaveFocus();
-		expect(scope("Na obra toda")).not.toBeChecked();
+		expect(scope(EVERYWHERE)).not.toBeChecked();
 		expect(scope("Só onde for ligada")).not.toBeChecked();
 		expect(createButton()).toBeDisabled();
 		expect(
@@ -208,7 +105,7 @@ describe("Nova disciplina on the Disciplinas card", () => {
 		await open(server.handler, server.unit201.id, "201");
 		await screen.findByText("2 de 2");
 
-		await fill("Gesso", "Na obra toda");
+		await fill("Gesso", EVERYWHERE);
 		await user.click(createButton());
 
 		expect(await screen.findByText("Disciplina Gesso criada.")).toBeVisible();
@@ -219,7 +116,12 @@ describe("Nova disciplina on the Disciplinas card", () => {
 		expect(screen.getByRole("checkbox", { name: "Gesso" })).toBeChecked();
 		await waitFor(async () => expect(await newButton()).toHaveFocus());
 		expect(server.created).toEqual([
-			{ id: expect.any(String), name: "Gesso", appliesEverywhere: true },
+			{
+				id: expect.any(String),
+				name: "Gesso",
+				appliesEverywhere: true,
+				turnedOnAt: server.unit201.id,
+			},
 		]);
 
 		await user.click(screen.getByRole("link", { name: "2º andar" }));
@@ -228,7 +130,7 @@ describe("Nova disciplina on the Disciplinas card", () => {
 		expect(screen.getByRole("checkbox", { name: "Gesso" })).not.toBeChecked();
 	});
 
-	test("creates Piscina only where turned on from the Hall, off at the Hall", async () => {
+	test("creates Piscina only where turned on from the Hall, on at the Hall", async () => {
 		const server = serverFor();
 		await open(server.handler, server.hall.id, "Hall");
 		await screen.findByText("2 de 2");
@@ -237,10 +139,15 @@ describe("Nova disciplina on the Disciplinas card", () => {
 		await user.click(createButton());
 
 		expect(await screen.findByText("Disciplina Piscina criada.")).toBeVisible();
-		expect(await screen.findByText("2 de 3")).toBeInTheDocument();
-		expect(screen.getByRole("checkbox", { name: "Piscina" })).not.toBeChecked();
+		expect(await screen.findByText("3 de 3")).toBeInTheDocument();
+		expect(screen.getByRole("checkbox", { name: "Piscina" })).toBeChecked();
 		expect(server.created).toEqual([
-			{ id: expect.any(String), name: "Piscina", appliesEverywhere: false },
+			{
+				id: expect.any(String),
+				name: "Piscina",
+				appliesEverywhere: false,
+				turnedOnAt: server.hall.id,
+			},
 		]);
 	});
 
@@ -259,7 +166,7 @@ describe("Nova disciplina on the Disciplinas card", () => {
 
 		await user.click(await newButton());
 		if (typed) await user.type(nameField(), typed);
-		await user.click(scope("Na obra toda"));
+		await user.click(scope(EVERYWHERE));
 		await user.click(createButton());
 
 		expect(await within(dialog()).findByText(message)).toBeInTheDocument();
@@ -297,7 +204,7 @@ describe("Nova disciplina on the Disciplinas card", () => {
 		};
 		await open(slow, server.unit201.id, "201");
 
-		await fill("Gesso", "Na obra toda");
+		await fill("Gesso", EVERYWHERE);
 		await user.dblClick(createButton());
 		expect(createButton()).toHaveTextContent("Criando…");
 		expect(createButton()).toBeDisabled();
@@ -322,7 +229,7 @@ describe("Nova disciplina on the Disciplinas card", () => {
 		await open(lossy, server.unit201.id, "201");
 		await screen.findByText("2 de 2");
 
-		await fill("Gesso", "Na obra toda");
+		await fill("Gesso", EVERYWHERE);
 		await user.click(createButton());
 
 		expect(
@@ -331,7 +238,7 @@ describe("Nova disciplina on the Disciplinas card", () => {
 			),
 		).toBeInTheDocument();
 		expect(nameField()).toHaveValue("Gesso");
-		expect(scope("Na obra toda")).toBeChecked();
+		expect(scope(EVERYWHERE)).toBeChecked();
 
 		await user.click(createButton());
 
@@ -357,7 +264,7 @@ describe("Nova disciplina on the Disciplinas card", () => {
 		await open(lossy, server.unit201.id, "201");
 		await screen.findByText("11 de 11");
 
-		await fill("Gesso", "Na obra toda");
+		await fill("Gesso", EVERYWHERE);
 		await user.click(createButton());
 		await within(dialog()).findByText(/Não foi possível criar a disciplina/);
 		act(() => {
@@ -387,13 +294,13 @@ describe("Nova disciplina on the Disciplinas card", () => {
 		const server = serverFor({ answer: () => response(500, {}) });
 		await open(server.handler, server.unit201.id, "201");
 
-		await fill("Gesso", "Na obra toda");
+		await fill("Gesso", EVERYWHERE);
 		await user.click(createButton());
 		await within(dialog()).findByText(/Não foi possível criar a disciplina/);
 		await user.click(
 			within(dialog()).getByRole("button", { name: "Cancelar" }),
 		);
-		await fill("Gesso", "Na obra toda");
+		await fill("Gesso", EVERYWHERE);
 		await user.click(createButton());
 		await within(dialog()).findByText(/Não foi possível criar a disciplina/);
 
@@ -422,7 +329,7 @@ describe("Nova disciplina on the Disciplinas card", () => {
 		});
 		await open(server.handler, server.unit201.id, "201");
 
-		await fill("Gesso", "Na obra toda");
+		await fill("Gesso", EVERYWHERE);
 		await user.click(createButton());
 
 		expect(
@@ -431,7 +338,7 @@ describe("Nova disciplina on the Disciplinas card", () => {
 			),
 		).toBeInTheDocument();
 		expect(nameField()).toHaveValue("Gesso");
-		expect(scope("Na obra toda")).toBeChecked();
+		expect(scope(EVERYWHERE)).toBeChecked();
 		expect(createButton()).toBeDisabled();
 	});
 
@@ -439,7 +346,7 @@ describe("Nova disciplina on the Disciplinas card", () => {
 		const server = serverFor({ extras: extrasNamed(9) });
 		await open(server.handler, server.unit201.id, "201");
 
-		await fill("Gesso", "Na obra toda");
+		await fill("Gesso", EVERYWHERE);
 		await user.click(createButton());
 
 		expect(await screen.findByText("Disciplina Gesso criada.")).toBeVisible();
@@ -465,7 +372,7 @@ describe("Nova disciplina on the Disciplinas card", () => {
 			const server = serverFor();
 			await open(server.handler, server.unit201.id, "201");
 
-			await fill("Gesso", "Na obra toda");
+			await fill("Gesso", EVERYWHERE);
 			await close();
 
 			await waitFor(() =>
@@ -477,7 +384,7 @@ describe("Nova disciplina on the Disciplinas card", () => {
 			expect(server.created).toEqual([]);
 			await user.click(await newButton());
 			expect(nameField()).toHaveValue("");
-			expect(scope("Na obra toda")).not.toBeChecked();
+			expect(scope(EVERYWHERE)).not.toBeChecked();
 		},
 	);
 
@@ -495,7 +402,7 @@ describe("Nova disciplina on the Disciplinas card", () => {
 				: server.handler(url, init);
 		await open(handler, server.unit201.id, "201");
 
-		await fill("Gesso", "Na obra toda");
+		await fill("Gesso", EVERYWHERE);
 		await user.click(createButton());
 
 		await waitFor(() =>
@@ -514,12 +421,17 @@ describe("Nova disciplina on the Disciplinas card", () => {
 		const server = serverFor();
 		await open(server.handler, server.unit201.id, "201");
 
-		await fill("Gesso", "Na obra toda");
+		await fill("Gesso", EVERYWHERE);
 		await user.click(createButton());
 
 		expect(await screen.findByText("Disciplina Gesso criada.")).toBeVisible();
 		expect(server.created).toEqual([
-			{ id: expect.any(String), name: "Gesso", appliesEverywhere: true },
+			{
+				id: expect.any(String),
+				name: "Gesso",
+				appliesEverywhere: true,
+				turnedOnAt: server.unit201.id,
+			},
 		]);
 	});
 
@@ -535,7 +447,7 @@ describe("Nova disciplina on the Disciplinas card", () => {
 		stubbed = await open(server.handler, server.unit201.id, "201");
 		await screen.findByText("2 de 2");
 
-		await fill("Gesso", "Na obra toda");
+		await fill("Gesso", EVERYWHERE);
 		await user.click(createButton());
 		await signInAgain();
 
@@ -548,7 +460,7 @@ describe("Nova disciplina on the Disciplinas card", () => {
 			await screen.findByRole("dialog", { name: "Nova disciplina" }),
 		).toBeVisible();
 		expect(nameField()).toHaveValue("Gesso");
-		expect(scope("Na obra toda")).toBeChecked();
+		expect(scope(EVERYWHERE)).toBeChecked();
 		await user.click(createButton());
 
 		expect(await screen.findByText("Disciplina Gesso criada.")).toBeVisible();

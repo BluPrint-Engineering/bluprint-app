@@ -33,8 +33,9 @@ const newButton = () =>
 	screen.findByRole("button", { name: "Nova disciplina" });
 const dialog = () => screen.getByRole("dialog", { name: "Nova disciplina" });
 const nameField = () => within(dialog()).getByRole("textbox", { name: "Nome" });
-const choose = (label: "Na obra toda" | "Só onde for ligada") =>
-	user.click(within(dialog()).getByRole("radio", { name: label }));
+const choose = (
+	label: "Em todas as unidades e áreas comuns" | "Só onde for ligada",
+) => user.click(within(dialog()).getByRole("radio", { name: label }));
 const confirm = () =>
 	user.click(within(dialog()).getByRole("button", { name: "Criar" }));
 
@@ -45,7 +46,7 @@ async function openDialog() {
 
 async function createDiscipline(
 	name: string,
-	scope: "Na obra toda" | "Só onde for ligada",
+	scope: "Em todas as unidades e áreas comuns" | "Só onde for ligada",
 ) {
 	await openDialog();
 	await user.type(nameField(), name);
@@ -96,16 +97,18 @@ test("creating is not possible before choosing where the discipline applies", as
 	expect(
 		within(dialog()).getByRole("button", { name: "Criar" }),
 	).toBeDisabled();
-	await choose("Na obra toda");
+	await choose("Em todas as unidades e áreas comuns");
 	expect(within(dialog()).getByRole("button", { name: "Criar" })).toBeEnabled();
 });
 
 test("a created discipline joins the list with its scope and sends no request", async () => {
 	const { fetchMock } = openWizard();
 	await screen.findByText("Hidráulica");
-	await createDiscipline("Gesso", "Na obra toda");
+	await createDiscipline("Gesso", "Em todas as unidades e áreas comuns");
 	await createDiscipline("Sauna", "Só onde for ligada");
-	expect(row("Gesso").getByText("Na obra toda")).toBeInTheDocument();
+	expect(
+		row("Gesso").getByText("Em todas as unidades e áreas comuns"),
+	).toBeInTheDocument();
 	expect(row("Sauna").getByText("Só onde for ligada")).toBeInTheDocument();
 	expect(writes(fetchMock)).toEqual([]);
 });
@@ -121,7 +124,7 @@ test.each([
 	await openDialog();
 	if (name.trim()) await user.click(nameField());
 	await user.type(nameField(), name);
-	await choose("Na obra toda");
+	await choose("Em todas as unidades e áreas comuns");
 	await confirm();
 	expect(within(dialog()).getByText(text)).toBeInTheDocument();
 	expect(writes(fetchMock)).toEqual([]);
@@ -130,7 +133,7 @@ test.each([
 test("the name of another draft discipline is refused", async () => {
 	openWizard();
 	await screen.findByText("Hidráulica");
-	await createDiscipline("Gesso", "Na obra toda");
+	await createDiscipline("Gesso", "Em todas as unidades e áreas comuns");
 	await openDialog();
 	await user.type(nameField(), "gesso");
 	await choose("Só onde for ligada");
@@ -156,7 +159,7 @@ test("one less than the limit still offers the button, and the tenth ends it", a
 	openWizard([...baseCatalog(), ...extras(9)]);
 	await screen.findByText("Extra 9");
 	expect(screen.queryByText(LIMIT)).not.toBeInTheDocument();
-	await createDiscipline("Gesso", "Na obra toda");
+	await createDiscipline("Gesso", "Em todas as unidades e áreas comuns");
 	expect(screen.getByText(LIMIT)).toBeInTheDocument();
 	expect(
 		screen.queryByRole("button", { name: "Nova disciplina" }),
@@ -189,7 +192,7 @@ test("a discipline can only be created once the project catalog has loaded", asy
 test("a draft discipline can be taken out and the project ones cannot", async () => {
 	openWizard([...baseCatalog(), catalogDiscipline("Pintura")]);
 	await screen.findByText("Pintura");
-	await createDiscipline("Gesso", "Na obra toda");
+	await createDiscipline("Gesso", "Em todas as unidades e áreas comuns");
 	expect(
 		screen.getAllByRole("button", { name: /^Tirar a disciplina / }),
 	).toHaveLength(1);
@@ -241,7 +244,7 @@ test("taking a discipline out also takes it out of the adjustments", async () =>
 test("creating the structure sends the created discipline with the same id after a reload", async () => {
 	openWizard();
 	await screen.findByText("Hidráulica");
-	await createDiscipline("Gesso", "Na obra toda");
+	await createDiscipline("Gesso", "Em todas as unidades e áreas comuns");
 	const key = structureDraftKey(signedIn.user.id, OBRA.id);
 	const stored = readStructureDraft(key)?.draft.disciplines;
 	expect(stored).toEqual([
@@ -272,7 +275,7 @@ test.each([
 		"Criar",
 		async () => {
 			await user.type(nameField(), "Gesso");
-			await choose("Na obra toda");
+			await choose("Em todas as unidades e áreas comuns");
 			await confirm();
 		},
 	],

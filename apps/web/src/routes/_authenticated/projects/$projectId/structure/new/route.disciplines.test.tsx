@@ -77,9 +77,18 @@ test("shows project disciplines and their defaults without General", async () =>
 	const section = await screen.findByRole("region", { name: "Disciplinas" });
 	const list = within(section);
 	expect(await list.findByText("Pintura")).toBeInTheDocument();
-	expectRow("Hidráulica", { applies: "Na obra toda", standard: true });
-	expectRow("Elétrica", { applies: "Na obra toda", standard: true });
-	expectRow("Pintura", { applies: "Na obra toda", standard: false });
+	expectRow("Hidráulica", {
+		applies: "Em todos os locais",
+		standard: true,
+	});
+	expectRow("Elétrica", {
+		applies: "Em todos os locais",
+		standard: true,
+	});
+	expectRow("Pintura", {
+		applies: "Em todas as unidades e áreas comuns",
+		standard: false,
+	});
 	expectRow("Piscina", { applies: "Só onde for ligada", standard: false });
 	expect(list.queryByText("Geral")).not.toBeInTheDocument();
 	expect(
@@ -89,7 +98,7 @@ test("shows project disciplines and their defaults without General", async () =>
 	).toBeInTheDocument();
 	expect(
 		list.getByText(
-			"Unidades e áreas comuns novas começam com as disciplinas que valem na obra toda. Andares e torres começam só com Hidráulica e Elétrica. Geral não entra na lista.",
+			"Unidades e áreas comuns novas começam com as disciplinas que valem em todas as unidades e áreas comuns. Andares e torres começam só com Hidráulica e Elétrica. Geral não entra na lista.",
 		),
 	).toBeInTheDocument();
 	expect(
@@ -108,7 +117,10 @@ test("a restored discipline appears and is sent with its draft id", async () => 
 	const api = wizardApi();
 	open(combine(catalogApi(OBRA.id, emptyStructure, {}).handler, api.handler));
 	expect(await screen.findByText("Gesso")).toBeInTheDocument();
-	expectRow("Gesso", { applies: "Na obra toda", standard: false });
+	expectRow("Gesso", {
+		applies: "Em todas as unidades e áreas comuns",
+		standard: false,
+	});
 	await describeTower("1", "01");
 	await user.click(await createButton());
 	await waitFor(() => expect(api.sent).toHaveLength(1));
@@ -160,7 +172,10 @@ test("retrying a failed catalog lists the project disciplines", async () => {
 	catalog.state.failing = false;
 	await user.click(section.getByRole("button", { name: "Tentar de novo" }));
 	expect(await section.findByText("Hidráulica")).toBeInTheDocument();
-	expectRow("Elétrica", { applies: "Na obra toda", standard: true });
+	expectRow("Elétrica", {
+		applies: "Em todos os locais",
+		standard: true,
+	});
 	expect(section.queryByText(FAILURE)).not.toBeInTheDocument();
 });
 
@@ -180,7 +195,10 @@ test("a catalog failure still lists the draft disciplines", async () => {
 		await screen.findByRole("region", { name: "Disciplinas" }),
 	);
 	expect(await section.findByText(FAILURE)).toBeInTheDocument();
-	expectRow("Gesso", { applies: "Na obra toda", standard: false });
+	expectRow("Gesso", {
+		applies: "Em todas as unidades e áreas comuns",
+		standard: false,
+	});
 });
 
 test("restored adjustments to a project discipline reach the creation request", async () => {

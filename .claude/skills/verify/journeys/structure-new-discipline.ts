@@ -19,7 +19,7 @@ export default async function newDiscipline({ page, shot: rawShot, expect, query
 	const newButton = page.getByRole("button", { name: "Nova disciplina" });
 	const dialog = page.getByRole("dialog", { name: "Nova disciplina" });
 	const nameField = dialog.getByLabel("Nome");
-	const everywhere = dialog.getByRole("radio", { name: "Na obra toda" });
+	const everywhere = dialog.getByRole("radio", { name: "Em todas as unidades e áreas comuns" });
 	const whereOn = dialog.getByRole("radio", { name: "Só onde for ligada" });
 	const create = dialog.getByRole("button", { name: "Criar" });
 	const box = (name) => page.getByRole("checkbox", { name });
@@ -64,9 +64,9 @@ export default async function newDiscipline({ page, shot: rawShot, expect, query
 	await shot("L13c-where-on");
 	await create.click();
 	await expect(page.getByText("Disciplina Sauna criada.")).toBeVisible();
-	await expect(box("Sauna")).not.toBeChecked();
+	await expect(box("Sauna")).toBeChecked();
 	expect((await disciplines("Sauna")).map((row) => `${row.type}:${row.applies_everywhere}`)).toEqual(["extra:false"]);
-	await shot("sauna-off-on-hall");
+	await shot("sauna-on-on-hall");
 
 	await open(hall, "Hall");
 	await newButton.click();
@@ -102,10 +102,11 @@ export default async function newDiscipline({ page, shot: rawShot, expect, query
 	await shot("restored-after-login");
 	await create.click();
 	await expect(page.getByText("Disciplina Impermeabilização criada.")).toBeVisible();
-	await expect(box("Impermeabilização")).not.toBeChecked();
+	await expect(box("Impermeabilização")).toBeChecked();
 	expect(await disciplines("Impermeabilização")).toHaveLength(1);
 
 	await open(unit903, "903");
+	await expect(box("Sauna")).not.toBeChecked();
 	for (const name of ["Forro", "Esquadrias", "Revestimento", "Ar-condicionado", "Gás"]) {
 		await newButton.click();
 		await nameField.fill(name);

@@ -52,7 +52,9 @@ describe("what the batch reads after the page creates a discipline (ADR 0099)", 
 			"Tinta",
 		);
 		await user.click(
-			within(creating).getByRole("radio", { name: "Na obra toda" }),
+			within(creating).getByRole("radio", {
+				name: "Em todas as unidades e áreas comuns",
+			}),
 		);
 		await user.click(within(creating).getByRole("button", { name: "Criar" }));
 		await screen.findByText("Disciplina Tinta criada.");
