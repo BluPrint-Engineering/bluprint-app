@@ -79,6 +79,7 @@
 }
 
 :root {
+	color-scheme: light;
 	--background: #ffffff;
 	--foreground: #081830;
 	--card: #ffffff;
@@ -185,6 +186,7 @@
 }
 
 .dark {
+	color-scheme: dark;
 	--background: #081830;
 	--foreground: #edf1f7;
 	--card: #0e2340;
@@ -296,4 +298,11 @@
 	h3 {
 		@apply text-lg font-semibold;
 	}
+}
+
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+	transition: none;
 }
