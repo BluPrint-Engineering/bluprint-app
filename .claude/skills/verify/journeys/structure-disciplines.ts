@@ -26,9 +26,14 @@ export default async function disciplines({ page, shot: rawShot, expect, query }
 	await expect(box("Piscina")).not.toBeChecked();
 	await expect(page.getByText("Pin novo aqui oferece")).toHaveCount(0);
 	await expect(page.getByRole("button", { name: "Salvar" })).toHaveCount(0);
+	const countBox = await page.getByText("3 de 4", { exact: true }).boundingBox();
+	expect(countBox.height).toBeLessThan(28);
 	await shot("unit-all-on");
 	await page.getByRole("button", { name: "Ajuda: Disciplinas", exact: true }).click();
 	await expect(page.getByText("Geral vale em todo local e não entra na lista.", { exact: true })).toBeVisible();
+	const helpBox = await page.getByText("Geral vale em todo local e não entra na lista.", { exact: true }).boundingBox();
+	const listBox = await page.getByRole("list", { name: "Disciplinas" }).boundingBox();
+	expect(helpBox.width).toBeGreaterThan(listBox.width * 0.7);
 	await shot("unit-help-open");
 	await page.getByRole("button", { name: "Ajuda: Disciplinas", exact: true }).click();
 
@@ -74,6 +79,10 @@ export default async function disciplines({ page, shot: rawShot, expect, query }
 	const ninth = await locationId("Residencial Jardins", "floor", "9º andar", "Torre A");
 	await open(jardins, ninth, "9º andar");
 	await expect(page.getByText("Esta lista vale só para o andar.", { exact: true })).toBeVisible();
+	await page.getByRole("button", { name: "Ajuda: Disciplinas", exact: true }).click();
+	await expect(page.getByText("As unidades e áreas comuns têm suas próprias listas. Geral vale em todo local e não entra na lista.", { exact: true })).toBeVisible();
+	await shot("floor-help-open");
+	await page.getByRole("button", { name: "Ajuda: Disciplinas", exact: true }).click();
 	await expect(page.getByText("2 de 4")).toBeVisible();
 	await expect(box("Pintura")).not.toBeChecked();
 	await shot("floor");
@@ -88,6 +97,10 @@ export default async function disciplines({ page, shot: rawShot, expect, query }
 	const towerA = await locationId("Residencial Jardins", "tower", "Torre A");
 	await open(jardins, towerA, "Torre A");
 	await expect(page.getByText("Esta lista vale só para a torre.", { exact: true })).toBeVisible();
+	await page.getByRole("button", { name: "Ajuda: Disciplinas", exact: true }).click();
+	await expect(page.getByText("Os andares, unidades e áreas comuns têm suas próprias listas. Geral vale em todo local e não entra na lista.", { exact: true })).toBeVisible();
+	await shot("tower-help-open");
+	await page.getByRole("button", { name: "Ajuda: Disciplinas", exact: true }).click();
 	await expect(page.getByText("2 de 4")).toBeVisible();
 	await shot("tower");
 
