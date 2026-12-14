@@ -26,6 +26,8 @@ interface Measure {
 	gap: number;
 }
 
+const MAX_CELL = 112;
+
 const UNMEASURED: Measure = {
 	width: 0,
 	label: 0,
@@ -61,7 +63,10 @@ export function useFacadeColumns(widest: number, longestName: number) {
 
 	useLayoutEffect(() => () => observer.current?.disconnect(), []);
 
-	const cell = Math.max(m.minCell, Math.ceil(longestName * m.char + m.pad));
+	const cell = Math.min(
+		MAX_CELL,
+		Math.max(m.minCell, Math.ceil(longestName * m.char + m.pad)),
+	);
 	const perRow =
 		m.width === 0
 			? widest
