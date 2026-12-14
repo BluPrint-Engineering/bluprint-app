@@ -10,8 +10,12 @@ import {
 } from "../draft/wizardDraftDisciplines";
 import type { WizardDraft } from "../draft/wizardDraftFormat";
 import { buildPlan } from "../plan/buildPlan";
-import { groundAddress, towerAddress } from "../plan/planAddresses";
-import { floorName, GROUND_FLOOR } from "../plan/planNames";
+import {
+	basementAddress,
+	groundAddress,
+	towerAddress,
+} from "../plan/planAddresses";
+import { basementName, floorName, GROUND_FLOOR } from "../plan/planNames";
 import type { CatalogLoad } from "./DisciplineList";
 import { DraftBatch, draftTowerName } from "./DraftBatch";
 
@@ -27,12 +31,18 @@ function floorLabel(draft: WizardDraft, floor: string): string | undefined {
 	const tower = draft.towers[index];
 	if (!tower) return undefined;
 	const name = draftTowerName(draft, index);
+	const basement = Array.from(
+		{ length: tower.basements },
+		(_, at) => at + 1,
+	).find((depth) => floor === basementAddress(tower.key, depth));
 	const where =
-		floor === groundAddress(tower.key)
-			? GROUND_FLOOR
-			: floorName(
-					Number(floor.slice(`${towerAddress(tower.key)}:floor:`.length)),
-				);
+		basement !== undefined
+			? basementName(basement, tower.basements)
+			: floor === groundAddress(tower.key)
+				? GROUND_FLOOR
+				: floorName(
+						Number(floor.slice(`${towerAddress(tower.key)}:floor:`.length)),
+					);
 	return name === "" ? where : `${where}, ${name}`;
 }
 

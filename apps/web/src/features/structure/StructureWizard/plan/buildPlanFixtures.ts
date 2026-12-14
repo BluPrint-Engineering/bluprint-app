@@ -32,6 +32,7 @@ export function draftOf(
 				key: `tower-${index}`,
 				name: `Torre ${String.fromCharCode(65 + index)}`,
 				ground: false,
+				basements: 0,
 				hall: false,
 				entranceTypology: null,
 				hallTypology: null,

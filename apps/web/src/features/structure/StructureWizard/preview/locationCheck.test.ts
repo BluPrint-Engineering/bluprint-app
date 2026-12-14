@@ -361,3 +361,31 @@ test.each([
 		});
 	},
 );
+
+test("writes a basement without the word andar in the path of its area", () => {
+	const basementDraft = {
+		...draftOf({ basements: 2, ground: false, hall: false, last: "1" }),
+		floorAreas: [
+			{
+				key: "garage",
+				tower: "tower-0",
+				floor: { kind: "basement" as const, depth: 2 },
+				name: "Garagem",
+				typology: null,
+			},
+		],
+	};
+	const address = "tower:tower-0:basement:2:area:garage";
+
+	const result = locationCheck({
+		address,
+		plan: buildPlan(basementDraft, (key) => key),
+		draft: basementDraft,
+		existingTypologies: [],
+		disciplines: [],
+		linkedDisciplines: new Map(),
+		named: false,
+	});
+
+	expect(result?.path.value).toBe("Subsolo 2 › Garagem");
+});

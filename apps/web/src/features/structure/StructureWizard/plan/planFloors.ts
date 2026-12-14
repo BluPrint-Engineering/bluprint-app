@@ -1,13 +1,19 @@
 import type { TowerFloor } from "../draft/floorRanges";
 import type { TowerDraft } from "../draft/wizardDraftFormat";
 import {
+	basementAddress,
 	entranceHallAddress,
 	floorAddress,
 	groundAddress,
 } from "./planAddresses";
 import { floorAreas } from "./planAreas";
 import type { PlanContext } from "./planContext";
-import { floorName, GROUND_FLOOR, GROUND_HALL } from "./planNames";
+import {
+	basementName,
+	floorName,
+	GROUND_FLOOR,
+	GROUND_HALL,
+} from "./planNames";
 import type { PlanFloor } from "./planTypes";
 import { planUnit } from "./planUnits";
 
@@ -62,6 +68,35 @@ export function groundFloor(
 			...areas,
 		],
 	};
+}
+
+export function basementFloor(
+	context: PlanContext,
+	tower: TowerDraft,
+	towerId: string,
+	depth: number,
+	position: number,
+): PlanFloor {
+	const label = basementName(depth, tower.basements);
+	const key = basementAddress(tower.key, depth);
+	const floorId = context.add(key, towerId, "floor", label, position);
+	const areas = floorAreas(
+		tower,
+		{ kind: "basement", depth },
+		context.draft.floorAreas,
+	);
+	areas.forEach((area, at) => {
+		context.add(
+			area.key,
+			floorId,
+			"common_area",
+			area.name,
+			at,
+			context.typologies.resolvedId(area.typologyKey, "common_area"),
+		);
+		context.tally.spend.otherAreas++;
+	});
+	return { key, label, added: false, units: [], areas };
 }
 
 export interface FloorPlace {

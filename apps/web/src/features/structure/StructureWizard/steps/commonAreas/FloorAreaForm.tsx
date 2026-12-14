@@ -28,6 +28,8 @@ function choiceValue(floor: AreaFloor): string {
 			return String(floor.number);
 		case "ground":
 			return "ground";
+		case "basement":
+			return `basement-${floor.depth}`;
 		default: {
 			const unreachable: never = floor;
 			return unreachable;

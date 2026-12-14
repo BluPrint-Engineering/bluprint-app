@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { useFacadeColumns } from "../../locations/facadeColumns";
+import { isNumberedFloor } from "../../locations/floorLabel";
 import type { PlanTower } from "../plan/buildPlan";
-import { GROUND_FLOOR } from "../plan/planNames";
 import type { PlanCommonArea } from "../plan/planTypes";
 import { AreaCell, UnitCell } from "./PlanCells";
 
@@ -84,7 +84,10 @@ function TowerFloors({
 			ref={ref}
 			aria-label={`Fachada da ${tower.name}`}
 			style={{ "--columns": columns } as React.CSSProperties}
-			className="grid min-w-0 gap-(--gap) [--char:8px] [--gap:4px] [--label:68px] [--min-cell:44px] [--pad:10px] md:[--char:7px] md:[--gap:3px] md:[--label:40px] md:[--min-cell:28px] md:[--pad:6px]"
+			className={cn(
+				"grid min-w-0 gap-(--gap) [--char:8px] [--gap:4px] [--label:68px] [--min-cell:44px] [--pad:10px] md:[--char:7px] md:[--gap:3px] md:[--label:40px] md:[--min-cell:28px] md:[--pad:6px]",
+				tower.basements > 0 && "md:[--label:56px]",
+			)}
 		>
 			{floors.map((floor) => (
 				<li
@@ -98,7 +101,7 @@ function TowerFloors({
 					<span
 						className={cn(
 							"line-clamp-2 min-h-11 min-w-0 content-center text-xs leading-tight break-words text-muted-foreground md:min-h-[26px] md:text-[10px]",
-							floor.label !== GROUND_FLOOR && "font-mono",
+							isNumberedFloor(floor.label) && "font-mono",
 						)}
 					>
 						{floor.label}

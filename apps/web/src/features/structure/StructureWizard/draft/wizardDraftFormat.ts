@@ -28,6 +28,7 @@ export interface TowerDraft {
 	name: string;
 	ranges: RangeDraft[];
 	ground: boolean;
+	basements: number;
 	hall: boolean;
 	entranceTypology: string | null;
 	hallTypology: string | null;
@@ -41,7 +42,8 @@ export interface AreaDraft {
 
 export type AreaFloor =
 	| { kind: "numbered"; number: number }
-	| { kind: "ground" };
+	| { kind: "ground" }
+	| { kind: "basement"; depth: number };
 
 export interface TowerAreaDraft extends AreaDraft {
 	towers: "all" | string[];
@@ -72,7 +74,9 @@ export interface WizardDraft {
 	adjustments: AdjustmentDraft[];
 }
 
-export const STRUCTURE_DRAFT_VERSION = 7;
+export const MAX_BASEMENTS = 9;
+
+export const STRUCTURE_DRAFT_VERSION = 8;
 
 const typologyKeySchema = z.string().nullable();
 const rangeSchema = z.strictObject({
@@ -87,6 +91,7 @@ const towerSchema = z.strictObject({
 	name: z.string(),
 	ranges: z.array(rangeSchema).min(1),
 	ground: z.boolean(),
+	basements: z.number().int().min(0).max(MAX_BASEMENTS),
 	hall: z.boolean(),
 	entranceTypology: typologyKeySchema,
 	hallTypology: typologyKeySchema,
@@ -102,6 +107,10 @@ const areaFloorSchema = z.discriminatedUnion("kind", [
 		number: z.number().int().min(1),
 	}),
 	z.strictObject({ kind: z.literal("ground") }),
+	z.strictObject({
+		kind: z.literal("basement"),
+		depth: z.number().int().min(1).max(MAX_BASEMENTS),
+	}),
 ]);
 
 const towerAreaSchema = z.strictObject({

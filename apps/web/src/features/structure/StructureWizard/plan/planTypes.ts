@@ -49,6 +49,7 @@ export interface PlanTower {
 	state: PlanTowerState;
 	units: number;
 	numberedFloors: number;
+	basements: number;
 }
 
 export interface PlanTypologyCount {

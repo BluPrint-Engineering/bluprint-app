@@ -5,7 +5,7 @@ import { SINGLE_TOWER_NAME } from "../draft/wizardDraftStart";
 import { towerAddress } from "./planAddresses";
 import { towerCommonAreas } from "./planAreas";
 import type { PlanContext } from "./planContext";
-import { groundFloor, numberedFloor } from "./planFloors";
+import { basementFloor, groundFloor, numberedFloor } from "./planFloors";
 import { rangeKeysByFloor } from "./planRanges";
 import type { PlanCommonArea, PlanFloor, PlanTower } from "./planTypes";
 
@@ -55,6 +55,7 @@ export function planTower(
 			state: tower.ranges.every(isBlankRange) ? "blank" : "invalid",
 			units: 0,
 			numberedFloors: 0,
+			basements: 0,
 		};
 	}
 
@@ -71,6 +72,10 @@ export function planTower(
 				parsed.map(({ number }) => number),
 			)
 		: undefined;
+
+	for (let depth = tower.basements; depth >= 1; depth--) {
+		floors.push(basementFloor(context, tower, towerId, depth, position++));
+	}
 
 	if (tower.ground) {
 		floors.push(groundFloor(context, tower, towerId, position++));
@@ -102,5 +107,6 @@ export function planTower(
 		state: "valid",
 		units: towerUnits,
 		numberedFloors: parsed.length,
+		basements: tower.basements,
 	};
 }

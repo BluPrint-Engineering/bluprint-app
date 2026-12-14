@@ -1,6 +1,6 @@
 import { sameLocationName } from "@bluprint/shared";
 import { FLOOR_HALL } from "../plan/planAreas";
-import { GROUND_FLOOR, GROUND_HALL } from "../plan/planNames";
+import { basementName, GROUND_FLOOR, GROUND_HALL } from "../plan/planNames";
 import { type Numbering, towerFloors } from "./floorRanges";
 import type { AreaFloor, TowerDraft, WizardDraft } from "./wizardDraftFormat";
 
@@ -15,6 +15,8 @@ export function sameAreaFloor(left: AreaFloor, right: AreaFloor): boolean {
 			return right.kind === "numbered" && left.number === right.number;
 		case "ground":
 			return right.kind === "ground";
+		case "basement":
+			return right.kind === "basement" && left.depth === right.depth;
 		default: {
 			const unreachable: never = left;
 			return unreachable;
@@ -22,12 +24,14 @@ export function sameAreaFloor(left: AreaFloor, right: AreaFloor): boolean {
 	}
 }
 
-export function areaFloorLabel(floor: AreaFloor): string {
+export function areaFloorLabel(floor: AreaFloor, basements: number): string {
 	switch (floor.kind) {
 		case "numbered":
 			return `${floor.number}º andar`;
 		case "ground":
 			return GROUND_FLOOR;
+		case "basement":
+			return basementName(floor.depth, basements);
 		default: {
 			const unreachable: never = floor;
 			return unreachable;
@@ -46,11 +50,16 @@ export function towerFloorChoices(
 	].sort((left, right) => right - left);
 	const numbered = numbers.map((number) => {
 		const floor: AreaFloor = { kind: "numbered", number };
-		return { floor, label: areaFloorLabel(floor) };
+		return { floor, label: areaFloorLabel(floor, tower.basements) };
 	});
-	return tower.ground
-		? [...numbered, { floor: { kind: "ground" }, label: GROUND_FLOOR }]
-		: numbered;
+	const ground: FloorChoice[] = tower.ground
+		? [{ floor: { kind: "ground" }, label: GROUND_FLOOR }]
+		: [];
+	const basements = Array.from({ length: tower.basements }, (_, at) => {
+		const floor: AreaFloor = { kind: "basement", depth: at + 1 };
+		return { floor, label: areaFloorLabel(floor, tower.basements) };
+	});
+	return [...numbered, ...ground, ...basements];
 }
 
 export interface FloorAreaProblem {
@@ -79,7 +88,29 @@ function missingNumbered(
 
 function reservedNames(tower: TowerDraft, floor: AreaFloor): string[] {
 	if (floor.kind === "ground") return [GROUND_HALL];
+	if (floor.kind === "basement") return [];
 	return tower.hall ? [FLOOR_HALL] : [];
+}
+
+function missingFloor(
+	tower: TowerDraft,
+	numbering: Numbering,
+	floor: AreaFloor,
+): string | undefined {
+	switch (floor.kind) {
+		case "numbered":
+			return missingNumbered(tower, numbering, floor.number);
+		case "ground":
+			return tower.ground ? undefined : "O Térreo não existe nesta torre.";
+		case "basement":
+			return floor.depth <= tower.basements
+				? undefined
+				: "Esse subsolo não existe nesta torre.";
+		default: {
+			const unreachable: never = floor;
+			return unreachable;
+		}
+	}
 }
 
 export function floorAreaProblem(
@@ -91,12 +122,7 @@ export function floorAreaProblem(
 	if (!tower) {
 		return { field: "floor", message: "Confira os andares da torre primeiro." };
 	}
-	const missing =
-		area.floor.kind === "ground"
-			? tower.ground
-				? undefined
-				: "O Térreo não existe nesta torre."
-			: missingNumbered(tower, draft.numbering, area.floor.number);
+	const missing = missingFloor(tower, draft.numbering, area.floor);
 	if (missing) return { field: "floor", message: missing };
 	const taken = [
 		...reservedNames(tower, area.floor),

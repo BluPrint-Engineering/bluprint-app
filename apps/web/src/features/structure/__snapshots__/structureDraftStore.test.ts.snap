@@ -46,6 +46,7 @@ exports[`structure draft storage > records the persisted schema shape for versio
       "typology": true,
     },
     "tower": {
+      "basements": true,
       "entranceTypology": true,
       "ground": true,
       "hall": true,
@@ -100,6 +101,7 @@ exports[`structure draft storage > records the persisted schema shape for versio
     "towerAreas": [],
     "towers": [
       {
+        "basements": "number",
         "entranceTypology": "object",
         "ground": "boolean",
         "hall": "boolean",
@@ -308,6 +310,25 @@ exports[`structure draft storage > records the persisted schema shape for versio
                       ],
                       "type": "object",
                     },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "depth": {
+                          "maximum": 9,
+                          "minimum": 1,
+                          "type": "integer",
+                        },
+                        "kind": {
+                          "const": "basement",
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "kind",
+                        "depth",
+                      ],
+                      "type": "object",
+                    },
                   ],
                 },
                 "key": {
@@ -484,6 +505,11 @@ exports[`structure draft storage > records the persisted schema shape for versio
             "items": {
               "additionalProperties": false,
               "properties": {
+                "basements": {
+                  "maximum": 9,
+                  "minimum": 0,
+                  "type": "integer",
+                },
                 "entranceTypology": {
                   "type": [
                     "string",
@@ -546,6 +572,7 @@ exports[`structure draft storage > records the persisted schema shape for versio
                 "name",
                 "ranges",
                 "ground",
+                "basements",
                 "hall",
                 "entranceTypology",
                 "hallTypology",
