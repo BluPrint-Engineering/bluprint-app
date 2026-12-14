@@ -42,8 +42,8 @@ function chosenFloor(
 	floor: AreaFloor | null,
 	towerGone: boolean,
 ): AreaFloor | null {
-	if (!floor) return choices[0]?.floor ?? null;
 	if (towerGone) return null;
+	if (!floor) return choices[0]?.floor ?? null;
 	return choices.some((choice) => sameAreaFloor(choice.floor, floor))
 		? floor
 		: null;
@@ -188,7 +188,8 @@ export function FloorAreaForm({
 		value.tower !== "" &&
 		!draft.towers.some((item) => item.key === value.tower);
 	const floor = chosenFloor(choices, value.floor, towerGone);
-	const lost = value.floor !== null && floor === null && choices.length > 0;
+	const lost =
+		(towerGone || value.floor !== null) && floor === null && choices.length > 0;
 
 	function submit(event: React.FormEvent) {
 		event.preventDefault();

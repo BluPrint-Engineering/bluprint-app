@@ -151,4 +151,32 @@ describe("structure wizard basements", () => {
 		expect(await screen.findByText("Escolha o andar.")).toBeInTheDocument();
 		expect(screen.queryByText(/^· Torre A/)).not.toBeInTheDocument();
 	});
+
+	test("a garage form that kept the suggested floor of a removed tower asks for a floor instead of using another tower", async () => {
+		const { handler } = wizardApi();
+		open(handler);
+		await describeTower("2", "01");
+		await user.click(
+			await screen.findByRole("button", { name: "Uma torre a mais" }),
+		);
+		await user.click(
+			screen.getByRole("button", { name: "Área comum num andar" }),
+		);
+		await user.type(
+			screen.getByRole("textbox", { name: "Nome da área comum" }),
+			"Garagem",
+		);
+		await user.selectOptions(
+			screen.getByRole("combobox", { name: "Torre" }),
+			"Torre B",
+		);
+
+		await user.click(screen.getByRole("button", { name: "Uma torre a menos" }));
+		await user.click(
+			screen.getByRole("button", { name: "Adicionar ao andar" }),
+		);
+
+		expect(await screen.findByText("Escolha o andar.")).toBeInTheDocument();
+		expect(screen.queryByText(/^· Torre A/)).not.toBeInTheDocument();
+	});
 });
