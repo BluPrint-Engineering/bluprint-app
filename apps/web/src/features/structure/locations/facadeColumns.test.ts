@@ -24,6 +24,10 @@ describe("cellsPerRow", () => {
 		expect(cellsPerRow(330, 60, 6)).toBe(5);
 	});
 
+	it("does not count a gap after the last cell", () => {
+		expect(cellsPerRow(324, 60, 6)).toBe(5);
+	});
+
 	it("never returns less than one", () => {
 		expect(cellsPerRow(20, 60, 6)).toBe(1);
 	});
