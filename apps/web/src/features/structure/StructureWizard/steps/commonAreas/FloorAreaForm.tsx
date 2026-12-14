@@ -40,8 +40,10 @@ function choiceValue(floor: AreaFloor): string {
 function chosenFloor(
 	choices: FloorChoice[],
 	floor: AreaFloor | null,
+	towerGone: boolean,
 ): AreaFloor | null {
 	if (!floor) return choices[0]?.floor ?? null;
+	if (towerGone) return null;
 	return choices.some((choice) => sameAreaFloor(choice.floor, floor))
 		? floor
 		: null;
@@ -109,7 +111,13 @@ function FloorAreaPlace({
 						const picked = choices.find(
 							(choice) => choiceValue(choice.floor) === event.target.value,
 						);
-						if (picked) onChange({ ...value, floor: picked.floor });
+						if (picked) {
+							onChange({
+								...value,
+								tower: tower?.key ?? value.tower,
+								floor: picked.floor,
+							});
+						}
 					}}
 				>
 					{lost && (
@@ -176,7 +184,10 @@ export function FloorAreaForm({
 	const [errors, setErrors] = useState<FormErrors>({});
 	const tower = resolvedTower(draft, value.tower);
 	const choices = tower ? towerFloorChoices(tower, draft.numbering) : [];
-	const floor = chosenFloor(choices, value.floor);
+	const towerGone =
+		value.tower !== "" &&
+		!draft.towers.some((item) => item.key === value.tower);
+	const floor = chosenFloor(choices, value.floor, towerGone);
 	const lost = value.floor !== null && floor === null && choices.length > 0;
 
 	function submit(event: React.FormEvent) {
