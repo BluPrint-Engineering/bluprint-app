@@ -3,6 +3,18 @@ import { Collapsible } from "radix-ui";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
+let lastOpened: HTMLElement | null | undefined;
+
+function isTextEntry(element: Element | null) {
+	return (
+		element instanceof HTMLElement &&
+		(element.isContentEditable ||
+			element instanceof HTMLInputElement ||
+			element instanceof HTMLTextAreaElement ||
+			element instanceof HTMLSelectElement)
+	);
+}
+
 export function HelpTip({
 	section,
 	title,
@@ -13,21 +25,33 @@ export function HelpTip({
 	children: ReactNode;
 }) {
 	const [open, setOpen] = useState(false);
+	const root = useRef<HTMLDivElement>(null);
 	const trigger = useRef<HTMLButtonElement>(null);
 
 	useEffect(() => {
 		if (!open) return;
+		const own = trigger.current;
+		lastOpened = own;
 		function closeOnEscape(event: KeyboardEvent) {
 			if (event.defaultPrevented || event.key !== "Escape") return;
+			const focus = document.activeElement;
+			if (isTextEntry(focus)) return;
+			const inside = focus instanceof Node && root.current?.contains(focus);
+			if (!inside && focus !== document.body && focus !== null) return;
+			if (!inside && lastOpened !== own) return;
 			setOpen(false);
-			trigger.current?.focus();
+			own?.focus();
 		}
 		document.addEventListener("keydown", closeOnEscape);
-		return () => document.removeEventListener("keydown", closeOnEscape);
+		return () => {
+			document.removeEventListener("keydown", closeOnEscape);
+			if (lastOpened === own) lastOpened = undefined;
+		};
 	}, [open]);
 
 	return (
 		<Collapsible.Root
+			ref={root}
 			open={open}
 			onOpenChange={setOpen}
 			className="grid gap-(--space-2)"

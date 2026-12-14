@@ -26,7 +26,7 @@ export default async function structureAddFloors({ page, shot, expect, query }) 
 	}
 
 	await expect(page.getByRole("heading", { level: 1, name: "Adicionar andares à Torre B" })).toBeVisible();
-	await expect(page.getByText(`A Torre B tem hoje do 1º ao ${top}º andar.`)).toBeVisible();
+	await expect(page.getByText(`A Torre B tem hoje do 1º ao ${top}º andar.`, { exact: true })).toBeVisible();
 	await expect(page.getByRole("textbox", { name: "Do andar", exact: true })).toHaveValue(String(top + 1));
 	await expect(page.getByRole("textbox", { name: "Último andar", exact: true })).toHaveValue("");
 	await expect(page.getByRole("textbox", { name: "Finais", exact: true })).toHaveValue("");
