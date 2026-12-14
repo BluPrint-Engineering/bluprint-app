@@ -1,5 +1,5 @@
 import { type RefinementCtx, z } from "zod";
-import { createDisciplineSchema } from "../disciplines/create-discipline.js";
+import { newDisciplineSchema } from "../disciplines/create-discipline.js";
 import { MAX_EXTRA_DISCIPLINES } from "../disciplines/discipline-colors.js";
 import {
 	MAX_ROOMS_PER_LOCATION,
@@ -156,7 +156,7 @@ export const newTypologySchema = z.object({
 export const createStructureSchema = z
 	.object({
 		disciplines: z
-			.array(createDisciplineSchema)
+			.array(newDisciplineSchema)
 			.max(MAX_EXTRA_DISCIPLINES)
 			.default([])
 			.meta({

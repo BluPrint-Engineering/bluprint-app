@@ -66,7 +66,7 @@ export default async function newDiscipline({ page, shot: rawShot, expect, query
 	await expect(page.getByText("Disciplina Sauna criada.")).toBeVisible();
 	await expect(box("Sauna")).toBeChecked();
 	expect((await disciplines("Sauna")).map((row) => `${row.type}:${row.applies_everywhere}`)).toEqual(["extra:false"]);
-	await shot("sauna-off-on-hall");
+	await shot("sauna-on-on-hall");
 
 	await open(hall, "Hall");
 	await newButton.click();

@@ -3,6 +3,7 @@ import {
 	DISCIPLINE_LIMIT_REACHED,
 	DISCIPLINE_NAME_TAKEN,
 	type CreateDiscipline,
+	type NewDiscipline,
 	type Discipline,
 	type DisciplineList,
 	EXTRA_DISCIPLINE_COLORS,
@@ -56,12 +57,13 @@ export class DisciplinesService {
 		await this.projects.beginStructureWrite(userId, projectId);
 		await this.units.lockEditable(projectId);
 
+		const alreadyThere = await this.disciplines.find(id);
 		const created = await this.addExtra(projectId, {
 			id,
 			name,
 			appliesEverywhere,
 		});
-		if (turnedOnAt) {
+		if (turnedOnAt && !alreadyThere) {
 			await this.locationDisciplines.setAppliesAt(
 				projectId,
 				turnedOnAt,
@@ -75,7 +77,7 @@ export class DisciplinesService {
 
 	async addExtra(
 		projectId: string,
-		{ id, name, appliesEverywhere }: CreateDiscipline,
+		{ id, name, appliesEverywhere }: NewDiscipline,
 	): Promise<Discipline> {
 		const existing = await this.disciplines.find(id);
 		if (existing) {

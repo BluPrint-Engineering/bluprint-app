@@ -1,13 +1,16 @@
+import { LOCATION_NOT_FOUND } from "@bluprint/shared";
 import { focusManager } from "@tanstack/react-query";
 import { screen, within } from "@testing-library/react";
 import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { problem } from "@/test/renderApp";
 import {
 	createButton,
 	dialog,
 	EVERYWHERE,
 	fill,
 	open,
+	response,
 	serverFor,
 	user,
 } from "@/test/structureApi/newDisciplineCard";
@@ -91,5 +94,39 @@ describe("Nova disciplina turns itself on where it was created", () => {
 		expect(screen.queryByText("Disciplina Gesso criada.")).toBeNull();
 		expect(screen.queryByRole("checkbox", { name: "Gesso" })).toBeNull();
 		expect(screen.getByText("2 de 2")).toBeInTheDocument();
+	});
+
+	test("shows Local não encontrado when the location vanished while the form was open", async () => {
+		let gone = false;
+		const server = serverFor({
+			answer: () => {
+				gone = true;
+				return response(404, {
+					type: "about:blank",
+					title: "Not Found",
+					status: 404,
+					code: LOCATION_NOT_FOUND,
+				});
+			},
+		});
+		await open(
+			(url, init) => {
+				if (gone && url.pathname.includes("/locations/")) {
+					return problem(404, LOCATION_NOT_FOUND);
+				}
+				return server.handler(url, init);
+			},
+			server.towerA.id,
+			"Torre A",
+		);
+		await screen.findByText("2 de 2");
+
+		await fill("Gesso", "Só onde for ligada");
+		await user.click(createButton());
+
+		expect(
+			await screen.findByRole("heading", { name: "Local não encontrado" }),
+		).toBeInTheDocument();
+		expect(screen.queryByText("Disciplina Gesso criada.")).toBeNull();
 	});
 });

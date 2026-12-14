@@ -6,6 +6,7 @@ import {
 	createSite,
 	db,
 	readDisciplines,
+	toggle,
 	useLocationDisciplinesWorld,
 } from "../../../test/location-disciplines-support";
 
@@ -77,15 +78,19 @@ describe("POST /api/projects/:id/disciplines with turnedOnAt", () => {
 		).toEqual([]);
 	});
 
-	test("turns it on again when the same request is repeated after a lost answer", async () => {
+	test("repeating the id after a lost answer changes nothing, a turn-off in between included", async () => {
 		const site = await createSite();
 		const id = randomUUID();
 		const body = { id, name: "Gesso", appliesEverywhere: false };
 
 		await post(site.projectId, body, site.floor);
+		await toggle(admin, site, site.floor, id, false);
 		const again = await post(site.projectId, body, site.floor);
+		const elsewhere = await post(site.projectId, body, site.u201);
 
 		expect(again.status).toBe(201);
-		expect(await appliesAt(site.projectId, site.floor, id)).toBe(true);
+		expect(elsewhere.status).toBe(201);
+		expect(await appliesAt(site.projectId, site.floor, id)).toBe(false);
+		expect(await appliesAt(site.projectId, site.u201, id)).toBe(false);
 	});
 });
