@@ -26,6 +26,7 @@ export default async function structureHelpTexts({ page, shot, expect, query, de
 		await button.click();
 		await expect(button).toHaveAttribute("aria-expanded", "true");
 		await expect(page.getByText(text, { exact: true })).toBeVisible();
+		await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined))));
 		await shot(`help-${section.replace(/\W+/g, "-").toLowerCase()}-open`);
 		await button.click();
 		await expect(button).toHaveAttribute("aria-expanded", "false");
