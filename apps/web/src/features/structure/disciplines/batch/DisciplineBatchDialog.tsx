@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { useId } from "react";
 import { FormDialog } from "../../components/FormDialog";
 import {
+	BATCH_HELP,
 	BATCH_PENDING,
 	BATCH_TITLE,
 	batchApplyLabel,
@@ -55,6 +56,7 @@ export function DisciplineBatchDialog({
 		<>
 			<FormDialog
 				title={BATCH_TITLE}
+				help={BATCH_HELP}
 				submitLabel={batchApplyLabel(count)}
 				SubmitIcon={Check}
 				pendingLabel={BATCH_PENDING}

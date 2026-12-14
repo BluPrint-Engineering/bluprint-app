@@ -1,6 +1,7 @@
 import {
 	disciplinesFailedText,
 	joinWithAnd,
+	ownListHelp,
 	ownListSentence,
 } from "./disciplinesText";
 
@@ -28,8 +29,32 @@ describe("disciplinesFailedText", () => {
 });
 
 describe("ownListSentence", () => {
-	test("has none for a unit or a common area", () => {
+	test.each([
+		["floor", "Esta lista vale só para o andar."],
+		["tower", "Esta lista vale só para a torre."],
+	] as const)("says in view that a %s has its own list", (type, text) => {
+		expect(ownListSentence(type)).toBe(text);
+	});
+
+	test("shows nothing in view for a unit or a common area", () => {
 		expect(ownListSentence("unit")).toBeUndefined();
 		expect(ownListSentence("common_area")).toBeUndefined();
+	});
+});
+
+describe("ownListHelp", () => {
+	test.each([
+		[
+			"tower",
+			"Os andares, unidades e áreas comuns têm suas próprias listas. Geral vale em todo local e não entra na lista.",
+		],
+		[
+			"floor",
+			"As unidades e áreas comuns têm suas próprias listas. Geral vale em todo local e não entra na lista.",
+		],
+		["unit", "Geral vale em todo local e não entra na lista."],
+		["common_area", "Geral vale em todo local e não entra na lista."],
+	] as const)("explains a %s's list in its help", (type, text) => {
+		expect(ownListHelp(type)).toBe(text);
 	});
 });

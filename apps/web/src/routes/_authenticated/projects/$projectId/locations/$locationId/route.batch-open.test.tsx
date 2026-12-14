@@ -1,3 +1,4 @@
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "vitest";
 import {
 	applyButton,
@@ -32,8 +33,11 @@ describe("how the batch opens", () => {
 		expect(inside().getAllByRole("checkbox")).toHaveLength(4 + 4);
 		expect(inside().queryByRole("checkbox", { name: "Geral" })).toBeNull();
 		expect(inside().getByText("Marque os locais deste andar.")).toBeVisible();
+		await userEvent.click(
+			inside().getByRole("button", { name: "Ajuda: Disciplinas em lote" }),
+		);
 		expect(
-			inside().getByText("Geral vale em todo local e não entra na lista."),
+			inside().getByText(/Geral vale em todo local e não entra na lista\./),
 		).toBeVisible();
 		expect(applyButton()).toHaveTextContent("Aplicar a 1 local");
 		expect(applyButton()).toBeDisabled();

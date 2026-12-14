@@ -24,9 +24,13 @@ export default async function disciplines({ page, shot: rawShot, expect, query }
 	await expect(page.getByText("3 de 4")).toBeVisible();
 	await expect(box("Pintura")).toBeChecked();
 	await expect(box("Piscina")).not.toBeChecked();
-	await expect(page.getByText("Geral vale em todo local e não entra na lista. Pin novo aqui oferece Hidráulica, Elétrica e Pintura.")).toBeVisible();
+	await expect(page.getByText("Pin novo aqui oferece")).toHaveCount(0);
 	await expect(page.getByRole("button", { name: "Salvar" })).toHaveCount(0);
 	await shot("unit-all-on");
+	await page.getByRole("button", { name: "Ajuda: Disciplinas", exact: true }).click();
+	await expect(page.getByText("Geral vale em todo local e não entra na lista.", { exact: true })).toBeVisible();
+	await shot("unit-help-open");
+	await page.getByRole("button", { name: "Ajuda: Disciplinas", exact: true }).click();
 
 	await open(jardins, unit904, "904");
 	await expect(page.getByText("2 de 4")).toBeVisible();
@@ -69,7 +73,7 @@ export default async function disciplines({ page, shot: rawShot, expect, query }
 
 	const ninth = await locationId("Residencial Jardins", "floor", "9º andar", "Torre A");
 	await open(jardins, ninth, "9º andar");
-	await expect(page.getByText("Esta lista vale só para o andar. As unidades e áreas comuns têm suas próprias listas.")).toBeVisible();
+	await expect(page.getByText("Esta lista vale só para o andar.", { exact: true })).toBeVisible();
 	await expect(page.getByText("2 de 4")).toBeVisible();
 	await expect(box("Pintura")).not.toBeChecked();
 	await shot("floor");
@@ -83,7 +87,7 @@ export default async function disciplines({ page, shot: rawShot, expect, query }
 
 	const towerA = await locationId("Residencial Jardins", "tower", "Torre A");
 	await open(jardins, towerA, "Torre A");
-	await expect(page.getByText("Esta lista vale só para a torre. Os andares, unidades e áreas comuns têm suas próprias listas.")).toBeVisible();
+	await expect(page.getByText("Esta lista vale só para a torre.", { exact: true })).toBeVisible();
 	await expect(page.getByText("2 de 4")).toBeVisible();
 	await shot("tower");
 

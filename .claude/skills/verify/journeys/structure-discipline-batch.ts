@@ -36,9 +36,14 @@ export default async function disciplineBatch({ page, shot: rawShot, expect, que
 	await expect(dialog.getByRole("combobox", { name: "Andar" })).toHaveValue(ninth);
 	await expect(apply(count)).toBeDisabled();
 	await expect(dialog.getByText("O lote muda as unidades e áreas comuns dali. A lista do próprio andar ou torre não muda.")).toBeVisible();
+	await expect(dialog.getByText("O lote muda só as disciplinas que você tocar.", { exact: true })).toBeVisible();
 	await expect(box(dialog, "Pintura")).toHaveAttribute("aria-checked", "mixed");
 	await expect(dialog.getByText(`Ligada em ${count - 1} de ${count} locais.`)).toBeVisible();
 	await shot("L6-batch-from-floor");
+	await dialog.getByRole("button", { name: "Ajuda: Disciplinas em lote" }).click();
+	await expect(dialog.getByText("As outras disciplinas ficam como estão em cada local. O lote muda as unidades e áreas comuns dali, e não a lista do próprio andar ou torre. Geral vale em todo local e não entra na lista.")).toBeVisible();
+	await shot("L6-batch-help-open");
+	await dialog.getByRole("button", { name: "Ajuda: Disciplinas em lote" }).click();
 	await box(dialog, "Hidráulica").click();
 	await box(dialog, "Pintura").click();
 	await expect(box(dialog, "Pintura")).toBeChecked();

@@ -22,7 +22,9 @@ describe("a delivered obra", () => {
 
 		expect(await screen.findByText(LOCKED)).toBeInTheDocument();
 		expect(
-			within(screen.getByRole("main")).queryByRole("button"),
+			within(screen.getByRole("main")).queryByRole("button", {
+				name: (name) => !name.startsWith("Ajuda:"),
+			}),
 		).not.toBeInTheDocument();
 		expect(
 			screen.queryByRole("button", { name: /^Ações/ }),

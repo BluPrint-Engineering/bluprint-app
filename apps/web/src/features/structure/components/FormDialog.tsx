@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useRef } from "react";
+import { HelpTip } from "@/components/HelpTip";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -25,6 +26,7 @@ import { useVisualViewportBox } from "@/lib/useVisualViewportBox";
 interface FormDialogProps {
 	title: string;
 	description?: string;
+	help?: string;
 	submitLabel: string;
 	SubmitIcon?: LucideIcon;
 	pendingLabel: string;
@@ -80,6 +82,7 @@ function focusAfterSlide(
 export function FormDialog({
 	title,
 	description,
+	help,
 	submitLabel,
 	SubmitIcon,
 	pendingLabel,
@@ -161,7 +164,16 @@ export function FormDialog({
 					{...(description === undefined && { "aria-describedby": undefined })}
 				>
 					<DialogHeader>
-						<DialogTitle>{title}</DialogTitle>
+						{help ? (
+							<HelpTip
+								section={title}
+								title={<DialogTitle>{title}</DialogTitle>}
+							>
+								{help}
+							</HelpTip>
+						) : (
+							<DialogTitle>{title}</DialogTitle>
+						)}
 						{description !== undefined && (
 							<DialogDescription>{description}</DialogDescription>
 						)}
@@ -189,7 +201,13 @@ export function FormDialog({
 				{...(description === undefined && { "aria-describedby": undefined })}
 			>
 				<DrawerHeader>
-					<DrawerTitle>{title}</DrawerTitle>
+					{help ? (
+						<HelpTip section={title} title={<DrawerTitle>{title}</DrawerTitle>}>
+							{help}
+						</HelpTip>
+					) : (
+						<DrawerTitle>{title}</DrawerTitle>
+					)}
 					{description !== undefined && (
 						<DrawerDescription>{description}</DrawerDescription>
 					)}

@@ -34,6 +34,12 @@ export default async function newDiscipline({ page, shot: rawShot, expect, query
 
 	await newButton.click();
 	await expect(nameField).toBeFocused();
+	await expect(dialog.getByText("Inclusive nas novas.")).toBeVisible();
+	await expect(dialog.getByText("Essa escolha não muda depois.")).toBeVisible();
+	await dialog.getByRole("button", { name: "Ajuda: Nova disciplina" }).click();
+	await expect(dialog.getByText("Andares e torres começam só com Hidráulica e Elétrica. Cor e planta própria se ajustam na configuração da obra, em Disciplinas.")).toBeVisible();
+	await shot("L13-help-open");
+	await dialog.getByRole("button", { name: "Ajuda: Nova disciplina" }).click();
 	await expect(everywhere).not.toBeChecked();
 	await expect(whereOn).not.toBeChecked();
 	await expect(create).toBeDisabled();
