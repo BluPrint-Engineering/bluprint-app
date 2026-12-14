@@ -60,10 +60,7 @@ export function NumberingField({
 					{refusal.message}
 				</FieldError>
 			)}
-			<FieldDescription>
-				Vale para a obra toda. Depois, qualquer nome se troca na própria
-				unidade.
-			</FieldDescription>
+			<FieldDescription>Vale para a obra toda.</FieldDescription>
 		</div>
 	);
 }

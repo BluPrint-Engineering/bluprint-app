@@ -57,23 +57,22 @@ describe("structure wizard", () => {
 			expect(
 				screen.getByText("1 torre · 0 andares · 0 unidades"),
 			).toBeInTheDocument();
+			await user.click(
+				screen.getByRole("button", { name: "Ajuda: Torres e andares" }),
+			);
 			expect(
 				screen.getByText(
-					"Com uma torre só, ela não aparece na navegação: a obra abre direto na fachada.",
+					"Uma torre nova começa igual à anterior, sem o Hall em cada andar. Com uma torre só, ela não aparece na navegação: a obra abre direto na fachada. Depois de criar, qualquer nome se troca na própria unidade.",
 				),
 			).toBeInTheDocument();
 			expect(
 				screen.queryByRole("textbox", { name: "Nome" }),
 			).not.toBeInTheDocument();
 			expect(
-				screen.getByText(
-					"Cada torre com as suas faixas de andares e os finais de cada faixa. Uma torre nova começa igual à anterior, sem o Hall em cada andar.",
-				),
-			).toBeInTheDocument();
+				screen.queryByText(/Cada torre com as suas faixas/),
+			).not.toBeInTheDocument();
 			expect(
-				screen.getByText(
-					"Cada faixa vai de um andar a outro, com os seus finais. Andar fora de uma faixa não existe.",
-				),
+				screen.getByText("Andar fora de uma faixa não existe."),
 			).toBeInTheDocument();
 			const range = within(rangeRegion(1));
 			expect(
@@ -105,16 +104,18 @@ describe("structure wizard", () => {
 			).toHaveAccessibleDescription("Com hall de entrada");
 			expect(hallCheckbox()).not.toBeChecked();
 			expect(hallCheckbox()).toHaveAccessibleDescription(
-				"Um Hall em cada andar da torre. Cada um usa 1 da reserva.",
+				"Cada um usa 1 da reserva.",
+			);
+			expect(screen.getByText("Vale para a obra toda.")).toBeInTheDocument();
+			expect(
+				screen.getByText("Cada área comum usa 1 da reserva."),
+			).toBeInTheDocument();
+			await user.click(
+				screen.getByRole("button", { name: "Ajuda: Áreas comuns" }),
 			);
 			expect(
 				screen.getByText(
-					"Vale para a obra toda. Depois, qualquer nome se troca na própria unidade.",
-				),
-			).toBeInTheDocument();
-			expect(
-				screen.getByText(
-					"O hall de entrada e o Hall em cada andar estão no passo 1. Aqui entram as outras. Cada área comum criada usa 1 da reserva, como uma unidade.",
+					"O hall de entrada e o Hall em cada andar estão no passo 1.",
 				),
 			).toBeInTheDocument();
 			expect(screen.getByText("Torre única")).toBeInTheDocument();

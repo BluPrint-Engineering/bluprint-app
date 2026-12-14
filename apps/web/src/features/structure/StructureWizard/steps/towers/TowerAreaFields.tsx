@@ -67,10 +67,7 @@ export function HallFields({
 			<CheckField
 				id={`tower-${index}-hall`}
 				label="Hall em cada andar"
-				description={
-					hallDescription ||
-					"Um Hall em cada andar da torre. Cada um usa 1 da reserva."
-				}
+				description={hallDescription || "Cada um usa 1 da reserva."}
 				checked={tower.hall}
 				onCheckedChange={(hall) =>
 					edit((current) =>

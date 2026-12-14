@@ -20,6 +20,7 @@ export function DesktopLayout({
 								number={at + 1}
 								title={step.title}
 								description={step.describe(context)}
+								help={step.help(context)}
 								desktop
 							>
 								{step.render(context)}

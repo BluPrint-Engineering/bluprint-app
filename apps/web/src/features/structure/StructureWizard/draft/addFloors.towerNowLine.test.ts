@@ -5,13 +5,13 @@ import { towerNowLine } from "./towerNow";
 describe("towerNowLine", () => {
 	test("says what the tower has today", () => {
 		expect(towerNowLine(tower("Torre B", numberedFloors(1, 10, 4)), true)).toBe(
-			"A Torre B tem hoje do 1º ao 10º andar. Use andares que ela ainda não tem.",
+			"A Torre B tem hoje do 1º ao 10º andar.",
 		);
 	});
 
 	test("drops the tower name when it is the only one", () => {
 		expect(towerNowLine(tower("Torre A", numberedFloors(1, 1, 1)), false)).toBe(
-			"A obra tem hoje o 1º andar. Use andares que ela ainda não tem.",
+			"A obra tem hoje o 1º andar.",
 		);
 	});
 
@@ -24,9 +24,7 @@ describe("towerNowLine", () => {
 				]),
 				true,
 			),
-		).toBe(
-			"A Torre A tem hoje do 2º ao 7º e do 9º ao 10º andar. Use andares que ela ainda não tem.",
-		);
+		).toBe("A Torre A tem hoje do 2º ao 7º e do 9º ao 10º andar.");
 		expect(
 			towerNowLine(
 				tower("Torre A", [
@@ -35,9 +33,7 @@ describe("towerNowLine", () => {
 				]),
 				true,
 			),
-		).toBe(
-			"A Torre A tem hoje o 5º e o 7º andar. Use andares que ela ainda não tem.",
-		);
+		).toBe("A Torre A tem hoje o 5º e o 7º andar.");
 		expect(
 			towerNowLine(
 				tower("Torre A", [
@@ -46,9 +42,7 @@ describe("towerNowLine", () => {
 				]),
 				true,
 			),
-		).toBe(
-			"A Torre A tem hoje do 2º ao 3º e o 5º andar. Use andares que ela ainda não tem.",
-		);
+		).toBe("A Torre A tem hoje do 2º ao 3º e o 5º andar.");
 	});
 
 	test("says a tower without floors has none", () => {

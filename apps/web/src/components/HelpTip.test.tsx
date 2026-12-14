@@ -76,4 +76,102 @@ describe("HelpTip", () => {
 		expect(button).toHaveAttribute("aria-expanded", "false");
 		expect(button).toHaveFocus();
 	});
+
+	it("closes only the help that has focus when two are open", async () => {
+		const user = userEvent.setup();
+		render(
+			<>
+				<HelpTip section="Torres e andares" title={<h3>Torres e andares</h3>}>
+					{HELP}
+				</HelpTip>
+				<HelpTip section="Áreas comuns" title={<h3>Áreas comuns</h3>}>
+					{HELP}
+				</HelpTip>
+			</>,
+		);
+		const first = screen.getByRole("button", {
+			name: "Ajuda: Torres e andares",
+		});
+		const second = screen.getByRole("button", { name: "Ajuda: Áreas comuns" });
+
+		await user.click(first);
+		await user.click(second);
+		await user.keyboard("{Escape}");
+
+		expect(second).toHaveAttribute("aria-expanded", "false");
+		expect(first).toHaveAttribute("aria-expanded", "true");
+	});
+
+	it("closes only the help opened last when focus is on the page", async () => {
+		const user = userEvent.setup();
+		render(
+			<>
+				<HelpTip section="Torres e andares" title={<h3>Torres e andares</h3>}>
+					{HELP}
+				</HelpTip>
+				<HelpTip section="Áreas comuns" title={<h3>Áreas comuns</h3>}>
+					{HELP}
+				</HelpTip>
+			</>,
+		);
+		const first = screen.getByRole("button", {
+			name: "Ajuda: Torres e andares",
+		});
+		const second = screen.getByRole("button", { name: "Ajuda: Áreas comuns" });
+
+		await user.click(first);
+		await user.click(second);
+		second.blur();
+		await user.keyboard("{Escape}");
+
+		expect(second).toHaveAttribute("aria-expanded", "false");
+		expect(first).toHaveAttribute("aria-expanded", "true");
+	});
+
+	it("leaves the panel open when Escape is pressed in a text field", async () => {
+		const user = userEvent.setup();
+		render(
+			<>
+				<HelpTip section="Torres e andares" title={<h3>Torres e andares</h3>}>
+					{HELP}
+				</HelpTip>
+				<input aria-label="Nome" />
+			</>,
+		);
+		const button = screen.getByRole("button", {
+			name: "Ajuda: Torres e andares",
+		});
+
+		await user.click(button);
+		await user.click(screen.getByRole("textbox", { name: "Nome" }));
+		await user.keyboard("{Escape}");
+
+		expect(button).toHaveAttribute("aria-expanded", "true");
+	});
+
+	it("reaches the earlier open help with Escape from the page after the last one closes", async () => {
+		const user = userEvent.setup();
+		render(
+			<>
+				<HelpTip section="Torres e andares" title={<h3>Torres e andares</h3>}>
+					{HELP}
+				</HelpTip>
+				<HelpTip section="Áreas comuns" title={<h3>Áreas comuns</h3>}>
+					{HELP}
+				</HelpTip>
+			</>,
+		);
+		const first = screen.getByRole("button", {
+			name: "Ajuda: Torres e andares",
+		});
+		const second = screen.getByRole("button", { name: "Ajuda: Áreas comuns" });
+
+		await user.click(first);
+		await user.click(second);
+		await user.click(second);
+		second.blur();
+		await user.keyboard("{Escape}");
+
+		expect(first).toHaveAttribute("aria-expanded", "false");
+	});
 });

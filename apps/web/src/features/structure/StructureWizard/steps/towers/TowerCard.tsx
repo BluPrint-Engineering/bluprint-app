@@ -182,7 +182,7 @@ export function TowerCard({
 			<TowerRanges
 				{...props}
 				title="Faixas de andares"
-				lead="Cada faixa vai de um andar a outro, com os seus finais. Andar fora de uma faixa não existe."
+				lead="Andar fora de uma faixa não existe."
 				footer={`${label}: ${counted}`}
 			/>
 			<div className="grid gap-(--space-3) border-t border-border pt-(--space-3)">

@@ -49,7 +49,7 @@ export function towerNowLine(tower: StructureTower, named: boolean): string {
 			? `${label} ainda não tem andares.`
 			: `${label} ainda não tem andares numerados.`;
 	}
-	return `${label} tem hoje ${floorRuns(now.numbered)} andar. Use andares que ela ainda não tem.`;
+	return `${label} tem hoje ${floorRuns(now.numbered)} andar.`;
 }
 
 function floorRuns(sorted: readonly number[]): string {
