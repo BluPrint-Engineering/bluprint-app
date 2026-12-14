@@ -3,7 +3,7 @@ import { Collapsible } from "radix-ui";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-let lastOpened: HTMLElement | null | undefined;
+const openTips: (HTMLElement | null)[] = [];
 
 function isTextEntry(element: Element | null) {
 	return (
@@ -31,21 +31,22 @@ export function HelpTip({
 	useEffect(() => {
 		if (!open) return;
 		const own = trigger.current;
-		lastOpened = own;
+		openTips.push(own);
 		function closeOnEscape(event: KeyboardEvent) {
 			if (event.defaultPrevented || event.key !== "Escape") return;
 			const focus = document.activeElement;
 			if (isTextEntry(focus)) return;
 			const inside = focus instanceof Node && root.current?.contains(focus);
 			if (!inside && focus !== document.body && focus !== null) return;
-			if (!inside && lastOpened !== own) return;
+			if (!inside && openTips.at(-1) !== own) return;
 			setOpen(false);
 			own?.focus();
 		}
 		document.addEventListener("keydown", closeOnEscape);
 		return () => {
 			document.removeEventListener("keydown", closeOnEscape);
-			if (lastOpened === own) lastOpened = undefined;
+			const at = openTips.indexOf(own);
+			if (at >= 0) openTips.splice(at, 1);
 		};
 	}, [open]);
 

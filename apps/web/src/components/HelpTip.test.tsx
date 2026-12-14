@@ -148,4 +148,30 @@ describe("HelpTip", () => {
 
 		expect(button).toHaveAttribute("aria-expanded", "true");
 	});
+
+	it("reaches the earlier open help with Escape from the page after the last one closes", async () => {
+		const user = userEvent.setup();
+		render(
+			<>
+				<HelpTip section="Torres e andares" title={<h3>Torres e andares</h3>}>
+					{HELP}
+				</HelpTip>
+				<HelpTip section="Áreas comuns" title={<h3>Áreas comuns</h3>}>
+					{HELP}
+				</HelpTip>
+			</>,
+		);
+		const first = screen.getByRole("button", {
+			name: "Ajuda: Torres e andares",
+		});
+		const second = screen.getByRole("button", { name: "Ajuda: Áreas comuns" });
+
+		await user.click(first);
+		await user.click(second);
+		await user.click(second);
+		second.blur();
+		await user.keyboard("{Escape}");
+
+		expect(first).toHaveAttribute("aria-expanded", "false");
+	});
 });
