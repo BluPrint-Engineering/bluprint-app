@@ -1,4 +1,5 @@
 import type { Typology } from "@bluprint/shared";
+import { isNumberedFloor } from "../../locations/floorLabel";
 import { type CatalogTypology, catalogOf } from "../draft/typologyCatalog";
 import type { WizardDraft } from "../draft/wizardDraftFormat";
 import type {
@@ -87,7 +88,7 @@ function pathOf(found: Found, single: boolean): string {
 				? []
 				: [found.tower.name]),
 		...(floor
-			? [floor.label === "Térreo" ? floor.label : `${floor.label} andar`]
+			? [isNumberedFloor(floor.label) ? `${floor.label} andar` : floor.label]
 			: []),
 		found.location.name,
 	].join(" › ");

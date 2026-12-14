@@ -16,11 +16,12 @@ import {
 import type { WizardDraft } from "../draft/wizardDraftFormat";
 import { SINGLE_TOWER_NAME } from "../draft/wizardDraftStart";
 import {
+	basementAddress,
 	floorAddress,
 	groundAddress,
 	towerAddress,
 } from "../plan/planAddresses";
-import { floorName, GROUND_FLOOR } from "../plan/planNames";
+import { basementName, floorName, GROUND_FLOOR } from "../plan/planNames";
 
 export function draftTowerName(draft: WizardDraft, index: number): string {
 	const typed = draft.towers[index]?.name.trim() ?? "";
@@ -37,6 +38,13 @@ function draftBatchTowers(draft: WizardDraft): DraftBatchTower[] {
 				key: towerAddress(tower.key),
 				name: draftTowerName(draft, index),
 				floors: [
+					...Array.from({ length: tower.basements }, (_, at) => {
+						const depth = tower.basements - at;
+						return {
+							id: basementAddress(tower.key, depth),
+							name: basementName(depth, tower.basements),
+						};
+					}),
 					...(tower.ground
 						? [{ id: groundAddress(tower.key), name: GROUND_FLOOR }]
 						: []),

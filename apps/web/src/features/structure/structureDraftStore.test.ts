@@ -46,6 +46,7 @@ const fields = {
 		name: true,
 		ranges: true,
 		ground: true,
+		basements: true,
 		hall: true,
 		entranceTypology: true,
 		hallTypology: true,

@@ -17,6 +17,7 @@ import {
 	towerFieldId,
 } from "../../draft/wizardDraftValidation";
 import { FOCUS_CARD } from "../useGoToField";
+import { BasementsField } from "./BasementsField";
 import { RangeCard } from "./RangeCard";
 import {
 	type CreateCommonType,
@@ -186,6 +187,14 @@ export function TowerCard({
 			/>
 			<div className="grid gap-(--space-3) border-t border-border pt-(--space-3)">
 				<GroundFields {...props} />
+				<BasementsField
+					count={tower.basements}
+					onCountChange={(basements) =>
+						edit((current) =>
+							withTower(current, index, (other) => ({ ...other, basements })),
+						)
+					}
+				/>
 				<HallFields {...props} hallDescription={undefined} />
 			</div>
 		</div>

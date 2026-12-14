@@ -236,6 +236,7 @@ describe("typologies in the wizard", () => {
 							},
 						],
 						ground: true,
+						basements: 0,
 						hall: true,
 						entranceTypology: null,
 						hallTypology: null,

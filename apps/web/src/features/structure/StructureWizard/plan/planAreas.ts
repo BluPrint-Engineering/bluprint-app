@@ -8,6 +8,7 @@ import type {
 	TowerDraft,
 } from "../draft/wizardDraftFormat";
 import {
+	basementAreaAddress,
 	floorAreaAddress,
 	floorHallAddress,
 	groundAreaAddress,
@@ -24,6 +25,8 @@ function areaAddress(tower: string, floor: AreaFloor, key: string): string {
 			return floorAreaAddress(tower, floor.number, key);
 		case "ground":
 			return groundAreaAddress(tower, key);
+		case "basement":
+			return basementAreaAddress(tower, floor.depth, key);
 		default: {
 			const unreachable: never = floor;
 			return unreachable;

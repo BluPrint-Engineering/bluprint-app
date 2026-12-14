@@ -17,6 +17,7 @@ export function draftOf(...towers: TowerOf[]): WizardDraft {
 				key: `tower-${index}`,
 				name: `Torre ${String.fromCharCode(65 + index)}`,
 				ground: true,
+				basements: 0,
 				hall: true,
 				entranceTypology: null,
 				hallTypology: null,

@@ -28,6 +28,8 @@ function choiceValue(floor: AreaFloor): string {
 			return String(floor.number);
 		case "ground":
 			return "ground";
+		case "basement":
+			return `basement-${floor.depth}`;
 		default: {
 			const unreachable: never = floor;
 			return unreachable;
@@ -38,11 +40,13 @@ function choiceValue(floor: AreaFloor): string {
 function chosenFloor(
 	choices: FloorChoice[],
 	floor: AreaFloor | null,
+	towerGone: boolean,
 ): AreaFloor | null {
-	if (floor && choices.some((choice) => sameAreaFloor(choice.floor, floor))) {
-		return floor;
-	}
-	return choices[0]?.floor ?? null;
+	if (towerGone) return null;
+	if (!floor) return choices[0]?.floor ?? null;
+	return choices.some((choice) => sameAreaFloor(choice.floor, floor))
+		? floor
+		: null;
 }
 
 function resolvedTower(
@@ -57,6 +61,7 @@ function FloorAreaPlace({
 	tower,
 	choices,
 	floor,
+	lost,
 	error,
 	onChange,
 	value,
@@ -65,6 +70,7 @@ function FloorAreaPlace({
 	tower: TowerDraft | undefined;
 	choices: FloorChoice[];
 	floor: AreaFloor | null;
+	lost: boolean;
 	error: string | undefined;
 	onChange: (value: FloorAreaInput) => void;
 	value: FloorAreaInput;
@@ -105,9 +111,20 @@ function FloorAreaPlace({
 						const picked = choices.find(
 							(choice) => choiceValue(choice.floor) === event.target.value,
 						);
-						if (picked) onChange({ ...value, floor: picked.floor });
+						if (picked) {
+							onChange({
+								...value,
+								tower: tower?.key ?? value.tower,
+								floor: picked.floor,
+							});
+						}
 					}}
 				>
+					{lost && (
+						<option value="" disabled>
+							Escolha o andar
+						</option>
+					)}
 					{choices.map((choice) => (
 						<option
 							key={choiceValue(choice.floor)}
@@ -127,11 +144,14 @@ function formErrors(
 	draft: WizardDraft,
 	value: FloorAreaInput,
 	name: string,
+	lost: boolean,
 ): FormErrors {
 	const found: FormErrors = {};
 	if (name === "") found.name = "Informe o nome da área comum.";
 	if (!value.floor) {
-		found.floor = "Confira os andares da torre primeiro.";
+		found.floor = lost
+			? "Escolha o andar."
+			: "Confira os andares da torre primeiro.";
 		return found;
 	}
 	const problem = floorAreaProblem(
@@ -164,13 +184,18 @@ export function FloorAreaForm({
 	const [errors, setErrors] = useState<FormErrors>({});
 	const tower = resolvedTower(draft, value.tower);
 	const choices = tower ? towerFloorChoices(tower, draft.numbering) : [];
-	const floor = chosenFloor(choices, value.floor);
+	const towerGone =
+		value.tower !== "" &&
+		!draft.towers.some((item) => item.key === value.tower);
+	const floor = chosenFloor(choices, value.floor, towerGone);
+	const lost =
+		(towerGone || value.floor !== null) && floor === null && choices.length > 0;
 
 	function submit(event: React.FormEvent) {
 		event.preventDefault();
 		const name = tidyLocationName(value.name);
 		const placed = { ...value, tower: tower?.key ?? "", floor };
-		const found = formErrors(draft, placed, name);
+		const found = formErrors(draft, placed, name, lost);
 		setErrors(found);
 		if (Object.keys(found).length > 0 || !placed.floor) return;
 		onAdd({ ...placed, name, floor: placed.floor });
@@ -201,6 +226,7 @@ export function FloorAreaForm({
 				tower={tower}
 				choices={choices}
 				floor={floor}
+				lost={lost}
 				value={value}
 				error={errors.floor}
 				onChange={onChange}

@@ -1,4 +1,5 @@
 import {
+	basementAddress,
 	entranceHallAddress,
 	floorAddress,
 	groundAddress,
@@ -25,6 +26,21 @@ export function disciplineLocations(
 		const floors = towerFloors(tower.ranges, numbering);
 		if (!floors) return;
 		const towerAt = towerAddress(tower.key);
+
+		for (let depth = tower.basements; depth >= 1; depth--) {
+			for (const area of floorAreas(
+				tower,
+				{ kind: "basement", depth },
+				draft.floorAreas,
+			)) {
+				locations.push({
+					address: area.key,
+					type: "common_area",
+					tower: towerAt,
+					floor: basementAddress(tower.key, depth),
+				});
+			}
+		}
 
 		if (tower.ground) {
 			locations.push({

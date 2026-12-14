@@ -28,6 +28,8 @@ export function FloorAreaList({
 		draft.towers.length > 1
 			? (draft.towers.find((tower) => tower.key === key)?.name ?? "")
 			: SINGLE_TOWER_NAME;
+	const basementsOf = (key: string) =>
+		draft.towers.find((tower) => tower.key === key)?.basements ?? 0;
 	if (places.length === 0) {
 		return <span className="text-sm text-muted-foreground">Nenhuma.</span>;
 	}
@@ -50,7 +52,7 @@ export function FloorAreaList({
 									{areaLabel(area.name, typologyNameOf(catalog, area.typology))}
 								</span>
 								<span className="text-sm text-muted-foreground">
-									{` · ${towerName(area.tower)}, ${areaFloorLabel(area.floor)}`}
+									{` · ${towerName(area.tower)}, ${areaFloorLabel(area.floor, basementsOf(area.tower))}`}
 								</span>
 							</span>
 							{error && <FieldError id={`${id}-error`}>{error}</FieldError>}
