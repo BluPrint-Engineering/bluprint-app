@@ -162,8 +162,8 @@ export function SignupPage({ onSuccess }: { onSuccess: () => void }) {
 							<FieldError id="password-error" errors={[errors.password]} />
 						) : (
 							<FieldDescription id="password-hint">
-								De {PASSWORD_MIN_LENGTH} a {PASSWORD_MAX_LENGTH} caracteres. Uma
-								frase fácil de lembrar funciona bem.
+								De {PASSWORD_MIN_LENGTH} a {PASSWORD_MAX_LENGTH} caracteres.
+								Pode ser uma frase.
 							</FieldDescription>
 						)}
 					</Field>

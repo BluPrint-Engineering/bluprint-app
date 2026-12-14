@@ -17,9 +17,7 @@ describe("/signup route", () => {
 
 		await waitFor(() => {
 			expect(
-				screen.getByText(
-					"Não tem conta? O acesso é por convite da sua construtora.",
-				),
+				screen.getByText("Sem conta? Peça o convite à sua construtora."),
 			).toBeInTheDocument();
 		});
 		expect(router.state.location.pathname).toBe("/login");

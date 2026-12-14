@@ -23,7 +23,7 @@ import { setViewport } from "@/test/viewport";
 
 const OBRA: ProjectSummary = { ...project(7), name: "Casa Moinhos" };
 const CONFIG_PATH = `/projects/${OBRA.id}/configuration`;
-const LOCKED = "A obra foi entregue: a estrutura não pode mais ser alterada.";
+const LOCKED = "Só leitura.";
 
 const casaMoinhos = structureOf(
 	[
@@ -79,9 +79,7 @@ describe("Estrutura on the configuration (C1)", () => {
 			card.getByRole("button", { name: "Assistente" }),
 		).toBeInTheDocument();
 		expect(
-			card.getByText(
-				"A estrutura se edita onde se navega: torre, andar e unidade têm “Adicionar” e um menu em cada item.",
-			),
+			card.getByText("Edite na própria torre, andar ou unidade."),
 		).toBeInTheDocument();
 		expect(card.queryByText(LOCKED)).not.toBeInTheDocument();
 	});

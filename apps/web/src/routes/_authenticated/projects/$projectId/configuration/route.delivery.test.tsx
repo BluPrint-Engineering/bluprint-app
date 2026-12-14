@@ -20,8 +20,7 @@ const CONFIG_PATH = `/projects/${OBRA.id}/configuration`;
 const DELIVERED_AT = "2026-10-14T15:00:00.000Z";
 const DELIVER_FAILED =
 	"Não foi possível entregar a obra. Confira sua conexão e tente de novo.";
-const ACTIVE_TEXT =
-	"A equipe registra e resolve pendências. Entregue a obra quando ela for passada ao cliente: depois disso ela fica fechada e não pode ser reaberta.";
+const ACTIVE_TEXT = "Entregue quando a obra for passada ao cliente.";
 const CLOSED_TEXT =
 	"A obra está fechada: nada mais pode ser alterado. Os relatórios continuam disponíveis.";
 
@@ -416,11 +415,7 @@ describe("the delivery dialog", () => {
 		).not.toBeInTheDocument();
 		const details = screen.getByRole("region", { name: "Dados da obra" });
 		expect(within(details).getByText("Usou 250 unidades.")).toBeInTheDocument();
-		expect(
-			within(details).getByText(
-				"A obra foi entregue: o nome e a reserva não podem mais ser alterados.",
-			),
-		).toBeInTheDocument();
+		expect(within(details).getByText("Só leitura.")).toBeInTheDocument();
 		expect(
 			within(details).queryByRole("button", { name: "Renomear" }),
 		).not.toBeInTheDocument();

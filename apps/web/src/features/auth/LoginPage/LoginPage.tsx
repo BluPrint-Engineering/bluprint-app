@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import {
 	Card,
 	CardContent,
-	CardDescription,
 	CardFooter,
 	CardHeader,
 	CardTitle,
@@ -58,7 +57,6 @@ export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
 		<Card className={authCardClassName}>
 			<CardHeader>
 				<CardTitle>Entrar</CardTitle>
-				<CardDescription>Entre com seu e-mail e senha.</CardDescription>
 			</CardHeader>
 			<CardContent>
 				<form
@@ -107,7 +105,7 @@ export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
 				</form>
 			</CardContent>
 			<CardFooter className="justify-center text-center text-sm text-pretty text-muted-foreground">
-				Não tem conta? O acesso é por convite da sua construtora.
+				Sem conta? Peça o convite à sua construtora.
 			</CardFooter>
 		</Card>
 	);

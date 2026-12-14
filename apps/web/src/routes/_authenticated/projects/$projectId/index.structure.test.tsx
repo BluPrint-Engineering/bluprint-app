@@ -39,9 +39,7 @@ describe("project home", () => {
 			}),
 		).toBeInTheDocument();
 		expect(
-			screen.getByText(
-				"Monte torres, andares, unidades e áreas comuns de uma vez. Depois, tudo se ajusta na fachada.",
-			),
+			screen.getByText("Monte torres, andares e unidades de uma vez."),
 		).toBeInTheDocument();
 		expect(
 			within(screen.getByRole("main")).getByRole("link", {

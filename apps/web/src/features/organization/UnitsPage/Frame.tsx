@@ -11,10 +11,6 @@ function Heading() {
 				<h1 className="text-[1.75rem] leading-[1.15] font-semibold tracking-tight md:text-4xl md:leading-[1.15]">
 					Unidades
 				</h1>
-				<p className="text-sm leading-normal text-balance text-muted-foreground">
-					A reserva de cada obra sai das unidades contratadas. O que sobra fica
-					livre.
-				</p>
 			</div>
 		</div>
 	);

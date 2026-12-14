@@ -27,12 +27,12 @@ import { useExpanded } from "./useExpanded";
 import { useTypologyCopy } from "./useTypologyCopy";
 import { useTypologyFocus } from "./useTypologyFocus";
 
-const LEAD =
-	"Cada unidade e cada área comum acompanha a sua tipologia. O que for mudado num local continua só nele.";
+const LEAD = "Unidades e áreas comuns seguem a sua tipologia.";
+const LEAD_HELP =
+	"O que for mudado num local continua só nele. As disciplinas ficam em cada local, não na tipologia.";
 const EMPTY =
 	"Nenhuma tipologia. Elas nascem no assistente, junto com a estrutura, ou aqui.";
-const LOCKED =
-	"A obra foi entregue: as tipologias não podem mais ser alteradas.";
+const LOCKED = "Só leitura.";
 const SEARCH_FROM = 7;
 
 function useRestoredUpdate(
@@ -83,7 +83,11 @@ export function TypologiesSection({ project }: { project: ProjectSummary }) {
 			: undefined;
 
 	return (
-		<SectionCard id={TYPOLOGIES_SECTION_ID} title="Tipologias">
+		<SectionCard
+			id={TYPOLOGIES_SECTION_ID}
+			title="Tipologias"
+			help={typologies.length > 0 ? LEAD_HELP : undefined}
+		>
 			{state === "loading" && <SectionSkeleton label="Carregando tipologias" />}
 			{(state === "failed" || state === "offline") && (
 				<SectionFailure

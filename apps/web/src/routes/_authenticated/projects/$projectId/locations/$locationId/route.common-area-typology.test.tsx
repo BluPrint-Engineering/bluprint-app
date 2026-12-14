@@ -142,9 +142,7 @@ describe("the Tipologia card of a common area", () => {
 		await open(locationApi().handler);
 
 		expect(
-			screen.getByText(
-				"Os cômodos acompanham a tipologia Hall padrão. O que foi mudado só nesta área comum continua assim quando a tipologia muda.",
-			),
+			screen.getByText("Os cômodos seguem esta tipologia."),
 		).toBeInTheDocument();
 		expect(screen.getByText("3 alterações")).toBeInTheDocument();
 		expect(changeButton()).toBeInTheDocument();
@@ -218,13 +216,13 @@ describe("the Tipologia card of a common area", () => {
 		);
 
 		expect(
-			screen.getByText(
-				"Os cômodos acompanham a tipologia Hall padrão. O que foi mudado só nesta área comum continua assim quando a tipologia muda.",
-			),
+			screen.getByText("Os cômodos seguem esta tipologia."),
 		).toBeInTheDocument();
-		expect(within(screen.getByRole("main")).queryAllByRole("button")).toEqual(
-			[],
-		);
+		expect(
+			within(screen.getByRole("main")).queryAllByRole("button", {
+				name: (name) => !name.startsWith("Ajuda"),
+			}),
+		).toEqual([]);
 	});
 });
 

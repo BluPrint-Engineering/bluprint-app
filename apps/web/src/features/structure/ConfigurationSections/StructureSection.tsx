@@ -7,11 +7,14 @@ import { Button } from "@/components/ui/button";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { isBlankStructure, structureQueryOptions } from "../api/structure";
 import { AssistantButton } from "../locations/AddFloorsLink";
-import { STRUCTURE_LOCKED } from "../lockedText";
 import { plural } from "../plural";
 import { SectionCard, SectionNote } from "./SectionCard";
 import { SectionFailure, SectionSkeleton } from "./SectionLoad";
 import { STRUCTURE_SECTION_ID } from "./sectionIds";
+
+const LOCKED = "Só leitura.";
+const EDIT_HELP =
+	"Torre, andar e unidade têm “Adicionar” e um menu em cada item.";
 
 function countLine({ counts }: Structure) {
 	return [
@@ -25,15 +28,21 @@ function countLine({ counts }: Structure) {
 export function StructureSection({ project }: { project: ProjectSummary }) {
 	const query = useQuery(structureQueryOptions(project.id));
 	const delivered = project.status === "delivered";
+	const structure = query.data;
+	const editable = !delivered && structure && !isBlankStructure(structure);
 
 	return (
-		<SectionCard id={STRUCTURE_SECTION_ID} title="Estrutura">
+		<SectionCard
+			id={STRUCTURE_SECTION_ID}
+			title="Estrutura"
+			help={editable ? EDIT_HELP : undefined}
+		>
 			{query.data ? (
 				isBlankStructure(query.data) ? (
 					<>
 						<SectionNote>A obra ainda não tem estrutura.</SectionNote>
 						{delivered ? (
-							<LockNote>{STRUCTURE_LOCKED}</LockNote>
+							<LockNote>{LOCKED}</LockNote>
 						) : (
 							<Button
 								asChild
@@ -73,11 +82,10 @@ export function StructureSection({ project }: { project: ProjectSummary }) {
 							)}
 						</div>
 						{delivered ? (
-							<LockNote>{STRUCTURE_LOCKED}</LockNote>
+							<LockNote>{LOCKED}</LockNote>
 						) : (
 							<SectionNote>
-								A estrutura se edita onde se navega: torre, andar e unidade têm
-								“Adicionar” e um menu em cada item.
+								Edite na própria torre, andar ou unidade.
 							</SectionNote>
 						)}
 					</>

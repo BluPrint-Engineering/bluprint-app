@@ -51,9 +51,7 @@ describe("unit page", () => {
 		).toBeInTheDocument();
 		const typology = sectionOf("Tipologia");
 		expect(typology).toHaveTextContent("Tipologia A");
-		expect(typology).toHaveTextContent(
-			"Os cômodos acompanham a tipologia Tipologia A. O que foi mudado só nesta unidade continua assim quando a tipologia muda.",
-		);
+		expect(typology).toHaveTextContent("Os cômodos seguem esta tipologia.");
 		expect(within(typology).queryByText(/alteraç/)).not.toBeInTheDocument();
 		expect(
 			within(sectionOf("Cômodos"))
@@ -161,7 +159,9 @@ describe("unit page", () => {
 
 		expect(await screen.findByText(LOCKED)).toBeInTheDocument();
 		expect(
-			within(screen.getByRole("main")).queryByRole("button"),
+			within(screen.getByRole("main")).queryByRole("button", {
+				name: (name) => !name.startsWith("Ajuda"),
+			}),
 		).not.toBeInTheDocument();
 		expect(
 			within(screen.getByRole("main")).queryByRole("link"),
