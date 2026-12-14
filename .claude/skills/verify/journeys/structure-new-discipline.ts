@@ -106,6 +106,7 @@ export default async function newDiscipline({ page, shot: rawShot, expect, query
 	expect(await disciplines("Impermeabilização")).toHaveLength(1);
 
 	await open(unit903, "903");
+	await expect(box("Sauna")).not.toBeChecked();
 	for (const name of ["Forro", "Esquadrias", "Revestimento", "Ar-condicionado", "Gás"]) {
 		await newButton.click();
 		await nameField.fill(name);
