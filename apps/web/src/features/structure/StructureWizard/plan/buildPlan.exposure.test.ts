@@ -190,6 +190,13 @@ describe("the locations that receive a discipline", () => {
 		towerAreas: [{ key: "t1", name: "Salão de festas", typology: null }],
 		floorAreas: [
 			{
+				key: "g1",
+				tower: "tower-0",
+				floor: { kind: "ground" },
+				name: "Salão",
+				typology: null,
+			},
+			{
 				key: "f1",
 				tower: "tower-1",
 				floor: { kind: "numbered", number: 1 },
@@ -203,6 +210,12 @@ describe("the locations that receive a discipline", () => {
 		expect(buildPlan(draft, identity).disciplineLocations).toEqual([
 			{
 				address: "tower:tower-0:ground:hall",
+				type: "common_area",
+				tower: "tower:tower-0",
+				floor: "tower:tower-0:ground",
+			},
+			{
+				address: "tower:tower-0:ground:area:g1",
 				type: "common_area",
 				tower: "tower:tower-0",
 				floor: "tower:tower-0:ground",

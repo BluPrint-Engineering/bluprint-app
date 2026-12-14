@@ -66,7 +66,6 @@ export function groundFloor(
 
 export interface FloorPlace {
 	tower: TowerDraft;
-	towerIndex: number;
 	towerId: string;
 	position: number | undefined;
 	range: string;

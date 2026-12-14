@@ -10,7 +10,11 @@ import {
 	towerFloorChoices,
 } from "../../draft/areaFloor";
 import { typologyLimitReached } from "../../draft/wizardDraftEdits";
-import type { AreaFloor, WizardDraft } from "../../draft/wizardDraftFormat";
+import type {
+	AreaFloor,
+	TowerDraft,
+	WizardDraft,
+} from "../../draft/wizardDraftFormat";
 import { listedFloorAreas } from "../../draft/wizardDraftValidation";
 import { CommonAreaTypologySelect } from "../CommonAreaTypologySelect";
 import { SELECT } from "../fieldStyles";
@@ -41,21 +45,30 @@ function chosenFloor(
 	return choices[0]?.floor ?? null;
 }
 
+function resolvedTower(
+	draft: WizardDraft,
+	towerKey: string,
+): TowerDraft | undefined {
+	return draft.towers.find((item) => item.key === towerKey) ?? draft.towers[0];
+}
+
 function FloorAreaPlace({
 	draft,
-	value,
+	tower,
+	choices,
+	floor,
 	error,
 	onChange,
+	value,
 }: {
 	draft: WizardDraft;
-	value: FloorAreaInput;
+	tower: TowerDraft | undefined;
+	choices: FloorChoice[];
+	floor: AreaFloor | null;
 	error: string | undefined;
 	onChange: (value: FloorAreaInput) => void;
+	value: FloorAreaInput;
 }) {
-	const tower =
-		draft.towers.find((item) => item.key === value.tower) ?? draft.towers[0];
-	const choices = tower ? towerFloorChoices(tower, draft.numbering) : [];
-	const floor = chosenFloor(choices, value.floor);
 	return (
 		<div className="grid grid-cols-2 items-start gap-(--space-3)">
 			{draft.towers.length > 1 && (
@@ -65,19 +78,13 @@ function FloorAreaPlace({
 						id="floor-area-tower"
 						className={SELECT}
 						value={tower?.key ?? ""}
-						onChange={(event) => {
-							const next = draft.towers.find(
-								(item) => item.key === event.target.value,
-							);
-							const nextChoices = next
-								? towerFloorChoices(next, draft.numbering)
-								: [];
+						onChange={(event) =>
 							onChange({
 								...value,
 								tower: event.target.value,
-								floor: nextChoices[0]?.floor ?? null,
-							});
-						}}
+								floor: null,
+							})
+						}
 					>
 						{draft.towers.map((option) => (
 							<option key={option.key} value={option.key}>
@@ -155,17 +162,14 @@ export function FloorAreaForm({
 	onCreateType: (select: HTMLSelectElement) => void;
 }) {
 	const [errors, setErrors] = useState<FormErrors>({});
-	const tower =
-		draft.towers.find((item) => item.key === value.tower) ?? draft.towers[0];
-	const floor = chosenFloor(
-		tower ? towerFloorChoices(tower, draft.numbering) : [],
-		value.floor,
-	);
+	const tower = resolvedTower(draft, value.tower);
+	const choices = tower ? towerFloorChoices(tower, draft.numbering) : [];
+	const floor = chosenFloor(choices, value.floor);
 
 	function submit(event: React.FormEvent) {
 		event.preventDefault();
 		const name = tidyLocationName(value.name);
-		const placed = { ...value, floor };
+		const placed = { ...value, tower: tower?.key ?? "", floor };
 		const found = formErrors(draft, placed, name);
 		setErrors(found);
 		if (Object.keys(found).length > 0 || !placed.floor) return;
@@ -194,7 +198,10 @@ export function FloorAreaForm({
 			</Field>
 			<FloorAreaPlace
 				draft={draft}
-				value={{ ...value, floor }}
+				tower={tower}
+				choices={choices}
+				floor={floor}
+				value={value}
 				error={errors.floor}
 				onChange={onChange}
 			/>

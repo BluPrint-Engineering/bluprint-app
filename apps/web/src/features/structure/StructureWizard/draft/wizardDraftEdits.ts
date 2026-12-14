@@ -98,7 +98,13 @@ export function nextTowerName(previous: string): string {
 export function withTowerCount(draft: WizardDraft, count: number): WizardDraft {
 	const target = Math.max(1, count);
 	if (target <= draft.towers.length) {
-		return { ...draft, towers: draft.towers.slice(0, target) };
+		const towers = draft.towers.slice(0, target);
+		const kept = new Set(towers.map((tower) => tower.key));
+		return {
+			...draft,
+			towers,
+			floorAreas: draft.floorAreas.filter((area) => kept.has(area.tower)),
+		};
 	}
 	const towers = [...draft.towers];
 	while (towers.length < target) {

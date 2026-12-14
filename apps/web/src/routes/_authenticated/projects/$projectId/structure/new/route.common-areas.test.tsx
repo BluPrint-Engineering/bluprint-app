@@ -263,6 +263,8 @@ describe("structure wizard", () => {
 					.map((option) => option.textContent),
 			).toEqual(["3º andar", "2º andar", "1º andar", "Térreo"]);
 			expect(floors).toHaveValue("3");
+			await user.selectOptions(floors, "1º andar");
+			expect(floors).toHaveValue("1");
 
 			await user.selectOptions(
 				screen.getByRole("combobox", { name: "Torre" }),

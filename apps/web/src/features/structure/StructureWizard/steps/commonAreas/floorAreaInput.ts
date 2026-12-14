@@ -1,5 +1,4 @@
-import { towerFloorChoices } from "../../draft/areaFloor";
-import type { AreaFloor, WizardDraft } from "../../draft/wizardDraftFormat";
+import type { AreaFloor } from "../../draft/wizardDraftFormat";
 
 export type FloorAreaInput = {
 	name: string;
@@ -8,14 +7,9 @@ export type FloorAreaInput = {
 	typology: string | null;
 };
 
-export function newFloorArea(draft: WizardDraft): FloorAreaInput {
-	const tower = draft.towers[0];
-	return {
-		name: "",
-		tower: tower?.key ?? "",
-		floor: tower
-			? (towerFloorChoices(tower, draft.numbering)[0]?.floor ?? null)
-			: null,
-		typology: null,
-	};
-}
+export const EMPTY_FLOOR_AREA: FloorAreaInput = {
+	name: "",
+	tower: "",
+	floor: null,
+	typology: null,
+};
