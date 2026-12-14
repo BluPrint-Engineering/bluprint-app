@@ -52,9 +52,7 @@ function focusNow(formId: string, event: Event) {
 	field.focus();
 }
 
-// Focusing a field during the slide-in raises the keyboard while the sheet is still moving,
-// and iOS then scrolls the page under it. The sheet takes focus first, and the field gets it
-// after the slide only if nobody moved focus meanwhile.
+// iOS scrolls the page under the sheet when the keyboard rises mid-slide.
 function focusAfterSlide(
 	formId: string,
 	event: Event,
