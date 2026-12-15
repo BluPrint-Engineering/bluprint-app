@@ -9,6 +9,7 @@ import {
 	type TourLayout,
 	type TourSection,
 	type TourStop,
+	tourSelector,
 } from "./tourStops";
 import { useArrowKeys } from "./useArrowKeys";
 import { useBlockingLayer } from "./useBlockingLayer";
@@ -19,7 +20,7 @@ import { targetsPresent, useTargetsPresent } from "./useTargetsPresent";
 const FOCUS_DELAY_MS = 250;
 
 interface Run {
-	chapter: TutorialChapter;
+	chapter: TutorialChapter | null;
 	layout: TourLayout;
 	stops: readonly TourStop[];
 	index: number;
@@ -58,6 +59,16 @@ export function useWizardTour({
 		},
 		[layout, extending, towers],
 	);
+
+	const openAll = useCallback(() => {
+		const stops = TUTORIAL_CHAPTERS.flatMap((each) =>
+			stopsFor(each, layout, { extending, towers }),
+		).filter((stop) => document.querySelector(tourSelector(stop)));
+		if (stops.length === 0) return;
+		if (document.activeElement instanceof HTMLElement)
+			document.activeElement.blur();
+		setRun({ chapter: null, layout, stops, index: 0 });
+	}, [layout, extending, towers]);
 
 	const due = dueChapter({
 		ready: seen.ready,
@@ -98,7 +109,7 @@ export function useWizardTour({
 			if (kind === "missing") {
 				end([]);
 			} else if (kind === "next") {
-				if (last) end([run.chapter]);
+				if (last) end(run.chapter ? [run.chapter] : TUTORIAL_CHAPTERS);
 				else setRun({ ...run, index: index + 1 });
 			} else if (kind === "prev") {
 				setRun({ ...run, index: Math.max(index - 1, 0) });
@@ -110,7 +121,9 @@ export function useWizardTour({
 	);
 
 	const stale =
-		run !== null && (run.layout !== layout || run.chapter !== chapter);
+		run !== null &&
+		(run.layout !== layout ||
+			(run.chapter !== null && run.chapter !== chapter));
 	useEffect(() => {
 		if (stale) end([]);
 	}, [stale, end]);
@@ -123,7 +136,7 @@ export function useWizardTour({
 		button: {
 			ref: button,
 			visible: present,
-			open: () => open(chapter),
+			open: desktop ? openAll : () => open(chapter),
 		},
 	};
 }

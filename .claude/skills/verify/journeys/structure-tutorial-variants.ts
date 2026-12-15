@@ -7,6 +7,11 @@ export default async function structureTutorialVariants({ page, shot, expect, qu
 			const balloon = page.getByRole("dialog", { name: `Tutorial · ${at + 1} de ${stops.length}` });
 			await expect(balloon).toBeVisible();
 			await expect(balloon).toContainText(sentence);
+			await expect.poll(async () => {
+				const box = await balloon.boundingBox();
+				const view = page.viewportSize();
+				return !!box && box.x >= 0 && box.y >= 0 && box.x + box.width <= view.width && box.y + box.height <= view.height;
+			}, { message: "the balloon sits whole inside the window" }).toBe(true);
 			const last = at === stops.length - 1;
 			await expect(page.getByRole("button", { name: last ? "Entendi" : "Próximo" })).toBeFocused();
 			await page.waitForTimeout(700);
@@ -46,16 +51,19 @@ export default async function structureTutorialVariants({ page, shot, expect, qu
 	const top = (await query("SELECT count(*)::int AS n FROM location WHERE parent_id = $1 AND type = 'floor'", [towerB]))[0].n;
 	await page.goto(`/projects/${jardins}/structure/new?tower=${towerB}`);
 	await page.getByRole("button", { name: "Tutorial", exact: true }).click();
-	await walk("add-floors-towers", [...first, ...(phone ? [] : ["A prévia mostra o resultado"])]);
+	if (!phone) {
+		await walk("add-floors-all", [...first, "A prévia mostra o resultado", ...types, adjustments]);
+		await expect(page.getByRole("dialog")).toHaveCount(0);
+		return;
+	}
+	await walk("add-floors-towers", first);
 	await page.getByRole("textbox", { name: "Último andar", exact: true }).fill(String(top + 2));
 	await page.getByRole("textbox", { name: "Finais", exact: true }).fill("01, 02");
 	await toSection("Tipologias", "types");
 	await walk("add-floors-types", types);
 	await toSection("Disciplinas", "disciplines");
 	await walk("add-floors-disciplines", [adjustments]);
-	if (phone) {
-		await toSection("Prévia", "preview");
-		await walk("add-floors-preview", ["Toque num local da prévia"]);
-	}
+	await toSection("Prévia", "preview");
+	await walk("add-floors-preview", ["Toque num local da prévia"]);
 	await expect(page.getByRole("dialog")).toHaveCount(0);
 }

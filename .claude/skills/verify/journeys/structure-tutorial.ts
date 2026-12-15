@@ -22,6 +22,11 @@ export default async function structureTutorial({ page, shot, expect, query, dev
 			const balloon = page.getByRole("dialog", { name: `Tutorial · ${at + 1} de ${stops.length}` });
 			await expect(balloon).toBeVisible();
 			await expect(balloon).toContainText(sentence);
+			await expect.poll(async () => {
+				const box = await balloon.boundingBox();
+				const view = page.viewportSize();
+				return !!box && box.x >= 0 && box.y >= 0 && box.x + box.width <= view.width && box.y + box.height <= view.height;
+			}, { message: "the balloon sits whole inside the window" }).toBe(true);
 			const last = at === stops.length - 1;
 			await expect(page.getByRole("button", { name: last ? "Entendi" : "Próximo" })).toBeFocused();
 			await page.waitForTimeout(700);

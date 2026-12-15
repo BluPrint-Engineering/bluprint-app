@@ -9,6 +9,10 @@ import { useWizardTour } from "./useWizardTour";
 import { WizardTour } from "./WizardTour";
 
 const TARGETS = [
+	"range",
+	"finals",
+	"help",
+	"preview",
 	"area-groups",
 	"catalog",
 	"rules",
@@ -212,6 +216,59 @@ describe("the chapters of steps 2 to 4 on a desktop", () => {
 		expect(await stop(1, 1)).toHaveTextContent(
 			"Cada área comum fica na obra, nas torres escolhidas ou num andar só.",
 		);
+	});
+});
+
+describe("the Tutorial button on a desktop", () => {
+	const ALL_SEEN = [
+		"structure.towers",
+		"structure.areas",
+		"structure.types",
+		"structure.disciplines",
+		"structure.preview",
+	];
+
+	async function walk(size: number) {
+		const user = userEvent.setup();
+		const texts: string[] = [];
+		for (let position = 1; position <= size; position++) {
+			const dialog = await stop(position, size);
+			texts.push(dialog.textContent ?? "");
+			await user.click(
+				screen.getByRole("button", {
+					name: position === size ? "Entendi" : "Próximo",
+				}),
+			);
+		}
+		return texts;
+	}
+
+	it("goes through every chapter in order, seen ones included", async () => {
+		stubAccount(ALL_SEEN);
+		renderStep({ desktop: true });
+		await userEvent.click(
+			await screen.findByRole("button", { name: "Tutorial" }),
+		);
+
+		const texts = await walk(9);
+
+		expect(texts[0]).toContain("Cada faixa cria vários andares");
+		expect(texts[4]).toContain("Cada área comum fica na obra");
+		expect(texts[5]).toContain("Tipologia é a lista de cômodos");
+		expect(texts[8]).toContain("O rascunho fica guardado");
+	});
+
+	it("adding floors leaves out the stops that only exist when creating", async () => {
+		stubAccount(ALL_SEEN);
+		renderStep({ desktop: true, extending: true });
+		await userEvent.click(
+			await screen.findByRole("button", { name: "Tutorial" }),
+		);
+
+		const texts = await walk(7);
+
+		expect(texts.join(" ")).not.toContain("Cada área comum");
+		expect(texts.join(" ")).not.toContain("O rascunho fica guardado");
 	});
 });
 

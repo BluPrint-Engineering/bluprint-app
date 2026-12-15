@@ -10,9 +10,17 @@ import { type TourEvent, type TourStop, tourSelector } from "./tourStops";
 
 const SPOTLIGHT_PADDING = 8;
 const BAR_GAP = 8;
+const BALLOON_ROOM = 280;
 
 function reducedMotion() {
 	return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+// A target taller than the window leaves no room above or below it, and the balloon would sit off screen.
+function fitsBeside(stop: TourStop): boolean {
+	const target = document.querySelector(tourSelector(stop));
+	const height = target?.getBoundingClientRect().height ?? 0;
+	return height <= window.innerHeight - BALLOON_ROOM;
 }
 
 function bottomClearance(desktop: boolean) {
@@ -58,7 +66,7 @@ export function WizardTour({
 	const steps: Step[] = stops.map((stop) => ({
 		target: tourSelector(stop),
 		content: stop.text,
-		placement: stop.placement,
+		placement: fitsBeside(stop) ? stop.placement : "center",
 		...(stop.spotlightRadius && { spotlightRadius: stop.spotlightRadius }),
 	}));
 	const clearance = bottomClearance(desktop);
