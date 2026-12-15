@@ -5,6 +5,7 @@ import {
 	peekSession,
 	SessionSplash,
 	SignupPage,
+	warmCurrentTheme,
 } from "@/features/auth";
 import { selfSignupAllowed } from "@/lib/env";
 
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/signup")({
 		if (!selfSignupAllowed()) throw redirect({ to: "/login" });
 		const session = await peekSession(context.queryClient);
 		if (session) throw redirect({ to: "/projects" });
+		warmCurrentTheme();
 	},
 	pendingComponent: SessionSplash,
 	pendingMs: 0,

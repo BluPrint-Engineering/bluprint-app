@@ -8,6 +8,7 @@ export { AuthShell } from "./components/AuthShell";
 export { SessionCheckFailed } from "./components/SessionCheckFailed";
 export { SessionCover } from "./components/SessionCover";
 export { SessionSplash } from "./components/SessionSplash";
+export { warmCurrentTheme } from "./components/warmAuthAssets";
 export { LoginPage } from "./LoginPage/LoginPage";
 export { SignupPage } from "./SignupPage/SignupPage";
 export {

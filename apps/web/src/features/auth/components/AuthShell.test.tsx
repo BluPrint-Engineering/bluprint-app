@@ -5,9 +5,10 @@ import {
 	RouterProvider,
 } from "@tanstack/react-router";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { LoginPage } from "../LoginPage/LoginPage";
 import { SignupPage } from "../SignupPage/SignupPage";
+import { AuthShell } from "./AuthShell";
 
 function cardClassNames(container: HTMLElement) {
 	const card = container.querySelector("[data-slot=card]");
@@ -39,5 +40,27 @@ describe("auth card focus ring", () => {
 			expect(classes).toContain("min-[900px]:overflow-hidden");
 			expect(classes).not.toContain("overflow-hidden");
 		}
+	});
+});
+
+describe("AuthShell theme assets", () => {
+	test("warms the other theme's art when the screen mounts", () => {
+		const loaded: string[] = [];
+		vi.stubGlobal(
+			"Image",
+			class {
+				set src(url: string) {
+					loaded.push(url);
+				}
+				decode() {
+					return Promise.resolve();
+				}
+			},
+		);
+		vi.stubGlobal("CSS", { supports: () => true });
+		localStorage.removeItem("bp-theme");
+		render(<AuthShell>conteúdo</AuthShell>);
+		vi.unstubAllGlobals();
+		expect(loaded).toContain("/brand/login-art-dark.avif");
 	});
 });

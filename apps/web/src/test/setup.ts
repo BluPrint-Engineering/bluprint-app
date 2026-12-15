@@ -37,6 +37,8 @@ Element.prototype.setPointerCapture ??= () => {};
 Element.prototype.releasePointerCapture ??= () => {};
 Element.prototype.hasPointerCapture ??= () => false;
 
+HTMLImageElement.prototype.decode ??= () => Promise.resolve();
+
 window.scrollTo = () => {};
 Element.prototype.scrollIntoView ??= () => {};
 

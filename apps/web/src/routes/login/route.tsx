@@ -5,6 +5,7 @@ import {
 	LoginPage,
 	peekSession,
 	SessionSplash,
+	warmCurrentTheme,
 } from "@/features/auth";
 import { internalPath } from "@/utils/internalPath";
 
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/login")({
 	beforeLoad: async ({ context, search }) => {
 		const session = await peekSession(context.queryClient);
 		if (session) throw redirect({ href: search.redirect ?? "/projects" });
+		warmCurrentTheme();
 	},
 	pendingComponent: SessionSplash,
 	pendingMs: 0,

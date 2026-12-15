@@ -1,7 +1,8 @@
-import type * as React from "react";
+import * as React from "react";
 import { Logo } from "@/components/brand/Logo";
 import { useTheme } from "@/lib/useTheme";
 import { ThemeToggle } from "./ThemeToggle";
+import { warmOtherTheme } from "./warmAuthAssets";
 
 export const authCardClassName =
 	"gap-(--space-5) overflow-visible rounded-none bg-transparent py-0 ring-0 " +
@@ -13,6 +14,8 @@ export const authCardClassName =
 
 export function AuthShell({ children }: { children: React.ReactNode }) {
 	const { dark, toggle } = useTheme();
+
+	React.useEffect(() => warmOtherTheme(dark), [dark]);
 
 	return (
 		<div className="relative flex min-h-dvh flex-col min-[900px]:flex-row min-[900px]:items-stretch">
