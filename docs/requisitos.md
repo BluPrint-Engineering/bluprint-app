@@ -130,6 +130,7 @@ Cinza fica reservado para **pin concluído** e não pode ser cor de disciplina.
 | RF-217 | Gerente de obra ou admin **renomeia a obra** a qualquer momento antes da entrega, para corrigir o nome | M |
 | RF-218 | Cada **unidade** e cada **área comum** criada usa uma unidade da reserva da obra; a área comum continua sem número de apartamento e sem status. Criar além do que resta é recusado por inteiro, e quem cria vê quantas restam antes. Unidade ou área comum removida sem nunca ter tido conteúdo devolve a vaga à reserva; a que já teve conteúdo, nela ou num local acima, fica usada mesmo arquivada ou excluída de vez | M |
 | RF-219 | Admin ajusta a **reserva** de cada obra, nunca abaixo das unidades usadas, e a soma das reservas nunca passa das unidades contratadas; na entrega, a reserva que sobrou volta às livres | M |
+| RF-220 | **Tutorial do assistente de estrutura**: na primeira vez que a pessoa chega a cada passo do assistente de "Montar estrutura" (torres, áreas, tipos, disciplinas e conferência), um capítulo curto aponta o que há na tela, em balões que se pulam. O que já foi visto fica guardado **na conta**, então outro aparelho não repete. "Pular" encerra os cinco capítulos de uma vez; um botão "Tutorial" no cabeçalho reabre o capítulo do passo atual a qualquer momento. O tutorial espera diálogos, a conferência e o menu e nunca abre numa obra entregue. Se o app não consegue ler o que já foi visto, não abre sozinho; se não consegue gravar, não repete na mesma sessão | S |
 
 ## 3. Empresas executoras
 

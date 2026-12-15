@@ -20,6 +20,7 @@ export function RangeInput({
 	onChange,
 	onBlur,
 	className,
+	tour,
 }: {
 	id: string;
 	label: string;
@@ -32,12 +33,17 @@ export function RangeInput({
 	onChange: (value: string) => void;
 	onBlur: () => void;
 	className?: string;
+	tour?: string;
 }) {
 	const invalid = error !== undefined || describedBy !== undefined;
 	const errorId = error === undefined ? describedBy : `${id}-error`;
 	const helpId = help && error === undefined ? `${id}-help` : undefined;
 	return (
-		<Field data-invalid={invalid} className={cn("min-w-0", className)}>
+		<Field
+			data-invalid={invalid}
+			data-tour={tour}
+			className={cn("min-w-0", className)}
+		>
 			<FieldLabel htmlFor={id}>{label}</FieldLabel>
 			<Input
 				id={id}

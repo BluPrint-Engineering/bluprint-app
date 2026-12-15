@@ -11,6 +11,7 @@ import { envSchema } from "./lib/env";
 import { OrganizationsModule } from "./organizations/organizations.module";
 import { ProjectsModule } from "./projects/projects.module";
 import { StructureModule } from "./structure/structure.module";
+import { TutorialModule } from "./tutorial/tutorial.module";
 
 @Module({
 	imports: [
@@ -39,6 +40,7 @@ import { StructureModule } from "./structure/structure.module";
 		ProjectsModule,
 		StructureModule,
 		DisciplinesModule,
+		TutorialModule,
 	],
 })
 export class AppModule {}

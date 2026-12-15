@@ -141,6 +141,13 @@
       "when": 1795635822205,
       "tag": "0019_typology_version",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797295813981,
+      "tag": "0020_yellow_misty_knight",
+      "breakpoints": true
     }
   ]
 }

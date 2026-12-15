@@ -24,10 +24,21 @@ const BackAnchor = React.forwardRef<
 
 export const BackLink = createLink(BackAnchor);
 
-export function PageBand({ children }: { children: React.ReactNode }) {
+export function PageBand({
+	children,
+	corner,
+}: {
+	children: React.ReactNode;
+	corner?: React.ReactNode;
+}) {
 	return (
 		<div className="border-b border-border">
-			<div className="mx-auto grid max-w-(--content-max-wide) gap-(--space-2) px-(--page-pad) pt-1 pb-(--space-5) md:px-(--page-pad-desktop) md:pt-(--space-4) md:pb-(--space-6)">
+			<div className="relative mx-auto grid max-w-(--content-max-wide) gap-(--space-2) px-(--page-pad) pt-1 pb-(--space-5) md:px-(--page-pad-desktop) md:pt-(--space-4) md:pb-(--space-6)">
+				{corner && (
+					<div className="absolute top-1 right-(--page-pad) md:top-(--space-4) md:right-(--page-pad-desktop)">
+						{corner}
+					</div>
+				)}
 				{children}
 			</div>
 		</div>

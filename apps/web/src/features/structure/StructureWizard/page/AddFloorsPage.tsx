@@ -1,5 +1,6 @@
 import type { ProjectSummary, Structure, TypologyList } from "@bluprint/shared";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { useState } from "react";
 import { LoadFailure } from "@/components/LoadFailure";
 import { LockLine } from "@/components/LockLine";
 import { BackLink, PageBand, PageMain } from "@/components/PageBand";
@@ -25,13 +26,14 @@ export function AddFloorsPage({
 	];
 }) {
 	const delivered = project.status === "delivered";
+	const [tourSlot, setTourSlot] = useState<HTMLElement | null>(null);
 	const tower = structure.data?.towers.find(({ id }) => id === towerId);
 	const named = (structure.data?.towers.length ?? 0) > 1;
 
 	if (structure.data && typologies.data && tower) {
 		return (
 			<>
-				<PageBand>
+				<PageBand corner={<div ref={setTourSlot} />}>
 					{named ? (
 						<BackLink
 							to="/projects/$projectId/locations/$locationId"
@@ -61,6 +63,7 @@ export function AddFloorsPage({
 							project={project}
 							tower={tower}
 							named={named}
+							tourSlot={tourSlot}
 							start={extendedDraft(tower, typologies.data.typologies)}
 							onReopen={onReopen}
 						/>

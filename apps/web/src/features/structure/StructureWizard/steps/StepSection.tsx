@@ -1,5 +1,7 @@
 import { HelpTip } from "@/components/HelpTip";
 import { cn } from "@/lib/utils";
+import type { TourSection } from "../tour/tourStops";
+import { SECTION_ATTRIBUTE } from "../tour/useReachedSection";
 
 function StepHeading({
 	number,
@@ -7,12 +9,14 @@ function StepHeading({
 	description,
 	help,
 	titleId,
+	helpTour,
 }: {
 	number: number;
 	title: string;
 	description?: string | undefined;
 	help?: string | undefined;
 	titleId?: string | undefined;
+	helpTour?: string | undefined;
 }) {
 	const heading = (
 		<div className="flex items-center gap-(--space-2)">
@@ -31,7 +35,7 @@ function StepHeading({
 	return (
 		<div className="grid gap-(--space-1)">
 			{help ? (
-				<HelpTip section={title} title={heading}>
+				<HelpTip section={title} title={heading} tour={helpTour}>
 					{help}
 				</HelpTip>
 			) : (
@@ -53,6 +57,7 @@ export function StepSection({
 	help,
 	desktop,
 	titleId,
+	section,
 	children,
 }: {
 	number: number;
@@ -61,10 +66,12 @@ export function StepSection({
 	help?: string | undefined;
 	desktop: boolean;
 	titleId?: string | undefined;
+	section: TourSection;
 	children: React.ReactNode;
 }) {
 	return (
 		<section
+			{...{ [SECTION_ATTRIBUTE]: section }}
 			aria-label={title}
 			className={cn(
 				"scroll-mt-6 grid gap-(--space-4)",
@@ -77,6 +84,7 @@ export function StepSection({
 				description={description}
 				help={help}
 				titleId={titleId}
+				helpTour={section === "towers" ? "help" : undefined}
 			/>
 			{children}
 		</section>
