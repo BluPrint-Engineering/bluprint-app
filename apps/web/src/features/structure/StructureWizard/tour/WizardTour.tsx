@@ -6,13 +6,27 @@ import {
 	type Step,
 } from "react-joyride";
 import { TourPopover } from "./TourPopover";
+import { tallTargetAnchor } from "./tourAnchor";
 import { type TourEvent, type TourStop, tourSelector } from "./tourStops";
+import { useScrollRescue } from "./useScrollRescue";
 
 const SPOTLIGHT_PADDING = 8;
 const BAR_GAP = 8;
 
 function reducedMotion() {
 	return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function stepOf(stop: TourStop): Step {
+	const selector = tourSelector(stop);
+	const anchor = tallTargetAnchor(stop);
+	const base: Step = {
+		target: selector,
+		content: stop.text,
+		placement: stop.placement,
+		...(stop.spotlightRadius && { spotlightRadius: stop.spotlightRadius }),
+	};
+	return anchor ? { ...base, target: anchor, spotlightTarget: selector } : base;
 }
 
 function bottomClearance(desktop: boolean) {
@@ -55,12 +69,8 @@ export function WizardTour({
 	desktop: boolean;
 	onEvent: (event: TourEvent) => void;
 }) {
-	const steps: Step[] = stops.map((stop) => ({
-		target: tourSelector(stop),
-		content: stop.text,
-		placement: stop.placement,
-		...(stop.spotlightRadius && { spotlightRadius: stop.spotlightRadius }),
-	}));
+	const steps: Step[] = stops.map(stepOf);
+	useScrollRescue(steps, index, run);
 	const clearance = bottomClearance(desktop);
 	return (
 		<Joyride

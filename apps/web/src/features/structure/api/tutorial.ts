@@ -42,7 +42,15 @@ export function useTutorialSeen(): TutorialSeenState {
 				body: JSON.stringify({ chapters }),
 			}),
 		onSuccess: (saved: TutorialSeen) =>
-			queryClient.setQueryData(tutorialQueryOptions().queryKey, saved),
+			queryClient.setQueryData<TutorialSeen>(
+				tutorialQueryOptions().queryKey,
+				(current) => ({
+					seen: TUTORIAL_CHAPTERS.filter(
+						(chapter) =>
+							saved.seen.includes(chapter) || current?.seen.includes(chapter),
+					),
+				}),
+			),
 	});
 	const { mutate } = save;
 	const chapters = useMemo(() => new Set(query.data?.seen ?? []), [query.data]);

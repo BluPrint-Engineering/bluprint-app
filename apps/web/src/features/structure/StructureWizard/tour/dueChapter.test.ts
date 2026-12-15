@@ -4,6 +4,7 @@ import { dueChapter } from "./dueChapter";
 import { chapterOfSection, stopsFor } from "./tourStops";
 import { reachedSection } from "./useReachedSection";
 
+const ONE_TOWER = { extending: false, towers: 1 };
 const none = new Set<TutorialChapter>();
 
 describe("dueChapter", () => {
@@ -14,7 +15,7 @@ describe("dueChapter", () => {
 				seen: none,
 				chapter: "structure.towers",
 				layout: "mobile",
-				extending: false,
+				where: ONE_TOWER,
 			}),
 		).toBe("structure.towers");
 	});
@@ -26,7 +27,7 @@ describe("dueChapter", () => {
 				seen: new Set<TutorialChapter>(["structure.towers"]),
 				chapter: "structure.towers",
 				layout: "desktop",
-				extending: false,
+				where: ONE_TOWER,
 			}),
 		).toBeUndefined();
 	});
@@ -38,7 +39,7 @@ describe("dueChapter", () => {
 				seen: none,
 				chapter: "structure.towers",
 				layout: "mobile",
-				extending: false,
+				where: ONE_TOWER,
 			}),
 		).toBeUndefined();
 	});
@@ -48,9 +49,9 @@ describe("dueChapter", () => {
 			dueChapter({
 				ready: true,
 				seen: none,
-				chapter: "structure.areas",
-				layout: "mobile",
-				extending: false,
+				chapter: "structure.preview",
+				layout: "desktop",
+				where: ONE_TOWER,
 			}),
 		).toBeUndefined();
 	});
@@ -58,8 +59,8 @@ describe("dueChapter", () => {
 
 describe("the chapter of step 1", () => {
 	it("has three stops on a phone and four on a desktop, the preview last", () => {
-		const phone = stopsFor("structure.towers", "mobile", false);
-		const desktop = stopsFor("structure.towers", "desktop", false);
+		const phone = stopsFor("structure.towers", "mobile", ONE_TOWER);
+		const desktop = stopsFor("structure.towers", "desktop", ONE_TOWER);
 
 		expect(phone.map((stop) => stop.target)).toEqual([
 			"range",
@@ -75,15 +76,20 @@ describe("the chapter of step 1", () => {
 	});
 
 	it("is the same when adding floors to a tower", () => {
-		expect(stopsFor("structure.towers", "desktop", true)).toEqual(
-			stopsFor("structure.towers", "desktop", false),
-		);
+		expect(
+			stopsFor("structure.towers", "desktop", {
+				...ONE_TOWER,
+				extending: true,
+			}),
+		).toEqual(stopsFor("structure.towers", "desktop", ONE_TOWER));
 	});
 
 	it("never has more than four stops in a row, in any chapter or layout", () => {
 		for (const chapter of TUTORIAL_CHAPTERS) {
 			for (const layout of ["mobile", "desktop"] as const) {
-				expect(stopsFor(chapter, layout, false).length).toBeLessThanOrEqual(4);
+				expect(stopsFor(chapter, layout, ONE_TOWER).length).toBeLessThanOrEqual(
+					4,
+				);
 			}
 		}
 	});

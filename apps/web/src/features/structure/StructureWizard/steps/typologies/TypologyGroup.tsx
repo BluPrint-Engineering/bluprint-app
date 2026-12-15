@@ -130,7 +130,10 @@ export function TypologyGroup({
 			aria-labelledby={`typologies-${group.locationType}`}
 			className="grid gap-(--space-3)"
 		>
-			<div className="grid gap-(--space-1)">
+			<div
+				data-tour={group.locationType === "unit" ? "catalog" : undefined}
+				className="grid gap-(--space-1)"
+			>
 				<Heading group={group} count={items.length} extending={extending} />
 				{shown && (
 					<p className="text-sm text-pretty text-muted-foreground">{shown}</p>
