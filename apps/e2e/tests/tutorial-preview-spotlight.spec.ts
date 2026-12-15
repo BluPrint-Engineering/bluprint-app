@@ -50,7 +50,10 @@ async function openPreviewStep(page: Page) {
 	await page.waitForTimeout(800);
 }
 
-// A Prévia tutorial stop is the top facade row; the sticky mark bar above the preview is drawn under the tutorial veil, so a row under it reads as the spotlight framing the bar.
+async function rowTop(page: Page) {
+	return (await page.locator('[data-tour="facade"]').boundingBox())?.y ?? 0;
+}
+
 async function rowCoveredByTheBar(page: Page) {
 	return page.evaluate(() => {
 		const row = document
@@ -77,11 +80,13 @@ test("on a phone the Prévia spotlight row is never under the mark bar, on openi
 
 	expect(await rowCoveredByTheBar(page)).toBe(0);
 	for (const drag of [20, 40, 80]) {
+		const before = await rowTop(page);
 		await page.evaluate(
 			(top) => window.scrollBy({ top, behavior: "instant" }),
 			drag,
 		);
 		await page.waitForTimeout(400);
+		expect(before - (await rowTop(page)), `drag of ${drag}px`).toBe(drag);
 		expect(await rowCoveredByTheBar(page), `after dragging ${drag}px`).toBe(0);
 	}
 });
