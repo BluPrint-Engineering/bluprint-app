@@ -2,16 +2,17 @@ export default async function structureTutorialVariants({ page, shot, expect, qu
 	const phone = page.viewportSize().width < 768;
 	const projectId = async (name) =>
 		(await query("SELECT p.id FROM project p JOIN organization o ON o.id = p.organization_id WHERE p.name = $1 AND o.name = 'Construtora Horizonte'", [name]))[0].id;
+	const insideWindow = (balloon) => expect.poll(async () => {
+		const box = await balloon.boundingBox();
+		const view = page.viewportSize();
+		return !!box && box.x >= 0 && box.y >= 0 && box.x + box.width <= view.width && box.y + box.height <= view.height;
+	}, { message: "the balloon sits whole inside the window" }).toBe(true);
 	const walk = async (name, stops) => {
 		for (const [at, sentence] of stops.entries()) {
 			const balloon = page.getByRole("dialog", { name: `Tutorial · ${at + 1} de ${stops.length}` });
 			await expect(balloon).toBeVisible();
 			await expect(balloon).toContainText(sentence);
-			await expect.poll(async () => {
-				const box = await balloon.boundingBox();
-				const view = page.viewportSize();
-				return !!box && box.x >= 0 && box.y >= 0 && box.x + box.width <= view.width && box.y + box.height <= view.height;
-			}, { message: "the balloon sits whole inside the window" }).toBe(true);
+			await insideWindow(balloon);
 			const last = at === stops.length - 1;
 			await expect(page.getByRole("button", { name: last ? "Entendi" : "Próximo" })).toBeFocused();
 			await page.waitForTimeout(700);
@@ -48,10 +49,10 @@ export default async function structureTutorialVariants({ page, shot, expect, qu
 		for (let at = 1; at <= 14; at++) {
 			await field.fill(`Área ${at}`);
 			await field.press("Enter");
-			const tall = await page.locator('[data-tour="area-groups"]').evaluate((groups) => groups.getBoundingClientRect().height > window.innerHeight - 280);
+			const tall = await page.locator('[data-tour-anchor]').first().evaluate((title) => title.parentElement.getBoundingClientRect().height > window.innerHeight - 280);
 			if (tall) return;
 		}
-		throw new Error("the common areas never grew taller than the window");
+		throw new Error("the Da obra group never grew taller than the window");
 	};
 	await toSection("Áreas comuns", "areas");
 	await walk("two-towers-areas", areas);
@@ -62,6 +63,7 @@ export default async function structureTutorialVariants({ page, shot, expect, qu
 		const stops = 9;
 		const balloon = page.getByRole("dialog", { name: `Tutorial · 5 de ${stops}` });
 		await expect(balloon).toContainText(areas[0]);
+		await insideWindow(balloon);
 		await page.waitForTimeout(700);
 		await shot("two-towers-areas-filled", { screenOnly: true });
 		await page.getByRole("button", { name: "Pular" }).click();
@@ -91,7 +93,8 @@ export default async function structureTutorialVariants({ page, shot, expect, qu
 	await toSection("Disciplinas", "disciplines");
 	await walk("add-floors-disciplines", [adjustments]);
 	await toSection("Prévia", "preview");
-	await expect(page.getByText(/\d{4,} unidades/)).toBeVisible();
+	const units = Number((await page.getByText(/\d+ unidades/).first().textContent()).match(/(\d+) unidades/)[1]);
+	expect(units).toBeGreaterThan(5000);
 	await page.waitForTimeout(1000);
 	await expect(page.locator('[data-tour="facade"]')).toHaveCount(0);
 	await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -102,6 +105,8 @@ export default async function structureTutorialVariants({ page, shot, expect, qu
 	await page.getByRole("button", { name: "Voltar" }).click();
 	await page.getByRole("button", { name: "Voltar" }).click();
 	await range(top + 2, "01, 02");
+	await toSection("Tipologias", "types");
+	await toSection("Disciplinas", "disciplines");
 	await toSection("Prévia", "preview");
 	await walk("add-floors-preview", ["Toque num local da prévia"]);
 	await expect(page.locator('[data-tour="facade"]')).toHaveCount(1);
