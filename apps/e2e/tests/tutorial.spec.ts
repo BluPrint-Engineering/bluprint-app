@@ -456,14 +456,5 @@ test("on a desktop, Tutorial walks every chapter one stop at a time, seen ones i
 		...ADJUSTMENTS,
 		DRAFT,
 	];
-	for (const [at, sentence] of sentences.entries()) {
-		await expect(dialogAt(page, at + 1, sentences.length)).toContainText(
-			sentence,
-		);
-		const last = at === sentences.length - 1;
-		await page
-			.getByRole("button", { name: last ? "Entendi" : "Próximo" })
-			.click();
-	}
-	await expect(page.getByRole("dialog")).toHaveCount(0);
+	await walkChapter(page, sentences, false);
 });

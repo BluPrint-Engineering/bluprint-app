@@ -7,6 +7,7 @@ import {
 } from "react-joyride";
 import { TourPopover } from "./TourPopover";
 import { type TourEvent, type TourStop, tourSelector } from "./tourStops";
+import { useScrollRescue } from "./useScrollRescue";
 
 const SPOTLIGHT_PADDING = 8;
 const BAR_GAP = 8;
@@ -76,6 +77,7 @@ export function WizardTour({
 	desktop: boolean;
 	onEvent: (event: TourEvent) => void;
 }) {
+	useScrollRescue(stops, index, run);
 	const steps: Step[] = stops.map(stepOf);
 	const clearance = bottomClearance(desktop);
 	return (
