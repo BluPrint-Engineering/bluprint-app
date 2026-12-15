@@ -220,7 +220,7 @@ function PreviewStep({
 						marks={marks}
 						batch={batch}
 						compact={false}
-						className="sticky top-0 z-20 bg-background py-(--space-1)"
+						className="sticky top-0 z-20 bg-background py-(--space-1) in-data-tour-running:static"
 					/>
 					<PreviewTowers
 						plan={plan.preview}

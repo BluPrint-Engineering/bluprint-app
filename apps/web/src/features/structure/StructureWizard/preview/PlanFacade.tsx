@@ -94,7 +94,7 @@ function TowerFloors({
 					key={floor.label}
 					data-tour={at === 0 ? "facade" : undefined}
 					className={cn(
-						"grid grid-cols-[var(--label)_minmax(0,1fr)] items-start gap-x-(--gap) gap-y-(--gap) [content-visibility:auto] [contain-intrinsic-block-size:auto_44px] md:[contain-intrinsic-block-size:auto_26px]",
+						"scroll-mt-16 grid grid-cols-[var(--label)_minmax(0,1fr)] items-start gap-x-(--gap) gap-y-(--gap) [content-visibility:auto] [contain-intrinsic-block-size:auto_44px] md:[contain-intrinsic-block-size:auto_26px]",
 						stacked &&
 							"not-last:border-b not-last:border-border not-last:pb-(--gap)",
 					)}

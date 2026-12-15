@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
 	ACTIONS,
 	EVENTS,
@@ -43,6 +44,18 @@ function bottomClearance(desktop: boolean) {
 	return (Number.isNaN(bar) ? 0 : bar) + Math.max(covered, 0) + BAR_GAP;
 }
 
+// While a tour runs, sticky bars above its targets stop sticking: the veil sits over them, so a target scrolled under one reads as the spotlight framing the bar.
+function useTourRunning(run: boolean) {
+	useEffect(() => {
+		if (!run) return;
+		const root = document.documentElement;
+		root.dataset.tourRunning = "";
+		return () => {
+			delete root.dataset.tourRunning;
+		};
+	}, [run]);
+}
+
 function toTourEvent({ type, action, index }: EventData): TourEvent | null {
 	if (type === EVENTS.TARGET_NOT_FOUND) return { kind: "missing", index };
 	if (type === EVENTS.TOUR_END && action === ACTIONS.SKIP) {
@@ -71,6 +84,7 @@ export function WizardTour({
 }) {
 	const steps: Step[] = stops.map(stepOf);
 	useScrollRescue(steps, index, run);
+	useTourRunning(run);
 	const clearance = bottomClearance(desktop);
 	return (
 		<Joyride
