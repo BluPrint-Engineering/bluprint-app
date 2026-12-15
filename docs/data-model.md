@@ -106,7 +106,7 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 | --- | --- | --- |
 | `discipline` | `name`, `color?`, `type`, `has_own_plan`, `applies_everywhere` | Belongs to the project. `type` is `general`, `base` (Hidráulica, Elétrica) or `extra`; General is the only discipline without a color ([0028](adr/0028-general-discipline-has-no-pins.md)). `has_own_plan` false means its pins are created on the General plan. `applies_everywhere` is the default for units and common areas, chosen at creation and fixed; floors and towers default to the base disciplines only ([0081](adr/0081-a-discipline-applies-per-location.md)). The name is unique per project ignoring accents, case and repeated spaces, and an extra discipline takes the first unused color of a fixed list of ten ([0085](adr/0085-a-discipline-batch-changes-only-what-it-names.md)). |
 | `location_discipline` | `location_id`, `discipline_id`, `applies` | A location's exceptions to those defaults, on or off; no row means the default, and General never has one ([0081](adr/0081-a-discipline-applies-per-location.md)). Both foreign keys carry `project_id`, so a discipline of one project never applies to a location of another. |
-| `plan` | `location_id`, `discipline_id`, `storage_key`, `image_width`, `image_height` | Uploaded per location **and** per discipline. The dimensions convert a pin's normalized coordinates. |
+| `plan` | `location_id`, `discipline_id`, `storage_key`, `image_width`, `image_height` | Uploaded per location **and** per discipline. The dimensions convert a pin's normalized coordinates. A PDF is rasterized in the browser before upload, so storage holds one image per plan ([0100](adr/0100-plans-and-photos-are-resized-in-the-browser-and-sent-straight-to-storage.md)). |
 
 **`UQ (project_id, color)`** already blocks blue and amber, because the plumbing and electrical seeds hold them. Gray is reserved for a completed pin and needs an application-level block ([0035](adr/0035-two-independent-palettes.md)).
 
@@ -135,7 +135,7 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 | `contractor` | The project's contractors, registered in the project settings; a reusable dropdown. |
 | `location_discipline_contractor` | The **default** per unit + discipline, e.g. unit 901: plumbing → Hellers, electrical → Wack. `UQ (location_id, discipline_id)`. |
 
-There is no project-wide default, and the **absence of a row** is what the dashboard shows as "no contractor" ([0027](adr/0027-contractor-default-per-unit-and-discipline.md)).
+A contractor named by a default row or by a pin is not removed; renaming it is always allowed (RF-301). There is no project-wide default, and the **absence of a row** is what the dashboard shows as "no contractor" ([0027](adr/0027-contractor-default-per-unit-and-discipline.md)).
 
 ---
 

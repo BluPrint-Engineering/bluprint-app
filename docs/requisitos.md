@@ -138,7 +138,7 @@ Cinza fica reservado para **pin concluído** e não pode ser cor de disciplina.
 
 | ID | Requisito | Prio |
 | --- | --- | --- |
-| RF-301 | Cadastro das **empresas executoras** que atuam na obra, na configuração do projeto (vira dropdown reutilizável) | M |
+| RF-301 | Cadastro das **empresas executoras** que atuam na obra, na configuração do projeto (vira dropdown reutilizável). O nome não se repete na obra, ignorando maiúsculas, acentos e espaços repetidos. Renomear vale nas unidades e nos pins; uma empresa que é padrão de alguma unidade ou consta em algum pin **não é removida**, e a recusa diz onde ela é usada | M |
 | RF-302 | Cada unidade tem uma **empresa executora padrão por disciplina** (na 901: hidráulica → Hellers, elétrica → Wack) | M |
 | RF-303 | O pin nasce com a empresa executora do par **unidade + disciplina**, e quem cria pode **trocar no próprio pin** sem alterar o padrão da unidade | M |
 | RF-304 | O padrão de cada unidade é alterável a qualquer momento; a atribuição é volátil ao longo da obra | M |
@@ -156,7 +156,7 @@ Cinza fica reservado para **pin concluído** e não pode ser cor de disciplina.
 | RF-402 | Criação de disciplinas extras (alvenaria, estrutural, pintura…) por gerente, assistente **ou** admin. Na criação o sistema pergunta **se a disciplina terá planta própria**, pede a **cor** e pergunta **onde ela vale**: em todas as unidades e áreas comuns ou só nos locais escolhidos. Criada no assistente da estrutura, pede o nome e onde ela vale, nasce com a próxima cor livre e sem planta própria, e os dois se ajustam depois na configuração. O nome não se repete na obra, ignorando maiúsculas, espaços repetidos e acentos, e não pode ser "Geral". Enquanto a configuração não trouxer o seletor de cor, a obra aceita até 10 disciplinas extras | M |
 | RF-403 | O seletor de cor bloqueia azul (hidráulica), âmbar (elétrica), cinza (reservado a pin concluído) e as cores já usadas por outras disciplinas daquela obra | M |
 | RF-404 | Disciplina criada pertence à obra e fica disponível a todos os usuários dela. **Onde ela se aplica é decidido por local**: cada unidade, área comum, andar e torre tem a sua lista. Unidade e área comum nascem com as disciplinas que valem em todas as unidades e áreas comuns; andar e torre nascem só com Hidráulica e Elétrica. A disciplina criada pelo cartão Disciplinas de um local já nasce ligada nele, qualquer que seja a escolha; os outros locais seguem a regra. Geral vale sempre e não entra na lista. Disciplina com planta ou pin num local não é desligada ali; local sem disciplina específica não recebe pin novo. Em lote, a pessoa escolhe as disciplinas a ligar e a desligar e aplica a locais escolhidos, a um andar ou a uma torre; a torre inclui as áreas comuns dela, e a disciplina que o lote não cita fica como estava. O lote não muda nada se algum local perderia disciplina com planta ou pin, ou se algum local escolhido não existe mais | M |
-| RF-405 | Upload da planta (imagem/PDF) **por unidade, andar ou área comum, e por disciplina**, conforme a etapa da obra avança | M |
+| RF-405 | Upload da planta (imagem/PDF) **por unidade, andar ou área comum, e por disciplina**, conforme a etapa da obra avança. Aceita PNG, JPG ou PDF de até 25 MB; num PDF de várias páginas a pessoa escolhe qual página é a planta. A planta guarda uma imagem só. Qualquer vinculado à obra sobe planta, o admin inclusive, porque planta é configuração | M |
 | RF-406 | Visualização da planta com zoom e pan, com os pins sobrepostos | M |
 | RF-407 | **Planta Geral** aceita pin de **qualquer** disciplina da obra, inclusive das que já têm planta própria. Ao criar o pin ali, o usuário **escolhe** a disciplina — não existe pin com disciplina "Geral" | M |
 | RF-408 | **Planta de disciplina específica** (base ou extra) aceita **somente** pins da própria disciplina, herdada e travada no momento da criação | M |
@@ -172,7 +172,7 @@ Cinza fica reservado para **pin concluído** e não pode ser cor de disciplina.
 | ID | Requisito | Prio |
 | --- | --- | --- |
 | RF-501 | Criar pin tocando na planta; a posição (x, y) fica salva sobre a imagem | M |
-| RF-502 | Pin carrega: **foto**, **descrição** do problema, **local/cômodo**, **disciplina** e **empresa executora** | M |
+| RF-502 | Pin carrega: **foto**, **descrição** do problema, **local/cômodo**, **disciplina** e **empresa executora**. Foto, descrição e disciplina são obrigatórias; o cômodo é obrigatório em unidade e área comum, e andar e torre não têm cômodo. A empresa pode ficar em branco, e então o pin diz "sem empresa" | M |
 | RF-503 | A **disciplina** é herdada e travada quando a planta é de disciplina específica (RF-408), e **escolhida pelo usuário** quando o pin é criado na planta Geral (RF-407) | M |
 | RF-504 | A **empresa executora** vem do padrão unidade + disciplina e pode ser trocada no pin (RF-303) | M |
 | RF-505 | Pin fica vinculado à **conta de quem o criou** (rastreio de autoria) | M |
