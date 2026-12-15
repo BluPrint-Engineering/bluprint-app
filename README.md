@@ -82,3 +82,7 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full map and [`docs/a
 | The product spec (pt-BR, `RF-xxx`/`RNF-xx` ids) | [`docs/requisitos.md`](docs/requisitos.md) |
 
 A decision, the architecture or the spec changes by pull request, in the same PR as the code it governs.
+
+## License
+
+All rights reserved. Public for reading only; no license is granted to use, copy, modify or distribute the code. See [LICENSE](LICENSE).
