@@ -1,6 +1,7 @@
 {
 	"name": "@bluprint/e2e",
 	"private": true,
+	"license": "UNLICENSED",
 	"type": "module",
 	"scripts": {
 		"e2e": "bun prepare-database.ts && playwright test",

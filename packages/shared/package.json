@@ -1,6 +1,7 @@
 {
 	"name": "@bluprint/shared",
 	"private": true,
+	"license": "UNLICENSED",
 	"type": "module",
 	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",
