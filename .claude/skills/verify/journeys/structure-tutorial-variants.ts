@@ -1,0 +1,61 @@
+export default async function structureTutorialVariants({ page, shot, expect, query }) {
+	const phone = page.viewportSize().width < 768;
+	const projectId = async (name) =>
+		(await query("SELECT p.id FROM project p JOIN organization o ON o.id = p.organization_id WHERE p.name = $1 AND o.name = 'Construtora Horizonte'", [name]))[0].id;
+	const walk = async (name, stops) => {
+		for (const [at, sentence] of stops.entries()) {
+			const balloon = page.getByRole("dialog", { name: `Tutorial · ${at + 1} de ${stops.length}` });
+			await expect(balloon).toBeVisible();
+			await expect(balloon).toContainText(sentence);
+			const last = at === stops.length - 1;
+			await expect(page.getByRole("button", { name: last ? "Entendi" : "Próximo" })).toBeFocused();
+			await page.waitForTimeout(700);
+			await shot(`${name}-${at + 1}`, { screenOnly: true });
+			await page.getByRole("button", { name: last ? "Entendi" : "Próximo" }).click();
+		}
+		await expect(page.getByRole("dialog")).toHaveCount(0);
+	};
+	const toSection = async (step, section) => {
+		if (phone) await page.getByRole("button", { name: `Continuar · ${step}` }).click();
+		else {
+			await expect(page.getByRole("button", { name: "Tutorial", exact: true })).toBeFocused();
+			await page.locator(`[data-tour-section="${section}"]`).evaluate((element) => element.scrollIntoView({ block: "start" }));
+		}
+	};
+	const first = ["Cada faixa cria vários andares", "Cada final vira uma unidade", "Dúvida num passo?"];
+	const types = ["Tipologia é a lista de cômodos", "As regras dizem qual tipologia"];
+	const adjustments = "Um local com outras disciplinas";
+
+	// Montar estrutura with two towers: step 2 names the towers too.
+	const empty = (await query("SELECT p.id FROM project p JOIN organization o ON o.id = p.organization_id WHERE o.name = 'Construtora Horizonte' AND NOT EXISTS (SELECT 1 FROM location l WHERE l.project_id = p.id) LIMIT 1"))[0].id;
+	await page.goto(`/projects/${empty}/structure/new`);
+	await walk("two-towers-towers", [...first, ...(phone ? [] : ["A prévia mostra o resultado"])]);
+	await page.getByRole("button", { name: "Uma torre a mais" }).click();
+	await page.getByRole("textbox", { name: "Primeiro andar" }).first().fill("1");
+	await page.getByRole("textbox", { name: "Último andar" }).first().fill("3");
+	await page.getByRole("textbox", { name: "Finais" }).first().fill("01, 02");
+	await page.getByRole("textbox", { name: "Primeiro andar" }).nth(1).fill("1");
+	await page.getByRole("textbox", { name: "Último andar" }).nth(1).fill("3");
+	await page.getByRole("textbox", { name: "Finais" }).nth(1).fill("01, 02");
+	await toSection("Áreas comuns", "areas");
+	await walk("two-towers-areas", ["Cada área comum fica na obra, nas torres escolhidas ou num andar só."]);
+
+	// Adicionar andares à Torre B: four steps, no Áreas comuns and no Criar estrutura stop.
+	const jardins = await projectId("Residencial Jardins");
+	const towerB = (await query("SELECT l.id FROM location l JOIN project p ON p.id = l.project_id WHERE p.name = 'Residencial Jardins' AND l.type = 'tower' AND l.name = 'Torre B'"))[0].id;
+	const top = (await query("SELECT count(*)::int AS n FROM location WHERE parent_id = $1 AND type = 'floor'", [towerB]))[0].n;
+	await page.goto(`/projects/${jardins}/structure/new?tower=${towerB}`);
+	await page.getByRole("button", { name: "Tutorial", exact: true }).click();
+	await walk("add-floors-towers", [...first, ...(phone ? [] : ["A prévia mostra o resultado"])]);
+	await page.getByRole("textbox", { name: "Último andar", exact: true }).fill(String(top + 2));
+	await page.getByRole("textbox", { name: "Finais", exact: true }).fill("01, 02");
+	await toSection("Tipologias", "types");
+	await walk("add-floors-types", types);
+	await toSection("Disciplinas", "disciplines");
+	await walk("add-floors-disciplines", [adjustments]);
+	if (phone) {
+		await toSection("Prévia", "preview");
+		await walk("add-floors-preview", ["Toque num local da prévia"]);
+	}
+	await expect(page.getByRole("dialog")).toHaveCount(0);
+}

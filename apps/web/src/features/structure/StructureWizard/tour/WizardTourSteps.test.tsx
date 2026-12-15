@@ -17,18 +17,28 @@ const TARGETS = [
 	"create",
 ];
 
+const STEP_TARGETS: Record<TourSection, string[]> = {
+	towers: ["range", "finals", "help"],
+	areas: ["area-groups"],
+	types: ["catalog", "rules"],
+	disciplines: ["adjustments"],
+	preview: ["facade", "create"],
+};
+
 function Harness({
 	desktop,
 	extending,
 	step,
 	towers,
 	without,
+	scoped,
 }: {
 	desktop: boolean;
 	extending: boolean;
 	step: TourSection;
 	towers: number;
 	without?: string;
+	scoped?: boolean;
 }) {
 	const tour = useWizardTour({
 		desktop,
@@ -50,11 +60,13 @@ function Harness({
 					<section data-tour-section="areas" />
 				</>
 			)}
-			{TARGETS.filter((target) => target !== without).map((target) => (
-				<div key={target} data-tour={target}>
-					{target}
-				</div>
-			))}
+			{(scoped ? STEP_TARGETS[step] : TARGETS)
+				.filter((target) => target !== without)
+				.map((target) => (
+					<div key={target} data-tour={target}>
+						{target}
+					</div>
+				))}
 			{tour.run && (
 				<WizardTour
 					stops={tour.run.stops}
@@ -204,6 +216,40 @@ describe("the chapters of steps 2 to 4 on a desktop", () => {
 });
 
 describe("a stop that can no longer be shown", () => {
+	it("creating with the preview over the limit has no facade: the chapter waits instead of saving a partial one", async () => {
+		const writes = stubAccount(["structure.towers"]);
+		renderStep({ step: "preview", without: "facade" });
+		await waitFor(() => expect(fetch).toHaveBeenCalled());
+		await new Promise((resolve) => setTimeout(resolve, 100));
+
+		expect(screen.queryByRole("dialog")).toBeNull();
+		expect(screen.queryByRole("button", { name: "Tutorial" })).toBeNull();
+		expect(writes).toEqual([]);
+	});
+
+	it("reaching a step already seen, the Tutorial button shows that step's chapter", async () => {
+		const user = userEvent.setup();
+		stubAccount(["structure.towers", "structure.types"]);
+		const view = renderStep({ step: "areas", scoped: true });
+		await user.click(await screen.findByRole("button", { name: "Entendi" }));
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+		view.rerender(
+			<QueryClientProvider client={new QueryClient()}>
+				<Harness
+					desktop={false}
+					extending={false}
+					step="types"
+					towers={2}
+					scoped
+				/>
+			</QueryClientProvider>,
+		);
+		await user.click(await screen.findByRole("button", { name: "Tutorial" }));
+
+		await stop(1, 2);
+	});
+
 	it("adding floors with the preview over the limit has no facade: no chapter and no Tutorial button", async () => {
 		const writes = stubAccount(["structure.towers"]);
 		renderStep({ step: "preview", extending: true, without: "facade" });

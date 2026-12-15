@@ -9,11 +9,11 @@ import {
 	type TourLayout,
 	type TourSection,
 	type TourStop,
-	tourSelector,
 } from "./tourStops";
 import { useArrowKeys } from "./useArrowKeys";
 import { useBlockingLayer } from "./useBlockingLayer";
 import { useReachedSection } from "./useReachedSection";
+import { targetsPresent, useTargetsPresent } from "./useTargetsPresent";
 
 // react-joyride focuses its primary button 100 ms after a step opens and restores the previous focus when it unmounts, later than our effect.
 const FOCUS_DELAY_MS = 250;
@@ -50,10 +50,8 @@ export function useWizardTour({
 
 	const open = useCallback(
 		(opening: TutorialChapter) => {
-			const stops = stopsFor(opening, layout, { extending, towers }).filter(
-				(stop) => document.querySelector(tourSelector(stop)) !== null,
-			);
-			if (stops.length === 0) return;
+			const stops = stopsFor(opening, layout, { extending, towers });
+			if (!targetsPresent(stops)) return;
 			if (document.activeElement instanceof HTMLElement)
 				document.activeElement.blur();
 			setRun({ chapter: opening, layout, stops, index: 0 });
@@ -68,9 +66,11 @@ export function useWizardTour({
 		layout,
 		where: { extending, towers },
 	});
+	const stops = stopsFor(chapter, layout, { extending, towers });
+	const present = useTargetsPresent(stops);
 	useEffect(() => {
-		if (due && !run && !blocked) open(due);
-	}, [due, run, blocked, open]);
+		if (due && present && !run && !blocked) open(due);
+	}, [due, present, run, blocked, open]);
 
 	useEffect(() => {
 		if (run || !returnFocus.current) return;
@@ -122,9 +122,7 @@ export function useWizardTour({
 		onEvent,
 		button: {
 			ref: button,
-			visible: stopsFor(chapter, layout, { extending, towers }).some(
-				(stop) => document.querySelector(tourSelector(stop)) !== null,
-			),
+			visible: present,
 			open: () => open(chapter),
 		},
 	};
