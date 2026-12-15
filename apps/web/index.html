@@ -11,6 +11,25 @@
 					document.documentElement.classList.add("dark");
 			} catch {}
 		</script>
+		<script>
+			// Starts the sign-in art during the JS download, so the blue panel is not empty when the screen mounts.
+			// Keep the files in sync with themeAssets in features/auth/components/warmAuthAssets.ts.
+			try {
+				const dark = document.documentElement.classList.contains("dark");
+				const desktop = matchMedia("(min-width: 900px)").matches;
+				const files = desktop
+					? [`login-art-${dark ? "dark" : "light"}.avif`, "logo-lockup-white.svg"]
+					: [dark ? "logo-mark-white.svg" : "logo-mark.svg", "wordmark-white.svg"];
+				if (["/", "/login", "/signup"].includes(location.pathname)) {
+					window.__authAssets = files.map((file) => {
+						const image = new Image();
+						image.src = `/brand/${file}`;
+						image.decode().catch(() => {});
+						return image;
+					});
+				}
+			} catch {}
+		</script>
 	</head>
 	<body>
 		<div id="root"></div>
