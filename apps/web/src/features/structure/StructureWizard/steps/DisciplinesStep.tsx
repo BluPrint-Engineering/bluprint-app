@@ -25,6 +25,7 @@ export function DisciplinesStep({
 	disciplines: readonly DisciplineDefaults[];
 	catalog: CatalogLoad;
 }) {
+	const extending = draft.extend !== undefined;
 	const alert = errors[DISCIPLINE_ALERT_ID];
 	return (
 		<div
@@ -56,11 +57,13 @@ export function DisciplinesStep({
 				disciplines={disciplines}
 				catalog={catalog}
 			/>
-			<p className="text-sm text-muted-foreground">
-				Depois de criar, ligue ou desligue disciplinas em cada local ou em lote.
-				A escolha de onde uma disciplina vale fica definida na criação. Cor e
-				planta própria se ajustam na configuração.
-			</p>
+			{extending && (
+				<p className="text-sm text-muted-foreground">
+					Depois de criar, ligue ou desligue disciplinas em cada local ou em
+					lote. A escolha de onde uma disciplina vale fica definida na criação.
+					Cor e planta própria se ajustam na configuração.
+				</p>
+			)}
 		</div>
 	);
 }

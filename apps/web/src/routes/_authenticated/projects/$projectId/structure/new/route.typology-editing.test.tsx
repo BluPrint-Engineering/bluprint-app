@@ -62,13 +62,48 @@ describe("structure wizard", () => {
 				rule.queryByRole("combobox", { name: /Torre/ }),
 			).not.toBeInTheDocument();
 			expect(
+				screen.getByText("Cada regra dá uma tipologia a finais e andares."),
+			).toBeInTheDocument();
+			expect(
+				screen.queryByText(
+					"Final que a torre não tem fica de fora, sem erro. Unidade sem regra fica sem tipologia, e os cômodos dela se cadastram nela.",
+				),
+			).not.toBeInTheDocument();
+			await user.click(
+				screen.getByRole("button", { name: "Ajuda: Onde se aplica" }),
+			);
+			expect(
 				screen.getByText(
-					"Cada regra dá uma tipologia às unidades dos finais e andares escolhidos. Final que a torre não tem fica de fora, sem erro.",
+					"Final que a torre não tem fica de fora, sem erro. Unidade sem regra fica sem tipologia, e os cômodos dela se cadastram nela.",
 				),
 			).toBeInTheDocument();
 			expect(
-				screen.getByText(
+				screen.getByText("Só valem para áreas comuns."),
+			).toBeInTheDocument();
+			expect(
+				screen.queryByText(
+					"Escolhidas no Hall em cada andar, no hall de entrada e em cada área comum.",
+				),
+			).not.toBeInTheDocument();
+			expect(
+				screen.queryByText(/A lista de cômodos de cada tipo/),
+			).not.toBeInTheDocument();
+			expect(
+				screen.queryByText(
 					"Unidade sem regra fica sem tipologia, e os cômodos dela se cadastram nela.",
+				),
+			).not.toBeInTheDocument();
+			expect(
+				screen.queryByText(
+					/Cada regra dá uma tipologia às unidades dos finais/,
+				),
+			).not.toBeInTheDocument();
+			await user.click(
+				screen.getByRole("button", { name: "Ajuda: Tipologias: Áreas comuns" }),
+			);
+			expect(
+				screen.getByText(
+					"Escolhidas no Hall em cada andar, no hall de entrada e em cada área comum.",
 				),
 			).toBeInTheDocument();
 		});

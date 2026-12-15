@@ -118,11 +118,7 @@ test("shortening the range until the 2nd floor is gone drops its adjustment on l
 	await waitFor(() =>
 		expect(screen.queryByText(/^2º andar, Torre A/)).not.toBeInTheDocument(),
 	);
-	expect(
-		screen.getByText(
-			"Nenhum ajuste. Cada local começa com suas disciplinas padrão.",
-		),
-	).toBeInTheDocument();
+	expect(screen.getByText("Nenhum ajuste.")).toBeInTheDocument();
 });
 
 test("the floor selector offers the floors of the draft and nothing else", async () => {

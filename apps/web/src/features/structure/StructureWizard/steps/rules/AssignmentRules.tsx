@@ -1,4 +1,5 @@
 import { CircleAlert, Plus } from "lucide-react";
+import { HelpTip } from "@/components/HelpTip";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,7 @@ export function AssignmentRules({
 	previewShown: boolean;
 	onShowPreview: () => void;
 }) {
+	const extending = draft.extend !== undefined;
 	const conflicts = conflictText({ conflicts: found, rules: draft.rules });
 	return (
 		<div
@@ -40,10 +42,21 @@ export function AssignmentRules({
 			className={cn("grid gap-(--space-3)", FOCUS_BLOCK)}
 		>
 			<div className="grid gap-(--space-1)">
-				<span className="font-medium">Onde se aplica</span>
+				{extending ? (
+					<span className="font-medium">Onde se aplica</span>
+				) : (
+					<HelpTip
+						section="Onde se aplica"
+						title={<span className="font-medium">Onde se aplica</span>}
+					>
+						Final que a torre não tem fica de fora, sem erro. Unidade sem regra
+						fica sem tipologia, e os cômodos dela se cadastram nela.
+					</HelpTip>
+				)}
 				<p className="text-sm text-pretty text-muted-foreground">
-					Cada regra dá uma tipologia às unidades dos finais e andares
-					escolhidos. Final que a torre não tem fica de fora, sem erro.
+					{extending
+						? "Cada regra dá uma tipologia às unidades dos finais e andares escolhidos. Final que a torre não tem fica de fora, sem erro."
+						: "Cada regra dá uma tipologia a finais e andares."}
 				</p>
 			</div>
 			{conflicts && (
@@ -104,10 +117,12 @@ export function AssignmentRules({
 				<Plus className="size-5" aria-hidden="true" />
 				Regra
 			</Button>
-			<span className="text-sm text-pretty text-muted-foreground">
-				Unidade sem regra fica sem tipologia, e os cômodos dela se cadastram
-				nela.
-			</span>
+			{extending && (
+				<span className="text-sm text-pretty text-muted-foreground">
+					Unidade sem regra fica sem tipologia, e os cômodos dela se cadastram
+					nela.
+				</span>
+			)}
 		</div>
 	);
 }

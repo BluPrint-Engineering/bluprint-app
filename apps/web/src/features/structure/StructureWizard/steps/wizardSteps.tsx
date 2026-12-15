@@ -6,7 +6,11 @@ import type { Edit } from "../draft/useWizardDraft";
 import type { WizardDraft } from "../draft/wizardDraftFormat";
 import { topFloorHasHall } from "../draft/wizardDraftStart";
 import type { DraftErrors, DraftSection } from "../draft/wizardDraftValidation";
-import { PreviewPanel, type PreviewPanelProps } from "../preview/PreviewPanel";
+import {
+	PREVIEW_HELP,
+	PreviewPanel,
+	type PreviewPanelProps,
+} from "../preview/PreviewPanel";
 import { CommonAreasStep } from "./commonAreas/CommonAreasStep";
 import type { FloorAreaInput } from "./commonAreas/floorAreaInput";
 import type { CatalogLoad } from "./DisciplineList";
@@ -104,8 +108,10 @@ const types: WizardStep = {
 	sections: ["types"],
 	title: "Tipologias",
 	help: () => undefined,
-	describe: () =>
-		"A lista de cômodos de cada tipo, num catálogo para unidades e outro para áreas comuns. Uma tipologia de área comum só vale para área comum.",
+	describe: ({ draft }) =>
+		draft.extend !== undefined
+			? "A lista de cômodos de cada tipo, num catálogo para unidades e outro para áreas comuns. Uma tipologia de área comum só vale para área comum."
+			: undefined,
 	render: ({
 		draft,
 		errors,
@@ -137,9 +143,14 @@ const disciplines: WizardStep = {
 	id: "disciplines",
 	sections: ["disciplines"],
 	title: "Disciplinas",
-	help: () => undefined,
-	describe: () =>
-		"Unidades e áreas comuns novas começam com as disciplinas que valem em todas as unidades e áreas comuns. Andares e torres começam só com Hidráulica e Elétrica. Geral não entra na lista.",
+	help: ({ draft }) =>
+		draft.extend !== undefined
+			? undefined
+			: "Geral vale em todo local e não entra na lista. Depois de criar, ligue ou desligue disciplinas em cada local ou em lote. A escolha de onde uma disciplina vale fica definida na criação. Cor e planta própria se ajustam na configuração.",
+	describe: ({ draft }) =>
+		draft.extend !== undefined
+			? "Unidades e áreas comuns novas começam com as disciplinas que valem em todas as unidades e áreas comuns. Andares e torres começam só com Hidráulica e Elétrica. Geral não entra na lista."
+			: "Andares e torres começam só com Hidráulica e Elétrica.",
 	render: ({ draft, errors, edit, disciplines, catalog }) => (
 		<DisciplinesStep
 			draft={draft}
@@ -156,7 +167,7 @@ const preview: WizardStep = {
 	sections: [],
 	title: "Prévia",
 	describe: () => undefined,
-	help: () => undefined,
+	help: ({ panel }) => (panel.extending ? undefined : PREVIEW_HELP),
 	render: ({ panel }) => <PreviewPanel layout="step" {...panel} />,
 };
 

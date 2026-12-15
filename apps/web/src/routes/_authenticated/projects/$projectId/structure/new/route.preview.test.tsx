@@ -54,10 +54,16 @@ describe("structure wizard preview", () => {
 		expect(within(preview).queryByText("Da torre")).not.toBeInTheDocument();
 		expect(within(preview).queryByText("Da obra")).not.toBeInTheDocument();
 		expect(
-			within(preview).getByText(
-				/Nada é salvo antes de criar\. Depois, tudo se ajusta na fachada e na configuração\./,
-			),
+			within(preview).getByText("Depois de criar, tudo se ajusta na fachada."),
 		).toBeInTheDocument();
+		const help =
+			"A estrutura também se ajusta na configuração da obra. Até criar, o rascunho fica guardado, mesmo se a página for atualizada.";
+		expect(within(preview).queryByText(help)).not.toBeInTheDocument();
+		expect(screen.queryByText(/Nada é salvo antes/)).not.toBeInTheDocument();
+		await user.click(
+			within(preview).getByRole("button", { name: "Ajuda: Prévia" }),
+		);
+		expect(within(preview).getByText(help)).toBeInTheDocument();
 	});
 
 	test("adding floors previews only the new floors", async () => {

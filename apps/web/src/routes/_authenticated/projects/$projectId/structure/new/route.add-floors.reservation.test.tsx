@@ -61,6 +61,44 @@ describe("adding floors to a tower (W9)", () => {
 					"Nada é salvo antes de adicionar. Depois, tudo se ajusta na fachada e na configuração. O rascunho fica guardado até lá, mesmo se a página for atualizada.",
 				),
 			).toBeInTheDocument();
+			expect(
+				screen.getByText(
+					"Escolhidas no Hall em cada andar, no hall de entrada e em cada área comum.",
+				),
+			).toBeInTheDocument();
+			expect(
+				screen.getByText(
+					"Nenhum ajuste. Cada local começa com suas disciplinas padrão.",
+				),
+			).toBeInTheDocument();
+			expect(
+				screen.getByText(
+					"A lista de cômodos de cada tipo, num catálogo para unidades e outro para áreas comuns. Uma tipologia de área comum só vale para área comum.",
+				),
+			).toBeInTheDocument();
+			expect(
+				screen.getByText(
+					"Cada regra dá uma tipologia às unidades dos finais e andares escolhidos. Final que a torre não tem fica de fora, sem erro.",
+				),
+			).toBeInTheDocument();
+			expect(
+				screen.getByText(
+					"Unidade sem regra fica sem tipologia, e os cômodos dela se cadastram nela.",
+				),
+			).toBeInTheDocument();
+			expect(
+				screen.getByText(
+					"Unidades e áreas comuns novas começam com as disciplinas que valem em todas as unidades e áreas comuns. Andares e torres começam só com Hidráulica e Elétrica. Geral não entra na lista.",
+				),
+			).toBeInTheDocument();
+			expect(
+				screen.getByText(
+					"Depois de criar, ligue ou desligue disciplinas em cada local ou em lote. A escolha de onde uma disciplina vale fica definida na criação. Cor e planta própria se ajustam na configuração.",
+				),
+			).toBeInTheDocument();
+			expect(
+				screen.queryByRole("button", { name: "Ajuda: Prévia" }),
+			).not.toBeInTheDocument();
 		});
 
 		test("refuses floors above what remains and disables the button (W9b)", async () => {
@@ -83,7 +121,9 @@ describe("adding floors to a tower (W9)", () => {
 			expect(
 				screen.getByText("Estes andares usam 10 de 100 reservadas."),
 			).toBeInTheDocument();
-			expect(screen.queryByText(/Depois de adicionar/)).not.toBeInTheDocument();
+			expect(
+				screen.queryByText(/Depois de adicionar, sobram/),
+			).not.toBeInTheDocument();
 			const button = await addButton();
 			expect(button).toBeDisabled();
 			await user.click(button);

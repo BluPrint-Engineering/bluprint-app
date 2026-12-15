@@ -91,21 +91,23 @@ test("shows project disciplines and their defaults without General", async () =>
 	});
 	expectRow("Piscina", { applies: "Só onde for ligada", standard: false });
 	expect(list.queryByText("Geral")).not.toBeInTheDocument();
+	expect(list.getByText("Nenhum ajuste.")).toBeInTheDocument();
 	expect(
-		list.getByText(
-			"Nenhum ajuste. Cada local começa com suas disciplinas padrão.",
-		),
+		list.getByText("Andares e torres começam só com Hidráulica e Elétrica."),
 	).toBeInTheDocument();
+	const help =
+		"Geral vale em todo local e não entra na lista. Depois de criar, ligue ou desligue disciplinas em cada local ou em lote. A escolha de onde uma disciplina vale fica definida na criação. Cor e planta própria se ajustam na configuração.";
+	expect(list.queryByText(help)).not.toBeInTheDocument();
 	expect(
-		list.getByText(
-			"Unidades e áreas comuns novas começam com as disciplinas que valem em todas as unidades e áreas comuns. Andares e torres começam só com Hidráulica e Elétrica. Geral não entra na lista.",
-		),
-	).toBeInTheDocument();
-	expect(
-		list.getByText(
+		list.queryByText(
 			"Depois de criar, ligue ou desligue disciplinas em cada local ou em lote. A escolha de onde uma disciplina vale fica definida na criação. Cor e planta própria se ajustam na configuração.",
 		),
-	).toBeInTheDocument();
+	).not.toBeInTheDocument();
+	expect(
+		list.queryByText(/Unidades e áreas comuns novas começam/),
+	).not.toBeInTheDocument();
+	await user.click(list.getByRole("button", { name: "Ajuda: Disciplinas" }));
+	expect(list.getByText(help)).toBeInTheDocument();
 });
 
 test("a restored discipline appears and is sent with its draft id", async () => {

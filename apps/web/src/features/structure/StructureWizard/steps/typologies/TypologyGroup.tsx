@@ -1,5 +1,6 @@
 import type { TypologyLocationType } from "@bluprint/shared";
 import { Plus } from "lucide-react";
+import { HelpTip } from "@/components/HelpTip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { plural } from "../../../plural";
@@ -15,14 +16,15 @@ export const TYPOLOGY_GROUPS = [
 	{
 		locationType: "common_area",
 		title: "Áreas comuns",
-		description:
-			"Escolhidas no Hall em cada andar, no hall de entrada e em cada área comum.",
+		description: "Só valem para áreas comuns.",
+		help: "Escolhidas no Hall em cada andar, no hall de entrada e em cada área comum.",
 		create: "Nova tipologia de área comum",
 	},
 ] as const satisfies readonly {
 	locationType: TypologyLocationType;
 	title: string;
 	description?: string;
+	help?: string;
 	create: string;
 }[];
 
@@ -70,6 +72,41 @@ function TypologyCards({
 	});
 }
 
+function Heading({
+	group,
+	count,
+	extending,
+}: {
+	group: (typeof TYPOLOGY_GROUPS)[number];
+	count: number;
+	extending: boolean;
+}) {
+	const heading = (
+		<h3 id={`typologies-${group.locationType}`} className="font-medium">
+			{group.title}
+		</h3>
+	);
+	const help = !extending && "help" in group ? group.help : undefined;
+	return (
+		<div className="flex items-baseline justify-between gap-(--space-2)">
+			{help ? (
+				<HelpTip
+					section={`Tipologias: ${group.title}`}
+					title={heading}
+					className="min-w-0 flex-1"
+				>
+					{help}
+				</HelpTip>
+			) : (
+				heading
+			)}
+			<span className="text-sm text-muted-foreground">
+				{plural(count, "tipologia", "tipologias")}
+			</span>
+		</div>
+	);
+}
+
 export function TypologyGroup({
 	group,
 	items,
@@ -81,24 +118,22 @@ export function TypologyGroup({
 	desktop: boolean;
 	onCreate: (opener: HTMLElement) => void;
 }) {
+	const extending = cards.draft.extend !== undefined;
+	const shown =
+		extending && "help" in group
+			? group.help
+			: "description" in group
+				? group.description
+				: undefined;
 	return (
 		<section
 			aria-labelledby={`typologies-${group.locationType}`}
 			className="grid gap-(--space-3)"
 		>
 			<div className="grid gap-(--space-1)">
-				<div className="flex items-baseline justify-between gap-(--space-2)">
-					<h3 id={`typologies-${group.locationType}`} className="font-medium">
-						{group.title}
-					</h3>
-					<span className="text-sm text-muted-foreground">
-						{plural(items.length, "tipologia", "tipologias")}
-					</span>
-				</div>
-				{"description" in group && group.description && (
-					<p className="text-sm text-pretty text-muted-foreground">
-						{group.description}
-					</p>
+				<Heading group={group} count={items.length} extending={extending} />
+				{shown && (
+					<p className="text-sm text-pretty text-muted-foreground">{shown}</p>
 				)}
 			</div>
 			<div

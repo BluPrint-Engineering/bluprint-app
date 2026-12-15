@@ -1,6 +1,7 @@
 import { SlidersHorizontal } from "lucide-react";
 import { type RefObject, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { HelpTip } from "@/components/HelpTip";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -163,12 +164,21 @@ function Failures({ failed, names }: StructureSubmit["failures"]) {
 	);
 }
 
+export const PREVIEW_HELP =
+	"A estrutura também se ajusta na configuração da obra. Até criar, o rascunho fica guardado, mesmo se a página for atualizada.";
+
 function Note({ extending }: { extending: boolean }) {
+	if (extending)
+		return (
+			<p className="text-sm text-muted-foreground">
+				Nada é salvo antes de adicionar. Depois, tudo se ajusta na fachada e na
+				configuração. O rascunho fica guardado até lá, mesmo se a página for
+				atualizada.
+			</p>
+		);
 	return (
 		<p className="text-sm text-muted-foreground">
-			Nada é salvo antes de {extending ? "adicionar" : "criar"}. Depois, tudo se
-			ajusta na fachada e na configuração. O rascunho fica guardado até lá,
-			mesmo se a página for atualizada.
+			Depois de criar, tudo se ajusta na fachada.
 		</p>
 	);
 }
@@ -244,6 +254,15 @@ function PreviewAside({
 	batch,
 }: PreviewPanelProps) {
 	const checking = checks.current !== undefined;
+	const previewTitle = (
+		<h2
+			id={PREVIEW_TITLE_ID}
+			tabIndex={-1}
+			className="text-lg font-semibold tracking-tight outline-none"
+		>
+			Prévia
+		</h2>
+	);
 	return (
 		<aside
 			id={PREVIEW_ID}
@@ -257,13 +276,13 @@ function PreviewAside({
 					checking && "invisible",
 				)}
 			>
-				<h2
-					id={PREVIEW_TITLE_ID}
-					tabIndex={-1}
-					className="text-lg font-semibold tracking-tight outline-none"
-				>
-					Prévia
-				</h2>
+				{extending ? (
+					previewTitle
+				) : (
+					<HelpTip section="Prévia" title={previewTitle}>
+						{PREVIEW_HELP}
+					</HelpTip>
+				)}
 				<PreviewBody plan={plan} facts={facts} extending={extending} />
 				<Failures {...failures} />
 				{blocker}
