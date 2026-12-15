@@ -1,7 +1,8 @@
 import { useEffect } from "react";
+import { tallTargetAnchor } from "./tourAnchor";
 import { type TourStop, tourSelector } from "./tourStops";
 
-// Joyride sometimes skips its scroll to the next stop, leaving a stop and its balloon below the window; after its own 300 ms scroll has had time to finish, a target still entirely out of view is brought to the middle.
+// Joyride sometimes skips its scroll to the next stop, leaving a stop and its balloon below the window; after its own 300 ms scroll has had time to finish, the element its balloon anchors to, still entirely out of view, is brought to the middle.
 const SETTLE_MS = 700;
 
 export function useScrollRescue(
@@ -13,7 +14,8 @@ export function useScrollRescue(
 		const stop = stops[index];
 		if (!active || !stop) return;
 		const timer = setTimeout(() => {
-			const target = document.querySelector(tourSelector(stop));
+			const target =
+				tallTargetAnchor(stop) ?? document.querySelector(tourSelector(stop));
 			if (!target) return;
 			const { top, bottom } = target.getBoundingClientRect();
 			if (bottom < 0 || top > window.innerHeight) {

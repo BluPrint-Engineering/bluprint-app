@@ -6,35 +6,27 @@ import {
 	type Step,
 } from "react-joyride";
 import { TourPopover } from "./TourPopover";
+import { tallTargetAnchor } from "./tourAnchor";
 import { type TourEvent, type TourStop, tourSelector } from "./tourStops";
 import { useScrollRescue } from "./useScrollRescue";
 
 const SPOTLIGHT_PADDING = 8;
 const BAR_GAP = 8;
-const BALLOON_ROOM = 280;
 
 function reducedMotion() {
 	return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function fits(element: Element | null | undefined) {
-	const height = element?.getBoundingClientRect().height ?? 0;
-	return height <= window.innerHeight - BALLOON_ROOM;
-}
-
-// A target taller than the window leaves no room for the balloon beside it and joyride scrolls to its top, so the balloon anchors to the short title marked data-tour-anchor, whose height does not grow with the draft, while the spotlight keeps the whole target; a tall target with no anchor keeps its own placement, since centering would drop the scroll and the spotlight.
 function stepOf(stop: TourStop): Step {
 	const selector = tourSelector(stop);
-	const target = document.querySelector(selector);
-	const anchor = target?.querySelector("[data-tour-anchor]");
+	const anchor = tallTargetAnchor(stop);
 	const base: Step = {
 		target: selector,
 		content: stop.text,
 		placement: stop.placement,
 		...(stop.spotlightRadius && { spotlightRadius: stop.spotlightRadius }),
 	};
-	if (fits(target) || !(anchor instanceof HTMLElement)) return base;
-	return { ...base, target: anchor, spotlightTarget: selector };
+	return anchor ? { ...base, target: anchor, spotlightTarget: selector } : base;
 }
 
 function bottomClearance(desktop: boolean) {
