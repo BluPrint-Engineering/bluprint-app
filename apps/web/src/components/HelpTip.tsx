@@ -18,10 +18,12 @@ function isTextEntry(element: Element | null) {
 export function HelpTip({
 	section,
 	title,
+	className,
 	children,
 }: {
 	section: string;
 	title: ReactNode;
+	className?: string;
 	children: ReactNode;
 }) {
 	const [open, setOpen] = useState(false);
@@ -55,7 +57,7 @@ export function HelpTip({
 			ref={root}
 			open={open}
 			onOpenChange={setOpen}
-			className="grid gap-(--space-2)"
+			className={cn("grid gap-(--space-2)", className)}
 		>
 			<div className="flex items-center gap-(--space-1)">
 				{title}

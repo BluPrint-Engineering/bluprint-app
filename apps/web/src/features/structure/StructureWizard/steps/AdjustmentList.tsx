@@ -117,6 +117,7 @@ export function AdjustmentList({
 	disciplines: readonly DisciplineDefaults[];
 	catalog: CatalogLoad;
 }) {
+	const extending = draft.extend !== undefined;
 	const [opened, setOpened] = useState(false);
 	const trigger = useRef<HTMLButtonElement>(null);
 	const hasMarked = draft.adjustments.some(
@@ -138,12 +139,15 @@ export function AdjustmentList({
 		<section className="grid gap-(--space-2)">
 			<h3 className="font-semibold">Ajustes por local</h3>
 			<p className="text-sm text-muted-foreground">
-				Marque locais na prévia ou escolha as unidades e áreas comuns de um
-				andar ou de uma torre.
+				{extending
+					? "Marque locais na prévia ou escolha as unidades e áreas comuns de um andar ou de uma torre."
+					: "Marque locais na prévia ou escolha um andar ou torre."}
 			</p>
 			{draft.adjustments.length === 0 ? (
 				<p className="rounded-lg border border-border p-(--space-3) text-sm text-muted-foreground">
-					Nenhum ajuste. Cada local começa com suas disciplinas padrão.
+					{extending
+						? "Nenhum ajuste. Cada local começa com suas disciplinas padrão."
+						: "Nenhum ajuste."}
 				</p>
 			) : (
 				<ul className="divide-y divide-border rounded-lg border border-border">
