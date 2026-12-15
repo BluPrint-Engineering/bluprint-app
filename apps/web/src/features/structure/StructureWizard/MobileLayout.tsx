@@ -69,6 +69,7 @@ export function MobileLayout({
 					title={current.title}
 					description={current.describe(context)}
 					help={current.help(context)}
+					section={current.id}
 					desktop={false}
 					titleId={current.id === "preview" ? PREVIEW_TITLE_ID : undefined}
 				>

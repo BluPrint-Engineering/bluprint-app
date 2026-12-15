@@ -78,6 +78,13 @@ for (const device of devices) {
 		extraHTTPHeaders: { "x-forwarded-for": `10.${[...randomBytes(3)].join(".")}` },
 		recordVideo: { dir: resolve(out, `${run}-${device}-video`) },
 	});
+	if (!process.env.VERIFY_TUTORIAL) {
+		await context.route("**/api/me/tutorial", (route) =>
+			route.fulfill({
+				json: { seen: ["structure.towers", "structure.areas", "structure.types", "structure.disciplines", "structure.preview"] },
+			}),
+		);
+	}
 	await context.tracing.start({ screenshots: true, snapshots: true });
 	const page = await context.newPage();
 	page.on("console", (message) => {

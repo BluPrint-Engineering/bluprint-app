@@ -57,6 +57,8 @@ A journey is a `.ts` file whose default export receives `{ page, context, shot, 
 - `query(sql, params)`: rows from the instance database, on a read-only connection, for proving side effects.
 - `accounts`: `ADMIN_EMAIL` (Ana, org admin), `NO_UNITS_ADMIN_EMAIL` (Igor, admin of Vértice with 0 free units), `MANAGER_EMAIL`/`MANAGER_NAME` (Carla, manager), `ASSISTANT_EMAIL`/`ASSISTANT_NAME` (Elisa, assistant), `SEED_PASSWORD`, from `apps/e2e/seed-account.ts`.
 
+The structure wizard's tutorial would cover every wizard journey, so `drive.ts` answers `GET /api/me/tutorial` with every chapter seen; set `VERIFY_TUTORIAL=1` to reach the real endpoint and see the tutorial.
+
 `--as admin` (default), `--as admin-no-units` (Igor Pereira of Vértice, an admin whose organization has no free units), `--as manager` or `--as assistant` signs in through the real `/login` screen before the journey; `--as none` starts signed out. `--device phone` is WebKit as an iPhone 13 (390×664, the user's real device class), `--device desktop` is Chromium at 1280×720; the default `both` runs phone then desktop, each in a fresh browser. Before each device run `drive.ts` reseeds the instance database from `apps/api/src/db/seed/fixture.ts` (a few seconds; the seed truncates first), so a journey needs no restore at its end and builds anything beyond the seed through the UI.
 
 Write throwaway journeys outside the repo (the evidence dir or the scratchpad) and import nothing: everything comes from the argument. Select by role and accessible name (`getByRole("button", { name: "Entrar" })`, `getByLabel("E-mail")`), the same handles `apps/e2e/tests/` uses; interface text is pt-BR. Wait on a web-first `expect`, never a fixed sleep. A shipped example that proves `auth-login`:

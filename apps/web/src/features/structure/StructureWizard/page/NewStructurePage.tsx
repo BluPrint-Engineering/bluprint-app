@@ -1,4 +1,5 @@
 import type { ProjectSummary } from "@bluprint/shared";
+import { useState } from "react";
 import { LockLine } from "@/components/LockLine";
 import { BackLink, PageBand, PageMain } from "@/components/PageBand";
 import { STRUCTURE_LOCKED } from "../../lockedText";
@@ -13,16 +14,21 @@ export function NewStructurePage({
 	onReopen: () => void;
 }) {
 	const delivered = project.status === "delivered";
+	const [tourSlot, setTourSlot] = useState<HTMLElement | null>(null);
 	return (
 		<>
-			<PageBand>
-				<BackLink
-					to="/projects/$projectId"
-					params={{ projectId: project.id }}
-					activeOptions={{ exact: true }}
-				>
-					{project.name}
-				</BackLink>
+			<PageBand
+				back={
+					<BackLink
+						to="/projects/$projectId"
+						params={{ projectId: project.id }}
+						activeOptions={{ exact: true }}
+					>
+						{project.name}
+					</BackLink>
+				}
+				corner={<div ref={setTourSlot} />}
+			>
 				<h1 className={H1}>Montar estrutura</h1>
 				{delivered ? (
 					<LockLine>{STRUCTURE_LOCKED}</LockLine>
@@ -36,7 +42,11 @@ export function NewStructurePage({
 				{delivered ? (
 					<DeliveredBlock projectId={project.id} />
 				) : (
-					<StructureWizard project={project} onReopen={onReopen} />
+					<StructureWizard
+						project={project}
+						tourSlot={tourSlot}
+						onReopen={onReopen}
+					/>
 				)}
 			</PageMain>
 		</>

@@ -72,6 +72,7 @@ function RangeFields({
 					onChange={(value) => set("finals", value)}
 					onBlur={onCommit}
 					className="col-span-2 md:col-span-1"
+					tour="finals"
 				/>
 			)}
 		</div>
@@ -150,6 +151,7 @@ export function RangeCard({
 	return (
 		<section
 			id={rangeCardId(range.key)}
+			data-tour="range"
 			tabIndex={-1}
 			aria-labelledby={titleId}
 			className={cn(

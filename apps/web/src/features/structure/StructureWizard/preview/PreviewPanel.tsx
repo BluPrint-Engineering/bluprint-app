@@ -266,6 +266,7 @@ function PreviewAside({
 	return (
 		<aside
 			id={PREVIEW_ID}
+			data-tour="preview"
 			aria-label={checking ? "Conferência" : "Prévia"}
 			className="sticky top-6 rounded-xl bg-card shadow-(--ring-hairline)"
 		>

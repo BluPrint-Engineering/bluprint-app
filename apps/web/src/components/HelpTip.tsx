@@ -19,11 +19,13 @@ export function HelpTip({
 	section,
 	title,
 	className,
+	tour,
 	children,
 }: {
 	section: string;
 	title: ReactNode;
 	className?: string;
+	tour?: string | undefined;
 	children: ReactNode;
 }) {
 	const [open, setOpen] = useState(false);
@@ -73,6 +75,7 @@ export function HelpTip({
 					)}
 				>
 					<span
+						data-tour={tour}
 						className={cn(
 							"grid size-7 place-items-center rounded-full transition-[background-color,transform] duration-(--duration-fast) ease-(--ease-standard) group-focus-visible/help:ring-[3px] group-focus-visible/help:ring-ring/35",
 							!open &&

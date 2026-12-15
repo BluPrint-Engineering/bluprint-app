@@ -1,5 +1,6 @@
 import { SESSION_CACHE_SECONDS } from "@bluprint/shared";
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
+import { TUTORIAL_QUERY_KEY } from "@/features/structure/api/tutorial";
 import { authClient } from "@/lib/auth";
 
 /** `null` only for a definite "no session"; anything else throws, so a 500 or a dropped connection never reads as signed out (ADR 0038). */
@@ -19,6 +20,7 @@ export const sessionQueryOptions = queryOptions({
 
 export function discardSession(queryClient: QueryClient) {
 	queryClient.removeQueries({ queryKey: sessionQueryOptions.queryKey });
+	queryClient.removeQueries({ queryKey: TUTORIAL_QUERY_KEY });
 }
 
 /** Unlike the guard's read, an unverifiable session counts as none, so the form shows at once. */

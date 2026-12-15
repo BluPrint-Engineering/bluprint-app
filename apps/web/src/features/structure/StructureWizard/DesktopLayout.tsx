@@ -21,6 +21,7 @@ export function DesktopLayout({
 								title={step.title}
 								description={step.describe(context)}
 								help={step.help(context)}
+								section={step.id}
 								desktop
 							>
 								{step.render(context)}

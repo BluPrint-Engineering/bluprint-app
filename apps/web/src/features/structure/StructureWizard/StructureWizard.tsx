@@ -11,6 +11,7 @@ import type { FloorAreaInput } from "./steps/commonAreas/floorAreaInput";
 import type { StepContext } from "./steps/wizardSteps";
 import { BlockerAlert, CreateButton } from "./submit/CreateControls";
 import { DisciplinesHeldNotice } from "./submit/DisciplinesHeldNotice";
+import { TourLayer } from "./tour/TourLayer";
 import {
 	type StructureWizardProps,
 	type StructureWizardState,
@@ -73,7 +74,7 @@ function useReservationReopen() {
 }
 
 export function StructureWizard(props: StructureWizardProps) {
-	const { project, onReopen } = props;
+	const { project, onReopen, tourSlot } = props;
 	const wizard = useStructureWizard(props);
 	const { form, attempt, plan, submit, guard, extending, desktop } = wizard;
 	const floorArea = useState<FloorAreaInput>();
@@ -164,6 +165,7 @@ export function StructureWizard(props: StructureWizardProps) {
 				/>
 			)}
 			<DiscardDraftDialog {...guard.dialog} />
+			<TourLayer slot={tourSlot} wizard={wizard} />
 		</div>
 	);
 }

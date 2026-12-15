@@ -16,7 +16,7 @@ const BackAnchor = React.forwardRef<
 			)}
 			{...props}
 		>
-			<ChevronLeft className="size-5" aria-hidden="true" />
+			<ChevronLeft className="size-5 shrink-0" aria-hidden="true" />
 			{children}
 		</a>
 	);
@@ -24,10 +24,24 @@ const BackAnchor = React.forwardRef<
 
 export const BackLink = createLink(BackAnchor);
 
-export function PageBand({ children }: { children: React.ReactNode }) {
+export function PageBand({
+	children,
+	back,
+	corner,
+}: {
+	children: React.ReactNode;
+	back?: React.ReactNode;
+	corner?: React.ReactNode;
+}) {
 	return (
 		<div className="border-b border-border">
 			<div className="mx-auto grid max-w-(--content-max-wide) gap-(--space-2) px-(--page-pad) pt-1 pb-(--space-5) md:px-(--page-pad-desktop) md:pt-(--space-4) md:pb-(--space-6)">
+				{(back || corner) && (
+					<div className="flex items-start justify-between gap-(--space-2)">
+						<div className="min-w-0">{back}</div>
+						{corner}
+					</div>
+				)}
 				{children}
 			</div>
 		</div>

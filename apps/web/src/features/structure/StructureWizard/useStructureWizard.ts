@@ -50,6 +50,7 @@ export interface StructureWizardProps {
 	start?: WizardDraft;
 	tower?: StructureTower;
 	named?: boolean;
+	tourSlot?: HTMLElement | null;
 	onReopen: () => void;
 }
 
