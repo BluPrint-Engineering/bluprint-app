@@ -14,9 +14,11 @@ import { useCallback, useMemo } from "react";
 import { apiFetch } from "@/lib/api";
 import { JSON_HEADERS } from "./reads";
 
+export const TUTORIAL_QUERY_KEY = ["tutorial"] as const;
+
 export const tutorialQueryOptions = () =>
 	queryOptions({
-		queryKey: ["tutorial"],
+		queryKey: TUTORIAL_QUERY_KEY,
 		queryFn: () => apiFetch("/me/tutorial", tutorialSeenSchema),
 		staleTime: Number.POSITIVE_INFINITY,
 		gcTime: Number.POSITIVE_INFINITY,
