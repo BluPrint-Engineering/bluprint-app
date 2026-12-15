@@ -2,6 +2,7 @@ import { TUTORIAL_CHAPTERS, type TutorialChapter } from "@bluprint/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTutorialSeen } from "../../api/tutorial";
 import { dueChapter } from "./dueChapter";
+import { fullSequence } from "./fullSequence";
 import {
 	chapterOfSection,
 	stopsFor,
@@ -9,7 +10,6 @@ import {
 	type TourLayout,
 	type TourSection,
 	type TourStop,
-	tourSelector,
 } from "./tourStops";
 import { useArrowKeys } from "./useArrowKeys";
 import { useBlockingLayer } from "./useBlockingLayer";
@@ -21,6 +21,7 @@ const FOCUS_DELAY_MS = 250;
 
 interface Run {
 	chapter: TutorialChapter | null;
+	completes: readonly TutorialChapter[];
 	layout: TourLayout;
 	stops: readonly TourStop[];
 	index: number;
@@ -55,19 +56,23 @@ export function useWizardTour({
 			if (!targetsPresent(stops)) return;
 			if (document.activeElement instanceof HTMLElement)
 				document.activeElement.blur();
-			setRun({ chapter: opening, layout, stops, index: 0 });
+			setRun({
+				chapter: opening,
+				completes: [opening],
+				layout,
+				stops,
+				index: 0,
+			});
 		},
 		[layout, extending, towers],
 	);
 
 	const openAll = useCallback(() => {
-		const stops = TUTORIAL_CHAPTERS.flatMap((each) =>
-			stopsFor(each, layout, { extending, towers }),
-		).filter((stop) => document.querySelector(tourSelector(stop)));
+		const { stops, completes } = fullSequence(layout, { extending, towers });
 		if (stops.length === 0) return;
 		if (document.activeElement instanceof HTMLElement)
 			document.activeElement.blur();
-		setRun({ chapter: null, layout, stops, index: 0 });
+		setRun({ chapter: null, completes, layout, stops, index: 0 });
 	}, [layout, extending, towers]);
 
 	const due = dueChapter({
@@ -109,7 +114,7 @@ export function useWizardTour({
 			if (kind === "missing") {
 				end([]);
 			} else if (kind === "next") {
-				if (last) end(run.chapter ? [run.chapter] : TUTORIAL_CHAPTERS);
+				if (last) end(run.completes);
 				else setRun({ ...run, index: index + 1 });
 			} else if (kind === "prev") {
 				setRun({ ...run, index: Math.max(index - 1, 0) });

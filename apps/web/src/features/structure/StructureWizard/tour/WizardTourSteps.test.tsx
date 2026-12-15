@@ -244,7 +244,7 @@ describe("the Tutorial button on a desktop", () => {
 	}
 
 	it("goes through every chapter in order, seen ones included", async () => {
-		stubAccount(ALL_SEEN);
+		const writes = stubAccount(ALL_SEEN);
 		renderStep({ desktop: true });
 		await userEvent.click(
 			await screen.findByRole("button", { name: "Tutorial" }),
@@ -256,10 +256,19 @@ describe("the Tutorial button on a desktop", () => {
 		expect(texts[4]).toContain("Cada área comum fica na obra");
 		expect(texts[5]).toContain("Tipologia é a lista de cômodos");
 		expect(texts[8]).toContain("O rascunho fica guardado");
+		await waitFor(() => expect(writes).toHaveLength(1));
+		expect(writes[0]).toEqual({
+			chapters: [
+				"structure.towers",
+				"structure.areas",
+				"structure.types",
+				"structure.disciplines",
+			],
+		});
 	});
 
 	it("adding floors leaves out the stops that only exist when creating", async () => {
-		stubAccount(ALL_SEEN);
+		const writes = stubAccount(["structure.towers"]);
 		renderStep({ desktop: true, extending: true });
 		await userEvent.click(
 			await screen.findByRole("button", { name: "Tutorial" }),
@@ -269,6 +278,14 @@ describe("the Tutorial button on a desktop", () => {
 
 		expect(texts.join(" ")).not.toContain("Cada área comum");
 		expect(texts.join(" ")).not.toContain("O rascunho fica guardado");
+		await waitFor(() => expect(writes).toHaveLength(1));
+		expect(writes[0]).toEqual({
+			chapters: [
+				"structure.towers",
+				"structure.types",
+				"structure.disciplines",
+			],
+		});
 	});
 });
 

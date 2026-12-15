@@ -16,11 +16,31 @@ function reducedMotion() {
 	return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-// A target taller than the window leaves no room above or below it, and the balloon would sit off screen.
-function fitsBeside(stop: TourStop): boolean {
-	const target = document.querySelector(tourSelector(stop));
-	const height = target?.getBoundingClientRect().height ?? 0;
+function fits(element: Element | null | undefined) {
+	const height = element?.getBoundingClientRect().height ?? 0;
 	return height <= window.innerHeight - BALLOON_ROOM;
+}
+
+// A target taller than the window leaves no room for the balloon beside it and joyride scrolls to its top, so the balloon anchors to its first child while the spotlight keeps the whole target; with no small child it centers.
+function stepOf(stop: TourStop): Step {
+	const selector = tourSelector(stop);
+	const target = document.querySelector(selector);
+	const base = {
+		content: stop.text,
+		...(stop.spotlightRadius && { spotlightRadius: stop.spotlightRadius }),
+	};
+	if (fits(target))
+		return { ...base, target: selector, placement: stop.placement };
+	const anchor = target?.firstElementChild;
+	if (anchor instanceof HTMLElement && fits(anchor)) {
+		return {
+			...base,
+			target: anchor,
+			spotlightTarget: selector,
+			placement: stop.placement,
+		};
+	}
+	return { ...base, target: selector, placement: "center" };
 }
 
 function bottomClearance(desktop: boolean) {
@@ -63,12 +83,7 @@ export function WizardTour({
 	desktop: boolean;
 	onEvent: (event: TourEvent) => void;
 }) {
-	const steps: Step[] = stops.map((stop) => ({
-		target: tourSelector(stop),
-		content: stop.text,
-		placement: fitsBeside(stop) ? stop.placement : "center",
-		...(stop.spotlightRadius && { spotlightRadius: stop.spotlightRadius }),
-	}));
+	const steps: Step[] = stops.map(stepOf);
 	const clearance = bottomClearance(desktop);
 	return (
 		<Joyride

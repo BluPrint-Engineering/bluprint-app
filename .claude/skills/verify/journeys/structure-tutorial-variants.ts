@@ -65,5 +65,9 @@ export default async function structureTutorialVariants({ page, shot, expect, qu
 	await walk("add-floors-disciplines", [adjustments]);
 	await toSection("Prévia", "preview");
 	await walk("add-floors-preview", ["Toque num local da prévia"]);
+	await page.getByRole("textbox", { name: "Último andar", exact: true }).fill(String(top + 250));
+	await page.getByRole("textbox", { name: "Finais", exact: true }).fill("01, 30");
+	await expect(page.getByRole("button", { name: "Tutorial", exact: true })).toHaveCount(0);
+	await expect(page.getByRole("dialog")).toHaveCount(0);
 	await expect(page.getByRole("dialog")).toHaveCount(0);
 }

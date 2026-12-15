@@ -367,7 +367,17 @@ test("Entendi on a later chapter is seen in another browser of the same person, 
 		await second.getByLabel("Senha", { exact: true }).fill(PASSWORD);
 		await second.getByRole("button", { name: "Entrar" }).click();
 		await expect(second).toHaveURL("/projects");
+		const read = second.waitForResponse(
+			async (response) =>
+				response.url().endsWith("/api/me/tutorial") &&
+				response.request().method() === "GET" &&
+				response.ok() &&
+				((await response.json()) as { seen: string[] }).seen.includes(
+					"structure.areas",
+				),
+		);
 		await second.goto(wizard);
+		await read;
 		await expect(
 			second.getByRole("button", { name: "Tutorial", exact: true }),
 		).toBeVisible();
