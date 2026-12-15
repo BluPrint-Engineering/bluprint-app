@@ -1,6 +1,12 @@
-import { type EventData, Joyride, type Step } from "react-joyride";
+import {
+	ACTIONS,
+	EVENTS,
+	type EventData,
+	Joyride,
+	type Step,
+} from "react-joyride";
 import { TourPopover } from "./TourPopover";
-import { type TourStop, tourSelector } from "./tourStops";
+import { type TourEvent, type TourStop, tourSelector } from "./tourStops";
 
 const SPOTLIGHT_PADDING = 8;
 const BAR_GAP = 8;
@@ -23,6 +29,19 @@ function bottomClearance(desktop: boolean) {
 	return (Number.isNaN(bar) ? 0 : bar) + Math.max(covered, 0) + BAR_GAP;
 }
 
+function toTourEvent({ type, action, index }: EventData): TourEvent | null {
+	if (type === EVENTS.TARGET_NOT_FOUND) return { kind: "missing", index };
+	if (type === EVENTS.TOUR_END && action === ACTIONS.SKIP) {
+		return { kind: "skip", index };
+	}
+	if (type !== EVENTS.STEP_AFTER) return null;
+	if (action === ACTIONS.NEXT) return { kind: "next", index };
+	if (action === ACTIONS.PREV) return { kind: "prev", index };
+	if (action === ACTIONS.CLOSE) return { kind: "close", index };
+	if (action === ACTIONS.SKIP) return { kind: "skip", index };
+	return null;
+}
+
 export function WizardTour({
 	stops,
 	index,
@@ -34,7 +53,7 @@ export function WizardTour({
 	index: number;
 	run: boolean;
 	desktop: boolean;
-	onEvent: (event: EventData) => void;
+	onEvent: (event: TourEvent) => void;
 }) {
 	const steps: Step[] = stops.map((stop) => ({
 		target: tourSelector(stop),
@@ -49,7 +68,10 @@ export function WizardTour({
 			steps={steps}
 			stepIndex={index}
 			continuous
-			onEvent={onEvent}
+			onEvent={(event) => {
+				const translated = toTourEvent(event);
+				if (translated) onEvent(translated);
+			}}
 			tooltipComponent={TourPopover}
 			locale={{
 				back: "Voltar",

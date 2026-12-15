@@ -1,11 +1,11 @@
 import { TUTORIAL_CHAPTERS, type TutorialChapter } from "@bluprint/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ACTIONS, EVENTS, type EventData } from "react-joyride";
 import { useTutorialSeen } from "../../api/tutorial";
 import { dueChapter } from "./dueChapter";
 import {
 	chapterOfSection,
 	stopsFor,
+	type TourEvent,
 	type TourLayout,
 	type TourSection,
 	type TourStop,
@@ -85,25 +85,15 @@ export function useWizardTour({
 	);
 
 	const onEvent = useCallback(
-		({ type, action, index }: EventData) => {
+		({ kind, index }: TourEvent) => {
 			if (!run) return;
 			const last = index >= run.stops.length - 1;
-			if (type === EVENTS.TARGET_NOT_FOUND) {
+			if (kind === "missing" || kind === "next") {
 				if (last) end([run.chapter]);
 				else setRun({ ...run, index: index + 1 });
-				return;
-			}
-			if (type === EVENTS.TOUR_END && action === ACTIONS.SKIP) {
-				end(TUTORIAL_CHAPTERS);
-				return;
-			}
-			if (type !== EVENTS.STEP_AFTER) return;
-			if (action === ACTIONS.NEXT) {
-				if (last) end([run.chapter]);
-				else setRun({ ...run, index: index + 1 });
-			} else if (action === ACTIONS.PREV) {
+			} else if (kind === "prev") {
 				setRun({ ...run, index: Math.max(index - 1, 0) });
-			} else if (action === ACTIONS.CLOSE || action === ACTIONS.SKIP) {
+			} else {
 				end(TUTORIAL_CHAPTERS);
 			}
 		},

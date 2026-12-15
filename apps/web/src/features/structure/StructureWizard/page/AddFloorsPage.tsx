@@ -33,23 +33,27 @@ export function AddFloorsPage({
 	if (structure.data && typologies.data && tower) {
 		return (
 			<>
-				<PageBand corner={<div ref={setTourSlot} />}>
-					{named ? (
-						<BackLink
-							to="/projects/$projectId/locations/$locationId"
-							params={{ projectId: project.id, locationId: tower.id }}
-						>
-							{tower.name}
-						</BackLink>
-					) : (
-						<BackLink
-							to="/projects/$projectId"
-							params={{ projectId: project.id }}
-							activeOptions={{ exact: true }}
-						>
-							{project.name}
-						</BackLink>
-					)}
+				<PageBand
+					back={
+						named ? (
+							<BackLink
+								to="/projects/$projectId/locations/$locationId"
+								params={{ projectId: project.id, locationId: tower.id }}
+							>
+								{tower.name}
+							</BackLink>
+						) : (
+							<BackLink
+								to="/projects/$projectId"
+								params={{ projectId: project.id }}
+								activeOptions={{ exact: true }}
+							>
+								{project.name}
+							</BackLink>
+						)
+					}
+					corner={<div ref={setTourSlot} />}
+				>
 					<h1 className={H1}>
 						{named ? `Adicionar andares à ${tower.name}` : "Adicionar andares"}
 					</h1>

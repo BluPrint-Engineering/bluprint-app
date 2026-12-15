@@ -64,10 +64,12 @@ function stubAccount(account: Account) {
 	return writes;
 }
 
-function renderHarness(desktop = false) {
-	const queryClient = new QueryClient({
+function renderHarness(
+	desktop = false,
+	queryClient = new QueryClient({
 		defaultOptions: { queries: { retryDelay: 0 } },
-	});
+	}),
+) {
 	return render(
 		<QueryClientProvider client={queryClient}>
 			<Harness desktop={desktop} />
@@ -219,10 +221,17 @@ describe("the chapter of step 1 on a phone", () => {
 	it("when the write fails it stays quiet and does not open again in the session", async () => {
 		const user = userEvent.setup();
 		stubAccount({ seen: [], writes: "fails" });
-		renderHarness();
+		const queryClient = new QueryClient({
+			defaultOptions: { queries: { retryDelay: 0 } },
+		});
+		const first = renderHarness(false, queryClient);
 		await counter(1, 3);
 
 		await user.keyboard("{Escape}");
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		first.unmount();
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		renderHarness(false, queryClient);
 
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 		await new Promise((resolve) => setTimeout(resolve, 100));

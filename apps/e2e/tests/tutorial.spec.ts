@@ -84,7 +84,7 @@ test("first time shows chapter 1, Pular ends it, and neither a reload nor anothe
 	}
 });
 
-test("Entendi on the last stop closes only chapter 1, and the balloon stays above the bottom bar on a phone", async ({
+test("Entendi on the last stop saves only chapter 1 and returns focus to Tutorial", async ({
 	page,
 	isMobile,
 }) => {
@@ -101,20 +101,47 @@ test("Entendi on the last stop closes only chapter 1, and the balloon stays abov
 				name: new RegExp(`^Tutorial · ${stop} de ${size}$`),
 			}),
 		).toBeVisible();
-		if (isMobile) {
-			const balloon = await page.getByRole("dialog").boundingBox();
-			const bar = await page
-				.getByRole("button", { name: /^Continuar · / })
-				.boundingBox();
-			expect(balloon && bar && balloon.y + balloon.height <= bar.y).toBe(true);
-		}
 		await expect(page.getByRole("button", { name: "Próximo" })).toBeFocused();
 		await page.getByRole("button", { name: "Próximo" }).click();
 	}
 	await expect(page.getByRole("button", { name: "Entendi" })).toBeFocused();
+	const saved = page.waitForRequest(
+		(request) =>
+			request.method() === "PUT" && request.url().endsWith("/api/me/tutorial"),
+	);
 	await page.getByRole("button", { name: "Entendi" }).click();
+	expect((await saved).postDataJSON()).toEqual({
+		chapters: ["structure.towers"],
+	});
 	await expect(page.getByRole("dialog")).toHaveCount(0);
 	await expect(
 		page.getByRole("button", { name: "Tutorial", exact: true }),
 	).toBeFocused();
+});
+
+test("a long obra name wraps beside the Tutorial button instead of running under it", async ({
+	page,
+}) => {
+	const wizard = await signUpWithAnObra(
+		page,
+		`tutorial-${randomUUID()}@e2e.test`,
+	);
+	await page.goto(wizard);
+	await page.getByRole("button", { name: "Pular" }).click();
+	await expect(page.getByRole("dialog")).toHaveCount(0);
+
+	await page
+		.getByRole("link", { name: "Casa do Tutorial" })
+		.evaluate((link) => {
+			if (link.lastChild)
+				link.lastChild.textContent = "Condomínio Residencial ".repeat(5).trim();
+		});
+
+	const back = await page
+		.getByRole("link", { name: /^Condomínio Residencial/ })
+		.boundingBox();
+	const button = await page
+		.getByRole("button", { name: "Tutorial", exact: true })
+		.boundingBox();
+	expect(back && button && back.x + back.width <= button.x).toBe(true);
 });

@@ -1,4 +1,5 @@
 import {
+	TUTORIAL_CHAPTERS,
 	type TutorialChapter,
 	type TutorialSeen,
 	tutorialSeenSchema,
@@ -9,7 +10,7 @@ import {
 	useQuery,
 	useQueryClient,
 } from "@tanstack/react-query";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { apiFetch } from "@/lib/api";
 import { JSON_HEADERS } from "./reads";
 
@@ -18,6 +19,7 @@ export const tutorialQueryOptions = () =>
 		queryKey: ["tutorial"],
 		queryFn: () => apiFetch("/me/tutorial", tutorialSeenSchema),
 		staleTime: Number.POSITIVE_INFINITY,
+		gcTime: Number.POSITIVE_INFINITY,
 		retry: 1,
 	});
 
@@ -30,7 +32,6 @@ export interface TutorialSeenState {
 export function useTutorialSeen(): TutorialSeenState {
 	const queryClient = useQueryClient();
 	const query = useQuery(tutorialQueryOptions());
-	const [inMemory, setInMemory] = useState<readonly TutorialChapter[]>([]);
 	const save = useMutation({
 		mutationFn: (chapters: readonly TutorialChapter[]) =>
 			apiFetch("/me/tutorial", tutorialSeenSchema, {
@@ -42,16 +43,22 @@ export function useTutorialSeen(): TutorialSeenState {
 			queryClient.setQueryData(tutorialQueryOptions().queryKey, saved),
 	});
 	const { mutate } = save;
-	const chapters = useMemo(
-		() => new Set([...(query.data?.seen ?? []), ...inMemory]),
-		[query.data, inMemory],
-	);
+	const chapters = useMemo(() => new Set(query.data?.seen ?? []), [query.data]);
 	const mark = useCallback(
 		(marked: readonly TutorialChapter[]) => {
-			setInMemory((current) => [...current, ...marked]);
+			queryClient.setQueryData<TutorialSeen>(
+				tutorialQueryOptions().queryKey,
+				(current) =>
+					current && {
+						seen: TUTORIAL_CHAPTERS.filter(
+							(chapter) =>
+								current.seen.includes(chapter) || marked.includes(chapter),
+						),
+					},
+			);
 			mutate(marked);
 		},
-		[mutate],
+		[mutate, queryClient],
 	);
 	return { ready: query.isSuccess, chapters, mark };
 }

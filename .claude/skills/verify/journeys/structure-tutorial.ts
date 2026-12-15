@@ -22,4 +22,9 @@ export default async function structureTutorial({ page, shot, expect, query, dev
 	await expect(page.getByRole("dialog")).toHaveCount(0);
 	await expect.poll(async () => (await query("SELECT count(*)::int AS n FROM tutorial_seen"))[0].n).toBe(5);
 	await shot("after-pular", { screenOnly: true });
+	await page.getByRole("link", { name: /^Galpão/ }).first().evaluate((link) => {
+		if (link.lastChild) link.lastChild.textContent = "Condomínio Residencial ".repeat(5).trim();
+	});
+	await page.evaluate(() => window.scrollTo(0, 0));
+	await shot("long-name-header", { screenOnly: true });
 }

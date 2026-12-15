@@ -72,3 +72,8 @@ export function chapterOfSection(
 ): `structure.${TourSection}` {
 	return `structure.${section}`;
 }
+
+export interface TourEvent {
+	kind: "next" | "prev" | "skip" | "close" | "missing";
+	index: number;
+}

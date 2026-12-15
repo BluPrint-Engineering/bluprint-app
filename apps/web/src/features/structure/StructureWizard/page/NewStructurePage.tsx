@@ -17,14 +17,18 @@ export function NewStructurePage({
 	const [tourSlot, setTourSlot] = useState<HTMLElement | null>(null);
 	return (
 		<>
-			<PageBand corner={<div ref={setTourSlot} />}>
-				<BackLink
-					to="/projects/$projectId"
-					params={{ projectId: project.id }}
-					activeOptions={{ exact: true }}
-				>
-					{project.name}
-				</BackLink>
+			<PageBand
+				back={
+					<BackLink
+						to="/projects/$projectId"
+						params={{ projectId: project.id }}
+						activeOptions={{ exact: true }}
+					>
+						{project.name}
+					</BackLink>
+				}
+				corner={<div ref={setTourSlot} />}
+			>
 				<h1 className={H1}>Montar estrutura</h1>
 				{delivered ? (
 					<LockLine>{STRUCTURE_LOCKED}</LockLine>
