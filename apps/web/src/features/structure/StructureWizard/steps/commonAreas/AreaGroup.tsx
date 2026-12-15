@@ -9,7 +9,9 @@ export function AreaGroup({
 }) {
 	return (
 		<div className="grid gap-(--space-2)">
-			<span className="font-medium">{title}</span>
+			<span data-tour-anchor="" className="font-medium">
+				{title}
+			</span>
 			{description && (
 				<span className="-mt-1 text-sm text-muted-foreground">
 					{description}

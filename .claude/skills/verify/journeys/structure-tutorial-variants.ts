@@ -42,8 +42,21 @@ export default async function structureTutorialVariants({ page, shot, expect, qu
 	await page.getByRole("textbox", { name: "Primeiro andar" }).nth(1).fill("1");
 	await page.getByRole("textbox", { name: "Último andar" }).nth(1).fill("3");
 	await page.getByRole("textbox", { name: "Finais" }).nth(1).fill("01, 02");
+	const areas = ["Cada área comum fica na obra, nas torres escolhidas ou num andar só."];
+	const fillGroups = async () => {
+		for (const name of ["Guarita", "Piscina", "Garagem", "Salão de festas", "Churrasqueira"]) {
+			await page.getByPlaceholder("Ex.: Guarita").fill(name);
+			await page.getByPlaceholder("Ex.: Guarita").press("Enter");
+		}
+	};
+	if (!phone) await fillGroups();
 	await toSection("Áreas comuns", "areas");
-	await walk("two-towers-areas", ["Cada área comum fica na obra, nas torres escolhidas ou num andar só."]);
+	await walk("two-towers-areas", areas);
+	if (phone) {
+		await fillGroups();
+		await page.getByRole("button", { name: "Tutorial", exact: true }).click();
+		await walk("two-towers-areas-filled", areas);
+	}
 
 	// Adicionar andares à Torre B: four steps, no Áreas comuns and no Criar estrutura stop.
 	const jardins = await projectId("Residencial Jardins");
@@ -57,17 +70,17 @@ export default async function structureTutorialVariants({ page, shot, expect, qu
 		return;
 	}
 	await walk("add-floors-towers", first);
-	await page.getByRole("textbox", { name: "Último andar", exact: true }).fill(String(top + 2));
-	await page.getByRole("textbox", { name: "Finais", exact: true }).fill("01, 02");
+	await page.getByRole("textbox", { name: "Último andar", exact: true }).fill(String(top + 250));
+	await page.getByRole("textbox", { name: "Finais", exact: true }).fill("01, 30");
 	await toSection("Tipologias", "types");
 	await walk("add-floors-types", types);
 	await toSection("Disciplinas", "disciplines");
 	await walk("add-floors-disciplines", [adjustments]);
 	await toSection("Prévia", "preview");
-	await walk("add-floors-preview", ["Toque num local da prévia"]);
-	await page.getByRole("textbox", { name: "Último andar", exact: true }).fill(String(top + 250));
-	await page.getByRole("textbox", { name: "Finais", exact: true }).fill("01, 30");
+	await expect(page.getByText("Toque num local da prévia")).toHaveCount(0);
+	await page.waitForTimeout(1000);
+	await expect(page.getByRole("dialog")).toHaveCount(0);
 	await expect(page.getByRole("button", { name: "Tutorial", exact: true })).toHaveCount(0);
-	await expect(page.getByRole("dialog")).toHaveCount(0);
-	await expect(page.getByRole("dialog")).toHaveCount(0);
+	await expect.poll(async () => (await query("SELECT count(*)::int AS n FROM tutorial_seen WHERE chapter = 'structure.preview'"))[0].n).toBe(0);
+	await shot("add-floors-preview-over-limit", { screenOnly: true });
 }
