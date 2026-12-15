@@ -1,13 +1,7 @@
 import { renderHook } from "@testing-library/react";
+import type { Step } from "react-joyride";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { TourStop } from "./tourStops";
 import { useScrollRescue } from "./useScrollRescue";
-
-const STOP: TourStop = {
-	target: "area-groups",
-	text: "Cada área comum fica na obra ou num andar só.",
-	placement: "bottom",
-};
 
 function rect(top: number, height: number) {
 	return { top, bottom: top + height, height } as DOMRect;
@@ -32,28 +26,40 @@ describe("the scroll rescue when Joyride does not scroll to a stop", () => {
 		document.body.innerHTML = "";
 	});
 
-	function mount(groupTop: number, titleTop: number) {
+	function mount(groupTop: number, groupHeight: number, titleTop: number) {
 		document.body.innerHTML = `<div data-tour="area-groups"><span data-tour-anchor>Da obra</span></div>`;
 		const groups = document.querySelector('[data-tour="area-groups"]');
-		const title = document.querySelector("[data-tour-anchor]");
+		const title = document.querySelector("[data-tour-anchor]") as HTMLElement;
 		vi.spyOn(groups as Element, "getBoundingClientRect").mockReturnValue(
-			rect(groupTop, 1200),
+			rect(groupTop, groupHeight),
 		);
-		vi.spyOn(title as Element, "getBoundingClientRect").mockReturnValue(
+		vi.spyOn(title, "getBoundingClientRect").mockReturnValue(
 			rect(titleTop, 24),
 		);
-		renderHook(() => useScrollRescue([STOP], 0, true));
+		const steps: Step[] = [
+			{
+				target: title,
+				content: "Cada área comum fica na obra ou num andar só.",
+				spotlightTarget: '[data-tour="area-groups"]',
+			},
+		];
+		renderHook(() => useScrollRescue(steps, 0, true));
 		vi.advanceTimersByTime(800);
-		return { groups, title };
+		return { title };
 	}
 
-	it("centers the title the balloon anchors to when the tall group is only partly in the window", () => {
-		const { title } = mount(-200, 900);
+	it("centers the title the balloon was handed when the tall group is only partly in the window", () => {
+		const { title } = mount(-200, 1200, 900);
+		expect(scrolled).toEqual([title]);
+	});
+
+	it("keeps watching the handed title when the group, measured now, would fit and be in view", () => {
+		const { title } = mount(100, 200, 900);
 		expect(scrolled).toEqual([title]);
 	});
 
 	it("leaves a stop alone when its anchor is already in the window", () => {
-		mount(-200, 100);
+		mount(-200, 1200, 100);
 		expect(scrolled).toEqual([]);
 	});
 });

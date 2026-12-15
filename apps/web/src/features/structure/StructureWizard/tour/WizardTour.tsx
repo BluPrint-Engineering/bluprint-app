@@ -69,8 +69,8 @@ export function WizardTour({
 	desktop: boolean;
 	onEvent: (event: TourEvent) => void;
 }) {
-	useScrollRescue(stops, index, run);
 	const steps: Step[] = stops.map(stepOf);
+	useScrollRescue(steps, index, run);
 	const clearance = bottomClearance(desktop);
 	return (
 		<Joyride
