@@ -192,6 +192,53 @@ describe("the chapters of steps 2 to 5 on a phone", () => {
 	});
 });
 
+describe("a balloon still scrolling in on a phone", () => {
+	function holdTheScrollIn() {
+		const frames: FrameRequestCallback[] = [];
+		const animation = vi
+			.spyOn(globalThis, "requestAnimationFrame")
+			.mockImplementation((frame) => frames.push(frame));
+		vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(
+			2000,
+		);
+		const visible = HTMLElement.prototype.getBoundingClientRect.call(
+			document.body,
+		);
+		vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+			function (this: HTMLElement) {
+				const top = this.dataset.tour === "adjustments" ? 1200 : 10;
+				return { ...visible, top, y: top, bottom: top + visible.height };
+			},
+		);
+		return () => {
+			animation.mockRestore();
+			for (const frame of frames.splice(0)) frame(performance.now());
+		};
+	}
+
+	it.each(["Entendi", "Pular"])(
+		"%s tapped before the balloon shows does nothing, and Entendi on the shown balloon closes balloon and veil",
+		async (early) => {
+			const user = userEvent.setup();
+			const writes = stubAccount(["structure.towers"]);
+			const finishScrollIn = holdTheScrollIn();
+			renderStep({ step: "disciplines" });
+			const balloon = await stop(1, 1);
+			expect(balloon).not.toBeVisible();
+
+			await user.click(screen.getByRole("button", { name: early }));
+			finishScrollIn();
+
+			await waitFor(() => expect(balloon).toBeVisible());
+			expect(writes).toEqual([]);
+			await user.click(screen.getByRole("button", { name: "Entendi" }));
+			await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+			expect(document.querySelector(".react-joyride__overlay")).toBeNull();
+			expect(writes).toEqual([{ chapters: ["structure.disciplines"] }]);
+		},
+	);
+});
+
 describe("the chapters of steps 2 to 4 on a desktop", () => {
 	it("opens the next chapter only once its section crosses the middle of the window", async () => {
 		stubAccount(["structure.towers"]);

@@ -1,8 +1,9 @@
-import { useId } from "react";
-import type { TooltipRenderProps } from "react-joyride";
+import { type MouseEventHandler, useId } from "react";
+import { LIFECYCLE, type TooltipRenderProps } from "react-joyride";
 import { Button } from "@/components/ui/button";
 
 export function TourPopover({
+	controls,
 	index,
 	size,
 	isLastStep,
@@ -13,6 +14,12 @@ export function TourPopover({
 }: TooltipRenderProps) {
 	const counterId = useId();
 	const textId = useId();
+	// react-joyride 3.2.0 mounts the balloon transparent but clickable while it scrolls to the stop; Próximo, Voltar or Entendi clicked then end the stop without step:after and leave the overlay with no balloon.
+	const onceShown =
+		(handler: MouseEventHandler<HTMLElement>): MouseEventHandler<HTMLElement> =>
+		(event) => {
+			if (controls.info().lifecycle === LIFECYCLE.TOOLTIP) handler(event);
+		};
 	return (
 		<div
 			role="dialog"
@@ -31,6 +38,7 @@ export function TourPopover({
 			<div className="flex items-center gap-(--space-2)">
 				<Button
 					{...skipProps}
+					onClick={onceShown(skipProps.onClick)}
 					aria-label="Pular"
 					title={undefined}
 					variant="ghost"
@@ -42,6 +50,7 @@ export function TourPopover({
 				{index > 0 && (
 					<Button
 						{...backProps}
+						onClick={onceShown(backProps.onClick)}
 						aria-label="Voltar"
 						title={undefined}
 						variant="outline"
@@ -52,6 +61,7 @@ export function TourPopover({
 				)}
 				<Button
 					{...primaryProps}
+					onClick={onceShown(primaryProps.onClick)}
 					aria-label={isLastStep ? "Entendi" : "Próximo"}
 					title={undefined}
 					size="lg"
