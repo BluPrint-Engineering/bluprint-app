@@ -11,6 +11,7 @@ import {
 	type TourStop,
 	tourSelector,
 } from "./tourStops";
+import { useArrowKeys } from "./useArrowKeys";
 import { useBlockingLayer } from "./useBlockingLayer";
 import { useReachedSection } from "./useReachedSection";
 
@@ -19,6 +20,7 @@ const FOCUS_DELAY_MS = 250;
 
 interface Run {
 	chapter: TutorialChapter;
+	layout: TourLayout;
 	stops: readonly TourStop[];
 	index: number;
 }
@@ -54,7 +56,7 @@ export function useWizardTour({
 			if (stops.length === 0) return;
 			if (document.activeElement instanceof HTMLElement)
 				document.activeElement.blur();
-			setRun({ chapter: opening, stops, index: 0 });
+			setRun({ chapter: opening, layout, stops, index: 0 });
 		},
 		[layout, extending, towers],
 	);
@@ -73,13 +75,16 @@ export function useWizardTour({
 	useEffect(() => {
 		if (run || !returnFocus.current) return;
 		returnFocus.current = false;
-		const timer = setTimeout(() => button.current?.focus(), FOCUS_DELAY_MS);
+		const timer = setTimeout(
+			() => button.current?.focus({ preventScroll: true }),
+			FOCUS_DELAY_MS,
+		);
 		return () => clearTimeout(timer);
 	}, [run]);
 
 	const end = useCallback(
 		(marked: readonly TutorialChapter[]) => {
-			mark(marked);
+			if (marked.length > 0) mark(marked);
 			returnFocus.current = true;
 			setRun(null);
 		},
@@ -90,7 +95,9 @@ export function useWizardTour({
 		({ kind, index }: TourEvent) => {
 			if (!run) return;
 			const last = index >= run.stops.length - 1;
-			if (kind === "missing" || kind === "next") {
+			if (kind === "missing") {
+				end([]);
+			} else if (kind === "next") {
 				if (last) end([run.chapter]);
 				else setRun({ ...run, index: index + 1 });
 			} else if (kind === "prev") {
@@ -102,29 +109,22 @@ export function useWizardTour({
 		[run, end],
 	);
 
+	const stale =
+		run !== null && (run.layout !== layout || run.chapter !== chapter);
 	useEffect(() => {
-		if (!run || blocked) return;
-		function onArrow(event: KeyboardEvent) {
-			if (event.altKey || event.ctrlKey || event.metaKey) return;
-			if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-			document
-				.querySelector<HTMLElement>(
-					`[data-tour-layer] [data-action="${
-						event.key === "ArrowRight" ? "primary" : "back"
-					}"]`,
-				)
-				?.click();
-		}
-		document.addEventListener("keydown", onArrow);
-		return () => document.removeEventListener("keydown", onArrow);
-	}, [run, blocked]);
+		if (stale) end([]);
+	}, [stale, end]);
+
+	useArrowKeys(run !== null && !blocked);
 
 	return {
 		run: run && { stops: run.stops, index: run.index, active: !blocked },
 		onEvent,
 		button: {
 			ref: button,
-			visible: stopsFor(chapter, layout, { extending, towers }).length > 0,
+			visible: stopsFor(chapter, layout, { extending, towers }).some(
+				(stop) => document.querySelector(tourSelector(stop)) !== null,
+			),
 			open: () => open(chapter),
 		},
 	};

@@ -89,9 +89,10 @@ function TowerFloors({
 				tower.basements > 0 && "md:[--label:56px]",
 			)}
 		>
-			{floors.map((floor) => (
+			{floors.map((floor, at) => (
 				<li
 					key={floor.label}
+					data-tour={at === 0 ? "facade" : undefined}
 					className={cn(
 						"grid grid-cols-[var(--label)_minmax(0,1fr)] items-start gap-x-(--gap) gap-y-(--gap) [content-visibility:auto] [contain-intrinsic-block-size:auto_44px] md:[contain-intrinsic-block-size:auto_26px]",
 						stacked &&

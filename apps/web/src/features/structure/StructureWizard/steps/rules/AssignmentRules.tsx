@@ -38,11 +38,10 @@ export function AssignmentRules({
 	return (
 		<div
 			id={RULES_ID}
-			data-tour="rules"
 			tabIndex={-1}
 			className={cn("grid gap-(--space-3)", FOCUS_BLOCK)}
 		>
-			<div className="grid gap-(--space-1)">
+			<div data-tour="rules" className="grid gap-(--space-1)">
 				{extending ? (
 					<span className="font-medium">Onde se aplica</span>
 				) : (

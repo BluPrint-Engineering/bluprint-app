@@ -32,13 +32,10 @@ describe("chapter 2, Áreas comuns", () => {
 		},
 	);
 
-	it("when adding floors drops the groups that mode does not show", () => {
-		expect(summary("structure.areas", "mobile", extending(2))[0]?.[1]).toBe(
-			"Cada área comum fica nas torres escolhidas ou num andar só.",
-		);
-		expect(summary("structure.areas", "mobile", extending(1))[0]?.[1]).toBe(
-			"Cada área comum fica num andar só.",
-		);
+	it("does not exist when adding floors, a flow with no Áreas comuns step", () => {
+		for (const layout of ["mobile", "desktop"] as const) {
+			expect(stopsFor("structure.areas", layout, extending(1))).toEqual([]);
+		}
 	});
 });
 

@@ -22,11 +22,13 @@ function Harness({
 	extending,
 	step,
 	towers,
+	without,
 }: {
 	desktop: boolean;
 	extending: boolean;
 	step: TourSection;
 	towers: number;
+	without?: string;
 }) {
 	const tour = useWizardTour({
 		desktop,
@@ -37,16 +39,18 @@ function Harness({
 	});
 	return (
 		<>
-			<button type="button" ref={tour.button.ref} onClick={tour.button.open}>
-				Tutorial
-			</button>
+			{tour.button.visible && (
+				<button type="button" ref={tour.button.ref} onClick={tour.button.open}>
+					Tutorial
+				</button>
+			)}
 			{desktop && (
 				<>
 					<section data-tour-section="towers" />
 					<section data-tour-section="areas" />
 				</>
 			)}
-			{TARGETS.map((target) => (
+			{TARGETS.filter((target) => target !== without).map((target) => (
 				<div key={target} data-tour={target}>
 					{target}
 				</div>
@@ -173,16 +177,72 @@ describe("the chapters of steps 2 to 5 on a phone", () => {
 });
 
 describe("the chapters of steps 2 to 4 on a desktop", () => {
-	it("opens the next chapter once its section is reached, not before", async () => {
+	it("opens the next chapter only once its section crosses the middle of the window", async () => {
 		stubAccount(["structure.towers"]);
+		const visible = HTMLElement.prototype.getBoundingClientRect.call(
+			document.body,
+		);
+		let areasTop = window.innerHeight;
+		vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+			function (this: HTMLElement) {
+				const top = this.dataset.tourSection === "areas" ? areasTop : 10;
+				return { ...visible, top, y: top };
+			},
+		);
 		renderStep({ desktop: true });
-		await new Promise((resolve) => setTimeout(resolve, 100));
+		fireEvent.scroll(window);
+		await new Promise((resolve) => setTimeout(resolve, 400));
 		expect(screen.queryByRole("dialog")).toBeNull();
 
+		areasTop = window.innerHeight / 2 - 1;
 		fireEvent.scroll(window);
 
 		expect(await stop(1, 1)).toHaveTextContent(
 			"Cada área comum fica na obra, nas torres escolhidas ou num andar só.",
 		);
+	});
+});
+
+describe("a stop that can no longer be shown", () => {
+	it("adding floors with the preview over the limit has no facade: no chapter and no Tutorial button", async () => {
+		const writes = stubAccount(["structure.towers"]);
+		renderStep({ step: "preview", extending: true, without: "facade" });
+		await waitFor(() => expect(fetch).toHaveBeenCalled());
+		await new Promise((resolve) => setTimeout(resolve, 100));
+
+		expect(screen.queryByRole("dialog")).toBeNull();
+		expect(screen.queryByRole("button", { name: "Tutorial" })).toBeNull();
+		expect(writes).toEqual([]);
+	});
+
+	it("a target that disappears ends the chapter without marking it seen", async () => {
+		const user = userEvent.setup();
+		const writes = stubAccount(["structure.towers"]);
+		renderStep({ step: "preview" });
+		await stop(1, 2);
+		document
+			.querySelector('[data-tour="create"]')
+			?.setAttribute("data-tour", "gone");
+
+		await user.click(screen.getByRole("button", { name: "Próximo" }));
+
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		await new Promise((resolve) => setTimeout(resolve, 1500));
+		expect(writes).toEqual([]);
+	});
+
+	it("leaving the step while a chapter is open ends it without marking it seen", async () => {
+		const writes = stubAccount(["structure.towers", "structure.areas"]);
+		const view = renderStep({ step: "types" });
+		await stop(1, 2);
+
+		view.rerender(
+			<QueryClientProvider client={new QueryClient()}>
+				<Harness desktop={false} extending={false} step="areas" towers={2} />
+			</QueryClientProvider>,
+		);
+
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		expect(writes).toEqual([]);
 	});
 });

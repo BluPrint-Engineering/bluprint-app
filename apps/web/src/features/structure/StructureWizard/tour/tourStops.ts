@@ -48,17 +48,12 @@ const preview: StopSpec = {
 
 const areaGroups: StopSpec = {
 	target: "area-groups",
-	text: ({ extending, towers }) => {
-		if (extending) {
-			return towers > 1
-				? "Cada área comum fica nas torres escolhidas ou num andar só."
-				: "Cada área comum fica num andar só.";
-		}
-		return towers > 1
+	text: ({ towers }) =>
+		towers > 1
 			? "Cada área comum fica na obra, nas torres escolhidas ou num andar só."
-			: "Cada área comum fica na obra ou num andar só.";
-	},
+			: "Cada área comum fica na obra ou num andar só.",
 	placement: "bottom",
+	onlyCreating: true,
 };
 const catalog: StopSpec = {
 	target: "catalog",
