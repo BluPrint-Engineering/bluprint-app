@@ -37,6 +37,9 @@ Element.prototype.setPointerCapture ??= () => {};
 Element.prototype.releasePointerCapture ??= () => {};
 Element.prototype.hasPointerCapture ??= () => false;
 
+// jsdom lacks it; real browsers decode the file
+HTMLImageElement.prototype.decode ??= () => Promise.resolve();
+
 window.scrollTo = () => {};
 Element.prototype.scrollIntoView ??= () => {};
 
