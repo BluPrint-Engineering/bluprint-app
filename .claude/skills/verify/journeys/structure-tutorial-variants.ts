@@ -43,18 +43,29 @@ export default async function structureTutorialVariants({ page, shot, expect, qu
 	await page.getByRole("textbox", { name: "Último andar" }).nth(1).fill("3");
 	await page.getByRole("textbox", { name: "Finais" }).nth(1).fill("01, 02");
 	const areas = ["Cada área comum fica na obra, nas torres escolhidas ou num andar só."];
-	const fillGroups = async () => {
-		for (const name of ["Guarita", "Piscina", "Garagem", "Salão de festas", "Churrasqueira"]) {
-			await page.getByPlaceholder("Ex.: Guarita").fill(name);
-			await page.getByPlaceholder("Ex.: Guarita").press("Enter");
+	const fillUntilTall = async () => {
+		const field = page.getByPlaceholder("Ex.: Guarita");
+		for (let at = 1; at <= 14; at++) {
+			await field.fill(`Área ${at}`);
+			await field.press("Enter");
+			const tall = await page.locator('[data-tour="area-groups"]').evaluate((groups) => groups.getBoundingClientRect().height > window.innerHeight - 280);
+			if (tall) return;
 		}
+		throw new Error("the common areas never grew taller than the window");
 	};
-	if (!phone) await fillGroups();
 	await toSection("Áreas comuns", "areas");
 	await walk("two-towers-areas", areas);
-	if (phone) {
-		await fillGroups();
-		await page.getByRole("button", { name: "Tutorial", exact: true }).click();
+	await fillUntilTall();
+	await page.getByRole("button", { name: "Tutorial", exact: true }).click();
+	if (!phone) {
+		for (let at = 1; at <= 4; at++) await page.getByRole("button", { name: "Próximo" }).click();
+		const stops = 9;
+		const balloon = page.getByRole("dialog", { name: `Tutorial · 5 de ${stops}` });
+		await expect(balloon).toContainText(areas[0]);
+		await page.waitForTimeout(700);
+		await shot("two-towers-areas-filled", { screenOnly: true });
+		await page.getByRole("button", { name: "Pular" }).click();
+	} else {
 		await walk("two-towers-areas-filled", areas);
 	}
 
@@ -70,17 +81,28 @@ export default async function structureTutorialVariants({ page, shot, expect, qu
 		return;
 	}
 	await walk("add-floors-towers", first);
-	await page.getByRole("textbox", { name: "Último andar", exact: true }).fill(String(top + 250));
-	await page.getByRole("textbox", { name: "Finais", exact: true }).fill("01, 30");
+	const range = async (last, finals) => {
+		await page.getByRole("textbox", { name: "Último andar", exact: true }).fill(String(last));
+		await page.getByRole("textbox", { name: "Finais", exact: true }).fill(finals);
+	};
+	await range(top + 250, "01, 30");
 	await toSection("Tipologias", "types");
 	await walk("add-floors-types", types);
 	await toSection("Disciplinas", "disciplines");
 	await walk("add-floors-disciplines", [adjustments]);
 	await toSection("Prévia", "preview");
-	await expect(page.getByText("Toque num local da prévia")).toHaveCount(0);
+	await expect(page.getByText(/\d{4,} unidades/)).toBeVisible();
 	await page.waitForTimeout(1000);
+	await expect(page.locator('[data-tour="facade"]')).toHaveCount(0);
 	await expect(page.getByRole("dialog")).toHaveCount(0);
 	await expect(page.getByRole("button", { name: "Tutorial", exact: true })).toHaveCount(0);
 	await expect.poll(async () => (await query("SELECT count(*)::int AS n FROM tutorial_seen WHERE chapter = 'structure.preview'"))[0].n).toBe(0);
 	await shot("add-floors-preview-over-limit", { screenOnly: true });
+	await page.getByRole("button", { name: "Voltar" }).click();
+	await page.getByRole("button", { name: "Voltar" }).click();
+	await page.getByRole("button", { name: "Voltar" }).click();
+	await range(top + 2, "01, 02");
+	await toSection("Prévia", "preview");
+	await walk("add-floors-preview", ["Toque num local da prévia"]);
+	await expect(page.locator('[data-tour="facade"]')).toHaveCount(1);
 }

@@ -21,26 +21,19 @@ function fits(element: Element | null | undefined) {
 	return height <= window.innerHeight - BALLOON_ROOM;
 }
 
-// A target taller than the window leaves no room for the balloon beside it and joyride scrolls to its top, so the balloon anchors to the short title marked data-tour-anchor, whose height does not grow with the draft, while the spotlight keeps the whole target; with no anchor it centers.
+// A target taller than the window leaves no room for the balloon beside it and joyride scrolls to its top, so the balloon anchors to the short title marked data-tour-anchor, whose height does not grow with the draft, while the spotlight keeps the whole target; a tall target with no anchor keeps its own placement, since centering would drop the scroll and the spotlight.
 function stepOf(stop: TourStop): Step {
 	const selector = tourSelector(stop);
 	const target = document.querySelector(selector);
-	const base = {
+	const anchor = target?.querySelector("[data-tour-anchor]");
+	const base: Step = {
+		target: selector,
 		content: stop.text,
+		placement: stop.placement,
 		...(stop.spotlightRadius && { spotlightRadius: stop.spotlightRadius }),
 	};
-	if (fits(target))
-		return { ...base, target: selector, placement: stop.placement };
-	const anchor = target?.querySelector("[data-tour-anchor]");
-	if (anchor instanceof HTMLElement && fits(anchor)) {
-		return {
-			...base,
-			target: anchor,
-			spotlightTarget: selector,
-			placement: stop.placement,
-		};
-	}
-	return { ...base, target: selector, placement: "center" };
+	if (fits(target) || !(anchor instanceof HTMLElement)) return base;
+	return { ...base, target: anchor, spotlightTarget: selector };
 }
 
 function bottomClearance(desktop: boolean) {
