@@ -46,8 +46,8 @@ export default async function structureTutorialVariants({ page, shot, expect, qu
 	const areas = ["Cada área comum fica na obra, nas torres escolhidas ou num andar só."];
 	const fillUntilTall = async () => {
 		const field = page.getByPlaceholder("Ex.: Guarita");
-		for (let at = 1; at <= 14; at++) {
-			await field.fill(`Área ${at}`);
+		for (let at = 1; at <= 40; at++) {
+			await field.fill(`Área comum com nome bem comprido número ${at} do condomínio`);
 			await field.press("Enter");
 			const tall = await page.locator('[data-tour-anchor]').first().evaluate((title) => title.parentElement.getBoundingClientRect().height > window.innerHeight - 280);
 			if (tall) return;
