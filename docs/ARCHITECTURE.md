@@ -88,6 +88,7 @@ flowchart LR
   api --> pg[(PostgreSQL)]
   auth --> pg
   api -.->|planned| s3[(Object storage, provider open)]
+  web -.->|"planned, presigned URL from the API"| s3
 ```
 
 The browser only ever sees one origin, so the session cookie is first-party ([0009](adr/0009-single-origin-api-prefix-and-proxy.md)). The API mounts everything under `/api`; `apiFetch` adds the prefix, so its callers pass `/health`, while the OpenAPI document and integration tests use `/api/health`.
@@ -129,7 +130,7 @@ Primary database, each table a `<name>.entity.ts` in the feature that owns it, l
 
 ### 4.2 Object storage
 
-Plan images and pin photos, behind a generic S3-compatible API. Provider still open, Cloudflare R2 the favourite, chosen with the first upload ([0059](adr/0059-first-deploy-neon-fly-pages.md)); nothing stores files yet.
+Plan images and pin photos, behind a generic S3-compatible API. Provider still open, Cloudflare R2 the favourite, chosen with the first upload ([0059](adr/0059-first-deploy-neon-fly-pages.md)); nothing stores files yet. The browser resizes images and sends them straight to storage through a presigned URL the API issues ([0100](adr/0100-plans-and-photos-are-resized-in-the-browser-and-sent-straight-to-storage.md)).
 
 ## 5. External Integrations / APIs
 
@@ -170,7 +171,6 @@ No third-party API is called at runtime yet: Better Auth is a library inside the
 ## 9. Future Considerations / Roadmap
 
 - **Rendering plans with pins**: decided in the plan epic (#7/#8), with real plans and volume in hand; expect ~100–300 pins per plan, not thousands.
-- **Image handling**: client or server compression, direct upload to storage or through the API, what to do with PDFs. Same epic.
 - **Removing self-signup** and the sign-up seeding hook with invitations (#11/#12, [0012](adr/0012-signup-seeding-as-compensated-saga.md)).
 
 ## 10. Project Identification

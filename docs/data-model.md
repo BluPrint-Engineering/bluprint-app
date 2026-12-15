@@ -135,14 +135,14 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 | `contractor` | The project's contractors, registered in the project settings; a reusable dropdown. |
 | `location_discipline_contractor` | The **default** per unit + discipline, e.g. unit 901: plumbing → Hellers, electrical → Wack. `UQ (location_id, discipline_id)`. |
 
-A contractor named by a default row or by a pin is not removed; renaming it is always allowed (RF-301). There is no project-wide default, and the **absence of a row** is what the dashboard shows as "no contractor" ([0027](adr/0027-contractor-default-per-unit-and-discipline.md)).
+A contractor named by a default row or by a pin is not removed; renaming it is allowed except on a delivered project (RF-301, RF-216), and the name is unique within the project ignoring case, accents and repeated spaces. There is no project-wide default, and the **absence of a row** is what the dashboard shows as "no contractor" ([0027](adr/0027-contractor-default-per-unit-and-discipline.md)).
 
 ---
 
 ## Still open
 
 - **The `location` table name.** Our choice; `space` and `place` were the other candidates. `location` won because the pin's field is already called "local" (place) in the product spec.
-- **Rendering plans with pins** and **image handling** remain out of scope ([`ARCHITECTURE.md` §9](ARCHITECTURE.md#9-future-considerations--roadmap)).
+- **Rendering plans with pins** remains out of scope ([`ARCHITECTURE.md` §9](ARCHITECTURE.md#9-future-considerations--roadmap)).
 
 ## What deliberately does not exist
 
