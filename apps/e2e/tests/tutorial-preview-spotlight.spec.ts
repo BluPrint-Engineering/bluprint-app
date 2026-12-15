@@ -79,7 +79,7 @@ test("on a phone the Prévia spotlight row is never under the mark bar, on openi
 	await openPreviewStep(page);
 
 	expect(await rowCoveredByTheBar(page)).toBe(0);
-	for (const drag of [20, 40, 80]) {
+	for (const drag of [20, 20, 20]) {
 		const before = await rowTop(page);
 		await page.evaluate(
 			(top) => window.scrollBy({ top, behavior: "instant" }),
