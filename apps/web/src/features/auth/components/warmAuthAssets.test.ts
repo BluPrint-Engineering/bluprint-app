@@ -1,8 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { setViewport } from "@/test/viewport";
 
-// Intent: the sign-in screen's other theme must be fetched once the screen shows, so the
-// first theme switch does not leave the blue panel empty (BLA-260 measured 104 to 282 ms).
 const loaded: string[] = [];
 
 class FakeImage {
@@ -14,24 +12,30 @@ class FakeImage {
 	}
 }
 
-describe("warmOtherTheme", () => {
+function stubImageSupport(avif: boolean) {
+	vi.stubGlobal("CSS", { supports: () => avif });
+}
+
+describe("theme assets warm-up", () => {
 	beforeEach(() => {
 		loaded.length = 0;
 		vi.resetModules();
 		vi.stubGlobal("Image", FakeImage);
+		stubImageSupport(true);
 	});
 	afterEach(() => {
 		vi.unstubAllGlobals();
+		document.documentElement.classList.remove("dark");
 	});
 
-	test("light screen on desktop fetches the dark art, once", async () => {
+	test("a light screen on desktop fetches the dark art, once", async () => {
 		const { warmOtherTheme } = await import("./warmAuthAssets");
 		warmOtherTheme(false);
 		warmOtherTheme(false);
 		expect(loaded).toEqual(["/brand/login-art-dark.avif"]);
 	});
 
-	test("dark screen on desktop fetches the light art", async () => {
+	test("a dark screen on desktop fetches the light art", async () => {
 		const { warmOtherTheme } = await import("./warmAuthAssets");
 		warmOtherTheme(true);
 		expect(loaded).toEqual(["/brand/login-art-light.avif"]);
@@ -42,5 +46,32 @@ describe("warmOtherTheme", () => {
 		const { warmOtherTheme } = await import("./warmAuthAssets");
 		warmOtherTheme(false);
 		expect(loaded).toEqual(["/brand/logo-mark-white.svg"]);
+	});
+
+	test("the current dark theme on desktop fetches its art and the lockup", async () => {
+		document.documentElement.classList.add("dark");
+		const { warmCurrentTheme } = await import("./warmAuthAssets");
+		warmCurrentTheme();
+		expect(loaded).toEqual([
+			"/brand/login-art-dark.avif",
+			"/brand/logo-lockup-white.svg",
+		]);
+	});
+
+	test("the current theme on a phone fetches the badge mark and wordmark, not the art", async () => {
+		setViewport("phone");
+		const { warmCurrentTheme } = await import("./warmAuthAssets");
+		warmCurrentTheme();
+		expect(loaded).toEqual([
+			"/brand/logo-mark.svg",
+			"/brand/wordmark-white.svg",
+		]);
+	});
+
+	test("a browser without typed image-set fetches the WebP the stylesheet paints", async () => {
+		stubImageSupport(false);
+		const { warmOtherTheme } = await import("./warmAuthAssets");
+		warmOtherTheme(false);
+		expect(loaded).toEqual(["/brand/login-art-dark.webp"]);
 	});
 });

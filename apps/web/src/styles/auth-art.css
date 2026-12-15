@@ -1,5 +1,5 @@
 /* Login art: desktop only — a background-image on a display:none element is never
-   fetched. index.html and AuthShell fetch and decode the files ahead of this rule. The layer is
+   fetched. The layer is
    positioned against the page, not the panel, so the theme toggle stays put. */
 .auth-art {
 	display: none;

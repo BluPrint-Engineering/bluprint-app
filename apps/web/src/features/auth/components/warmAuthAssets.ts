@@ -1,29 +1,40 @@
-const held = new Set<HTMLImageElement>();
-const requested = new Set<string>();
+const held = new Map<string, HTMLImageElement>();
 
-/** The one file the login screen paints per theme: the art on desktop, the badge mark on a phone. */
+function artExtension(): "avif" | "webp" {
+	const typed = 'image-set(url("a.avif") type("image/avif"))';
+	return globalThis.CSS?.supports?.("background-image", typed)
+		? "avif"
+		: "webp";
+}
+
 export function themeAssets(dark: boolean, desktop: boolean): string[] {
-	if (desktop) return [`/brand/login-art-${dark ? "dark" : "light"}.avif`];
+	if (desktop)
+		return [`/brand/login-art-${dark ? "dark" : "light"}.${artExtension()}`];
 	return [`/brand/${dark ? "logo-mark-white.svg" : "logo-mark.svg"}`];
 }
 
-/**
- * Fetches and decodes a file before its element needs it. The decoded copy is
- * kept by holding the `Image`: without it the first paint after a theme switch
- * shows the empty panel until the file arrives.
- */
-export function warm(url: string) {
-	if (requested.has(url)) return;
-	requested.add(url);
+function sharedAssets(desktop: boolean): string[] {
+	return [`/brand/${desktop ? "logo-lockup-white.svg" : "wordmark-white.svg"}`];
+}
+
+// The decoded copy is dropped unless the Image stays referenced.
+function warm(url: string) {
+	if (held.has(url)) return;
 	const image = new Image();
-	held.add(image);
+	held.set(url, image);
 	image.src = url;
-	// An unsupported format rejects; the stylesheet's own fallback file still loads.
 	image.decode().catch(() => {});
 }
 
-/** The screen shows `dark`'s theme: warm what the other theme will show on a switch. */
+const isDesktop = () => window.matchMedia("(min-width: 900px)").matches;
+
+export function warmCurrentTheme() {
+	const desktop = isDesktop();
+	const dark = document.documentElement.classList.contains("dark");
+	for (const url of [...themeAssets(dark, desktop), ...sharedAssets(desktop)])
+		warm(url);
+}
+
 export function warmOtherTheme(dark: boolean) {
-	const desktop = window.matchMedia("(min-width: 900px)").matches;
-	for (const url of themeAssets(!dark, desktop)) warm(url);
+	for (const url of themeAssets(!dark, isDesktop())) warm(url);
 }

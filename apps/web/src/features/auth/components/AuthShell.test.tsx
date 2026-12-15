@@ -57,6 +57,7 @@ describe("AuthShell theme assets", () => {
 				}
 			},
 		);
+		vi.stubGlobal("CSS", { supports: () => true });
 		localStorage.removeItem("bp-theme");
 		render(<AuthShell>conteúdo</AuthShell>);
 		vi.unstubAllGlobals();
