@@ -55,20 +55,16 @@ async function rowTop(page: Page) {
 }
 
 async function rowCoveredByTheBar(page: Page) {
-	return page.evaluate(() => {
-		const row = document
-			.querySelector('[data-tour="facade"]')
-			?.getBoundingClientRect();
-		const hint = [...document.querySelectorAll("p[aria-live=polite]")].find(
-			(p) => p.textContent?.startsWith("Toque para"),
-		);
-		const bar = hint?.parentElement?.getBoundingClientRect();
-		if (!row || !bar) throw new Error("row or mark bar missing");
-		return Math.max(
-			0,
-			Math.min(bar.bottom, row.bottom) - Math.max(bar.top, row.top),
-		);
-	});
+	const row = await page.locator('[data-tour="facade"]').boundingBox();
+	const bar = await page
+		.getByText(/^Toque para/)
+		.locator("xpath=..")
+		.boundingBox();
+	if (!row || !bar) throw new Error("row or mark bar missing");
+	return Math.max(
+		0,
+		Math.min(bar.y + bar.height, row.y + row.height) - Math.max(bar.y, row.y),
+	);
 }
 
 test("on a phone the Prévia spotlight row is never under the mark bar, on opening or after dragging up", async ({
@@ -82,8 +78,7 @@ test("on a phone the Prévia spotlight row is never under the mark bar, on openi
 	for (const drag of [20, 20, 20]) {
 		const before = await rowTop(page);
 		await page.evaluate(
-			(top) => window.scrollBy({ top, behavior: "instant" }),
-			drag,
+			`window.scrollBy({ top: ${drag}, behavior: "instant" })`,
 		);
 		await page.waitForTimeout(400);
 		expect(before - (await rowTop(page)), `drag of ${drag}px`).toBe(drag);
