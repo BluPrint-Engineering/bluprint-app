@@ -154,13 +154,19 @@ test("a failed read of the seen chapters does not open the tutorial, and the but
 		page,
 		`tutorial-${randomUUID()}@e2e.test`,
 	);
-	await page.route("**/api/me/tutorial", (route) => route.abort());
+	let aborted = 0;
+	await page.route("**/api/me/tutorial", (route) => {
+		aborted += 1;
+		return route.abort();
+	});
 
 	await page.goto(wizard);
 
+	await expect.poll(() => aborted).toBeGreaterThanOrEqual(2);
 	await expect(
 		page.getByRole("button", { name: "Tutorial", exact: true }),
 	).toBeVisible();
+	await page.waitForLoadState("networkidle");
 	await expect(page.getByRole("dialog")).toHaveCount(0);
 	await page.getByRole("button", { name: "Tutorial", exact: true }).click();
 	await expect(chapter(page, isMobile ? 3 : 4)).toBeVisible();
