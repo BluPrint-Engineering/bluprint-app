@@ -121,6 +121,7 @@ export function CreateButton({
 	return (
 		<Button
 			ref={buttonRef}
+			data-tour="create"
 			type="button"
 			size="lg"
 			className="w-full"

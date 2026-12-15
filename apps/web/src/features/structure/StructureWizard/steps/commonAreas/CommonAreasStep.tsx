@@ -129,6 +129,7 @@ export function CommonAreasStep({
 	return (
 		<div
 			id={COMMON_AREAS_ID}
+			data-tour="area-groups"
 			tabIndex={-1}
 			className={cn("grid gap-(--space-5)", FOCUS_BLOCK)}
 		>

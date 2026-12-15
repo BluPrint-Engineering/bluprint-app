@@ -1,19 +1,19 @@
 import type { TutorialChapter } from "@bluprint/shared";
-import { stopsFor, type TourLayout } from "./tourStops";
+import { stopsFor, type TourLayout, type TourWhere } from "./tourStops";
 
 export function dueChapter({
 	ready,
 	seen,
 	chapter,
 	layout,
-	extending,
+	where,
 }: {
 	ready: boolean;
 	seen: ReadonlySet<TutorialChapter>;
 	chapter: TutorialChapter;
 	layout: TourLayout;
-	extending: boolean;
+	where: TourWhere;
 }): TutorialChapter | undefined {
 	if (!ready || seen.has(chapter)) return undefined;
-	return stopsFor(chapter, layout, extending).length > 0 ? chapter : undefined;
+	return stopsFor(chapter, layout, where).length > 0 ? chapter : undefined;
 }

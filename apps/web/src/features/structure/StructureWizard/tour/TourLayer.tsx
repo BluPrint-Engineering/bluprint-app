@@ -15,10 +15,11 @@ export function TourLayer({
 	slot: HTMLElement | null | undefined;
 	wizard: StructureWizardState;
 }) {
-	const { desktop, extending, steps, wizardStep, checks } = wizard;
+	const { desktop, extending, steps, wizardStep, checks, form } = wizard;
 	const tour = useWizardTour({
 		desktop,
 		extending,
+		towers: form.draft.towers.length,
 		mobileStep: steps[wizardStep.step]?.id ?? "towers",
 		checking: checks.current !== undefined,
 	});

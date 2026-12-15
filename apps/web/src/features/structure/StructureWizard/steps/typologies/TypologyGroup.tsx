@@ -128,6 +128,7 @@ export function TypologyGroup({
 	return (
 		<section
 			aria-labelledby={`typologies-${group.locationType}`}
+			data-tour={group.locationType === "unit" ? "catalog" : undefined}
 			className="grid gap-(--space-3)"
 		>
 			<div className="grid gap-(--space-1)">

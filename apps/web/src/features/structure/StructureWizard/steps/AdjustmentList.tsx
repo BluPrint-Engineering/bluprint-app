@@ -136,7 +136,7 @@ export function AdjustmentList({
 	);
 
 	return (
-		<section className="grid gap-(--space-2)">
+		<section data-tour="adjustments" className="grid gap-(--space-2)">
 			<h3 className="font-semibold">Ajustes por local</h3>
 			<p className="text-sm text-muted-foreground">
 				{extending

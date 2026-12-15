@@ -193,3 +193,109 @@ test("a delivered obra never opens the tutorial", async ({ page }) => {
 		page.getByRole("button", { name: "Tutorial", exact: true }),
 	).toHaveCount(0);
 });
+
+const dialogAt = (page: Page, position: number, size: number) =>
+	page.getByRole("dialog", {
+		name: new RegExp(`^Tutorial · ${position} de ${size}$`),
+	});
+
+async function walkChapter(page: Page, sentences: string[]) {
+	for (const [at, sentence] of sentences.entries()) {
+		const balloon = dialogAt(page, at + 1, sentences.length);
+		await expect(balloon).toBeVisible();
+		await expect(balloon).toContainText(sentence);
+		const last = at === sentences.length - 1;
+		const button = page.getByRole("button", {
+			name: last ? "Entendi" : "Próximo",
+		});
+		await expect(button).toBeFocused();
+		await button.click();
+	}
+	await expect(page.getByRole("dialog")).toHaveCount(0);
+}
+
+const FIRST = [
+	"Cada faixa cria vários andares de uma vez",
+	"Cada final vira uma unidade por andar",
+	"Dúvida num passo?",
+];
+const AREAS = ["Cada área comum fica na obra ou num andar só."];
+const TYPES = [
+	"Tipologia é a lista de cômodos de um tipo de unidade.",
+	"As regras dizem qual tipologia cada unidade recebe, por final e andar.",
+];
+const ADJUSTMENTS = [
+	"Um local com outras disciplinas, como a garagem, se ajusta aqui.",
+];
+const DRAFT = "O rascunho fica guardado até você criar a estrutura.";
+
+test("on a phone each chapter of steps 2 to 5 opens once, on its step, and the create button closes step 5", async ({
+	page,
+	isMobile,
+}) => {
+	test.skip(!isMobile, "the step-by-step flow exists only on a phone");
+	const wizard = await signUpWithAnObra(
+		page,
+		`tutorial-${randomUUID()}@e2e.test`,
+	);
+	await page.goto(wizard);
+	await walkChapter(page, [...FIRST]);
+	await page.getByLabel("Primeiro andar").fill("1");
+	await page.getByLabel("Último andar").fill("4");
+	await page.getByLabel("Finais").fill("01, 02");
+
+	const steps: [string, string[]][] = [
+		["Áreas comuns", AREAS],
+		["Tipologias", TYPES],
+		["Disciplinas", ADJUSTMENTS],
+		[
+			"Prévia",
+			["Toque num local da prévia para conferir o que ele vai receber.", DRAFT],
+		],
+	];
+	for (const [step, sentences] of steps) {
+		await page.getByRole("button", { name: `Continuar · ${step}` }).click();
+		await walkChapter(page, sentences);
+	}
+
+	await page.getByRole("button", { name: "Voltar" }).click();
+	await page.getByRole("button", { name: "Continuar · Prévia" }).click();
+	await expect(
+		page.getByRole("button", { name: "Criar estrutura" }),
+	).toBeVisible();
+	await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("on a desktop each chapter of steps 2 to 4 opens once when its section is reached, and the create button closes step 4", async ({
+	page,
+	isMobile,
+}) => {
+	test.skip(isMobile, "the single-page flow exists only on a desktop");
+	const wizard = await signUpWithAnObra(
+		page,
+		`tutorial-${randomUUID()}@e2e.test`,
+	);
+	await page.goto(wizard);
+	await walkChapter(page, [...FIRST, "A prévia mostra o resultado"]);
+
+	const sections: [string, string[]][] = [
+		["areas", AREAS],
+		["types", TYPES],
+		["disciplines", [...ADJUSTMENTS, DRAFT]],
+	];
+	for (const [section, sentences] of sections) {
+		await expect(
+			page.getByRole("button", { name: "Tutorial", exact: true }),
+		).toBeFocused();
+		await page
+			.locator(`[data-tour-section="${section}"]`)
+			.evaluate((element) => element.scrollIntoView({ block: "start" }));
+		await walkChapter(page, sentences);
+	}
+
+	await page
+		.locator('[data-tour-section="types"]')
+		.evaluate((element) => element.scrollIntoView({ block: "start" }));
+	await page.waitForTimeout(600);
+	await expect(page.getByRole("dialog")).toHaveCount(0);
+});

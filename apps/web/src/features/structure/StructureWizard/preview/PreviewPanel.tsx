@@ -222,11 +222,13 @@ function PreviewStep({
 						compact={false}
 						className="sticky top-0 z-20 bg-background py-(--space-1)"
 					/>
-					<PreviewTowers
-						plan={plan.preview}
-						extending={extending}
-						cells={previewCells(checks, marks)}
-					/>
+					<div data-tour="facade">
+						<PreviewTowers
+							plan={plan.preview}
+							extending={extending}
+							cells={previewCells(checks, marks)}
+						/>
+					</div>
 				</div>
 			)}
 			<Failures {...failures} />

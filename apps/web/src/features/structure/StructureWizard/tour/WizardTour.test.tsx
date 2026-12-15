@@ -12,6 +12,7 @@ function Harness({ desktop = false }: { desktop?: boolean }) {
 	const tour = useWizardTour({
 		desktop,
 		extending: false,
+		towers: 1,
 		mobileStep: "towers",
 		checking: false,
 	});

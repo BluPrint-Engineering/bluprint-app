@@ -26,11 +26,13 @@ interface Run {
 export function useWizardTour({
 	desktop,
 	extending,
+	towers,
 	mobileStep,
 	checking,
 }: {
 	desktop: boolean;
 	extending: boolean;
+	towers: number;
 	mobileStep: TourSection;
 	checking: boolean;
 }) {
@@ -46,7 +48,7 @@ export function useWizardTour({
 
 	const open = useCallback(
 		(opening: TutorialChapter) => {
-			const stops = stopsFor(opening, layout, extending).filter(
+			const stops = stopsFor(opening, layout, { extending, towers }).filter(
 				(stop) => document.querySelector(tourSelector(stop)) !== null,
 			);
 			if (stops.length === 0) return;
@@ -54,7 +56,7 @@ export function useWizardTour({
 				document.activeElement.blur();
 			setRun({ chapter: opening, stops, index: 0 });
 		},
-		[layout, extending],
+		[layout, extending, towers],
 	);
 
 	const due = dueChapter({
@@ -62,7 +64,7 @@ export function useWizardTour({
 		seen: seen.chapters,
 		chapter,
 		layout,
-		extending,
+		where: { extending, towers },
 	});
 	useEffect(() => {
 		if (due && !run && !blocked) open(due);
@@ -122,7 +124,7 @@ export function useWizardTour({
 		onEvent,
 		button: {
 			ref: button,
-			visible: stopsFor(chapter, layout, extending).length > 0,
+			visible: stopsFor(chapter, layout, { extending, towers }).length > 0,
 			open: () => open(chapter),
 		},
 	};
