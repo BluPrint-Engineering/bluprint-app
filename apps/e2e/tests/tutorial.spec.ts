@@ -145,3 +145,45 @@ test("a long obra name wraps beside the Tutorial button instead of running under
 		.boundingBox();
 	expect(back && button && back.x + back.width <= button.x).toBe(true);
 });
+
+test("a failed read of the seen chapters does not open the tutorial, and the button still does", async ({
+	page,
+	isMobile,
+}) => {
+	const wizard = await signUpWithAnObra(
+		page,
+		`tutorial-${randomUUID()}@e2e.test`,
+	);
+	await page.route("**/api/me/tutorial", (route) => route.abort());
+
+	await page.goto(wizard);
+
+	await expect(
+		page.getByRole("button", { name: "Tutorial", exact: true }),
+	).toBeVisible();
+	await expect(page.getByRole("dialog")).toHaveCount(0);
+	await page.getByRole("button", { name: "Tutorial", exact: true }).click();
+	await expect(chapter(page, isMobile ? 3 : 4)).toBeVisible();
+});
+
+test("a delivered obra never opens the tutorial", async ({ page }) => {
+	const wizard = await signUpWithAnObra(
+		page,
+		`tutorial-${randomUUID()}@e2e.test`,
+	);
+	const projectId = wizard.match(/\/projects\/([0-9a-f-]{36})\//)?.[1];
+	const delivered = await page.request.post(
+		`/api/projects/${projectId}/delivery`,
+	);
+	expect(delivered.ok()).toBe(true);
+
+	await page.goto(wizard);
+
+	await expect(
+		page.getByText("A obra foi entregue", { exact: true }),
+	).toBeVisible();
+	await expect(page.getByRole("dialog")).toHaveCount(0);
+	await expect(
+		page.getByRole("button", { name: "Tutorial", exact: true }),
+	).toHaveCount(0);
+});
