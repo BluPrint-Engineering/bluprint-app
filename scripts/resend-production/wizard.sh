@@ -206,13 +206,18 @@ finish() {
 
 ok() { printf '  %s✓%s %s\n' "$GREEN" "$RESET" "$1"; }
 
-# ask_matching KEY "Prompt" REGEX visible|secret "what it should look like": asks
-# until the answer matches, so a paste slip stops here instead of at Resend or Fly.
-ask_matching() {
-  local key="$1" prompt="$2" pattern="$3" kind="$4" shape="$5"
+# ask_key KEY "Prompt" REGEX "what it should look like" reads a secret with echo off before the prompt is
+# printed, because the library's ask_secret prints first and a paste landing in between would show. The
+# terminal is restored on any exit. It asks until the answer matches, so a paste slip stops here.
+ask_key() {
+  local key="$1" prompt="$2" pattern="$3" shape="$4" input
+  trap 'stty echo 2>/dev/null || true' EXIT INT TERM
   while true; do
-    if [[ "$kind" == secret ]]; then ask_secret "$key" "$prompt"; else ask "$key" "$prompt"; fi
-    [[ "${!key}" =~ $pattern ]] && return 0
+    stty -echo 2>/dev/null || true
+    printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
+    input=""; read -r input || { stty echo 2>/dev/null || true; printf '\n'; return 1; }
+    stty echo 2>/dev/null || true; printf '\n'
+    if [[ "$input" =~ $pattern ]]; then printf -v "$key" '%s' "$input"; return 0; fi
     warn "That doesn't look right: expected $shape. Try again."
   done
 }
@@ -252,8 +257,8 @@ run_wizard() {
 TOTAL_STAGES=2
 DOMAIN="mail.bluprint.app.br"
 FLY_APP="bluprint-api"
-# A new name per key, so a rotation's checks read the new key's row, never the one in use.
-KEY_NAME="bluprint-api-$(date +%Y%m%d-%H%M)"
+# A name unique to this run, so the row checked is this run's key, never the one in use or another run's.
+KEY_NAME="bluprint-api-$(date +%Y%m%d-%H%M%S)-$(printf '%04x' "$RANDOM")"
 RESEND_API="https://api.resend.com"
 # Production values never land on disk: with no ENV_FILE, ask_secret offers no
 # saved default, and nothing below calls write_env.
@@ -275,7 +280,8 @@ step "Permission: Sending access. Domain: $DOMAIN. Then select Add."
 step "Copy the key; Resend never shows it again."
 note "Input is hidden. The key goes only to Resend, for a check, and to Fly."
 while true; do
-  ask_matching RESEND_API_KEY "Paste the key:" '^re_[A-Za-z0-9_-]{16,}$' secret "re_ followed by letters and digits"
+  ask_key RESEND_API_KEY "Paste the key:" '^re_[A-Za-z0-9_-]{16,}$' "re_ followed by letters and digits" \
+    || { warn "Stopped before Fly: $FLY_APP keeps its current secrets."; exit 1; }
   case "$(key_access)" in
     sending) ok "Resend accepts the key, and it can only send"; break ;;
     full) warn "This key has full access to the Resend account. Create one with Sending access instead." ;;
@@ -286,7 +292,7 @@ while true; do
 done
 confirm "Does the $KEY_NAME row under API Keys show Sending access and $DOMAIN?" || {
   warn "Stopped before Fly: $FLY_APP keeps its current secrets."
-  note "Delete $KEY_NAME under API Keys, then re-run to create another."
+  note "$KEY_NAME is the only row this run created. Delete it under API Keys if it is wrong, then re-run."
   exit 1
 }
 pause
@@ -319,6 +325,12 @@ fi
 [[ "$before_status" != absent ]] && note "$FLY_APP already holds RESEND_API_KEY (digest $before_digest): this replaces it."
 note "Fly saves the key, then updates the API's machine and restarts it if it is running."
 confirm "Write RESEND_API_KEY to $FLY_APP?" || { warn "Stopped: $FLY_APP keeps its current secrets."; exit 1; }
+state=$(fly_secrets_state) || { warn "Fly couldn't list $FLY_APP's secrets; nothing was written."; exit 1; }
+read -r before_digest before_status pending <<< "$state"
+if [[ "$pending" != - ]]; then
+  warn "Fly now shows unconfirmed $FLY_APP secrets: ${pending//,/, }. Stopped before writing; $FLY_APP keeps its current secrets."
+  exit 1
+fi
 import_result="finished"
 printf 'RESEND_API_KEY=%s\n' "$RESEND_API_KEY" | "$FLY" secrets import --app "$FLY_APP" || import_result="failed, error above"
 state=$(fly_secrets_state) || {
@@ -333,7 +345,7 @@ if [[ "$import_result" != finished || "$status" != Deployed ]]; then
   exit 1
 fi
 ok "$FLY_APP holds RESEND_API_KEY (digest $digest), deployed"
-[[ "$before_status" != absent ]] && note "Delete the previous bluprint-api key under API Keys: the API now uses $KEY_NAME."
+[[ "$before_status" != absent ]] && note "Keep the previous Resend key until mail:test (#510) sends with $KEY_NAME; delete it then."
 pause "Press Enter for the summary."
 
 finish
