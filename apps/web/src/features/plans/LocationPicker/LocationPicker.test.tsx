@@ -43,9 +43,9 @@ const structure = {
 	counts: { towers: 2, floors: 4, units: 11, commonAreas: 0 },
 } as unknown as Structure;
 
-function renderPicker(origin: string, onPick = vi.fn()) {
+function renderPicker(origin: string, onPick = vi.fn(), seed = [origin]) {
 	function Harness() {
-		const [ids, setIds] = useState([origin]);
+		const [ids, setIds] = useState(seed);
 		return (
 			<LocationPicker
 				structure={structure}
@@ -137,5 +137,20 @@ describe("LocationPicker", () => {
 			ids: ["f-2º andar", "u-101"],
 			count: 2,
 		});
+	});
+
+	it("draws no fixed line and keeps the first tower when the origin is unknown", () => {
+		const { container } = render(
+			<LocationPicker
+				structure={structure}
+				origin="nowhere"
+				selected={[]}
+				onChange={vi.fn()}
+			/>,
+		);
+
+		expect(container.querySelector("p")).toBeNull();
+		expect(box("Unidade 101")).toBeInTheDocument();
+		expect(screen.queryByRole("button", { name: "Unidade B101" })).toBeNull();
 	});
 });
