@@ -132,6 +132,31 @@ export class UnitsService {
 		return this.readReservations(organizationId);
 	}
 
+	@Transactional(Propagation.Mandatory)
+	async markContent(projectId: string, locationId: string): Promise<void> {
+		await this.units.markContent(projectId, locationId);
+	}
+
+	@Transactional(Propagation.Mandatory)
+	async keepPlaceOfRemoved(
+		projectId: string,
+		locationIds: string[],
+	): Promise<void> {
+		await this.units.spendMarked(projectId, locationIds);
+	}
+
+	@Transactional(Propagation.Mandatory)
+	async takeBackSpent(
+		projectId: string,
+		locationIds: string[],
+	): Promise<Map<string, Date>> {
+		if (locationIds.length === 0) return new Map();
+
+		await this.lockEditable(projectId);
+
+		return this.units.takeSpent(projectId, locationIds);
+	}
+
 	async usedByProjects(projectIds: string[]): Promise<Map<string, number>> {
 		return this.units.countUsed(projectIds);
 	}

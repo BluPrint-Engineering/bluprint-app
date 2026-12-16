@@ -8,13 +8,13 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { eq } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Client, Pool } from "pg";
 import { createDatabase, type Database } from "../db/database.module";
 import { applyMigrations, migrationsFolder } from "../db/migrator";
-import { license, location, organization, project } from "../db/schema";
+import { license, organization } from "../db/schema";
 
 const MIGRATION = "0016_reserve_common_areas";
 
@@ -124,49 +124,62 @@ async function projectWith(
 		status?: "active" | "delivered";
 	},
 ) {
-	const [created] = await db
-		.insert(project)
-		.values({ organizationId, name, reservedUnits: reserved, status })
-		.returning({ id: project.id });
-	const projectId = created!.id;
-	const [tower] = await db
-		.insert(location)
-		.values({ projectId, type: "tower", name: "Torre A", position: 0 })
-		.returning({ id: location.id });
-	const [floor] = await db
-		.insert(location)
-		.values({
+	const insertLocationWithoutLaterColumns = async (
+		projectId: string,
+		parentId: string | null,
+		type: string,
+		name: string,
+		position: number,
+	) => {
+		const { rows } = await db.execute<{ id: string }>(
+			sql`insert into location (project_id, parent_id, type, name, position) values (${projectId}, ${parentId}, ${type}, ${name}, ${position}) returning id`,
+		);
+		return rows[0]!.id;
+	};
+	const { rows } = await db.execute<{ id: string }>(
+		sql`insert into project (organization_id, name, status, reserved_units) values (${organizationId}, ${name}, ${status}, ${reserved}) returning id`,
+	);
+	const projectId = rows[0]!.id;
+	const tower = await insertLocationWithoutLaterColumns(
+		projectId,
+		null,
+		"tower",
+		"Torre A",
+		0,
+	);
+	const floor = await insertLocationWithoutLaterColumns(
+		projectId,
+		tower,
+		"floor",
+		"1º andar",
+		0,
+	);
+	for (let at = 0; at < units; at++) {
+		await insertLocationWithoutLaterColumns(
 			projectId,
-			parentId: tower!.id,
-			type: "floor",
-			name: "1º andar",
-			position: 0,
-		})
-		.returning({ id: location.id });
-	await db.insert(location).values([
-		...Array.from({ length: units }, (_, at) => ({
+			floor,
+			"unit",
+			`10${at + 1}`,
+			at,
+		);
+	}
+	for (let at = 0; at < halls; at++) {
+		await insertLocationWithoutLaterColumns(
 			projectId,
-			parentId: floor!.id,
-			type: "unit" as const,
-			name: `10${at + 1}`,
-			position: at,
-		})),
-		...Array.from({ length: halls }, (_, at) => ({
-			projectId,
-			parentId: floor!.id,
-			type: "common_area" as const,
-			name: `Hall ${at + 1}`,
-			position: units + at,
-		})),
-	]);
+			floor,
+			"common_area",
+			`Hall ${at + 1}`,
+			units + at,
+		);
+	}
 	return projectId;
 }
 
 async function reservedOf(db: Database, projectId: string) {
-	const found = await db.query.project.findFirst({
-		where: eq(project.id, projectId),
-	});
-	return found!.reservedUnits;
+	const { rows } = await db.execute<{ reserved_units: number }>(
+		sql`select reserved_units from project where id = ${projectId}`,
+	);
+	return rows[0]!.reserved_units;
 }
 
 describe(`migration ${MIGRATION}`, () => {

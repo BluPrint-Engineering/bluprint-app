@@ -4,12 +4,13 @@ import {
 } from "@bluprint/shared";
 import { TransactionHost } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { DatabaseAdapter } from "../db/database.module";
 import { license } from "../licenses/license.entity";
 import { organization } from "../organizations/organization.entity";
 import { project } from "../projects/project.entity";
 import { location } from "../structure/location.entity";
+import { spentLocation } from "./spent-location.entity";
 
 @Injectable()
 export class UnitsRepository {
@@ -111,6 +112,79 @@ export class UnitsRepository {
 		return delivered!;
 	}
 
+	async markContent(projectId: string, rootId: string): Promise<void> {
+		await this.txHost.tx.execute(sql`
+			with recursive subtree as (
+				select ${location.id} as id
+				from ${location}
+				where ${location.id} = ${rootId} and ${location.projectId} = ${projectId}
+				union all
+				select l.id
+				from ${location} l
+				join subtree on l.parent_id = subtree.id
+			)
+			update ${location}
+			set content_at = coalesce(content_at, now())
+			where id in (select id from subtree)
+				and type in (${sql.join(
+					locationTypesUsingReservation.map((type) => sql`${type}`),
+					sql`, `,
+				)})
+		`);
+	}
+
+	async spendMarked(projectId: string, locationIds: string[]): Promise<void> {
+		if (locationIds.length === 0) return;
+
+		const marked = await this.txHost.tx
+			.select({
+				locationId: location.id,
+				parentId: location.parentId,
+				type: location.type,
+				contentAt: location.contentAt,
+			})
+			.from(location)
+			.where(
+				and(
+					eq(location.projectId, projectId),
+					inArray(location.id, locationIds),
+					isNotNull(location.contentAt),
+					inArray(location.type, locationTypesUsingReservation),
+				),
+			);
+		if (marked.length === 0) return;
+
+		await this.txHost.tx.insert(spentLocation).values(
+			marked.map(({ contentAt, ...kept }) => ({
+				...kept,
+				projectId,
+				contentAt: contentAt!,
+			})),
+		);
+	}
+
+	async takeSpent(
+		projectId: string,
+		locationIds: string[],
+	): Promise<Map<string, Date>> {
+		if (locationIds.length === 0) return new Map();
+
+		const rows = await this.txHost.tx
+			.delete(spentLocation)
+			.where(
+				and(
+					eq(spentLocation.projectId, projectId),
+					inArray(spentLocation.locationId, locationIds),
+				),
+			)
+			.returning({
+				locationId: spentLocation.locationId,
+				contentAt: spentLocation.contentAt,
+			});
+
+		return new Map(rows.map((row) => [row.locationId, row.contentAt]));
+	}
+
 	async countUsed(projectIds: string[]): Promise<Map<string, number>> {
 		if (projectIds.length === 0) return new Map();
 
@@ -128,7 +202,20 @@ export class UnitsRepository {
 			)
 			.groupBy(location.projectId);
 
-		return new Map(rows.map((row) => [row.projectId, row.used]));
+		const spent = await this.txHost.tx
+			.select({
+				projectId: spentLocation.projectId,
+				spent: sql<number>`count(*)::int`,
+			})
+			.from(spentLocation)
+			.where(inArray(spentLocation.projectId, projectIds))
+			.groupBy(spentLocation.projectId);
+		const used = new Map(rows.map((row) => [row.projectId, row.used]));
+		for (const { projectId, spent: count } of spent) {
+			used.set(projectId, (used.get(projectId) ?? 0) + count);
+		}
+
+		return used;
 	}
 
 	async sum(organizationId: string): Promise<{
@@ -163,10 +250,22 @@ export class UnitsRepository {
 				),
 			);
 
+		const [inProgressSpent] = await db
+			.select({ total: sql<number>`count(*)::int` })
+			.from(spentLocation)
+			.innerJoin(project, eq(project.id, spentLocation.projectId))
+			.where(
+				and(
+					eq(project.organizationId, organizationId),
+					eq(project.status, "active"),
+				),
+			);
+
 		return {
 			contracted: contracted!.total,
 			reserved: reserved!.total,
-			reclaimable: reserved!.inProgress - inProgressUsed!.total,
+			reclaimable:
+				reserved!.inProgress - inProgressUsed!.total - inProgressSpent!.total,
 		};
 	}
 }

@@ -11,6 +11,7 @@ import {
 	type RenameLocation,
 	type Structure,
 	type SubtreeRooms,
+	usesReservation,
 } from "@bluprint/shared";
 import { Transactional } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
@@ -19,6 +20,7 @@ import { LocationDisciplinesService } from "../disciplines/location-disciplines/
 import { ProblemException } from "../common/problems/problem.exception";
 import { ProjectsService } from "../projects/projects.service";
 import { UnitsService } from "../units/units.service";
+import { droppedRoomRows, roomRows } from "./location-room-rows";
 import { LocationContent } from "./location-content";
 import { LocationReadsRepository } from "./location-reads.repository";
 import { nameKey } from "./location-names";
@@ -65,9 +67,9 @@ export class StructureService {
 		const { typologies, locations } = request;
 		const inProject = await this.locations.listForNaming(projectId);
 		const storedTypologies = await this.typologies.list(projectId);
-		const locationIdsElsewhere = await this.locations.findIdsInOtherProjects(
+		const locationIdsElsewhere = await this.locations.findIdsTaken(
 			projectId,
-			locations.map(({ id }) => id),
+			locations,
 		);
 		const typesElsewhere = await this.typologies.findIdsInOtherProjects(
 			projectId,
@@ -89,6 +91,10 @@ export class StructureService {
 			roomIdsInUse,
 		});
 
+		const markedBack = await this.units.takeBackSpent(
+			projectId,
+			fresh.filter(({ type }) => usesReservation(type)).map(({ id }) => id),
+		);
 		await this.units.assertAvailable(projectId, newUsed);
 		for (const discipline of request.disciplines) {
 			await this.disciplines
@@ -99,6 +105,7 @@ export class StructureService {
 		await this.locations.insertAll(
 			projectId,
 			await this.placeAmongSiblings(projectId, inProject, fresh),
+			markedBack,
 		);
 		await this.typologyRooms.giveLocationsTheirRooms(
 			fresh.flatMap(({ id, typologyId, rooms }) =>
@@ -107,26 +114,8 @@ export class StructureService {
 					: [{ id, typologyId }],
 			),
 		);
-		await this.locations.insertRooms(
-			fresh.flatMap(({ id: locationId, rooms }) =>
-				(rooms ?? []).map((entry, position) => ({
-					id: entry.id,
-					locationId,
-					name: entry.name,
-					position,
-					typologyRoomId: entry.typologyRoomId ?? null,
-					renamed: entry.renamed ?? false,
-				})),
-			),
-		);
-		await this.locations.insertDroppedRooms(
-			fresh.flatMap(({ id: locationId, droppedRooms }) =>
-				(droppedRooms ?? []).map((typologyRoomId) => ({
-					locationId,
-					typologyRoomId,
-				})),
-			),
-		);
+		await this.locations.insertRooms(roomRows(fresh));
+		await this.locations.insertDroppedRooms(droppedRoomRows(fresh));
 		await this.locationDisciplines.giveNewLocationsTheirExceptions(
 			projectId,
 			fresh,
@@ -209,6 +198,7 @@ export class StructureService {
 			// TODO(#7): archive a subtree with content instead of failing here
 			throw new Error("A location with content is archived, not deleted.");
 		}
+		await this.units.keepPlaceOfRemoved(projectId, subtreeIds);
 		await this.locations.delete(found.id);
 
 		const count = (type: LocationRow["type"]) =>

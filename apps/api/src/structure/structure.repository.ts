@@ -2,6 +2,7 @@ import { TransactionHost } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
 import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
 import { DatabaseAdapter } from "../db/database.module";
+import { spentLocation } from "../units/spent-location.entity";
 import { location } from "./location.entity";
 import type {
 	LocationRow,
@@ -73,21 +74,40 @@ export class StructureRepository {
 			.where(eq(location.projectId, projectId));
 	}
 
-	async findIdsInOtherProjects(
+	async findIdsTaken(
 		projectId: string,
-		ids: string[],
+		entries: { id: string; type: string; parentId: string | null }[],
 	): Promise<Set<string>> {
+		if (entries.length === 0) return new Set();
+		const ids = entries.map(({ id }) => id);
 		const rows = await this.txHost.tx
 			.select({ id: location.id })
 			.from(location)
 			.where(and(inArray(location.id, ids), ne(location.projectId, projectId)));
+		const spent = await this.txHost.tx
+			.select()
+			.from(spentLocation)
+			.where(inArray(spentLocation.locationId, ids));
+		const wanted = new Map(entries.map((entry) => [entry.id, entry]));
+		const taken = new Set(rows.map((row) => row.id));
+		for (const row of spent) {
+			const entry = wanted.get(row.locationId)!;
+			if (
+				row.projectId !== projectId ||
+				row.type !== entry.type ||
+				row.parentId !== entry.parentId
+			) {
+				taken.add(row.locationId);
+			}
+		}
 
-		return new Set(rows.map((row) => row.id));
+		return taken;
 	}
 
 	async insertAll(
 		projectId: string,
 		locations: PlacedLocation[],
+		withContent: ReadonlyMap<string, Date>,
 	): Promise<void> {
 		for (let start = 0; start < locations.length; start += INSERT_CHUNK) {
 			await this.txHost.tx.insert(location).values(
@@ -101,6 +121,7 @@ export class StructureRepository {
 						name,
 						position,
 						typologyId: typologyId ?? null,
+						contentAt: withContent.get(id) ?? null,
 					})),
 			);
 		}
