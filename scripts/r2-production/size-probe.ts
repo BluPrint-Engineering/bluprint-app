@@ -4,6 +4,9 @@ import { resolve } from "node:path";
 const SIGNED_SIZE = 16;
 const CONTENT_TYPE = "text/plain";
 const API_DIR = resolve(import.meta.dirname, "../../apps/api");
+// The codes S3 and R2 give a body whose length breaks the signed Content-Length; any other
+// failure (a dropped connection, a wrong key, a 5xx) says nothing about the size.
+const SIZE_REFUSALS = new Set(["SignatureDoesNotMatch", "EntityTooLarge"]);
 
 // The SDK is a dependency of apps/api only; Bun's isolated install keeps it out of the root node_modules.
 const { S3Client, PutObjectCommand, DeleteObjectCommand } = await import(
@@ -32,9 +35,11 @@ const client = new S3Client({
 	requestChecksumCalculation: "WHEN_REQUIRED",
 });
 
-const landed: string[] = [];
+// Every key a PUT was sent to, landed or not: a connection that drops after the store wrote
+// the object leaves no answer to tell.
+const attempted: string[] = [];
 
-async function uploadSignedFor(key: string, bytes: number): Promise<number> {
+async function uploadSignedFor(key: string, bytes: number): Promise<Response> {
 	const url: string = await getSignedUrl(
 		client,
 		new PutObjectCommand({
@@ -54,26 +59,37 @@ async function uploadSignedFor(key: string, bytes: number): Promise<number> {
 			`the link does not sign content-length (signed: ${signed})`,
 		);
 	}
-	const response = await fetch(url, {
+	attempted.push(key);
+	return fetch(url, {
 		method: "PUT",
 		headers: { "Content-Type": CONTENT_TYPE },
 		body: "x".repeat(bytes),
 	});
-	if (response.ok) landed.push(key);
-	return response.status;
+}
+
+async function errorCode(response: Response): Promise<string> {
+	const body = await response.text();
+	return /<Code>([^<]+)<\/Code>/.exec(body)?.[1] ?? "no error code";
 }
 
 async function answer(exactKey: string, largerKey: string): Promise<string> {
 	const exact = await uploadSignedFor(exactKey, SIGNED_SIZE);
-	if (exact !== 200) {
+	if (exact.status !== 200) {
 		throw new Error(
-			`an upload of exactly the signed ${SIGNED_SIZE} bytes answered ${exact}, so a larger one cannot be judged`,
+			`an upload of exactly the signed ${SIGNED_SIZE} bytes answered ${exact.status} ${await errorCode(exact)}, so a larger one cannot be judged`,
 		);
 	}
 	const larger = await uploadSignedFor(largerKey, SIGNED_SIZE + 1);
-	return larger === 200
-		? `size-probe: ACCEPTED an upload 1 byte larger than signed (${larger}); the API must compare the stored size itself.`
-		: `size-probe: REFUSED an upload 1 byte larger than signed (${larger}).`;
+	if (larger.status === 200) {
+		return `size-probe: ACCEPTED an upload 1 byte larger than signed (200); the API must compare the stored size itself.`;
+	}
+	const code = await errorCode(larger);
+	if (larger.status === 413 || SIZE_REFUSALS.has(code)) {
+		return `size-probe: REFUSED an upload 1 byte larger than signed (${larger.status} ${code}).`;
+	}
+	throw new Error(
+		`an upload 1 byte larger than signed answered ${larger.status} ${code}, which is no answer about its size; run the probe again`,
+	);
 }
 
 async function undeleted(keys: string[]): Promise<string[]> {
@@ -93,7 +109,7 @@ async function main(): Promise<void> {
 		(line) => ({ line }),
 		(error: unknown) => ({ error }),
 	);
-	const left = await undeleted(landed);
+	const left = await undeleted(attempted);
 	const cleanup =
 		left.length > 0 ? `; could not delete ${left.join(", ")}` : "";
 	if ("error" in outcome) {

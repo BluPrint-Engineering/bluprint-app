@@ -223,7 +223,19 @@ with_production_env() {
     "$@" )
 }
 
+# The preflights need no key, so cors-check never receives it.
+cors_check() {
+  ( cd "$REPO_ROOT"
+    export S3_ENDPOINT S3_PUBLIC_ENDPOINT="$S3_ENDPOINT" S3_BUCKET="$BUCKET"
+    bun "$HERE/cors-check.ts" )
+}
+
 run_wizard() {
+
+# `bash -x` would echo the typed key, and a caller that exported these names would hand
+# it to wrangler, fly and brew as well.
+set +x
+unset S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY
 
 TOTAL_STAGES=6
 REPO_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -260,7 +272,13 @@ if ! "$WRANGLER" whoami --json >/dev/null 2>&1; then
   step "Wrangler isn't signed in: a browser tab opens. Sign in and allow it."
   "$WRANGLER" login
 fi
-if "$WRANGLER" r2 bucket info "$BUCKET" --jurisdiction "$JURISDICTION" --json >/dev/null 2>&1; then
+if ! buckets=$("$WRANGLER" r2 bucket list --jurisdiction "$JURISDICTION" 2>&1); then
+  printf '%s\n' "$buckets"
+  warn "Wrangler couldn't list the account's EU buckets; fix the error above, then re-run."
+  exit 1
+fi
+buckets=$(sed -E $'s/\x1b\\[[0-9;]*m//g' <<<"$buckets")
+if grep -Eq "^name:[[:space:]]+$BUCKET\$" <<<"$buckets"; then
   ok "bucket $BUCKET already exists in the EU jurisdiction"
 else
   confirm "Create the bucket '$BUCKET' in the EU jurisdiction?" || { warn "Stopped: every next stage needs the bucket."; exit 1; }
@@ -271,8 +289,19 @@ pause
 stage "Cloudflare: allow the app's origin (CORS)"
 say "Browsers upload and open files straight from the bucket, so it must allow the app's origin."
 note "Rule: scripts/r2-production/cors.json, GET and PUT from the app's origin only."
-"$WRANGLER" r2 bucket cors set "$BUCKET" --file "$HERE/cors.json" --jurisdiction "$JURISDICTION" --force
-"$WRANGLER" r2 bucket cors list "$BUCKET" --jurisdiction "$JURISDICTION"
+if cors_check >/dev/null 2>&1; then
+  ok "the bucket already answers preflights as cors.json asks; its rules stay as they are"
+else
+  step "The bucket's rules now:"
+  "$WRANGLER" r2 bucket cors list "$BUCKET" --jurisdiction "$JURISDICTION" \
+    || note "Wrangler couldn't read them; a new bucket has none."
+  if confirm "Replace them with scripts/r2-production/cors.json?"; then
+    "$WRANGLER" r2 bucket cors set "$BUCKET" --file "$HERE/cors.json" --jurisdiction "$JURISDICTION" --force
+    "$WRANGLER" r2 bucket cors list "$BUCKET" --jurisdiction "$JURISDICTION"
+  else
+    SKIPPED+=("CORS on $BUCKET: re-run this wizard and replace its rules")
+  fi
+fi
 pause
 
 stage "Cloudflare: create the bucket's key"
@@ -284,9 +313,14 @@ step "Permissions: Object Read & Write."
 step "Specify bucket(s): Apply to specific buckets only, then pick $BUCKET."
 step "Leave TTL at Forever and Client IP Address Filtering empty, then create the token."
 step "Copy the Access Key ID and the Secret Access Key; Cloudflare never shows the secret again."
-note "Input is hidden. The key goes only to Fly and to the checks of the last stage."
-ask_matching S3_ACCESS_KEY_ID "Paste the Access Key ID:" '^[0-9a-f]{32}$' secret "32 lowercase hex characters"
-ask_matching S3_SECRET_ACCESS_KEY "Paste the Secret Access Key:" '^[0-9a-f]{64}$' secret "64 lowercase hex characters"
+note "Input is hidden. The key goes only to Fly and to the checks that upload with it."
+while true; do
+  ask_matching S3_ACCESS_KEY_ID "Paste the Access Key ID:" '^[0-9a-f]{32}$' secret "32 lowercase hex characters"
+  ask_matching S3_SECRET_ACCESS_KEY "Paste the Secret Access Key:" '^[0-9a-f]{64}$' secret "64 lowercase hex characters"
+  step "files:check: trying the key on the bucket before Fly gets it"
+  if with_production_env bun run files:check; then ok "the key uploads, reads and deletes in $BUCKET"; break; fi
+  confirm "The key didn't work. Paste it again?" || { warn "Stopped before Fly: $FLY_APP keeps its current secrets."; exit 1; }
+done
 
 stage "Fly: store the secrets"
 say "The API on Fly ($FLY_APP) reads ${S3_NAMES[*]}."
@@ -322,19 +356,19 @@ fi
 pause
 
 stage "Check the production bucket"
-say "Three checks run against the production bucket, with the key held only in this process."
+say "Three checks run against the production bucket; the key reaches only the two that upload."
 results=()
 failed=0
 step "files:check: upload, read and delete a sample file"
 if with_production_env bun run files:check; then results+=("files:check passed"); else results+=("files:check FAILED"); failed=1; fi
 step "CORS: preflights from the app's origin are allowed, every other one refused"
-if with_production_env bun "$HERE/cors-check.ts"; then results+=("CORS preflights passed"); else results+=("CORS preflights FAILED"); failed=1; fi
+if cors_check; then results+=("CORS preflights passed"); else results+=("CORS preflights FAILED"); failed=1; fi
 step "Size: does R2 refuse an upload larger than the signed size?"
 if probe=$(with_production_env bun "$HERE/size-probe.ts" 2>&1); then results+=("$probe"); else results+=("size probe gave no answer: $probe"); fi
 printf '  %s\n' "$probe"
 pause "Press Enter for the summary."
 
-if (( failed )); then
+if (( failed || ${#SKIPPED[@]} )); then
   printf '\n'; warn "Production storage is not ready:"
   for result in "${results[@]}" ${SKIPPED[@]+"${SKIPPED[@]}"}; do note "  - $result"; done
   exit 1

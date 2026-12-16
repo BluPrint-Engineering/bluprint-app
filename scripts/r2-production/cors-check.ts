@@ -2,20 +2,13 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { z } from "zod";
 
-const WRITE_METHODS = ["POST", "PUT", "DELETE"] as const;
 const OTHER_ORIGIN = "https://cors-check.invalid";
 
 const corsFile = z.object({
 	rules: z
 		.array(
 			z.object({
-				allowed: z.object({
-					origins: z.array(z.url()).nonempty(),
-					methods: z
-						.array(z.enum(["GET", "HEAD", ...WRITE_METHODS]))
-						.nonempty(),
-					headers: z.array(z.string()).default([]),
-				}),
+				allowed: z.object({ origins: z.array(z.url()).nonempty() }),
 			}),
 		)
 		.nonempty(),
@@ -28,31 +21,31 @@ interface Preflight {
 	expectAllowed: boolean;
 }
 
-function plannedPreflights(
-	rules: z.infer<typeof corsFile>["rules"],
-): Preflight[] {
-	const preflights: Preflight[] = [];
-	for (const { allowed } of rules) {
-		const { origins, methods, headers } = allowed;
-		const refused = WRITE_METHODS.filter((m) => !methods.some((a) => a === m));
-		for (const origin of origins) {
-			for (const method of methods) {
-				preflights.push({ origin, method, headers, expectAllowed: true });
-			}
-			for (const method of refused) {
-				preflights.push({ origin, method, headers, expectAllowed: false });
-			}
-		}
-		for (const method of methods) {
-			preflights.push({
-				origin: OTHER_ORIGIN,
-				method,
-				headers,
-				expectAllowed: false,
-			});
-		}
-	}
-	return preflights;
+// Only the origins come from cors.json: the methods are what the app needs, so a wrong
+// methods list in the file fails here instead of redefining what passes.
+function plannedPreflights(appOrigins: string[]): Preflight[] {
+	return [
+		...appOrigins.flatMap((origin) => [
+			{ origin, method: "PUT", headers: ["content-type"], expectAllowed: true },
+			{ origin, method: "GET", headers: [], expectAllowed: true },
+			{ origin, method: "POST", headers: [], expectAllowed: false },
+			{ origin, method: "DELETE", headers: [], expectAllowed: false },
+		]),
+		{
+			origin: OTHER_ORIGIN,
+			method: "PUT",
+			headers: ["content-type"],
+			expectAllowed: false,
+		},
+		{ origin: OTHER_ORIGIN, method: "GET", headers: [], expectAllowed: false },
+	];
+}
+
+function listed(header: string | null): string[] {
+	return (header ?? "")
+		.split(",")
+		.map((value) => value.trim().toLowerCase())
+		.filter(Boolean);
 }
 
 async function isAllowed(url: string, preflight: Preflight): Promise<boolean> {
@@ -66,14 +59,13 @@ async function isAllowed(url: string, preflight: Preflight): Promise<boolean> {
 			}),
 		},
 	});
-	const origin = response.headers.get("access-control-allow-origin");
-	const methods = (response.headers.get("access-control-allow-methods") ?? "")
-		.split(",")
-		.map((m) => m.trim().toUpperCase());
+	const methods = listed(response.headers.get("access-control-allow-methods"));
+	const headers = listed(response.headers.get("access-control-allow-headers"));
 	return (
 		response.ok &&
-		(origin === preflight.origin || origin === "*") &&
-		methods.includes(preflight.method)
+		response.headers.get("access-control-allow-origin") === preflight.origin &&
+		methods.includes(preflight.method.toLowerCase()) &&
+		preflight.headers.every((h) => headers.includes(h) || headers.includes("*"))
 	);
 }
 
@@ -86,7 +78,9 @@ async function main(): Promise<void> {
 	);
 	const url = `${endpoint.replace(/\/$/, "")}/${bucket}/cors-check`;
 	let failures = 0;
-	for (const preflight of plannedPreflights(rules)) {
+	for (const preflight of plannedPreflights(
+		rules.flatMap((rule) => rule.allowed.origins),
+	)) {
 		const allowed = await isAllowed(url, preflight);
 		const ok = allowed === preflight.expectAllowed;
 		if (!ok) failures++;
@@ -96,9 +90,11 @@ async function main(): Promise<void> {
 	}
 	if (failures > 0)
 		throw new Error(
-			`${failures} preflight(s) answered differently from cors.json`,
+			`${failures} preflight(s) answered differently than expected`,
 		);
-	console.log("cors-check: every preflight matches cors.json.");
+	console.log(
+		"cors-check: the app's origins may PUT and GET, nothing else gets through.",
+	);
 }
 
 main().catch((error: unknown) => {

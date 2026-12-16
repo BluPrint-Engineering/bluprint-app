@@ -57,6 +57,16 @@ BETTER_AUTH_SECRET="$(openssl rand -base64 32)" op run --env-file=<path>/seed.en
 
 `BETTER_AUTH_SECRET` only has to exist for the seed to boot: a throwaway value is enough, because the seed ends by deleting every session. `op run` hands the values to the seed process alone and masks them in its output.
 
+## Production file storage
+
+The Cloudflare account owner provisions production's R2 bucket, its CORS rule, its key and the API's `S3_*` secrets on Fly by running the wizard, which ends by checking the bucket:
+
+```bash
+bash scripts/r2-production/wizard.sh
+```
+
+Run it again to replace the key or to apply a changed `scripts/r2-production/cors.json`; it keeps what is already right. What it sets up: [ARCHITECTURE.md, §4.2](docs/ARCHITECTURE.md#42-object-storage).
+
 ## Project structure
 
 ```
