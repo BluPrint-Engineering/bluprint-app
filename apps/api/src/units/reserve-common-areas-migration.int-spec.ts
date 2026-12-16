@@ -124,8 +124,7 @@ async function projectWith(
 		status?: "active" | "delivered";
 	},
 ) {
-	// Raw SQL: the entities carry columns that later migrations add, and this runs before them.
-	const insertLocation = async (
+	const insertLocationWithoutLaterColumns = async (
 		projectId: string,
 		parentId: string | null,
 		type: string,
@@ -141,13 +140,31 @@ async function projectWith(
 		sql`insert into project (organization_id, name, status, reserved_units) values (${organizationId}, ${name}, ${status}, ${reserved}) returning id`,
 	);
 	const projectId = rows[0]!.id;
-	const tower = await insertLocation(projectId, null, "tower", "Torre A", 0);
-	const floor = await insertLocation(projectId, tower, "floor", "1º andar", 0);
+	const tower = await insertLocationWithoutLaterColumns(
+		projectId,
+		null,
+		"tower",
+		"Torre A",
+		0,
+	);
+	const floor = await insertLocationWithoutLaterColumns(
+		projectId,
+		tower,
+		"floor",
+		"1º andar",
+		0,
+	);
 	for (let at = 0; at < units; at++) {
-		await insertLocation(projectId, floor, "unit", `10${at + 1}`, at);
+		await insertLocationWithoutLaterColumns(
+			projectId,
+			floor,
+			"unit",
+			`10${at + 1}`,
+			at,
+		);
 	}
 	for (let at = 0; at < halls; at++) {
-		await insertLocation(
+		await insertLocationWithoutLaterColumns(
 			projectId,
 			floor,
 			"common_area",

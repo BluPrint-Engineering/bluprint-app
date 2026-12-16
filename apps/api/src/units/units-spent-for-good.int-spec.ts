@@ -16,7 +16,6 @@ import { UnitsService } from "./units.service";
 
 useRemoveLocationWorld();
 
-// ADR 0074, RF-218: a unit that received content, in itself or in a floor above it, stays spent after removal.
 describe("a unit or common area that received content stays used for good", () => {
 	const markContent = (projectId: string, locationId: string) =>
 		app
@@ -98,7 +97,7 @@ describe("a unit or common area that received content stays used for good", () =
 		);
 	});
 
-	it("does not let a new unit claim a removed place by saying it had content", async () => {
+	it("ignores hadContent on a new unit when the project keeps no removed place", async () => {
 		const projectId = await newProject(4);
 		const { units } = await ninthFloor(projectId, ["901", "902", "903"]);
 		await remove(manager, projectId, units[2]!.id);
