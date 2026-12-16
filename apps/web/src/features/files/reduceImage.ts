@@ -39,6 +39,7 @@ function toJpeg(
 	canvas.height = size.height;
 	const context = canvas.getContext("2d");
 	if (!context) return Promise.reject(new ImageUnreadableError());
+	context.imageSmoothingQuality = "high";
 	context.drawImage(source, 0, 0, size.width, size.height);
 	return new Promise((resolve, reject) => {
 		canvas.toBlob(

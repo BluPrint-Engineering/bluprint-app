@@ -4,11 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
 	ImageUnreadableError,
+	type ReducedImage,
 	reduceImage,
 } from "@/features/files/reduceImage";
-import type { PinPhoto } from "./types";
+import { uuidV7 } from "@/lib/uuidV7";
 
 export const MAX_PHOTOS = 3;
+
+export type PinPhoto = ReducedImage & { id: string };
 
 type Props = {
 	value: PinPhoto[];
@@ -46,7 +49,7 @@ export function PhotoField({ value, onChange, max = MAX_PHOTOS }: Props) {
 		const added: PinPhoto[] = [];
 		for (const file of chosen) {
 			try {
-				added.push({ id: crypto.randomUUID(), ...(await reduceImage(file)) });
+				added.push({ id: uuidV7(), ...(await reduceImage(file)) });
 			} catch (err) {
 				if (!(err instanceof ImageUnreadableError)) throw err;
 				message = "Não consegui abrir uma das fotos. Escolha outra.";
@@ -67,21 +70,18 @@ export function PhotoField({ value, onChange, max = MAX_PHOTOS }: Props) {
 			</div>
 			<div className="flex gap-(--space-2)">
 				{value.map((photo, i) => (
-					<div
-						key={photo.id}
-						className="relative size-19 shrink-0 overflow-hidden rounded-lg"
-					>
+					<div key={photo.id} className="relative size-19 shrink-0">
 						<img
 							src={urls[i]}
 							alt={`Foto ${i + 1}`}
-							className="size-full object-cover"
+							className="size-full rounded-lg object-cover"
 						/>
 						<Button
 							type="button"
 							size="icon"
 							variant="ghost"
 							aria-label={`Tirar foto ${i + 1}`}
-							className="absolute top-0.5 right-0.5 size-8 rounded-full bg-black/60 text-white hover:bg-black/70 hover:text-white"
+							className="absolute top-0.5 right-0.5 size-7 rounded-full bg-black/60 after:absolute after:-inset-2 text-white hover:bg-black/70 hover:text-white"
 							onClick={() => onChange(value.filter((p) => p.id !== photo.id))}
 						>
 							<X aria-hidden />

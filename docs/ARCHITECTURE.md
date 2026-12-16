@@ -170,7 +170,7 @@ No third-party API is called at runtime yet: Better Auth is a library inside the
 ## 9. Future Considerations / Roadmap
 
 - **Rendering plans with pins**: decided in the plan epic (#7/#8), with real plans and volume in hand; expect ~100–300 pins per plan, not thousands.
-- **Image handling**: client or server compression, direct upload to storage or through the API, what to do with PDFs. Same epic.
+- **Image handling**: direct upload to storage or through the API, what to do with PDFs. Same epic.
 - **Removing self-signup** and the sign-up seeding hook with invitations (#11/#12, [0012](adr/0012-signup-seeding-as-compensated-saga.md)).
 
 ## 10. Project Identification

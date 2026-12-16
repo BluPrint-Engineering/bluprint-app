@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ImageUnreadableError } from "@/features/files/reduceImage";
-import { PhotoField, type PinPhoto } from ".";
+import { PhotoField, type PinPhoto } from "./PhotoField";
 
 const reduce = vi.hoisted(() => vi.fn());
 vi.mock("@/features/files/reduceImage", async (original) => ({
@@ -41,8 +41,11 @@ describe("PhotoField", () => {
 	it("shows a thumbnail per chosen photo and the count", async () => {
 		render(<Harness />);
 		await choose([jpeg("a.jpg"), jpeg("b.jpg")]);
-		expect(await screen.findAllByRole("img")).toHaveLength(2);
-		expect(screen.getByText("2 de 3")).toBeInTheDocument();
+		const thumbnails = await screen.findAllByRole("img");
+		expect(thumbnails).toHaveLength(2);
+		for (const thumbnail of thumbnails)
+			expect(thumbnail).toHaveAttribute("src", "blob:thumb");
+		expect(screen.getByText("2 de 3")).toBeVisible();
 	});
 
 	it("keeps only 3 photos when 4 are chosen and hides the add button", async () => {
