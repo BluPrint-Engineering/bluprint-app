@@ -4,6 +4,7 @@ import {
 	pgEnum,
 	pgTable,
 	text,
+	timestamp,
 	uniqueIndex,
 	uuid,
 } from "drizzle-orm/pg-core";
@@ -24,6 +25,8 @@ export const projectMember = pgTable(
 			.notNull()
 			.references(() => user.id, { onDelete: "cascade" }),
 		role: projectMemberRole().notNull(),
+		addedBy: text().references(() => user.id, { onDelete: "set null" }),
+		noticeDismissedAt: timestamp({ withTimezone: true }),
 		createdAt: createdAt(),
 	},
 	(table) => [
