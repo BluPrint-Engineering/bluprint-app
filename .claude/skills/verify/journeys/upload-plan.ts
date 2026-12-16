@@ -94,6 +94,25 @@ export default async function uploadPlan({ page, context, shot: rawShot, note, e
 	await page.getByRole("button", { name: "Afastar" }).click();
 	await expect.poll(async () => Math.round((await preview.boundingBox()).width)).toBe(Math.round(before.width));
 
+	await page.getByRole("button", { name: "Recortar" }).click();
+	await expect(page.getByText("Arraste os cantos até a unidade")).toBeVisible();
+	const startBox = await page.getByTestId("crop-box").boundingBox();
+	expect(Math.abs(startBox.width / before.width - 0.8)).toBeLessThan(0.02);
+	await shot("crop-start", { screenOnly: true });
+	const corner = await page.getByTestId("crop-corner-top-left").boundingBox();
+	const planBox = await preview.boundingBox();
+	await page.mouse.move(corner.x + corner.width / 2, corner.y + corner.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(planBox.x - 10, planBox.y - 10, { steps: 8 });
+	await page.mouse.up();
+	await expect(page.getByText("Arraste os cantos até a unidade")).toBeHidden();
+	const cropped = page.getByRole("img", { name: "Recorte da página 2" });
+	await expect.poll(() => naturalSize(cropped)).toBe("2896x4096");
+	note(`crop top-left to the corner: ${await naturalSize(cropped)}`);
+	await shot("crop-moved", { screenOnly: true });
+	await page.getByRole("button", { name: "Página inteira" }).click();
+	await expect(cropped).toHaveCount(0);
+
 	const png = await preview.evaluate(async (image) => {
 		const bytes = new Uint8Array(await (await fetch(image.src)).arrayBuffer());
 		let text = "";

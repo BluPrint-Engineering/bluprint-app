@@ -1,3 +1,5 @@
+import type { PageArea } from "./pageArea";
+
 export const PAGE_LONG_SIDE = 4096;
 export const THUMBNAIL_LONG_SIDE = 400;
 
@@ -8,6 +10,12 @@ export interface PdfFile {
 	titles: readonly (string | null)[];
 	renderPage(
 		pageNumber: number,
+		longSide: number,
+		signal?: AbortSignal,
+	): Promise<RenderedPage>;
+	renderArea(
+		pageNumber: number,
+		area: PageArea,
 		longSide: number,
 		signal?: AbortSignal,
 	): Promise<RenderedPage>;

@@ -8,7 +8,12 @@ const TWO_PAGE_PLAN = fileURLToPath(
 const SCANNED_PLAN = fileURLToPath(
 	new URL("../fixtures/scanned-plan.pdf", import.meta.url),
 );
+const PLAN_PHOTO = fileURLToPath(
+	new URL("../fixtures/floor-plan.jpg", import.meta.url),
+);
 const A4_PORTRAIT_AT_4096_PX = { width: 2896, height: 4096 };
+const A4_PORTRAIT_PT = { width: 595.28, height: 841.89 };
+const PLAN_PHOTO_PX = { width: 1600, height: 1131 };
 const SCAN_INK_SHARE_FLOOR = 0.01;
 const IPHONE_IOS_18 =
 	"Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
@@ -77,6 +82,21 @@ async function boxOf(locator: Locator) {
 	const box = await locator.boundingBox();
 	if (!box) throw new Error(`${locator} has no box`);
 	return box;
+}
+
+function naturalSize(image: Locator) {
+	return image.evaluate((img) => ({
+		width: img.naturalWidth,
+		height: img.naturalHeight,
+	}));
+}
+
+async function dragTo(page: Page, handle: Locator, x: number, y: number) {
+	const from = await boxOf(handle);
+	await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(x, y, { steps: 8 });
+	await page.mouse.up();
 }
 
 function inkShare(image: Locator): Promise<number> {
@@ -213,4 +233,97 @@ test("keeps a portrait page and its zoom between the steps and the bottom bar on
 	expect(plan.y).toBeGreaterThanOrEqual(steps.y + steps.height);
 	expect(plan.y + plan.height).toBeLessThanOrEqual(bar.y);
 	expect(zoomIn.y + zoomIn.height).toBeLessThanOrEqual(bar.y);
+});
+
+test("crops page 2 to a box re-drawn from the PDF at 4096 px, and Página inteira undoes it (#481)", async ({
+	page,
+	isMobile,
+}) => {
+	const { projectId, unit } = await createUnit(page);
+
+	await page.goto(`/projects/${projectId}/plans/new?location=${unit}`);
+	await pickPlan(page, TWO_PAGE_PLAN);
+	await page
+		.getByRole("list", { name: "Páginas do PDF" })
+		.getByRole("button", { name: "Página 2 Sem título" })
+		.click();
+	if (isMobile) await page.getByRole("button", { name: "Continuar" }).click();
+	const preview = page.getByRole("img", { name: "Prévia da página 2" });
+	await expect.poll(() => naturalSize(preview)).toEqual(A4_PORTRAIT_AT_4096_PX);
+
+	await page.getByRole("button", { name: "Recortar" }).click();
+	const hint = page.getByText("Arraste os cantos até a unidade");
+	await expect(hint).toBeVisible();
+	const plan = await boxOf(preview);
+	const box = await boxOf(page.getByTestId("crop-box"));
+	expect(box.x - plan.x).toBeCloseTo(plan.width * 0.1, 0);
+	expect(box.y - plan.y).toBeCloseTo(plan.height * 0.1, 0);
+	expect(box.width).toBeCloseTo(plan.width * 0.8, 0);
+	expect(box.height).toBeCloseTo(plan.height * 0.8, 0);
+
+	await dragTo(
+		page,
+		page.getByTestId("crop-corner-top-left"),
+		plan.x - 10,
+		plan.y - 10,
+	);
+	await expect(hint).toBeHidden();
+	const bottomRight = page.getByTestId("crop-corner-bottom-right");
+	const corner = await boxOf(bottomRight);
+	await dragTo(
+		page,
+		bottomRight,
+		corner.x + corner.width / 2,
+		plan.y + plan.height + 10,
+	);
+
+	const cropped = page.getByRole("img", { name: "Recorte da página 2" });
+	const widthShare = 0.9;
+	const longSide = A4_PORTRAIT_AT_4096_PX.height;
+	await expect
+		.poll(() => naturalSize(cropped))
+		.toEqual({
+			width: Math.round(
+				(A4_PORTRAIT_PT.width * widthShare * longSide) / A4_PORTRAIT_PT.height,
+			),
+			height: longSide,
+		});
+
+	await page.getByRole("button", { name: "Página inteira" }).click();
+	await expect(cropped).toHaveCount(0);
+	await expect(page.getByTestId("crop-box")).toHaveCount(0);
+	await expect(page.getByRole("button", { name: "Recortar" })).toBeVisible();
+});
+
+test("crops a plan photo with its own pixels, and Imagem inteira undoes it (#481)", async ({
+	page,
+}) => {
+	const { projectId, unit } = await createUnit(page);
+
+	await page.goto(`/projects/${projectId}/plans/new?location=${unit}`);
+	await pickPlan(page, PLAN_PHOTO);
+	const preview = page.getByRole("img", { name: "Prévia da imagem" });
+	await expect.poll(() => naturalSize(preview)).toEqual(PLAN_PHOTO_PX);
+
+	await page.getByRole("button", { name: "Recortar" }).click();
+	const plan = await boxOf(preview);
+	await dragTo(
+		page,
+		page.getByTestId("crop-corner-top-left"),
+		plan.x - 10,
+		plan.y - 10,
+	);
+
+	const cropped = page.getByRole("img", { name: "Recorte da imagem" });
+	const share = 0.9;
+	await expect
+		.poll(() => naturalSize(cropped))
+		.toEqual({
+			width: Math.round(PLAN_PHOTO_PX.width * share),
+			height: Math.round(PLAN_PHOTO_PX.height * share),
+		});
+
+	await page.getByRole("button", { name: "Imagem inteira" }).click();
+	await expect(cropped).toHaveCount(0);
+	await expect(page.getByRole("button", { name: "Recortar" })).toBeVisible();
 });

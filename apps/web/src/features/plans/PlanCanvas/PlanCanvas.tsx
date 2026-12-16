@@ -1,5 +1,5 @@
 import { Minus, Plus } from "lucide-react";
-import { useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useRef, useState } from "react";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +12,8 @@ import {
 } from "./geometry";
 import { PlanMarkerPin } from "./PlanMarkerPin";
 
+export const NO_PAN_CLASS = "plan-no-pan";
+
 interface PlanCanvasProps {
 	imageUrl: string;
 	imageAlt: string;
@@ -19,6 +21,9 @@ interface PlanCanvasProps {
 	selectedId?: string | null;
 	onPlanTap?: (fraction: Fraction) => void;
 	onMarkerSelect?: (id: string) => void;
+	padding?: CSSProperties["padding"];
+	overlay?: (scale: number) => ReactNode;
+	children?: ReactNode;
 }
 
 export function PlanCanvas({
@@ -28,6 +33,9 @@ export function PlanCanvas({
 	selectedId = null,
 	onPlanTap,
 	onMarkerSelect,
+	padding,
+	overlay,
+	children,
 }: PlanCanvasProps) {
 	const [scale, setScale] = useState(1);
 	const imageBox = useRef<HTMLDivElement>(null);
@@ -52,42 +60,46 @@ export function PlanCanvas({
 				minScale={1}
 				maxScale={MAX_SCALE}
 				doubleClick={{ disabled: true }}
+				panning={{ excluded: [NO_PAN_CLASS] }}
 				onTransform={(_, state) => setScale(state.scale)}
 			>
 				{({ zoomIn, zoomOut }) => (
 					<>
 						<TransformComponent wrapperClass="!w-full" contentClass="!w-full">
-							{/* biome-ignore lint/a11y/useKeyWithClickEvents: the pin list is the keyboard path to a pin */}
-							{/* biome-ignore lint/a11y/noStaticElementInteractions: a tap on the plan is the pointer gesture */}
-							<div
-								ref={imageBox}
-								className="relative w-full"
-								onClick={handleClick}
-							>
-								<img
-									src={imageUrl}
-									alt={imageAlt}
-									draggable={false}
-									className="block w-full select-none"
-								/>
-								{markers.map((marker) => (
-									<div
-										key={marker.id}
-										className={`pointer-events-none absolute ${marker.id === selectedId ? "z-10" : ""}`}
-										style={{
-											left: `${marker.x * 100}%`,
-											top: `${marker.y * 100}%`,
-											transform: `translate(-50%, -100%) scale(${1 / scale})`,
-											transformOrigin: "50% 100%",
-										}}
-									>
-										<PlanMarkerPin
-											marker={marker}
-											size={size}
-											selected={marker.id === selectedId}
-										/>
-									</div>
-								))}
+							<div className="w-full" style={{ padding }}>
+								{/* biome-ignore lint/a11y/useKeyWithClickEvents: the pin list is the keyboard path to a pin */}
+								{/* biome-ignore lint/a11y/noStaticElementInteractions: a tap on the plan is the pointer gesture */}
+								<div
+									ref={imageBox}
+									className="relative w-full"
+									onClick={handleClick}
+								>
+									<img
+										src={imageUrl}
+										alt={imageAlt}
+										draggable={false}
+										className="block w-full select-none"
+									/>
+									{markers.map((marker) => (
+										<div
+											key={marker.id}
+											className={`pointer-events-none absolute ${marker.id === selectedId ? "z-10" : ""}`}
+											style={{
+												left: `${marker.x * 100}%`,
+												top: `${marker.y * 100}%`,
+												transform: `translate(-50%, -100%) scale(${1 / scale})`,
+												transformOrigin: "50% 100%",
+											}}
+										>
+											<PlanMarkerPin
+												marker={marker}
+												size={size}
+												selected={marker.id === selectedId}
+											/>
+										</div>
+									))}
+									{overlay?.(scale)}
+								</div>
 							</div>
 						</TransformComponent>
 						<div className="absolute right-2 bottom-2 flex gap-1 rounded-lg bg-card p-1 shadow-md">
@@ -114,6 +126,7 @@ export function PlanCanvas({
 								<Minus />
 							</Button>
 						</div>
+						{children}
 					</>
 				)}
 			</TransformWrapper>

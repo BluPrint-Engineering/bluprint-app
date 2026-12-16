@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { PageArea } from "../pdf/pageArea";
 import {
 	closeOpenedFile,
 	type OpenedFile,
@@ -17,6 +18,7 @@ export function useUploadPlan(pdfAllowed: boolean) {
 	const [state, setState] = useState<UploadState>({ kind: "empty" });
 	const [problem, setProblem] = useState<UploadProblem | null>(null);
 	const [page, setPage] = useState<number | null>(null);
+	const [crop, setCrop] = useState<PageArea | null>(null);
 	const [step, setStep] = useState<UploadStep>("page");
 	const attempt = useRef(0);
 	const opened = useRef<OpenedFile | null>(null);
@@ -46,6 +48,7 @@ export function useUploadPlan(pdfAllowed: boolean) {
 			replaceOpened(null);
 			setProblem(null);
 			setPage(null);
+			setCrop(null);
 			setState({ kind: "opening", file, opening: check.kind });
 			const result = await openPlanFile(file, check.kind);
 			if (current !== attempt.current) {
@@ -66,5 +69,23 @@ export function useUploadPlan(pdfAllowed: boolean) {
 		[pdfAllowed, replaceOpened],
 	);
 
-	return { state, problem, page, selectPage: setPage, step, setStep, choose };
+	const selectPage = useCallback(
+		(next: number) => {
+			if (next !== page) setCrop(null);
+			setPage(next);
+		},
+		[page],
+	);
+
+	return {
+		state,
+		problem,
+		page,
+		selectPage,
+		crop,
+		setCrop,
+		step,
+		setStep,
+		choose,
+	};
 }
