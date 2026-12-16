@@ -302,7 +302,7 @@ while true; do
   esac
   confirm "Paste a key again?" || { warn "Stopped before Fly: $FLY_APP keeps its current secrets."; exit 1; }
 done
-confirm "Does the $KEY_NAME row under API Keys show Sending access and $DOMAIN?" || {
+confirm "Under API Keys, does $KEY_NAME show Sending access, and did you choose $DOMAIN as its domain?" || {
   warn "Stopped before Fly: $FLY_APP keeps its current secrets."
   note "$KEY_NAME is the only row this run created. Delete it under API Keys if it is wrong, then re-run."
   exit 1
