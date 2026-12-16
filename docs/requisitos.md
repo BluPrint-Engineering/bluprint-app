@@ -44,7 +44,7 @@ Duas paletas independentes, em objetos diferentes: **status pinta a célula da u
 | Elétrica | âmbar `#D97706` |
 | Extras | escolhidas na criação, bloqueando azul, âmbar e cinza |
 
-Cinza fica reservado para **pin concluído** e não pode ser cor de disciplina.
+Cinza não pode ser cor de disciplina.
 
 ---
 
@@ -152,7 +152,7 @@ Cinza fica reservado para **pin concluído** e não pode ser cor de disciplina.
 | --- | --- | --- |
 | RF-401 | Três disciplinas padrão em toda obra: **Geral** (antes chamada de arquitetônica), **Hidráulica** e **Elétrica** | M |
 | RF-402 | Criação de disciplinas extras (alvenaria, estrutural, pintura…) por gerente, assistente **ou** admin. Na criação o sistema pergunta **se a disciplina terá planta própria**, pede a **cor** e pergunta **onde ela vale**: em todas as unidades e áreas comuns ou só nos locais escolhidos. Criada no assistente da estrutura, pede o nome e onde ela vale, nasce com a próxima cor livre e sem planta própria, e os dois se ajustam depois na configuração. O nome não se repete na obra, ignorando maiúsculas, espaços repetidos e acentos, e não pode ser "Geral". Enquanto a configuração não trouxer o seletor de cor, a obra aceita até 10 disciplinas extras | M |
-| RF-403 | O seletor de cor bloqueia azul (hidráulica), âmbar (elétrica), cinza (reservado a pin concluído) e as cores já usadas por outras disciplinas daquela obra | M |
+| RF-403 | O seletor de cor bloqueia azul (hidráulica), âmbar (elétrica), cinza e as cores já usadas por outras disciplinas daquela obra | M |
 | RF-404 | Disciplina criada pertence à obra e fica disponível a todos os usuários dela. **Onde ela se aplica é decidido por local**: cada unidade, área comum, andar e torre tem a sua lista. Unidade e área comum nascem com as disciplinas que valem em todas as unidades e áreas comuns; andar e torre nascem só com Hidráulica e Elétrica. A disciplina criada pelo cartão Disciplinas de um local já nasce ligada nele, qualquer que seja a escolha; os outros locais seguem a regra. Geral vale sempre e não entra na lista. Disciplina com planta ou pin num local não é desligada ali; local sem disciplina específica não recebe pin novo. Em lote, a pessoa escolhe as disciplinas a ligar e a desligar e aplica a locais escolhidos, a um andar ou a uma torre; a torre inclui as áreas comuns dela, e a disciplina que o lote não cita fica como estava. O lote não muda nada se algum local perderia disciplina com planta ou pin, ou se algum local escolhido não existe mais | M |
 | RF-405 | Upload da planta (imagem/PDF) **por unidade, andar ou área comum, e por disciplina**, conforme a etapa da obra avança | M |
 | RF-406 | Visualização da planta com zoom e pan, com os pins sobrepostos | M |
@@ -174,7 +174,7 @@ Cinza fica reservado para **pin concluído** e não pode ser cor de disciplina.
 | RF-503 | A **disciplina** é herdada e travada quando a planta é de disciplina específica (RF-408), e **escolhida pelo usuário** quando o pin é criado na planta Geral (RF-407) | M |
 | RF-504 | A **empresa executora** vem do padrão unidade + disciplina e pode ser trocada no pin (RF-303) | M |
 | RF-505 | Pin fica vinculado à **conta de quem o criou** (rastreio de autoria) | M |
-| RF-506 | Status do pin: pendente / concluído, com distinção visual (concluído fica cinza) | M |
+| RF-506 | Status do pin: pendente / concluído, com distinção visual (concluído fica branco, com visto e contorno na cor da disciplina) | M |
 | RF-507 | Alterar o status do pin pela planta ou pela tela da unidade | M |
 | RF-508 | **Editar** um pin: qualquer usuário vinculado à obra pode, independentemente de quem o criou. **Excluir** um pin: só o usuário que o criou e o gerente da obra | M |
 | RF-509 | Múltiplas fotos por pin | S |
