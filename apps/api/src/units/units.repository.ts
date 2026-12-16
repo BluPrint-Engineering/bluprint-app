@@ -137,7 +137,12 @@ export class UnitsRepository {
 		if (locationIds.length === 0) return;
 
 		const marked = await this.txHost.tx
-			.select({ locationId: location.id, contentAt: location.contentAt })
+			.select({
+				locationId: location.id,
+				parentId: location.parentId,
+				type: location.type,
+				contentAt: location.contentAt,
+			})
 			.from(location)
 			.where(
 				and(
@@ -150,8 +155,8 @@ export class UnitsRepository {
 		if (marked.length === 0) return;
 
 		await this.txHost.tx.insert(spentLocation).values(
-			marked.map(({ locationId, contentAt }) => ({
-				locationId,
+			marked.map(({ contentAt, ...kept }) => ({
+				...kept,
 				projectId,
 				contentAt: contentAt!,
 			})),

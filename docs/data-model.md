@@ -66,7 +66,6 @@ Who may invite whom is validated in the service, not in the schema ([0023](adr/0
 | `archived_at`, `archived_by` | An item with content is never deleted, only archived ([0036](adr/0036-empty-structure-deletes-work-archives.md)). |
 | `archived_directly` | `true` = archived on its own; `false` = archived in cascade. |
 | `content_at?` | When a unit or a common area first received content, in itself or in a floor or tower above it; null until then. Set by `UnitsService.markContent`, which marks the units and common areas below the location at that moment, never the ones created later. Removing a marked one does not give its place back ([0074](adr/0074-a-license-is-units-and-each-project-reserves-its-own.md)). |
-| `content_at?` | When a unit or a common area first received content, in itself or in a floor or tower above it; null until then. Set by `UnitsService.markContent`, which marks the units and common areas below the location at that moment, never the ones created later ([0074](adr/0074-a-license-is-units-and-each-project-reserves-its-own.md)). |
 | `position` | Stored order among siblings: floors and units do not sort by name ([0071](adr/0071-structure-is-edited-where-it-is-navigated.md)). |
 | `typology_id?` | On a unit or a common area, the typology it follows ([0072](adr/0072-unit-type-is-linked-and-units-keep-their-changes.md), [0080](adr/0080-one-typology-table-for-units-and-common-areas.md)). The foreign key is `(typology_id, project_id, type)` to `typology (id, project_id, location_type)`, so a location never follows a typology of another kind. |
 
@@ -102,7 +101,7 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 
 ### `spent_location`
 
-`location_id` (PK, no foreign key: the location is gone), `project_id` (cascade) and `content_at`. One row per removed unit or common area that had received content; it keeps its place in the reservation ([0074](adr/0074-a-license-is-units-and-each-project-reserves-its-own.md)). Putting the removal back with the same id deletes the row and restores `content_at`; a new id never takes a row. Settled in migration `0021` (#471).
+`location_id` (PK, no foreign key: the location is gone), `project_id` (cascade), `parent_id`, `type` and `content_at`. One row per removed unit or common area that had received content; it keeps its place in the reservation ([0074](adr/0074-a-license-is-units-and-each-project-reserves-its-own.md)). Putting the removal back with the same id deletes the row and restores `content_at`; a new id, or the same id under another parent or kind or in another project, is refused with `LOCATION_ID_TAKEN`. Settled in migration `0021` (#471).
 
 ## 4. Disciplines and plans
 

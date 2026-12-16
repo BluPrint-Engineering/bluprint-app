@@ -67,9 +67,9 @@ export class StructureService {
 		const { typologies, locations } = request;
 		const inProject = await this.locations.listForNaming(projectId);
 		const storedTypologies = await this.typologies.list(projectId);
-		const locationIdsElsewhere = await this.locations.findIdsInOtherProjects(
+		const locationIdsElsewhere = await this.locations.findIdsTaken(
 			projectId,
-			locations.map(({ id }) => id),
+			locations,
 		);
 		const typesElsewhere = await this.typologies.findIdsInOtherProjects(
 			projectId,
