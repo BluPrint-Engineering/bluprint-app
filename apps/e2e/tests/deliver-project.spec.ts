@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { createOrganization, signInAs } from "../accounts";
 
+const ADMIN_NAME = "Entrega Teste";
 const PROJECT_NAME = "Residencial Entrega";
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -9,7 +10,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test("an admin delivers a project, and it stays closed after a reload", async ({
 	page,
 }) => {
-	const { admin } = await createOrganization();
+	const { admin } = await createOrganization({ adminName: ADMIN_NAME });
 	await signInAs(page, admin);
 
 	const projectId = randomUUID();
@@ -41,7 +42,7 @@ test("an admin delivers a project, and it stays closed after a reload", async ({
 	).toBeVisible();
 
 	const delivered = status.getByText(
-		new RegExp(`^Entregue em \\d{2}/\\d{2}/\\d{4} por ${admin.name}\\.`),
+		new RegExp(`^Entregue em \\d{2}/\\d{2}/\\d{4} por ${ADMIN_NAME}\\.`),
 	);
 	await expect(delivered).toBeVisible();
 

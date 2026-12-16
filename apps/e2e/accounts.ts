@@ -73,12 +73,16 @@ async function insertMember(
 	);
 }
 
-export async function createOrganization(): Promise<{
+export async function createOrganization({
+	adminName = ADMIN_NAME,
+}: {
+	adminName?: string;
+} = {}): Promise<{
 	organizationId: string;
 	admin: Account;
 }> {
 	return inTransaction(async (client) => {
-		const admin = await insertAccount(client, ADMIN_NAME);
+		const admin = await insertAccount(client, adminName);
 		const {
 			rows: [created],
 		} = await client.query<{ id: string }>(

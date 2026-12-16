@@ -15,7 +15,7 @@ import {
 	SignUps,
 	signUp,
 } from "./auth-support";
-import { bootApp } from "./boot-app";
+import { bootApp, SUPERTEST_CONNECTS_TO } from "./boot-app";
 
 const SIGN_UP_ROUTE = "/api/auth/sign-up/email";
 const SIGN_IN_ROUTE = "/api/auth/sign-in/email";
@@ -75,7 +75,10 @@ async function membersOf(organizationId: string) {
 
 async function requestPathsDuring<T>(work: () => Promise<T>) {
 	const paths: string[] = [];
-	const recordPath = (req: IncomingMessage) => paths.push(req.url ?? "");
+	const recordPath = (req: IncomingMessage) =>
+		paths.push(
+			new URL(req.url ?? "/", `http://${SUPERTEST_CONNECTS_TO}`).pathname,
+		);
 	server.on("request", recordPath);
 	try {
 		return { result: await work(), paths };
