@@ -5,7 +5,7 @@ import type {
 	StructureUnit,
 	SubtreeRooms,
 } from "@bluprint/shared";
-import { highestFloorNumber } from "./floorLabel";
+import { highestFloorNumber } from "@/utils/floorLabel";
 import { nextTowerName, nextUnitName } from "./naming";
 
 export type DuplicateSource =

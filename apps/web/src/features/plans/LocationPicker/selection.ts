@@ -1,5 +1,5 @@
 import type { StructureFloor, StructureTower } from "@bluprint/shared";
-import { floorNumber } from "@/features/structure/locations/floorLabel";
+import { floorNumber } from "@/utils/floorLabel";
 
 export type Mark = "all" | "some" | "none";
 
@@ -26,23 +26,21 @@ export function floorUnitIds(floor: StructureFloor): string[] {
 	return floor.units.map((unit) => unit.id);
 }
 
-export function columnCount(tower: StructureTower): number {
+export function stackCount(tower: StructureTower): number {
 	return Math.max(0, ...tower.floors.map((floor) => floor.units.length));
 }
 
-export function columnUnitIds(tower: StructureTower, column: number): string[] {
-	return tower.floors.flatMap((floor) => floor.units[column]?.id ?? []);
+export function stackUnitIds(
+	tower: StructureTower,
+	position: number,
+): string[] {
+	return tower.floors.flatMap((floor) => floor.units[position]?.id ?? []);
 }
 
-export function towerUnitIds(tower: StructureTower): string[] {
-	return tower.floors.flatMap(floorUnitIds);
-}
-
-/** "901" on floor 9 ends in "01"; a floor with no such unit name (a rooftop "C1") does not name the final. */
-export function finalLabel(tower: StructureTower, column: number): string {
+export function stackLabel(tower: StructureTower, position: number): string {
 	let whole: string | undefined;
 	for (const floor of [...tower.floors].reverse()) {
-		const unit = floor.units[column];
+		const unit = floor.units[position];
 		if (!unit) continue;
 		whole ??= unit.name;
 		const number = floorNumber(floor.name);
@@ -51,7 +49,7 @@ export function finalLabel(tower: StructureTower, column: number): string {
 		const rest = unit.name.slice(prefix.length);
 		if (unit.name.startsWith(prefix) && rest) return rest;
 	}
-	return whole ?? String(column + 1);
+	return whole ?? String(position + 1);
 }
 
 export function originTower(
@@ -71,7 +69,6 @@ export function originTower(
 	);
 }
 
-/** The name of a marked origin that is not a unit, or undefined when the origin is a unit or unknown. */
 export function fixedOriginName(
 	towers: StructureTower[],
 	projectAreas: { id: string; name: string }[],

@@ -1,17 +1,14 @@
 import type { StructureTower } from "@bluprint/shared";
 import { useFacadeColumns } from "@/components/facadeColumns";
-import {
-	floorLabel,
-	isNumberedFloor,
-} from "@/features/structure/locations/floorLabel";
 import { cn } from "@/lib/utils";
+import { floorLabel, isNumberedFloor } from "@/utils/floorLabel";
 import { GroupToggle, UnitBox } from "./PickerCells";
 import {
-	columnCount,
-	columnUnitIds,
-	finalLabel,
 	floorUnitIds,
 	markOf,
+	stackCount,
+	stackLabel,
+	stackUnitIds,
 	toggleIds,
 } from "./selection";
 
@@ -25,7 +22,7 @@ export function TowerPicker({
 	onChange: (next: Set<string>) => void;
 }) {
 	const floors = [...tower.floors].reverse();
-	const widest = Math.max(1, columnCount(tower));
+	const widest = Math.max(1, stackCount(tower));
 	const longest = Math.max(
 		1,
 		...floors.flatMap((floor) => floor.units.map((unit) => unit.name.length)),
@@ -40,7 +37,7 @@ export function TowerPicker({
 		<fieldset
 			ref={ref}
 			style={{ "--columns": columns } as React.CSSProperties}
-			className="m-0 grid min-w-0 gap-(--gap) border-0 p-0 [--char:8.4px] [--gap:6px] [--label:76px] [--min-cell:44px] [--pad:10px] md:[--label:88px] md:[--pad:18px]"
+			className="m-0 grid min-w-0 gap-(--gap) border-0 p-0 [--char:8.4px] [--gap:6px] [--label:76px] [--min-cell:44px] [--pad:36px] md:[--label:88px] md:[--pad:40px]"
 		>
 			<legend className="sr-only">Fachada da {tower.name}</legend>
 			<div
@@ -53,9 +50,9 @@ export function TowerPicker({
 					Finais
 				</span>
 				<div className={grid}>
-					{Array.from({ length: columnCount(tower) }, (_, column) => {
-						const ids = columnUnitIds(tower, column);
-						const text = finalLabel(tower, column);
+					{Array.from({ length: stackCount(tower) }, (_, position) => {
+						const ids = stackUnitIds(tower, position);
+						const text = stackLabel(tower, position);
 						return (
 							<GroupToggle
 								key={ids.join()}

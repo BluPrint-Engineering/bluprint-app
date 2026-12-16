@@ -65,7 +65,7 @@ function renderPicker(origin: string, onPick = vi.fn()) {
 const box = (name: string) => screen.getByRole("checkbox", { name });
 
 describe("LocationPicker", () => {
-	it("starts with the unit the flow began at marked", () => {
+	it("shows as marked the ids its caller passes in selected", () => {
 		renderPicker("u-202");
 
 		expect(box("Unidade 202")).toBeChecked();
@@ -83,7 +83,7 @@ describe("LocationPicker", () => {
 		});
 	});
 
-	it("marks a whole column from its final, skipping floors without it", async () => {
+	it("marks a whole stack from its final, skipping floors without it", async () => {
 		const onPick = renderPicker("u-202");
 
 		await userEvent.click(box("Final 03, todos os andares"));

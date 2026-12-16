@@ -1,12 +1,12 @@
 import type { StructureFloor, StructureTower } from "@bluprint/shared";
 import { describe, expect, it } from "vitest";
 import {
-	columnUnitIds,
-	finalLabel,
 	fixedOriginName,
 	floorUnitIds,
 	markOf,
 	originTower,
+	stackLabel,
+	stackUnitIds,
 	toggleIds,
 } from "./selection";
 
@@ -42,8 +42,8 @@ const tower: StructureTower = {
 };
 
 describe("toggleIds", () => {
-	it("marks a column that is half marked, then unmarks it on the next tap", () => {
-		const ids = columnUnitIds(tower, 1);
+	it("marks a stack that is half marked, then unmarks it on the next tap", () => {
+		const ids = stackUnitIds(tower, 1);
 		const half = new Set(["u-202"]);
 
 		const marked = toggleIds(half, ids);
@@ -71,15 +71,15 @@ describe("markOf", () => {
 	});
 });
 
-describe("columns on floors of different sizes", () => {
+describe("stacks on floors of different sizes", () => {
 	it("takes only the floors that have the unit at that position", () => {
-		expect(columnUnitIds(tower, 2)).toEqual(["u-103", "u-C3"]);
-		expect(columnUnitIds(tower, 3)).toEqual(["u-C4"]);
+		expect(stackUnitIds(tower, 2)).toEqual(["u-103", "u-C3"]);
+		expect(stackUnitIds(tower, 3)).toEqual(["u-C4"]);
 	});
 
 	it("names a final without its floor number, and keeps other names whole", () => {
-		expect(finalLabel(tower, 0)).toBe("01");
-		expect(finalLabel(tower, 3)).toBe("C4");
+		expect(stackLabel(tower, 0)).toBe("01");
+		expect(stackLabel(tower, 3)).toBe("C4");
 	});
 });
 
