@@ -152,6 +152,7 @@ describe("the chapter of step 1 on a phone", () => {
 		await user.click(screen.getByRole("button", { name: "Próximo" }));
 		await user.click(screen.getByRole("button", { name: "Próximo" }));
 		const understood = await screen.findByRole("button", { name: "Entendi" });
+		await waitFor(() => expect(understood).toHaveFocus());
 		const finals = screen.getByLabelText("Finais");
 		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 		try {
