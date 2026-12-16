@@ -1,0 +1,1 @@
+export const CANNOT_REMOVE_SELF = "CANNOT_REMOVE_SELF";

@@ -72,11 +72,11 @@ Cinza não pode ser cor de disciplina.
 | RF-110 | A licença pertence à **organização**, não ao usuário: a saída de um funcionário não afeta a obra nem a licença | M |
 | RF-111 | **Admin da construtora** (o "gerente geral") é o papel de topo da organização e enxerga as unidades e todas as obras dela | M |
 | RF-112 | Admin **cria a obra** reservando para ela parte das unidades livres; a obra nasce em branco | M |
-| RF-113 | Painel de pessoas da organização: quem está cadastrado, o papel padrão de cada um e em quais obras está, com o papel em cada uma | M |
+| RF-113 | Pessoas da organização, só para o admin: a **lista** traz todos, por nome e sem paginar, com o papel padrão e as obras de cada um, entregues incluídas; a **página da pessoa** traz as obras dela por nome, com o papel em cada uma e o status da obra | M |
 | RF-114 | Admin acessa o dashboard geral e o dashboard por unidade de qualquer obra da organização | M |
 | RF-115 | Admin exporta qualquer relatório, em qualquer escopo, de qualquer obra da organização | M |
 | RF-116 | Admin **não cria, edita ou exclui pins** e não altera status de pin nem de unidade — o acesso dele ao conteúdo operacional é de leitura e exportação | M |
-| RF-117 | Mais de um admin por organização | S |
+| RF-117 | O admin **torna admin** quem já está na construtora; a organização pode ter mais de um admin. Os vínculos da pessoa com obras se encerram, porque o admin enxerga todas | S |
 | RF-118 | O admin vê as unidades livres na lista de obras e a reserva de cada obra lado a lado, onde pode ajustá-las | M |
 
 ### 1.3 Papéis, vínculos e convites

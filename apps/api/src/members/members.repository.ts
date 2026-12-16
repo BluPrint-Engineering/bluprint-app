@@ -1,9 +1,11 @@
 import { TransactionHost } from "@nestjs-cls/transactional";
 import type { DefaultRole } from "@bluprint/shared";
 import { Injectable } from "@nestjs/common";
-import { eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { DatabaseAdapter } from "../db/database.module";
 import { member } from "./member.entity";
+
+export type LockedMember = { userId: string; role: DefaultRole };
 
 @Injectable()
 export class MembersRepository {
@@ -24,5 +26,35 @@ export class MembersRepository {
 			columns: { organizationId: true, role: true },
 			where: eq(member.userId, userId),
 		});
+	}
+
+	// Postgres deadlocks two transactions that lock the same rows in different orders; id order rules that out
+
+	lockInOrganization(
+		organizationId: string,
+		userIds: string[],
+	): Promise<LockedMember[]> {
+		return this.txHost.tx
+			.select({ userId: member.userId, role: member.role })
+			.from(member)
+			.where(
+				and(
+					eq(member.organizationId, organizationId),
+					inArray(member.userId, userIds),
+				),
+			)
+			.orderBy(asc(member.id))
+			.for("update");
+	}
+
+	async setRole(userId: string, role: DefaultRole): Promise<void> {
+		await this.txHost.tx
+			.update(member)
+			.set({ role })
+			.where(eq(member.userId, userId));
+	}
+
+	async delete(userId: string): Promise<void> {
+		await this.txHost.tx.delete(member).where(eq(member.userId, userId));
 	}
 }

@@ -12,6 +12,7 @@ import { HealthModule } from "./health/health.module";
 import { envSchema } from "./lib/env";
 import { MailModule } from "./mail/mail.module";
 import { OrganizationsModule } from "./organizations/organizations.module";
+import { PeopleModule } from "./people/people.module";
 import { ProjectMembersModule } from "./project-members/project-members.module";
 import { ProjectsModule } from "./projects/projects.module";
 import { StructureModule } from "./structure/structure.module";
@@ -43,6 +44,7 @@ import { TutorialModule } from "./tutorial/tutorial.module";
 		MailModule,
 		FilesModule,
 		OrganizationsModule,
+		PeopleModule,
 		ProjectsModule,
 		ProjectMembersModule,
 		StructureModule,
