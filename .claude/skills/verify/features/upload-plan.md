@@ -7,6 +7,7 @@
 - `upload-entry` opens the route with `?location=<id>`: the back link names the location (a unit in mono) and goes to its page; without it the link is `Obra`. The file choice says `PNG, JPEG ou PDF · até 50 MB` and its input accepts `image/png,image/jpeg,application/pdf`, one file.
 - `upload-pdf-pages` opens a PDF: the band shows `<file> · N páginas` with `Trocar`, and `Páginas do PDF` lists one card per page with its thumbnail, its bookmark title over `Página N`, or `Página N` over `Sem título`. The chosen card is pressed and carries a check. On the phone `Continuar` stays disabled until a page is chosen.
 - `upload-preview` draws the chosen page as a PNG (2896×4096 for an A4 portrait page) under `Prévia`, edge to edge on the phone, with `Aproximar` and `Afastar`. On the phone the step blocks show `Página` done with a check, `Prévia` current and `Detalhes` next, and `Voltar` returns to the pages.
+- `upload-scanned` draws a scanned PDF too: a black-and-white page (CCITT fax or JBIG2) and a JPEG 2000 page decode through pdf.js's decoders, which the app serves as `/assets/jbig2-*.wasm` and `/assets/openjpeg-*.wasm` and loads only when such a page draws.
 - `upload-image` opens a PNG or JPEG straight on the preview (`Prévia da imagem`); on the phone the steps are only `Prévia` and `Detalhes`.
 - `upload-errors` refuses another type with `Escolha um PNG, JPEG ou PDF.` and a file above the cap with `O arquivo tem N MB. O limite é 50 MB.`, keeping the file already open. A PDF that does not open goes back to the file choice with `Não deu para abrir este PDF. Escolha outro arquivo.`, or `Este PDF tem senha. Escolha uma cópia sem senha.` for a locked one.
 - `upload-old-iphone` on an iPhone below iOS 18 accepts only `image/png,image/jpeg`, says `PNG ou JPEG · até 50 MB` and adds `PDF pede iOS 18 ou mais novo.`. An iPad in desktop mode or a Mac with Safari below 18 sends a Mac Safari user agent and gets the same choice with `PDF pede Safari 18 ou mais novo.`.
@@ -21,13 +22,14 @@
 Preconditions:
 
 - `instance.ts doctor` prints no `FAIL`.
-- Run `.claude/skills/verify/journeys/upload-plan.ts` with `--as admin` on `--device both`. It opens unit 903 of `Residencial Jardins` (Torre A, 9º andar) and uses `apps/e2e/fixtures/two-page-plan.pdf`: page 1 A3 landscape with the bookmark `Pavimento tipo`, page 2 A4 portrait with none.
+- Run `.claude/skills/verify/journeys/upload-plan.ts` with `--as admin` on `--device both`. It opens unit 903 of `Residencial Jardins` (Torre A, 9º andar) and uses `apps/e2e/fixtures/two-page-plan.pdf`: page 1 A3 landscape with the bookmark `Pavimento tipo`, page 2 A4 portrait with none; and `apps/e2e/fixtures/scanned-plan.pdf`: page 1 a black-and-white CCITT scan of a floor plan, page 2 a JPEG 2000 scan of a façade, both A4 landscape.
 
 - **Entry.** The journey checks the accept list, the `903` back link and that no PDF reader chunk was requested before the PDF.
 - **Pages.** It picks the fixture through the file chooser, waits for both thumbnails and chooses page 2.
 - **Preview.** It continues on the phone, checks the preview's natural size `2896x4096`, zooms in and out.
 - **Image.** It feeds the rendered page back as `Detalhe do banheiro.png` and checks the image opens straight on the preview.
-- **Errors.** It picks a `.dwg`, a 52,3 MB PDF and a truncated PDF, each with its message, then checks no request other than `GET` was sent.
+- **Errors.** It picks a `.dwg`, a 52,3 MB PDF and a truncated PDF, each with its message.
+- **Scanned.** It picks the scanned fixture, checks both decoders are fetched only then, and draws page 1 at `4096x2894`; then it checks no request other than `GET` was sent.
 - **Old iPhone.** On the phone it reloads with an iOS 17 user agent, on the desktop with an iPad desktop-mode Safari 17 user agent, and checks the accept list and the line.
 
 ## Gotchas

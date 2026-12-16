@@ -242,7 +242,7 @@ Cinza não pode ser cor de disciplina.
 | RNF-16 | Rastreabilidade: toda ação relevante identifica autor, obra e horário | S |
 | RNF-17 | Disponibilidade ≥ 99% em horário comercial | S |
 | RNF-18 | Acessibilidade (contraste, tamanho de fonte ajustável) | C |
-| RNF-19 | Suporte a plantas em PDF vetorial, além de imagem. O PDF é lido no aparelho (iOS 18 ou Safari 18 ou mais novo nos aparelhos da Apple), e a planta guardada é a página escolhida em PNG | C |
+| RNF-19 | Suporte a plantas em PDF vetorial ou escaneado, além de imagem. O PDF é lido no aparelho (iOS 18 ou Safari 18 ou mais novo nos aparelhos da Apple), e a planta guardada é a página escolhida em PNG | C |
 | RNF-20 | Instalável na tela de início do celular (PWA), abrindo em tela cheia, sem barra do navegador | S |
 | RNF-21 | Aviso ao usuário quando houver itens na fila offline há mais de 24h — o navegador pode descartar o armazenamento local sem avisar | S |
 

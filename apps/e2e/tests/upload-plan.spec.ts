@@ -1,11 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 const TWO_PAGE_PLAN = fileURLToPath(
 	new URL("../fixtures/two-page-plan.pdf", import.meta.url),
 );
+const SCANNED_PLAN = fileURLToPath(
+	new URL("../fixtures/scanned-plan.pdf", import.meta.url),
+);
 const A4_PORTRAIT_AT_4096_PX = { width: 2896, height: 4096 };
+const SCAN_INK_SHARE_FLOOR = 0.01;
 const IPHONE_IOS_18 =
 	"Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
 
@@ -63,6 +67,33 @@ async function createUnit(page: Page) {
 	return { projectId, unit };
 }
 
+async function pickPlan(page: Page, file: string) {
+	const chooser = page.waitForEvent("filechooser");
+	await page.getByRole("button", { name: "Escolher arquivo" }).click();
+	await (await chooser).setFiles(file);
+}
+
+function inkShare(image: Locator): Promise<number> {
+	return image.evaluate((img) => {
+		if (!img.complete || img.naturalWidth === 0) return 0;
+		const scale = Math.min(
+			1,
+			1024 / Math.max(img.naturalWidth, img.naturalHeight),
+		);
+		const canvas = img.ownerDocument.createElement("canvas");
+		canvas.width = Math.round(img.naturalWidth * scale);
+		canvas.height = Math.round(img.naturalHeight * scale);
+		const context = canvas.getContext("2d");
+		context.drawImage(img, 0, 0, canvas.width, canvas.height);
+		const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+		let dark = 0;
+		for (let at = 0; at < data.length; at += 4) {
+			if (data[at] + data[at + 1] + data[at + 2] < 384) dark++;
+		}
+		return dark / (canvas.width * canvas.height);
+	});
+}
+
 function sentRequests(page: Page) {
 	const sent: string[] = [];
 	page.on("request", (request) => {
@@ -86,9 +117,7 @@ test("turns page 2 of a two-page PDF into a 4096 px preview without sending the 
 	).toBeVisible();
 	await expect(page.getByRole("link", { name: "101" })).toBeVisible();
 
-	const chooser = page.waitForEvent("filechooser");
-	await page.getByRole("button", { name: "Escolher arquivo" }).click();
-	await (await chooser).setFiles(TWO_PAGE_PLAN);
+	await pickPlan(page, TWO_PAGE_PLAN);
 
 	await expect(page.getByText("two-page-plan.pdf · 2 páginas")).toBeVisible();
 	const pages = page.getByRole("list", { name: "Páginas do PDF" });
@@ -120,4 +149,32 @@ test("turns page 2 of a two-page PDF into a 4096 px preview without sending the 
 		)
 		.toEqual(A4_PORTRAIT_AT_4096_PX);
 	expect(sent).toEqual([]);
+});
+
+test("draws a black-and-white scan and a JPEG 2000 scan, whose images need pdf.js's decoders (#479)", async ({
+	page,
+	isMobile,
+}) => {
+	const { projectId, unit } = await createUnit(page);
+
+	await page.goto(`/projects/${projectId}/plans/new?location=${unit}`);
+	await pickPlan(page, SCANNED_PLAN);
+
+	await expect(page.getByText("scanned-plan.pdf · 2 páginas")).toBeVisible();
+	const pages = page.getByRole("list", { name: "Páginas do PDF" });
+	const thumbnails = pages.locator("img");
+	await expect(thumbnails).toHaveCount(2);
+	for (const thumbnail of await thumbnails.all()) {
+		await expect
+			.poll(() => inkShare(thumbnail))
+			.toBeGreaterThan(SCAN_INK_SHARE_FLOOR);
+	}
+
+	await pages.getByRole("button", { name: "Página 1 Sem título" }).click();
+	if (isMobile) await page.getByRole("button", { name: "Continuar" }).click();
+	const preview = page.getByRole("img", { name: "Prévia da página 1" });
+	await expect(preview).toBeVisible();
+	await expect
+		.poll(() => inkShare(preview))
+		.toBeGreaterThan(SCAN_INK_SHARE_FLOOR);
 });

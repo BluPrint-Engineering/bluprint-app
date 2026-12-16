@@ -1,4 +1,5 @@
 const TWO_PAGE_PLAN = "apps/e2e/fixtures/two-page-plan.pdf";
+const SCANNED_PLAN = "apps/e2e/fixtures/scanned-plan.pdf";
 const IPHONE_IOS_18 =
 	"Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
 const IPHONE_IOS_17 =
@@ -6,6 +7,7 @@ const IPHONE_IOS_17 =
 const IPAD_DESKTOP_MODE_SAFARI_17 =
 	"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15";
 const PDF_READER = /\/assets\/(pdfReader|pdf\.worker)[^/]*\.m?js$/;
+const PDF_DECODERS = /\/assets\/(jbig2|openjpeg)-[^/]*\.wasm$/;
 
 export default async function uploadPlan({ page, context, shot: rawShot, note, expect, query, device }) {
 	const shot = async (name, options) => {
@@ -20,6 +22,7 @@ export default async function uploadPlan({ page, context, shot: rawShot, note, e
 	const requests = [];
 	page.on("request", (request) => requests.push({ method: request.method(), url: request.url() }));
 	const readerRequests = () => requests.filter((r) => PDF_READER.test(new URL(r.url).pathname));
+	const decoderRequests = () => requests.filter((r) => PDF_DECODERS.test(new URL(r.url).pathname));
 	const pick = async (files) => {
 		const chooser = page.waitForEvent("filechooser");
 		await page.getByRole("button", { name: /^(Escolher arquivo|Trocar)$/ }).click();
@@ -116,6 +119,22 @@ export default async function uploadPlan({ page, context, shot: rawShot, note, e
 	await pick({ name: "Planta cortada.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.7\n1 0 obj\n<< /Type /Catalog") });
 	await expect(choice.getByRole("alert")).toHaveText("Não deu para abrir este PDF. Escolha outro arquivo.");
 	await shot("broken-pdf");
+
+	expect(decoderRequests()).toEqual([]);
+	await pick(SCANNED_PLAN);
+	await expect(page.getByText("scanned-plan.pdf · 2 páginas")).toBeVisible();
+	const scannedPages = page.getByRole("list", { name: "Páginas do PDF" });
+	await expect(scannedPages.locator("img")).toHaveCount(2);
+	await expect.poll(() => decoderRequests().length).toBe(2);
+	note(`pdf decoder requests after the scanned PDF: ${decoderRequests().map((r) => new URL(r.url).pathname).join(", ")}`);
+	await shot("scanned-pages");
+	await scannedPages.getByRole("button", { name: "Página 1 Sem título" }).click();
+	if (device === "phone") await page.getByRole("button", { name: "Continuar" }).click();
+	const scannedPreview = page.getByRole("img", { name: "Prévia da página 1" });
+	await expect.poll(() => naturalSize(scannedPreview)).toBe("4096x2894");
+	await scannedPreview.evaluate((i) => i.decode());
+	if (device === "desktop") await page.getByRole("heading", { level: 2, name: "Prévia" }).evaluate((h) => h.scrollIntoView({ block: "start" }));
+	await shot("scanned-preview", { screenOnly: true });
 
 	expect(requests.filter((r) => r.method !== "GET")).toEqual([]);
 	note(`requests other than GET during the journey: ${requests.filter((r) => r.method !== "GET").length}`);

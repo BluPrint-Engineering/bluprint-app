@@ -6,6 +6,7 @@ import {
 	VerbosityLevel,
 } from "pdfjs-dist/legacy/build/pdf.mjs";
 import workerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
+import { BundledBinaryData } from "./bundledData";
 import { pageTitles } from "./pageTitles";
 import { type PdfFile, PdfOpenError, type RenderedPage } from "./pdfFile";
 
@@ -52,7 +53,12 @@ async function renderPage(
 export async function readPdf(file: Blob): Promise<PdfFile> {
 	GlobalWorkerOptions.workerSrc = workerUrl;
 	const data = new Uint8Array(await file.arrayBuffer());
-	const task = getDocument({ data, verbosity: VerbosityLevel.ERRORS });
+	const task = getDocument({
+		data,
+		verbosity: VerbosityLevel.ERRORS,
+		useWorkerFetch: false,
+		BinaryDataFactory: BundledBinaryData,
+	});
 	let doc: PDFDocumentProxy;
 	try {
 		doc = await task.promise;
