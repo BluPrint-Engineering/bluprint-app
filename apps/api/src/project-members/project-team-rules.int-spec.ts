@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { problemDetailsSchema } from "@bluprint/shared";
-import { and, eq } from "drizzle-orm";
-import { projectUse } from "../db/schema";
+import { and, eq, sql } from "drizzle-orm";
+import { project, projectMember, projectUse } from "../db/schema";
 import type { Person } from "../../test/auth-support";
 import {
 	createProject,
@@ -221,5 +221,47 @@ describe("a delivered project", () => {
 		const res = await put(marina, projectId, igor.userId, "assistant");
 
 		expectProblem(res, 409, "PROJECT_DELIVERED");
+	});
+});
+
+describe("a team change at the same time as another", () => {
+	async function untilARequestWaitsForTheProjectLock(): Promise<void> {
+		for (;;) {
+			const { rows } = await world.db.execute<{ waiting: number }>(
+				sql`select count(*)::int as waiting from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock' and query ilike '%for no key update%'`,
+			);
+			if (rows[0]!.waiting > 0) return;
+		}
+	}
+
+	test("judges the caller by the role they hold once the other change is written", async () => {
+		const { marina, gustavo } = world.people;
+		const projectId = await createProject(marina);
+		await link(world.db, projectId, [[gustavo, "manager"]]);
+
+		let removal: Promise<{ status: number; body: unknown }> | undefined;
+		await world.db.transaction(async (tx) => {
+			await tx
+				.select({ id: project.id })
+				.from(project)
+				.where(eq(project.id, projectId))
+				.for("no key update");
+			await tx
+				.update(projectMember)
+				.set({ role: "assistant" })
+				.where(
+					and(
+						eq(projectMember.projectId, projectId),
+						eq(projectMember.userId, gustavo.userId),
+					),
+				);
+			removal = remove(gustavo, projectId, gustavo.userId).then((res) => res);
+			await untilARequestWaitsForTheProjectLock();
+		});
+
+		expectProblem(await removal!, 403, "FORBIDDEN");
+		expect(await membershipsOf(world.db, projectId)).toEqual([
+			{ userId: gustavo.userId, role: "assistant" },
+		]);
 	});
 });

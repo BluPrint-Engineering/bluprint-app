@@ -92,12 +92,11 @@ export class ProjectMembersService {
 		projectId: string,
 		allows: (callerRole: ProjectAccessRole) => boolean,
 	): Promise<ProjectAccessRole> {
+		const locked = await this.units.lockProject(projectId);
 		const { role } = await this.projects.findVisible(userId, projectId);
 		if (!allows(role)) {
 			throw new ForbiddenException();
 		}
-
-		const locked = await this.units.lockProject(projectId);
 		if (locked.status === "delivered") {
 			throw new ProblemException({
 				status: 409,
