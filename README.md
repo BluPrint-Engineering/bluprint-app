@@ -10,7 +10,7 @@ Requires Bun and Node 24.9+ (the API runs on Node; Bun only runs the scripts).
 
 ```bash
 cp .env.example .env   # fill in BETTER_AUTH_SECRET: openssl rand -base64 32
-docker compose up -d --wait   # Postgres and the S3 emulator, once per session
+docker compose up -d --wait   # Postgres, the S3 emulator and Mailpit, once per session
 bun install
 bun run dev   # web on :5173, api on :3000
 ```
@@ -24,12 +24,15 @@ One `.env` at the repo root serves both apps; only `VITE_`-prefixed variables re
 ```bash
 bun run test        # api Jest + web Vitest
 bun run test:unit   # api only, no database needed
-bun run test:int    # api only, boots against Postgres and the S3 emulator
+bun run test:int    # api only, boots against Postgres, the S3 emulator and Mailpit
 bun run lint        # Biome everywhere except apps/api; ESLint + Prettier there
 bun run typecheck   # also: build, lint:fix, format
 bun run --filter @bluprint/api <script>              # one workspace; db:generate, db:migrate and db:seed live here
 bun run --filter @bluprint/api test -- -t "<name>"   # single test; web uses bunx vitest run -t "<name>"
+bun run --filter @bluprint/api mail:test -- --to <address>   # sends a sample email through MAIL_TRANSPORT and prints its messageId
 ```
+
+Outside production, every email lands in Mailpit, which delivers nothing: its inbox is at http://localhost:8025. In production the image runs the same command as `node dist/mail/mail-test --to <address>`.
 
 Every root script builds `packages/shared` first, because both apps consume it from `dist/`; run `bun run --filter @bluprint/shared build` once before a bare `bunx vitest` or `tsc` inside a workspace, or `@bluprint/shared` fails to resolve.
 
@@ -85,7 +88,7 @@ apps/
 └── api/              NestJS API on Node; docs at /api/docs, drizzle/ the migrations
 packages/shared/       Zod schemas and types both apps agree on; built to dist/ before anything else
 docs/                  ARCHITECTURE.md, data-model.md, requisitos.md (pt-BR product spec), adr/, agents/
-docker-compose.yml     local Postgres and S3 emulator (SeaweedFS), shared by every worktree; creates the test database
+docker-compose.yml     local Postgres, S3 emulator (SeaweedFS) and Mailpit, shared by every worktree; creates the test database
 CONTEXT.md             domain glossary
 ```
 

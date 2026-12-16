@@ -5,6 +5,7 @@ import {
 	DATABASE_URL_E2E,
 	E2E_API_PORT,
 	E2E_WEB_PORT,
+	MAILPIT_URL,
 	WEB_BASE_URL,
 } from "./env";
 
@@ -56,6 +57,9 @@ export default defineConfig({
 				ALLOW_SELF_SIGNUP: "true",
 				PASSWORD_BREACH_CHECK: "false",
 				AUTH_RATE_LIMIT: "false",
+				MAIL_TRANSPORT: "mailpit",
+				MAILPIT_URL,
+				APP_URL: WEB_BASE_URL,
 			},
 		},
 		{

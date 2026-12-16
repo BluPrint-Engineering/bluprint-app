@@ -86,6 +86,13 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 20
+      mailpit:
+        image: axllent/mailpit:v1.35.1
+        credentials:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+        ports:
+          - 8025:8025
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -129,6 +136,7 @@ jobs:
       DATABASE_URL_E2E: postgresql://bluprint:bluprint@postgres:5432/bluprint
       SEED_ALLOW_HOST: postgres
       S3_ENDPOINT: http://seaweedfs:8333
+      MAILPIT_URL: http://mailpit:8025
     services:
       postgres:
         image: postgres:18-alpine
@@ -157,6 +165,11 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 20
+      mailpit:
+        image: axllent/mailpit:v1.35.1
+        credentials:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
