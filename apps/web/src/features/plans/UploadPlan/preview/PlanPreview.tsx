@@ -1,7 +1,8 @@
 import { CircleAlert } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useRef } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { PlanCanvas } from "../../PlanCanvas/PlanCanvas";
+import { usePreviewTop } from "./usePreviewTop";
 
 export type PreviewSource =
 	| { kind: "none" }
@@ -15,6 +16,34 @@ function Placeholder({ children }: { children: ReactNode }) {
 	return (
 		<div className="-mx-(--page-pad) grid aspect-[10/7] place-items-center bg-muted px-(--page-pad) text-center text-sm text-muted-foreground md:mx-0 md:rounded-xl">
 			{children}
+		</div>
+	);
+}
+
+function ReadyPreview({
+	source,
+}: {
+	source: Extract<PreviewSource, { kind: "ready" }>;
+}) {
+	const box = useRef<HTMLDivElement>(null);
+	usePreviewTop(box);
+	return (
+		<div
+			ref={box}
+			className="-mx-(--page-pad) overflow-hidden bg-muted md:mx-0 md:rounded-xl"
+		>
+			<div
+				className="mx-auto max-w-[calc(max(12rem,100dvh-var(--preview-top,0px)-var(--bottom-bar-height,0px)-var(--space-4))*var(--plan-ratio))] md:max-w-[calc(75dvh*var(--plan-ratio))]"
+				style={
+					{ "--plan-ratio": source.width / source.height } as CSSProperties
+				}
+			>
+				<PlanCanvas
+					imageUrl={source.url}
+					imageAlt={source.alt}
+					markers={NO_MARKERS}
+				/>
+			</div>
 		</div>
 	);
 }
@@ -48,22 +77,7 @@ export function PlanPreview({ source }: { source: PreviewSource }) {
 				</Placeholder>
 			);
 		case "ready":
-			return (
-				<div className="-mx-(--page-pad) overflow-hidden bg-muted md:mx-0 md:rounded-xl">
-					<div
-						className="mx-auto md:max-w-[calc(75dvh*var(--plan-ratio))]"
-						style={
-							{ "--plan-ratio": source.width / source.height } as CSSProperties
-						}
-					>
-						<PlanCanvas
-							imageUrl={source.url}
-							imageAlt={source.alt}
-							markers={NO_MARKERS}
-						/>
-					</div>
-				</div>
-			);
+			return <ReadyPreview source={source} />;
 		default: {
 			const _exhaustive: never = source;
 			return _exhaustive;

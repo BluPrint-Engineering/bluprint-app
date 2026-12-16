@@ -76,6 +76,14 @@ export default async function uploadPlan({ page, context, shot: rawShot, note, e
 	await expect(preview).toBeVisible();
 	await expect.poll(() => naturalSize(preview)).toBe("2896x4096");
 	await preview.evaluate((i) => i.decode());
+	if (device === "phone") {
+		const zoomIn = await page.getByRole("button", { name: "Aproximar" }).boundingBox();
+		const bar = await page.getByRole("button", { name: "Voltar" }).locator("..").boundingBox();
+		const plan = await preview.boundingBox();
+		note(`phone preview ${Math.round(plan.width)}x${Math.round(plan.height)} at y ${Math.round(plan.y)}, zoom bottom ${Math.round(zoomIn.y + zoomIn.height)}, bar top ${Math.round(bar.y)}`);
+		expect(zoomIn.y + zoomIn.height).toBeLessThanOrEqual(bar.y);
+		expect(plan.y + plan.height).toBeLessThanOrEqual(bar.y);
+	}
 	if (device === "desktop") await page.getByRole("heading", { level: 2, name: "Prévia" }).evaluate((h) => h.scrollIntoView({ block: "start" }));
 	await shot("preview", { screenOnly: true });
 

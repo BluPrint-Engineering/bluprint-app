@@ -73,6 +73,12 @@ async function pickPlan(page: Page, file: string) {
 	await (await chooser).setFiles(file);
 }
 
+async function boxOf(locator: Locator) {
+	const box = await locator.boundingBox();
+	if (!box) throw new Error(`${locator} has no box`);
+	return box;
+}
+
 function inkShare(image: Locator): Promise<number> {
 	return image.evaluate((img) => {
 		if (!img.complete || img.naturalWidth === 0) return 0;
@@ -177,4 +183,34 @@ test("draws a black-and-white scan and a JPEG 2000 scan, whose images need pdf.j
 	await expect
 		.poll(() => inkShare(preview))
 		.toBeGreaterThan(SCAN_INK_SHARE_FLOOR);
+});
+
+test("keeps a portrait page and its zoom between the steps and the bottom bar on the phone (#479)", async ({
+	page,
+	isMobile,
+}) => {
+	test.skip(!isMobile, "the desktop shows every step on one page");
+	const { projectId, unit } = await createUnit(page);
+
+	await page.goto(`/projects/${projectId}/plans/new?location=${unit}`);
+	await pickPlan(page, TWO_PAGE_PLAN);
+	await page
+		.getByRole("list", { name: "Páginas do PDF" })
+		.getByRole("button", { name: "Página 2 Sem título" })
+		.click();
+	await page.getByRole("button", { name: "Continuar" }).click();
+
+	const preview = page.getByRole("img", { name: "Prévia da página 2" });
+	await expect
+		.poll(() => preview.evaluate((image) => image.naturalHeight))
+		.toBe(A4_PORTRAIT_AT_4096_PX.height);
+	const steps = await boxOf(page.getByRole("list", { name: "Passos" }));
+	const plan = await boxOf(preview);
+	const zoomIn = await boxOf(page.getByRole("button", { name: "Aproximar" }));
+	const bar = await boxOf(
+		page.getByRole("button", { name: "Voltar" }).locator(".."),
+	);
+	expect(plan.y).toBeGreaterThanOrEqual(steps.y + steps.height);
+	expect(plan.y + plan.height).toBeLessThanOrEqual(bar.y);
+	expect(zoomIn.y + zoomIn.height).toBeLessThanOrEqual(bar.y);
 });

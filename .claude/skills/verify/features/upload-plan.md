@@ -1,12 +1,12 @@
 # Upload plan
 
-`/projects/:projectId/plans/new` (Subir planta) takes one plan file from the device, a PNG, JPEG or PDF of up to 50 MB, and shows it as the plan will be: a PDF lists its pages with the title its bookmarks give each one or `Sem título`, and the chosen page becomes a PNG of up to 4096 px on the long side, drawn in the browser; an image goes straight to the preview. The preview spans the width and zooms with the plan's `Aproximar` and `Afastar`. The file never leaves the device on this screen: saving it is a later step, so nothing is sent. The phone walks the steps as blocks (`Página`, `Prévia`, `Detalhes`) with the action in a bottom bar; the desktop shows the pages and the preview on one page. No screen links here yet; the `location` and `discipline` search parameters carry where the person came from.
+`/projects/:projectId/plans/new` (Subir planta) takes one plan file from the device, a PNG, JPEG or PDF of up to 50 MB, and shows it as the plan will be: a PDF lists its pages with the title its bookmarks give each one or `Sem título`, and the chosen page becomes a PNG of up to 4096 px on the long side, drawn in the browser; an image goes straight to the preview. The preview spans the width, no taller than the screen leaves it, and zooms with the plan's `Aproximar` and `Afastar`. The file never leaves the device on this screen: saving it is a later step, so nothing is sent. The phone walks the steps as blocks (`Página`, `Prévia`, `Detalhes`) with the action in a bottom bar; the desktop shows the pages and the preview on one page. No screen links here yet; the `location` and `discipline` search parameters carry where the person came from.
 
 ## Sub-features
 
 - `upload-entry` opens the route with `?location=<id>`: the back link names the location (a unit in mono) and goes to its page; without it the link is `Obra`. The file choice says `PNG, JPEG ou PDF · até 50 MB` and its input accepts `image/png,image/jpeg,application/pdf`, one file.
 - `upload-pdf-pages` opens a PDF: the band shows `<file> · N páginas` with `Trocar`, and `Páginas do PDF` lists one card per page with its thumbnail, its bookmark title over `Página N`, or `Página N` over `Sem título`. The chosen card is pressed and carries a check. On the phone `Continuar` stays disabled until a page is chosen.
-- `upload-preview` draws the chosen page as a PNG (2896×4096 for an A4 portrait page) under `Prévia`, edge to edge on the phone, with `Aproximar` and `Afastar`. On the phone the step blocks show `Página` done with a check, `Prévia` current and `Detalhes` next, and `Voltar` returns to the pages.
+- `upload-preview` draws the chosen page as a PNG (2896×4096 for an A4 portrait page) under `Prévia`, with `Aproximar` and `Afastar`. On the phone it spans the width but stays between the step blocks and the bottom bar, so a portrait page narrows and the zoom buttons stay on screen. On the phone the step blocks show `Página` done with a check, `Prévia` current and `Detalhes` next, and `Voltar` returns to the pages.
 - `upload-scanned` draws a scanned PDF too: a black-and-white page (CCITT fax or JBIG2) and a JPEG 2000 page decode through pdf.js's decoders, which the app serves as `/assets/jbig2-*.wasm` and `/assets/openjpeg-*.wasm` and loads only when such a page draws.
 - `upload-image` opens a PNG or JPEG straight on the preview (`Prévia da imagem`); on the phone the steps are only `Prévia` and `Detalhes`.
 - `upload-errors` refuses another type with `Escolha um PNG, JPEG ou PDF.` and a file above the cap with `O arquivo tem N MB. O limite é 50 MB.`, keeping the file already open. A PDF that does not open goes back to the file choice with `Não deu para abrir este PDF. Escolha outro arquivo.`, or `Este PDF tem senha. Escolha uma cópia sem senha.` for a locked one.
@@ -26,7 +26,7 @@ Preconditions:
 
 - **Entry.** The journey checks the accept list, the `903` back link and that no PDF reader chunk was requested before the PDF.
 - **Pages.** It picks the fixture through the file chooser, waits for both thumbnails and chooses page 2.
-- **Preview.** It continues on the phone, checks the preview's natural size `2896x4096`, zooms in and out.
+- **Preview.** It continues on the phone, checks the preview's natural size `2896x4096` and, on the phone, that the plan and `Aproximar` end above the bottom bar, then zooms in and out.
 - **Image.** It feeds the rendered page back as `Detalhe do banheiro.png` and checks the image opens straight on the preview.
 - **Errors.** It picks a `.dwg`, a 52,3 MB PDF and a truncated PDF, each with its message.
 - **Scanned.** It picks the scanned fixture, checks both decoders are fetched only then, and draws page 1 at `4096x2894`; then it checks no request other than `GET` was sent.
