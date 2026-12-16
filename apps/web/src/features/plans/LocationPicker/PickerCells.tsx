@@ -55,11 +55,19 @@ export function GroupToggle({
 			className={cn(
 				CELL,
 				"text-xs font-semibold md:text-sm",
-				dashed ? "border-dashed" : "border-transparent",
-				marked
-					? PRESSED
-					: "border border-input text-muted-foreground hover:bg-muted hover:text-foreground",
-				marked && dashed && "border-dashed",
+				dashed
+					? cn(
+							"border",
+							marked
+								? PRESSED
+								: "border-dashed border-input text-muted-foreground hover:bg-muted",
+						)
+					: cn(
+							"px-0",
+							marked
+								? "bg-accent text-foreground"
+								: "text-muted-foreground hover:bg-muted hover:text-foreground",
+						),
 				mono && "font-mono",
 			)}
 		>

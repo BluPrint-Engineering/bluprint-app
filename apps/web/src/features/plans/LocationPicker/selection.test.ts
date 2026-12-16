@@ -1,9 +1,9 @@
 import type { StructureFloor, StructureTower } from "@bluprint/shared";
 import { describe, expect, it } from "vitest";
 import {
+	allMarked,
 	fixedOriginName,
 	floorUnitIds,
-	markOf,
 	originTower,
 	stackLabel,
 	stackUnitIds,
@@ -48,7 +48,7 @@ describe("toggleIds", () => {
 
 		const marked = toggleIds(half, ids);
 		expect([...marked].sort()).toEqual(["u-102", "u-202", "u-C2"]);
-		expect(markOf(ids, marked)).toBe("all");
+		expect(allMarked(ids, marked)).toBe(true);
 
 		expect(toggleIds(marked, ids).size).toBe(0);
 	});
@@ -61,13 +61,17 @@ describe("toggleIds", () => {
 	});
 });
 
-describe("markOf", () => {
-	it("reads none, some and all", () => {
+describe("allMarked", () => {
+	it("is true only when every id is marked", () => {
 		const ids = ["u-101", "u-102"];
 
-		expect(markOf(ids, new Set())).toBe("none");
-		expect(markOf(ids, new Set(["u-101"]))).toBe("some");
-		expect(markOf(ids, new Set(ids))).toBe("all");
+		expect(allMarked(ids, new Set())).toBe(false);
+		expect(allMarked(ids, new Set(["u-101"]))).toBe(false);
+		expect(allMarked(ids, new Set(ids))).toBe(true);
+	});
+
+	it("is false for a floor with no units", () => {
+		expect(allMarked([], new Set(["u-101"]))).toBe(false);
 	});
 });
 

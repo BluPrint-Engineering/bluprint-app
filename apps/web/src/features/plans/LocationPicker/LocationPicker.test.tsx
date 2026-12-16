@@ -87,6 +87,10 @@ describe("LocationPicker", () => {
 		const onPick = renderPicker("u-202");
 
 		await userEvent.click(box("Final 03, todos os andares"));
+		expect(box("Final 03, todos os andares")).toHaveAttribute(
+			"aria-pressed",
+			"true",
+		);
 
 		expect(onPick.mock.lastCall?.[0].ids.sort()).toEqual([
 			"u-103",
@@ -99,6 +103,10 @@ describe("LocationPicker", () => {
 		const onPick = renderPicker("u-202");
 
 		await userEvent.click(box("3º andar, todas as unidades"));
+		expect(box("3º andar, todas as unidades")).toHaveAttribute(
+			"aria-pressed",
+			"true",
+		);
 		expect(onPick.mock.lastCall?.[0].count).toBe(5);
 
 		await userEvent.click(box("Unidade 302"));

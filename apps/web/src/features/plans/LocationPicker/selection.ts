@@ -1,12 +1,8 @@
 import type { StructureFloor, StructureTower } from "@bluprint/shared";
 import { floorNumber } from "@/utils/floorLabel";
 
-export type Mark = "all" | "some" | "none";
-
-export function markOf(ids: string[], selected: ReadonlySet<string>): Mark {
-	const marked = ids.filter((id) => selected.has(id)).length;
-	if (marked === 0) return "none";
-	return marked === ids.length ? "all" : "some";
+export function allMarked(ids: string[], selected: ReadonlySet<string>) {
+	return ids.length > 0 && ids.every((id) => selected.has(id));
 }
 
 export function toggleIds(

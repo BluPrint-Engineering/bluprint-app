@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils";
 import { floorLabel, isNumberedFloor } from "@/utils/floorLabel";
 import { GroupToggle, UnitBox } from "./PickerCells";
 import {
+	allMarked,
 	floorUnitIds,
-	markOf,
 	stackCount,
 	stackLabel,
 	stackUnitIds,
@@ -37,7 +37,7 @@ export function TowerPicker({
 		<fieldset
 			ref={ref}
 			style={{ "--columns": columns } as React.CSSProperties}
-			className="m-0 grid min-w-0 gap-(--gap) border-0 p-0 [--char:8.4px] [--gap:6px] [--label:44px] [--min-cell:44px] [--pad:36px] md:[--label:44px] md:[--pad:40px]"
+			className="m-0 grid min-w-0 gap-(--gap) border-0 p-0 [--char:8.4px] [--gap:6px] [--label:44px] [--min-cell:44px] [--pad:20px] md:[--label:44px] md:[--pad:24px]"
 		>
 			<legend className="sr-only">Fachada da {tower.name}</legend>
 			<div
@@ -58,7 +58,7 @@ export function TowerPicker({
 								key={ids.join()}
 								label={`Final ${text}, todos os andares`}
 								text={text}
-								marked={markOf(ids, selected) === "all"}
+								marked={allMarked(ids, selected)}
 								mono
 								dashed
 								onToggle={() => toggle(ids)}
@@ -83,7 +83,7 @@ export function TowerPicker({
 							<GroupToggle
 								label={`${floor.name}, todas as unidades`}
 								text={short}
-								marked={markOf(ids, selected) === "all"}
+								marked={allMarked(ids, selected)}
 								mono={isNumberedFloor(short)}
 								onToggle={() => toggle(ids)}
 							/>
