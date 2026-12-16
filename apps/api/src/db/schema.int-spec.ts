@@ -222,4 +222,43 @@ describe("project_member", () => {
 		expect(found?.userId).toBe(userId);
 		expect(found?.projectId).toBe(projectId);
 	});
+
+	test("keeps the membership, with added_by null, when the person who added it is deleted", async () => {
+		const adderId = `test-user-${randomUUID()}`;
+		const addedId = `test-user-${randomUUID()}`;
+		await db.insert(user).values([
+			{
+				id: adderId,
+				name: "Rafael Souza",
+				email: `${randomUUID()}@example.com`,
+			},
+			{
+				id: addedId,
+				name: "Assistente Adicionada",
+				email: `${randomUUID()}@example.com`,
+			},
+		]);
+
+		try {
+			const [membership] = await db
+				.insert(projectMember)
+				.values({
+					projectId,
+					userId: addedId,
+					role: "assistant",
+					addedBy: adderId,
+				})
+				.returning({ id: projectMember.id, addedBy: projectMember.addedBy });
+			expect(membership?.addedBy).toBe(adderId);
+
+			await db.delete(user).where(eq(user.id, adderId));
+
+			const found = await db.query.projectMember.findFirst({
+				where: eq(projectMember.id, membership!.id),
+			});
+			expect(found).toMatchObject({ userId: addedId, addedBy: null });
+		} finally {
+			await db.delete(user).where(inArray(user.id, [adderId, addedId]));
+		}
+	});
 });

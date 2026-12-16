@@ -169,6 +169,13 @@
       "when": 1797403411400,
       "tag": "0023_stored_file",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797449945272,
+      "tag": "0024_invitation",
+      "breakpoints": true
     }
   ]
 }

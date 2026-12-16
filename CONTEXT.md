@@ -55,7 +55,7 @@ A person's link to a project; holds their effective role.
 _Avoid_: vínculo, assignment
 
 **Invitation** (pt-BR: *convite*):
-The only way a person gets an account or joins an organization. Names the organization and a role, and optionally one project.
+The only way a person gets an account or joins an organization. Names the organization and a default role, and the projects the person joins, each with its own effective role; an admin may send one with no project.
 _Avoid_: sign-up, registration
 
 **Default role** (pt-BR: *papel padrão*):
