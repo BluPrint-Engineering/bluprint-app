@@ -176,7 +176,7 @@ Cinza fica reservado para **pin concluído** e não pode ser cor de disciplina.
 | RF-503 | A **disciplina** é herdada e travada quando a planta é de disciplina específica (RF-408), e **escolhida pelo usuário** quando o pin é criado na planta Geral (RF-407) | M |
 | RF-504 | A **empresa executora** vem do padrão unidade + disciplina e pode ser trocada no pin (RF-303) | M |
 | RF-505 | Pin fica vinculado à **conta de quem o criou** (rastreio de autoria) | M |
-| RF-506 | Status do pin: pendente / concluído, com distinção visual (concluído fica cinza) | M |
+| RF-506 | Status do pin: pendente / concluído, com distinção visual (concluído fica branco, com visto e contorno na cor da disciplina) | M |
 | RF-507 | Alterar o status do pin pela planta ou pela tela da unidade | M |
 | RF-508 | **Editar** um pin: qualquer usuário vinculado à obra pode, independentemente de quem o criou. **Excluir** um pin: só o usuário que o criou e o gerente da obra | M |
 | RF-509 | Múltiplas fotos por pin | S |

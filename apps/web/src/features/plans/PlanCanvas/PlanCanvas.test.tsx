@@ -36,8 +36,6 @@ function renderCanvas(props: Partial<React.ComponentProps<typeof PlanCanvas>>) {
 }
 
 afterEach(() => vi.restoreAllMocks());
-
-// Issue #477: the piece reports the tap as a fraction of the image.
 describe("PlanCanvas", () => {
 	it("reports a tap on empty plan as a fraction of the image", () => {
 		const onPlanTap = vi.fn();
@@ -66,14 +64,22 @@ describe("PlanCanvas", () => {
 		expect(screen.getAllByTestId("pin-ring")).toHaveLength(1);
 	});
 
-	it("offers zoom buttons in Portuguese", () => {
+	it("offers Aproximar and Afastar, with Afastar off while the whole plan shows", () => {
 		renderCanvas({});
-		for (const name of [
-			"Aumentar zoom",
-			"Diminuir zoom",
-			"Ver a planta inteira",
-		]) {
-			expect(screen.getByRole("button", { name })).toBeTruthy();
-		}
+		expect(screen.getByRole("button", { name: "Aproximar" })).toBeEnabled();
+		expect(screen.getByRole("button", { name: "Afastar" })).toBeDisabled();
+	});
+
+	it("still reports a tap when the finger moves 2 px before it lifts", () => {
+		const onPlanTap = vi.fn();
+		const { image } = renderCanvas({ onPlanTap });
+		const at = (x: number, y: number) => ({
+			touches: [{ clientX: x, clientY: y }],
+		});
+		fireEvent.touchStart(image, at(800, 200));
+		fireEvent.touchMove(image, at(802, 201));
+		fireEvent.touchEnd(image, { touches: [] });
+		fireEvent.click(image, { clientX: 802, clientY: 201 });
+		expect(onPlanTap).toHaveBeenCalledWith({ x: 0.802, y: 0.201 });
 	});
 });

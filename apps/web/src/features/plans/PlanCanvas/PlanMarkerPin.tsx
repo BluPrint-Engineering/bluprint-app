@@ -1,6 +1,6 @@
 import type { PlanMarker } from "./geometry";
 
-const OUTLINE = "#111827";
+const OUTLINE = "var(--pin-outline)";
 
 interface PlanMarkerPinProps {
 	marker: PlanMarker;
@@ -25,8 +25,8 @@ export function PlanMarkerPin({ marker, size, selected }: PlanMarkerPinProps) {
 					cy="10"
 					r="11.5"
 					fill="none"
-					stroke={OUTLINE}
-					strokeWidth="2"
+					stroke="var(--primary)"
+					strokeWidth="2.5"
 					data-testid="pin-ring"
 				/>
 			)}
@@ -34,7 +34,7 @@ export function PlanMarkerPin({ marker, size, selected }: PlanMarkerPinProps) {
 				d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
 				fill={done ? "#ffffff" : color}
 				stroke={done ? color : OUTLINE}
-				strokeWidth="2"
+				strokeWidth="1.5"
 				strokeLinejoin="round"
 			/>
 			{done ? (
@@ -49,13 +49,13 @@ export function PlanMarkerPin({ marker, size, selected }: PlanMarkerPinProps) {
 			) : (
 				<text
 					x="12"
-					y="13"
+					y="13.9"
 					textAnchor="middle"
-					fontSize="9"
+					fontSize="11"
 					fontWeight="700"
 					fill="#ffffff"
 					stroke={OUTLINE}
-					strokeWidth="1.6"
+					strokeWidth="1.2"
 					paintOrder="stroke"
 				>
 					{number}

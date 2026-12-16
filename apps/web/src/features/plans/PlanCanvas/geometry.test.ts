@@ -7,7 +7,6 @@ import {
 	tapToFraction,
 } from "./geometry";
 
-// Issue #477: "a conta do toque para fração, com zoom e deslocamento".
 describe("tapToFraction", () => {
 	it("reads a tap on the unzoomed image as a fraction of it", () => {
 		const rect: ImageRect = { left: 0, top: 100, width: 400, height: 300 };
@@ -18,7 +17,6 @@ describe("tapToFraction", () => {
 	});
 
 	it("follows the image when it is zoomed 3x and panned off screen", () => {
-		// 400x300 image at 3x: 1200x900, its left edge 500 px off screen.
 		const rect: ImageRect = { left: -500, top: -90, width: 1200, height: 900 };
 		expect(tapToFraction({ clientX: 100, clientY: 360 }, rect)).toEqual({
 			x: 0.5,
@@ -43,7 +41,6 @@ const pin = (id: string, x: number, y: number): PlanMarker => ({
 
 describe("nearestMarker", () => {
 	const rect: ImageRect = { left: 0, top: 0, width: 1000, height: 1000 };
-	// Heads at (500, 488) and (540, 488) with a 24 px marker.
 	const markers = [pin("a", 0.5, 0.5), pin("b", 0.54, 0.5)];
 
 	it("picks the pin whose head is nearest when two overlap", () => {
@@ -67,10 +64,10 @@ describe("nearestMarker", () => {
 });
 
 describe("markerSize", () => {
-	it("is 24 px with the whole plan in view and grows to 32 px zoomed", () => {
+	it("is 24 px with the whole plan in view, grows with the square root of the zoom and stops at 32 px", () => {
 		expect(markerSize(1)).toBe(24);
-		expect(markerSize(2)).toBe(28);
-		expect(markerSize(3)).toBe(32);
-		expect(markerSize(4)).toBe(32);
+		expect(markerSize(1.5)).toBeCloseTo(29.39, 2);
+		expect(markerSize(1.8)).toBe(32);
+		expect(markerSize(3.4)).toBe(32);
 	});
 });

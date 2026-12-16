@@ -1,4 +1,4 @@
-import { Maximize, Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import { Button } from "@/components/ui/button";
@@ -31,11 +31,10 @@ export function PlanCanvas({
 }: PlanCanvasProps) {
 	const [scale, setScale] = useState(1);
 	const imageBox = useRef<HTMLDivElement>(null);
-	const panned = useRef(false);
 	const size = markerSize(scale);
 
 	function handleClick(event: React.MouseEvent) {
-		if (panned.current || !imageBox.current) return;
+		if (!imageBox.current) return;
 		const rect = imageBox.current.getBoundingClientRect();
 		const tap = { clientX: event.clientX, clientY: event.clientY };
 		const near = nearestMarker(markers, tap, rect, size);
@@ -54,11 +53,8 @@ export function PlanCanvas({
 				maxScale={MAX_SCALE}
 				doubleClick={{ disabled: true }}
 				onTransform={(_, state) => setScale(state.scale)}
-				onPanning={() => {
-					panned.current = true;
-				}}
 			>
-				{({ zoomIn, zoomOut, resetTransform }) => (
+				{({ zoomIn, zoomOut }) => (
 					<>
 						<TransformComponent wrapperClass="!w-full" contentClass="!w-full">
 							{/* biome-ignore lint/a11y/useKeyWithClickEvents: the pin list is the keyboard path to a pin */}
@@ -66,9 +62,6 @@ export function PlanCanvas({
 							<div
 								ref={imageBox}
 								className="relative w-full"
-								onPointerDownCapture={() => {
-									panned.current = false;
-								}}
 								onClick={handleClick}
 							>
 								<img
@@ -80,7 +73,7 @@ export function PlanCanvas({
 								{markers.map((marker) => (
 									<div
 										key={marker.id}
-										className="pointer-events-none absolute"
+										className={`pointer-events-none absolute ${marker.id === selectedId ? "z-10" : ""}`}
 										style={{
 											left: `${marker.x * 100}%`,
 											top: `${marker.y * 100}%`,
@@ -97,23 +90,14 @@ export function PlanCanvas({
 								))}
 							</div>
 						</TransformComponent>
-						<div className="absolute right-2 bottom-2 flex flex-col gap-2">
+						<div className="absolute right-2 bottom-2 flex gap-1 rounded-lg bg-card p-1 shadow-md">
 							<Button
 								type="button"
 								size="icon"
-								variant="secondary"
+								variant="ghost"
 								className="size-11"
-								aria-label="Aumentar zoom"
-								onClick={() => zoomIn()}
-							>
-								<Plus />
-							</Button>
-							<Button
-								type="button"
-								size="icon"
-								variant="secondary"
-								className="size-11"
-								aria-label="Diminuir zoom"
+								aria-label="Afastar"
+								disabled={scale <= 1}
 								onClick={() => zoomOut()}
 							>
 								<Minus />
@@ -121,12 +105,13 @@ export function PlanCanvas({
 							<Button
 								type="button"
 								size="icon"
-								variant="secondary"
+								variant="ghost"
 								className="size-11"
-								aria-label="Ver a planta inteira"
-								onClick={() => resetTransform()}
+								aria-label="Aproximar"
+								disabled={scale >= MAX_SCALE - 0.01}
+								onClick={() => zoomIn()}
 							>
-								<Maximize />
+								<Plus />
 							</Button>
 						</div>
 					</>
