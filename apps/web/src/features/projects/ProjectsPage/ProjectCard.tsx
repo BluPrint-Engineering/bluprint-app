@@ -22,7 +22,7 @@ export function ProjectCard({ project }: { project: ProjectSummary }) {
 				<CardContent className="grid gap-(--space-3)">
 					<div className="flex min-h-13 items-start justify-between gap-(--space-3)">
 						<div className="grid min-w-0 content-start gap-0.5">
-							<h2 className="line-clamp-2 text-lg leading-snug font-semibold tracking-tight text-pretty">
+							<h2 className="line-clamp-2 min-h-[2lh] text-lg leading-snug font-semibold tracking-tight break-words text-pretty">
 								{project.name}
 							</h2>
 							{project.role !== "admin" && (
