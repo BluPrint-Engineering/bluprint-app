@@ -67,6 +67,16 @@ bash scripts/r2-production/wizard.sh
 
 Run it again to replace the key; it keeps what is already right. A change to the app's origins needs no new key: edit `scripts/r2-production/cors.json` and apply only the CORS rule, as [ARCHITECTURE.md, §4.2](docs/ARCHITECTURE.md#42-object-storage) shows, which also says what the wizard sets up.
 
+## Production email
+
+The Resend account owner creates the API's sending key and stores it in Fly as `RESEND_API_KEY` by running the wizard. Resend confirms the key can only send, the owner confirms it is restricted to `mail.bluprint.app.br`, and the wizard checks, just before writing, that Fly has no other secret waiting to deploy (a check, not an atomic guarantee), then checks that Fly saved and applied it to the API's machine:
+
+```bash
+bash scripts/resend-production/wizard.sh
+```
+
+Run it again to replace the key. The API reads the key when it starts, and writing it restarts the API's machine; the sending domain, its DNS records and its region are in [ARCHITECTURE.md, §6](docs/ARCHITECTURE.md#6-deployment--infrastructure).
+
 ## Project structure
 
 ```
