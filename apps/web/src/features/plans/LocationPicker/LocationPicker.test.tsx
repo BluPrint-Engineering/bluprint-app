@@ -62,14 +62,14 @@ function renderPicker(origin: string, onPick = vi.fn()) {
 	return onPick;
 }
 
-const box = (name: string) => screen.getByRole("checkbox", { name });
+const box = (name: string) => screen.getByRole("button", { name });
 
 describe("LocationPicker", () => {
 	it("shows as marked the ids its caller passes in selected", () => {
 		renderPicker("u-202");
 
-		expect(box("Unidade 202")).toBeChecked();
-		expect(box("Unidade 201")).not.toBeChecked();
+		expect(box("Unidade 202")).toHaveAttribute("aria-pressed", "true");
+		expect(box("Unidade 201")).not.toHaveAttribute("aria-pressed", "true");
 	});
 
 	it("marks a unit and returns the ids with their count", async () => {
@@ -95,22 +95,25 @@ describe("LocationPicker", () => {
 		]);
 	});
 
-	it("marks a whole floor from its number and shows it half marked after one unit is cleared", async () => {
+	it("marks a whole floor from its number and no longer shows it pressed once one unit is cleared", async () => {
 		const onPick = renderPicker("u-202");
 
 		await userEvent.click(box("3º andar, todas as unidades"));
 		expect(onPick.mock.lastCall?.[0].count).toBe(5);
 
 		await userEvent.click(box("Unidade 302"));
-		expect(box("3º andar, todas as unidades")).toBePartiallyChecked();
+		expect(box("3º andar, todas as unidades")).toHaveAttribute(
+			"aria-pressed",
+			"false",
+		);
 		expect(onPick.mock.lastCall?.[0].count).toBe(4);
 	});
 
 	it("shows one tower at a time and opens on the tower of the origin", async () => {
 		renderPicker("u-B102");
 
-		expect(box("Unidade B102")).toBeChecked();
-		expect(screen.queryByRole("checkbox", { name: "Unidade 101" })).toBeNull();
+		expect(box("Unidade B102")).toHaveAttribute("aria-pressed", "true");
+		expect(screen.queryByRole("button", { name: "Unidade 101" })).toBeNull();
 
 		await userEvent.click(screen.getByRole("radio", { name: "Torre A" }));
 		expect(box("Unidade 101")).toBeInTheDocument();

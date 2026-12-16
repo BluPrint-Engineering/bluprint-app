@@ -37,7 +37,7 @@ export function TowerPicker({
 		<fieldset
 			ref={ref}
 			style={{ "--columns": columns } as React.CSSProperties}
-			className="m-0 grid min-w-0 gap-(--gap) border-0 p-0 [--char:8.4px] [--gap:6px] [--label:76px] [--min-cell:44px] [--pad:36px] md:[--label:88px] md:[--pad:40px]"
+			className="m-0 grid min-w-0 gap-(--gap) border-0 p-0 [--char:8.4px] [--gap:6px] [--label:44px] [--min-cell:44px] [--pad:36px] md:[--label:44px] md:[--pad:40px]"
 		>
 			<legend className="sr-only">Fachada da {tower.name}</legend>
 			<div
@@ -58,8 +58,9 @@ export function TowerPicker({
 								key={ids.join()}
 								label={`Final ${text}, todos os andares`}
 								text={text}
-								mark={markOf(ids, selected)}
+								marked={markOf(ids, selected) === "all"}
 								mono
+								dashed
 								onToggle={() => toggle(ids)}
 							/>
 						);
@@ -82,10 +83,9 @@ export function TowerPicker({
 							<GroupToggle
 								label={`${floor.name}, todas as unidades`}
 								text={short}
-								mark={markOf(ids, selected)}
+								marked={markOf(ids, selected) === "all"}
 								mono={isNumberedFloor(short)}
 								onToggle={() => toggle(ids)}
-								className="justify-start text-left"
 							/>
 						) : (
 							<span className="flex min-h-(--tap-min) items-center text-xs font-semibold text-muted-foreground md:text-sm">
