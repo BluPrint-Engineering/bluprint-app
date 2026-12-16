@@ -65,7 +65,7 @@ The Cloudflare account owner provisions production's R2 bucket, its CORS rule, i
 bash scripts/r2-production/wizard.sh
 ```
 
-Run it again to replace the key or to apply a changed `scripts/r2-production/cors.json`; it keeps what is already right. What it sets up: [ARCHITECTURE.md, §4.2](docs/ARCHITECTURE.md#42-object-storage).
+Run it again to replace the key; it keeps what is already right. A change to the app's origins needs no new key: edit `scripts/r2-production/cors.json` and apply only the CORS rule, as [ARCHITECTURE.md, §4.2](docs/ARCHITECTURE.md#42-object-storage) shows, which also says what the wizard sets up.
 
 ## Project structure
 

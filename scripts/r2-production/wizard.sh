@@ -329,7 +329,7 @@ else
     "$WRANGLER" r2 bucket cors set "$BUCKET" --file "$HERE/cors.json" --jurisdiction "$JURISDICTION" --force
     "$WRANGLER" r2 bucket cors list "$BUCKET" --jurisdiction "$JURISDICTION"
   else
-    SKIPPED+=("CORS on $BUCKET: re-run this wizard and replace its rules")
+    SKIPPED+=("CORS on $BUCKET: apply cors.json with wrangler r2 bucket cors set, as docs/ARCHITECTURE.md section 4.2 shows")
   fi
 fi
 pause

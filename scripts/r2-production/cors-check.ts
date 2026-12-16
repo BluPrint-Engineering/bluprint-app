@@ -51,8 +51,8 @@ function listed(header: string | null): string[] {
 type Answer = "allowed" | "allowed by wildcard" | "refused";
 
 // A browser accepts a `*` as well as its own origin, so `*` counts as allowed when refusal is
-// expected; when allowance is expected, only the exact origin passes, as the app's origin is the
-// only one the rule may name.
+// expected; when allowance is expected, only an answer echoing the requesting origin passes, as
+// the rule names each of the app's origins and never `*`.
 async function answerTo(url: string, preflight: Preflight): Promise<Answer> {
 	const response = await fetch(url, {
 		method: "OPTIONS",
