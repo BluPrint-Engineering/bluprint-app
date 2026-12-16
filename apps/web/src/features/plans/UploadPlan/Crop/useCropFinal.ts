@@ -41,6 +41,7 @@ export function useCropFinal(
 			window.clearTimeout(settle);
 			controller.abort();
 			if (url) URL.revokeObjectURL(url);
+			setDrawn(null);
 		};
 	}, [draw, area]);
 
