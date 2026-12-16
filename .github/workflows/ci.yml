@@ -56,6 +56,10 @@ jobs:
     services:
       postgres:
         image: postgres:18-alpine
+        # Docker Hub rate-limits anonymous pulls per IP and hosted runners share IPs; without these secrets (a fork's pull request) the runner skips the login and pulls anonymously.
+        credentials:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
         env:
           POSTGRES_USER: bluprint
           POSTGRES_PASSWORD: bluprint
@@ -69,6 +73,9 @@ jobs:
           --health-retries 10
       seaweedfs:
         image: chrislusf/seaweedfs:4.58
+        credentials:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
         env:
           AWS_ACCESS_KEY_ID: bluprint
           AWS_SECRET_ACCESS_KEY: bluprint-dev-secret
@@ -125,6 +132,9 @@ jobs:
     services:
       postgres:
         image: postgres:18-alpine
+        credentials:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
         env:
           POSTGRES_USER: bluprint
           POSTGRES_PASSWORD: bluprint
@@ -136,6 +146,9 @@ jobs:
           --health-retries 10
       seaweedfs:
         image: chrislusf/seaweedfs:4.58
+        credentials:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
         env:
           AWS_ACCESS_KEY_ID: bluprint
           AWS_SECRET_ACCESS_KEY: bluprint-dev-secret
