@@ -67,6 +67,16 @@ bash scripts/r2-production/wizard.sh
 
 Run it again to replace the key; it keeps what is already right. A change to the app's origins needs no new key: edit `scripts/r2-production/cors.json` and apply only the CORS rule, as [ARCHITECTURE.md, §4.2](docs/ARCHITECTURE.md#42-object-storage) shows, which also says what the wizard sets up.
 
+## Production email
+
+The Resend account owner creates the API's sending key and stores it in Fly as `RESEND_API_KEY` by running the wizard, which has Resend confirm the key can only send before Fly gets it:
+
+```bash
+bash scripts/resend-production/wizard.sh
+```
+
+Run it again to replace the key. The sending domain, its DNS records and its region are in [ARCHITECTURE.md, §6](docs/ARCHITECTURE.md#6-deployment--infrastructure).
+
 ## Project structure
 
 ```
