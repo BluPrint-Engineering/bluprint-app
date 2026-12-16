@@ -96,22 +96,22 @@ export function PlanCanvas({
 								size="icon"
 								variant="ghost"
 								className="size-11"
-								aria-label="Afastar"
-								disabled={scale <= 1}
-								onClick={() => zoomOut()}
+								aria-label="Aproximar"
+								disabled={scale >= MAX_SCALE - 0.01}
+								onClick={() => zoomIn()}
 							>
-								<Minus />
+								<Plus />
 							</Button>
 							<Button
 								type="button"
 								size="icon"
 								variant="ghost"
 								className="size-11"
-								aria-label="Aproximar"
-								disabled={scale >= MAX_SCALE - 0.01}
-								onClick={() => zoomIn()}
+								aria-label="Afastar"
+								disabled={scale <= 1}
+								onClick={() => zoomOut()}
 							>
-								<Plus />
+								<Minus />
 							</Button>
 						</div>
 					</>

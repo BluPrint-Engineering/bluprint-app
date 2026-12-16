@@ -54,9 +54,6 @@ export function PlanMarkerPin({ marker, size, selected }: PlanMarkerPinProps) {
 					fontSize="11"
 					fontWeight="700"
 					fill="#ffffff"
-					stroke={OUTLINE}
-					strokeWidth="1.2"
-					paintOrder="stroke"
 				>
 					{number}
 				</text>
