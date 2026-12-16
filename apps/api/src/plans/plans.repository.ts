@@ -8,10 +8,7 @@ import { location } from "../structure/location.entity";
 import { plan } from "./plan.entity";
 
 export type PlanRow = typeof plan.$inferSelect;
-export type NewPlanRow = Omit<
-	typeof plan.$inferInsert,
-	"id" | "uploadedAt" | "supersededAt"
->;
+export type NewPlanRow = Omit<typeof plan.$inferInsert, "id" | "supersededAt">;
 
 export interface PlanDiscipline {
 	id: string;
@@ -82,16 +79,25 @@ export class PlansRepository {
 			);
 	}
 
+	async writeTime(): Promise<Date> {
+		const { rows } = await this.txHost.tx.execute<{ at: Date }>(
+			sql`select clock_timestamp() as at`,
+		);
+
+		return new Date(rows[0]!.at);
+	}
+
 	async supersede(
 		projectId: string,
 		disciplineId: string,
 		locationIds: readonly string[],
+		at: Date,
 	): Promise<void> {
 		if (locationIds.length === 0) return;
 
 		await this.txHost.tx
 			.update(plan)
-			.set({ supersededAt: sql`now()` })
+			.set({ supersededAt: at })
 			.where(
 				and(
 					eq(plan.projectId, projectId),

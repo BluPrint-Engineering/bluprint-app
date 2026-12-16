@@ -59,7 +59,7 @@ export class PlansService {
 		projectId: string,
 		{ fileId, name, disciplineId, locationIds }: CreatePlan,
 	): Promise<SavedPlans> {
-		await this.projects.beginStructureWrite(userId, projectId);
+		await this.projects.findVisible(userId, projectId);
 		await this.units.lockEditable(projectId);
 
 		const { width, height } = (
@@ -81,7 +81,8 @@ export class PlansService {
 		const keptAt = new Set(kept.map(({ locationId }) => locationId));
 		const fresh = locationIds.filter((id) => !keptAt.has(id));
 
-		await this.plans.supersede(projectId, disciplineId, fresh);
+		const writtenAt = await this.plans.writeTime();
+		await this.plans.supersede(projectId, disciplineId, fresh, writtenAt);
 		const saved = await this.plans.insert(
 			fresh.map((locationId) => ({
 				projectId,
@@ -92,10 +93,12 @@ export class PlansService {
 				height,
 				name,
 				uploadedBy: userId,
+				uploadedAt: writtenAt,
 			})),
 		);
-		for (const locationId of fresh) {
-			await this.units.markContent(projectId, locationId);
+		if (fresh.length > 0) {
+			await this.units.markContent(projectId, fresh);
+			await this.projects.touchActivity(projectId);
 		}
 
 		const byLocation = new Map(

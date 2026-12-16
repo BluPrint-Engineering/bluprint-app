@@ -10,6 +10,10 @@ export const planNameSchema = z
 	.trim()
 	.min(1)
 	.max(PLAN_NAME_MAX_LENGTH)
+	.refine(
+		(name) => !name.includes("\u0000"),
+		"Name must not contain a null character.",
+	)
 	.meta({
 		description: `The plan's name, trimmed, 1 to ${PLAN_NAME_MAX_LENGTH} characters. Plans may share a name.`,
 		example: "Planta baixa - pavimento tipo",
@@ -68,17 +72,17 @@ export const savedPlansSchema = z.object({
 });
 
 export const createPlanSchema = z.object({
-	fileId: z.uuid().meta({
+	fileId: z.uuid().toLowerCase().meta({
 		description:
 			"The image: a file of the project, uploaded for the purpose `plan` and confirmed.",
 	}),
 	name: planNameSchema,
-	disciplineId: z.uuid().meta({
+	disciplineId: z.uuid().toLowerCase().meta({
 		description:
 			"General, or a discipline with a plan of its own that applies at every location of the request.",
 	}),
 	locationIds: z
-		.array(z.uuid())
+		.array(z.uuid().toLowerCase())
 		.min(1)
 		.max(MAX_PLAN_LOCATIONS)
 		.refine((ids) => new Set(ids).size === ids.length, "Ids must not repeat.")
