@@ -75,7 +75,7 @@ The Resend account owner creates the API's sending key and stores it in Fly as `
 bash scripts/resend-production/wizard.sh
 ```
 
-Run it again to replace the key. The API reads the key once its email piece lands; the sending domain, its DNS records and its region are in [ARCHITECTURE.md, §6](docs/ARCHITECTURE.md#6-deployment--infrastructure).
+Run it again to replace the key. The API reads the key when it starts, and writing it restarts the API's machine; the sending domain, its DNS records and its region are in [ARCHITECTURE.md, §6](docs/ARCHITECTURE.md#6-deployment--infrastructure).
 
 ## Project structure
 
