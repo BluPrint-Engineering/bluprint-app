@@ -81,7 +81,7 @@ describe("ObjectStorage creating a bucket that does not exist yet", () => {
 
 	afterAll(async () => {
 		const client = new S3Client({
-			endpoint: env.S3_ENDPOINT,
+			endpoint: env.S3_ENDPOINT as string,
 			region: "auto",
 			forcePathStyle: true,
 			credentials: {
