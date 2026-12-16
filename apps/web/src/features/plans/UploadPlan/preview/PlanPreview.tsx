@@ -54,7 +54,10 @@ function ReadyPreview({
 			)}
 		>
 			<div
-				className={cn("mx-auto", cropping ? FIT_CROP : FIT_BELOW_STEPS)}
+				className={cn(
+					"@container/plan mx-auto",
+					cropping ? FIT_CROP : FIT_BELOW_STEPS,
+				)}
 				style={
 					{ "--plan-ratio": source.width / source.height } as CSSProperties
 				}

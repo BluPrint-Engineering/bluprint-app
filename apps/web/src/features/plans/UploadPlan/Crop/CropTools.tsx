@@ -18,7 +18,7 @@ export function CropButton({
 			<Button
 				type="button"
 				variant="ghost"
-				className="h-11 gap-(--space-2) px-(--space-3)"
+				className="h-11 gap-(--space-2) px-(--space-3) @max-[18rem]/plan:w-11 @max-[18rem]/plan:px-0"
 				onClick={onClick}
 			>
 				{cropping ? (
@@ -26,7 +26,9 @@ export function CropButton({
 				) : (
 					<Crop aria-hidden="true" />
 				)}
-				{cropping ? whole : "Recortar"}
+				<span className="@max-[18rem]/plan:sr-only">
+					{cropping ? whole : "Recortar"}
+				</span>
 			</Button>
 		</div>
 	);

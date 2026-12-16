@@ -96,11 +96,12 @@ export default async function uploadPlan({ page, context, shot: rawShot, note, e
 
 	await page.getByRole("button", { name: "Recortar" }).click();
 	await expect(page.getByText("Arraste os cantos até a unidade")).toBeVisible();
+	const planBox = await preview.boundingBox();
 	const startBox = await page.getByTestId("crop-box").boundingBox();
-	expect(Math.abs(startBox.width / before.width - 0.8)).toBeLessThan(0.02);
+	expect(Math.abs(startBox.width / planBox.width - 0.8)).toBeLessThan(0.02);
+	expect(Math.abs(startBox.height / planBox.height - 0.8)).toBeLessThan(0.02);
 	await shot("crop-start", { screenOnly: true });
 	const corner = await page.getByTestId("crop-corner-top-left").boundingBox();
-	const planBox = await preview.boundingBox();
 	await page.mouse.move(corner.x + corner.width / 2, corner.y + corner.height / 2);
 	await page.mouse.down();
 	await page.mouse.move(planBox.x - 10, planBox.y - 10, { steps: 8 });

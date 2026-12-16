@@ -14,6 +14,7 @@ const PLAN_PHOTO = fileURLToPath(
 const A4_PORTRAIT_AT_4096_PX = { width: 2896, height: 4096 };
 const A4_PORTRAIT_PT = { width: 595.28, height: 841.89 };
 const PLAN_PHOTO_PX = { width: 1600, height: 1131 };
+const SAME_AREA_INK_OVERLAP_FLOOR = 0.6;
 const SCAN_INK_SHARE_FLOOR = 0.01;
 const IPHONE_IOS_18 =
 	"Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
@@ -97,6 +98,78 @@ async function dragTo(page: Page, handle: Locator, x: number, y: number) {
 	await page.mouse.down();
 	await page.mouse.move(x, y, { steps: 8 });
 	await page.mouse.up();
+}
+
+type Area = { x: number; y: number; width: number; height: number };
+
+async function areaOf(box: Locator, plan: Locator): Promise<Area> {
+	const inner = await boxOf(box);
+	const outer = await boxOf(plan);
+	return {
+		x: (inner.x - outer.x) / outer.width,
+		y: (inner.y - outer.y) / outer.height,
+		width: inner.width / outer.width,
+		height: inner.height / outer.height,
+	};
+}
+
+async function inkOverlap(
+	crop: Locator,
+	whole: Locator,
+	area: Area,
+): Promise<number> {
+	const pageImage = await whole.elementHandle();
+	return crop.evaluate(
+		(cropImage, [source, part]) => {
+			const width = 200;
+			const height = Math.round(
+				(width * cropImage.naturalHeight) / cropImage.naturalWidth,
+			);
+			const ink = (
+				image: typeof cropImage,
+				sx: number,
+				sy: number,
+				sw: number,
+				sh: number,
+			) => {
+				const canvas = cropImage.ownerDocument.createElement("canvas");
+				canvas.width = width;
+				canvas.height = height;
+				const context = canvas.getContext("2d");
+				context.fillStyle = "#fff";
+				context.fillRect(0, 0, width, height);
+				context.drawImage(image, sx, sy, sw, sh, 0, 0, width, height);
+				const { data } = context.getImageData(0, 0, width, height);
+				const dark = [];
+				for (let at = 0; at < data.length; at += 4) {
+					dark.push(data[at] + data[at + 1] + data[at + 2] < 600);
+				}
+				return dark;
+			};
+			const fromCrop = ink(
+				cropImage,
+				0,
+				0,
+				cropImage.naturalWidth,
+				cropImage.naturalHeight,
+			);
+			const fromPage = ink(
+				source,
+				part.x * source.naturalWidth,
+				part.y * source.naturalHeight,
+				part.width * source.naturalWidth,
+				part.height * source.naturalHeight,
+			);
+			let both = 0;
+			let either = 0;
+			fromCrop.forEach((dark, at) => {
+				if (dark && fromPage[at]) both++;
+				if (dark || fromPage[at]) either++;
+			});
+			return both / either;
+		},
+		[pageImage, area] as const,
+	);
 }
 
 function inkShare(image: Locator): Promise<number> {
@@ -250,6 +323,11 @@ test("crops page 2 to a box re-drawn from the PDF at 4096 px, and Página inteir
 	if (isMobile) await page.getByRole("button", { name: "Continuar" }).click();
 	const preview = page.getByRole("img", { name: "Prévia da página 2" });
 	await expect.poll(() => naturalSize(preview)).toEqual(A4_PORTRAIT_AT_4096_PX);
+	const cropButton = await boxOf(
+		page.getByRole("button", { name: "Recortar" }),
+	);
+	const zoomIn = await boxOf(page.getByRole("button", { name: "Aproximar" }));
+	expect(cropButton.x + cropButton.width).toBeLessThanOrEqual(zoomIn.x);
 
 	await page.getByRole("button", { name: "Recortar" }).click();
 	const hint = page.getByText("Arraste os cantos até a unidade");
@@ -326,4 +404,53 @@ test("crops a plan photo with its own pixels, and Imagem inteira undoes it (#481
 	await page.getByRole("button", { name: "Imagem inteira" }).click();
 	await expect(cropped).toHaveCount(0);
 	await expect(page.getByRole("button", { name: "Recortar" })).toBeVisible();
+});
+
+test("crops one unit out of the floor page, and the final image holds only that area (#481)", async ({
+	page,
+	isMobile,
+}) => {
+	const { projectId, unit } = await createUnit(page);
+
+	await page.goto(`/projects/${projectId}/plans/new?location=${unit}`);
+	await pickPlan(page, TWO_PAGE_PLAN);
+	await page
+		.getByRole("list", { name: "Páginas do PDF" })
+		.getByRole("button", { name: "Pavimento tipo Página 1" })
+		.click();
+	if (isMobile) await page.getByRole("button", { name: "Continuar" }).click();
+	const preview = page.getByRole("img", { name: "Prévia da página 1" });
+	await expect
+		.poll(() => preview.evaluate((image) => image.naturalWidth))
+		.toBe(4096);
+
+	await page.getByRole("button", { name: "Recortar" }).click();
+	const plan = await boxOf(preview);
+	await dragTo(
+		page,
+		page.getByTestId("crop-corner-top-left"),
+		plan.x + plan.width * 0.53,
+		plan.y + plan.height * 0.15,
+	);
+	await dragTo(
+		page,
+		page.getByTestId("crop-corner-bottom-right"),
+		plan.x + plan.width * 0.75,
+		plan.y + plan.height * 0.58,
+	);
+
+	const cropped = page.getByRole("img", { name: "Recorte da página 1" });
+	await expect
+		.poll(() => cropped.evaluate((image) => image.naturalHeight))
+		.toBe(4096);
+	await cropped.evaluate((image) => image.decode());
+	const area = await areaOf(page.getByTestId("crop-box"), preview);
+	const final = await naturalSize(cropped);
+	expect(final.width / final.height).toBeCloseTo(
+		(area.width * plan.width) / (area.height * plan.height),
+		1,
+	);
+	expect(await inkOverlap(cropped, preview, area)).toBeGreaterThan(
+		SAME_AREA_INK_OVERLAP_FLOOR,
+	);
 });

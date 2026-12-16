@@ -5,13 +5,13 @@ const A4_PORTRAIT_PT = { width: 595.28, height: 841.89 };
 
 describe("pixelArea", () => {
 	it("rounds both edges so neighbouring crops leave no gap (#481)", () => {
-		const area = { x: 0.1, y: 0.1, width: 0.8, height: 0.8 };
-		expect(pixelArea(area, { width: 1000, height: 500 })).toEqual({
-			left: 100,
-			top: 50,
-			width: 800,
-			height: 400,
-		});
+		const size = { width: 1000, height: 1000 };
+		const first = pixelArea(
+			{ x: 0.1004, y: 0, width: 0.2004, height: 1 },
+			size,
+		);
+		const next = pixelArea({ x: 0.3008, y: 0, width: 0.2, height: 1 }, size);
+		expect(first.left + first.width).toBe(next.left);
 	});
 
 	it("keeps the whole page at its own size (#481)", () => {
