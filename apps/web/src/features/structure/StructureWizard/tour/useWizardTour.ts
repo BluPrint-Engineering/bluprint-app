@@ -19,6 +19,11 @@ import { targetsPresent, useTargetsPresent } from "./useTargetsPresent";
 // react-joyride focuses its primary button 100 ms after a step opens and restores the previous focus when it unmounts, later than our effect.
 const FOCUS_DELAY_MS = 250;
 
+function nothingFocused() {
+	const active = document.activeElement;
+	return active === null || active === document.body;
+}
+
 interface Run {
 	chapter: TutorialChapter | null;
 	completes: readonly TutorialChapter[];
@@ -91,10 +96,9 @@ export function useWizardTour({
 	useEffect(() => {
 		if (run || !returnFocus.current) return;
 		returnFocus.current = false;
-		const timer = setTimeout(
-			() => button.current?.focus({ preventScroll: true }),
-			FOCUS_DELAY_MS,
-		);
+		const timer = setTimeout(() => {
+			if (nothingFocused()) button.current?.focus({ preventScroll: true });
+		}, FOCUS_DELAY_MS);
 		return () => clearTimeout(timer);
 	}, [run]);
 
