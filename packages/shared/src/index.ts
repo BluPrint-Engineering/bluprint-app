@@ -7,6 +7,7 @@ export * from "./health/index.js";
 export * from "./invitations/index.js";
 export * from "./organizations/index.js";
 export * from "./people/index.js";
+export * from "./plans/index.js";
 export * from "./project-members/index.js";
 export * from "./projects/index.js";
 export * from "./roles.js";

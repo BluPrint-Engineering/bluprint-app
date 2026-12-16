@@ -151,6 +151,10 @@ _Avoid_: architectural, arquitetônica
 A floor-plan image uploaded for one location and one discipline.
 _Avoid_: blueprint, drawing, floor plan
 
+**Previous revision** (pt-BR: *revisão anterior*):
+A plan that a newer plan of the same location and discipline replaced; it keeps its pins. The one in force is the **current plan** (pt-BR: *planta atual*), one per location and discipline. In code, a superseded plan.
+_Avoid_: old version, archived plan
+
 **Pin** (pt-BR: *pin*, *pendência*):
 One site issue, placed at a point on a plan, with its discipline, room, contractor and photos.
 _Avoid_: issue, marker, pendency

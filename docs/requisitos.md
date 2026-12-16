@@ -160,7 +160,7 @@ Cinza não pode ser cor de disciplina.
 | RF-409 | Uma disciplina pode existir **sem planta própria**; nesse caso os pins dela são criados na planta Geral | M |
 | RF-410 | Na planta Geral cada pin aparece com a **cor da sua própria disciplina** — é a única planta que mistura disciplinas | M |
 | RF-411 | Pin criado na Geral com disciplina X **continua válido, contado e reportado como X** mesmo depois que a planta de X for cadastrada. Nunca é perdido, apagado nem reclassificado | M |
-| RF-412 | Subir uma planta nova para uma unidade e disciplina **não substitui** a anterior: a planta antiga permanece, com todos os seus pins, e a nova passa a conviver com ela na mesma disciplina. O usuário escolhe em qual planta está trabalhando. **Só o gerente da obra pode apagar uma planta** — nem o admin da construtora | M |
+| RF-412 | Cada local tem **uma planta atual por disciplina**. Subir uma planta nova para um local e disciplina que já têm planta **não apaga** a anterior: a atual vira **revisão anterior**, guardada com todos os seus pins, e a nova passa a ser a atual. Subir de novo o mesmo arquivo para o mesmo local e disciplina não cria revisão. **Só o gerente da obra pode apagar uma planta** — nem o admin da construtora | M |
 | RF-413 | Reposicionar manualmente um pin da Geral para a planta da sua disciplina, quando ela for cadastrada depois | S |
 | RF-414 | **Andares e áreas comuns têm plantas e pins exatamente como as unidades**: upload de planta por disciplina, criação de pin sobre ela, status, relatório e contagem no dashboard | M |
 

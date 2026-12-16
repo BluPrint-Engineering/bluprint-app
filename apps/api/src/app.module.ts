@@ -13,6 +13,7 @@ import { envSchema } from "./lib/env";
 import { MailModule } from "./mail/mail.module";
 import { OrganizationsModule } from "./organizations/organizations.module";
 import { PeopleModule } from "./people/people.module";
+import { PlansModule } from "./plans/plans.module";
 import { ProjectMembersModule } from "./project-members/project-members.module";
 import { ProjectsModule } from "./projects/projects.module";
 import { StructureModule } from "./structure/structure.module";
@@ -50,6 +51,7 @@ import { TutorialModule } from "./tutorial/tutorial.module";
 		StructureModule,
 		ContractorsModule,
 		DisciplinesModule,
+		PlansModule,
 		TutorialModule,
 	],
 })
