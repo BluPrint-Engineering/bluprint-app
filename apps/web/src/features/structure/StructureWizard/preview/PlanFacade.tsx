@@ -1,5 +1,5 @@
+import { useFacadeColumns } from "@/components/facadeColumns";
 import { cn } from "@/lib/utils";
-import { useFacadeColumns } from "../../locations/facadeColumns";
 import { isNumberedFloor } from "../../locations/floorLabel";
 import type { PlanTower } from "../plan/buildPlan";
 import type { PlanCommonArea } from "../plan/planTypes";

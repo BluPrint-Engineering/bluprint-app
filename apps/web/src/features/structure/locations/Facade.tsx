@@ -1,8 +1,8 @@
 import type { StructureTower } from "@bluprint/shared";
 import { Link } from "@tanstack/react-router";
+import { useFacadeColumns } from "@/components/facadeColumns";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { useFacadeColumns } from "./facadeColumns";
 import { floorLabel, isNumberedFloor } from "./floorLabel";
 
 const SKELETON_ROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
