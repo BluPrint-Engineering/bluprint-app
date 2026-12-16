@@ -89,20 +89,17 @@ export function ContractorList({
 			</section>
 			{inactive.length > 0 && (
 				<section aria-labelledby={inactiveId} className="grid gap-(--space-3)">
-					<div className="flex items-start justify-between gap-(--space-3)">
-						<HelpTip
-							section="Desativadas"
-							className="min-w-0 flex-1"
-							title={<Heading id={inactiveId}>Desativadas</Heading>}
-						>
-							<ul className="grid gap-(--space-1)">
-								{DEACTIVATED_HELP.map((line) => (
-									<li key={line}>{line}</li>
-								))}
-							</ul>
-						</HelpTip>
-						<Count count={inactive.length} />
-					</div>
+					<HelpTip
+						section="Desativadas"
+						title={<Heading id={inactiveId}>Desativadas</Heading>}
+						aside={<Count count={inactive.length} />}
+					>
+						<ul className="grid gap-(--space-1)">
+							{DEACTIVATED_HELP.map((line) => (
+								<li key={line}>{line}</li>
+							))}
+						</ul>
+					</HelpTip>
 					<ul className={CARD}>{inactive.map(row)}</ul>
 				</section>
 			)}
