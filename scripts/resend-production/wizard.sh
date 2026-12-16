@@ -207,28 +207,30 @@ finish() {
 ok() { printf '  %s✓%s %s\n' "$GREEN" "$RESET" "$1"; }
 
 # ask_key KEY "Prompt" REGEX "what it should look like" reads a secret with echo off before the prompt is
-# printed, because the library's ask_secret prints first and a paste landing in between would show. It refuses
-# to ask when echo can't be turned off, and Ctrl-C during the read restores the terminal before stopping.
-# It asks until the answer matches, so a paste slip stops here.
+# printed, because the library's ask_secret prints first and a paste landing in between would show. The
+# Ctrl-C restore is in place before echo changes; the wizard refuses to ask when echo can't be turned off and
+# stops when the terminal can't be restored. It asks until the answer matches, so a paste slip stops here.
 ask_key() {
-  local key="$1" prompt="$2" pattern="$3" shape="$4" input
-  if ! _KEY_TTY=$(stty -g 2>/dev/null) || ! stty -echo 2>/dev/null; then
-    warn "This terminal can't hide what you type, so the key would show."
-    return 1
-  fi
+  local key="$1" prompt="$2" pattern="$3" shape="$4" input read_ok=1
+  local hide_failed="This terminal can't hide what you type, so the key would show."
+  _KEY_TTY=$(stty -g 2>/dev/null) || { warn "$hide_failed"; return 1; }
   trap 'stty "$_KEY_TTY" 2>/dev/null; printf "\n"; exit 130' INT TERM
+  stty -echo 2>/dev/null || { trap - INT TERM; warn "$hide_failed"; return 1; }
   while true; do
     printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
     input=""
-    if ! read -r input; then
-      stty "$_KEY_TTY"; trap - INT TERM; printf '\n'
-      return 1
-    fi
+    read -r input || { read_ok=0; break; }
     printf '\n'
     [[ "$input" =~ $pattern ]] && break
     warn "That doesn't look right: expected $shape. Try again."
   done
-  stty "$_KEY_TTY"; trap - INT TERM
+  if ! stty "$_KEY_TTY" 2>/dev/null; then
+    trap - INT TERM
+    warn "The terminal couldn't be restored after the key: run stty sane before typing anything else."
+    return 1
+  fi
+  trap - INT TERM
+  (( read_ok )) || { printf '\n'; return 1; }
   printf -v "$key" '%s' "$input"
 }
 
