@@ -147,6 +147,40 @@ describe("GET /api/docs/openapi.json", () => {
 		expect(floor.required).toContain("position");
 	});
 
+	test("documents the organization's people routes with every status they answer below 500", () => {
+		const statusesOf = (path: string, method: (typeof HTTP_METHODS)[number]) =>
+			Object.keys(document.paths[path]?.[method]?.responses ?? {})
+				.filter((status) => Number(status) < 500)
+				.sort();
+
+		expect(statusesOf("/api/organization/people", "get")).toEqual([
+			"200",
+			"401",
+			"403",
+		]);
+		expect(statusesOf("/api/organization/people/{userId}", "get")).toEqual([
+			"200",
+			"401",
+			"403",
+			"404",
+		]);
+		expect(statusesOf("/api/organization/people/{userId}", "patch")).toEqual([
+			"200",
+			"400",
+			"401",
+			"403",
+			"404",
+			"409",
+		]);
+		expect(statusesOf("/api/organization/people/{userId}", "delete")).toEqual([
+			"204",
+			"401",
+			"403",
+			"404",
+			"409",
+		]);
+	});
+
 	test("projects inherits the global session requirement", () => {
 		expect(document.paths["/api/projects"]?.get?.security).toBeUndefined();
 		expect(document.paths["/api/projects"]?.post?.security).toBeUndefined();

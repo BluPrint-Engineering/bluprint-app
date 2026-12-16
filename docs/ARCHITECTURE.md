@@ -62,6 +62,8 @@ auth/            Better Auth instance, the module that mounts it, its hand-writt
 <domain>/        one module per domain: controller, service, repository, module, entity, dto/
 common/          cross-cutting filters, pipes, guards, interceptors; problems/ holds the error contract
 proxy-gate/      the Express middleware that refuses anything not sent by the Pages proxy ([0066](adr/0066-api-only-answers-the-pages-proxy.md))
+people/          the organization's people under /organization/people: the list, a person's page, default role, make admin, remove;
+                 writes the organization membership through members/, which owns that table
 files/           a project's stored files: upload link, confirm, read redirect, and what plans and pins require of them;
                  storage/ is the one piece that talks to object storage (S3 API): signed links, size, first bytes, copy, delete ([0100](adr/0100-object-storage-r2-direct-upload-and-seaweedfs-emulator.md))
 mail/            the one piece that sends email: MailService, and in transports/ Resend (production), Mailpit (development)
