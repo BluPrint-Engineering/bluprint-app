@@ -94,7 +94,7 @@ Nothing else was invented. There is no Tabs or Table here, because no screen ask
 
 **Color.** `--primary` is the brand blue; neutrals are cool, tinted toward the ink, so white surfaces read slightly blue-grey rather than warm. Light theme: white page, white cards, `#DDE4ED` borders. Dark theme: `#081830` page, `#0E2340` cards, primary lifted to `#2E8CFF` so it survives on navy. Both themes ship — the app toggles `.dark` on the root, exactly as `globals.css` does.
 
-**Domain palettes are not UI colors.** Unit status paints a dashboard cell (orange, red, purple, green, plus an unfilled cell with a `#CBD5E1` outline for *em checklist*); discipline paints a pin on a plan (blue plumbing, amber electrical, gray for a completed pin). They live in `tokens/domain-palettes.css`, in separate objects, and never carry UI meaning (ADR-0035, issue #41). Blue as *hidráulica* and blue as *primary* are two different blues on purpose: one is on a plan, one is on a control.
+**Domain palettes are not UI colors.** Unit status paints a dashboard cell (orange, red, purple, green, plus an unfilled cell with a `#CBD5E1` outline for *em checklist*); discipline paints a pin on a plan (blue plumbing, amber electrical; Geral has no pin color). Gray is not a discipline color. They live in `tokens/domain-palettes.css`, in separate objects, and never carry UI meaning (ADR-0035, issue #41). Blue as *hidráulica* and blue as *primary* are two different blues on purpose: one is on a plan, one is on a control.
 
 **Never color alone.** Every status, discipline and error carries a label, an icon or a legend beside it (RNF-07). The report has to survive a black-and-white printer in a worker's hand.
 
