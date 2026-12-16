@@ -96,12 +96,12 @@ jobs:
         run: bun run test:api
 
   test-web:
-    name: test-web (${{ matrix.shard }}/2)
+    name: test-web (${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -110,7 +110,7 @@ jobs:
         uses: ./.github/actions/setup-workspace
 
       - name: Test
-        run: bun run --filter @bluprint/shared build && bun run --filter @bluprint/web test --shard=${{ matrix.shard }}/2
+        run: bun run --filter @bluprint/shared build && bun run --filter @bluprint/web test --shard=${{ matrix.shard }}/3
 
   e2e:
     runs-on: ubuntu-latest
