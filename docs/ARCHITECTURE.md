@@ -64,6 +64,8 @@ common/          cross-cutting filters, pipes, guards, interceptors; problems/ h
 proxy-gate/      the Express middleware that refuses anything not sent by the Pages proxy ([0066](adr/0066-api-only-answers-the-pages-proxy.md))
 files/           a project's stored files: upload link, confirm, read redirect, and what plans and pins require of them;
                  storage/ is the one piece that talks to object storage (S3 API): signed links, size, first bytes, copy, delete ([0100](adr/0100-object-storage-r2-direct-upload-and-seaweedfs-emulator.md))
+mail/            the one piece that sends email: MailService, and in transports/ Resend (production), Mailpit (development)
+                 and memory (tests), picked by MAIL_TRANSPORT ([0102](adr/0102-mail-through-resend-over-http-mailpit-outside-production.md))
 db/              DatabaseModule: pool, Drizzle instance, the entity barrel, shared columns, boot connection check
 lib/             stateful or talks to the world: env schema, clients
 utils/           pure functions, no state or I/O
@@ -139,7 +141,7 @@ Production's bucket is `bluprint`, in the EU jurisdiction, reached at `https://<
 
 ## 5. External Integrations / APIs
 
-No third-party API is called at runtime yet: Better Auth is a library inside the API, not a service, and a transactional email provider arrives with invitations (#11). The hosting providers are in §6.
+Email goes out through Resend: in production `apps/api/src/mail/` calls its API over HTTP with an idempotency key the caller builds, from `mail.bluprint.app.br`; development sends to Mailpit and tests keep messages in memory ([0102](adr/0102-mail-through-resend-over-http-mailpit-outside-production.md)). Without `RESEND_API_KEY` the API boots and each send fails as not configured. Better Auth is a library inside the API, not a service. The hosting providers are in §6.
 
 ## 6. Deployment & Infrastructure
 

@@ -10,6 +10,7 @@ import { DisciplinesModule } from "./disciplines/disciplines.module";
 import { FilesModule } from "./files/files.module";
 import { HealthModule } from "./health/health.module";
 import { envSchema } from "./lib/env";
+import { MailModule } from "./mail/mail.module";
 import { OrganizationsModule } from "./organizations/organizations.module";
 import { ProjectsModule } from "./projects/projects.module";
 import { StructureModule } from "./structure/structure.module";
@@ -38,6 +39,7 @@ import { TutorialModule } from "./tutorial/tutorial.module";
 		}),
 		AuthModule,
 		HealthModule,
+		MailModule,
 		FilesModule,
 		OrganizationsModule,
 		ProjectsModule,
