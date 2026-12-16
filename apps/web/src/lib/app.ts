@@ -56,6 +56,7 @@ export function createApp({ history }: { history?: RouterHistory } = {}) {
 	const router = createRouter({
 		routeTree,
 		context: { queryClient },
+		defaultPendingMinMs: 0,
 		...(history && { history }),
 	});
 	router.subscribe("onResolved", ({ fromLocation, toLocation }) => {
