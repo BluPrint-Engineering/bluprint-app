@@ -7,10 +7,12 @@ import { eq, sql } from "drizzle-orm";
 import { FIXTURES, fixtureBytes } from "../../test/fixtures/files-fixtures";
 import {
 	askLink,
+	bytesBehind,
 	confirm,
 	createProject,
 	FilesWorld,
 	linkFor,
+	objectSizes,
 	put,
 	storedRow,
 	uploadConfirmed,
@@ -81,6 +83,24 @@ describe("sending the same request again", () => {
 		expect(second.body).toEqual(first.body);
 	});
 
+	test("uploading other bytes through the first link after the confirm leaves the confirmed file as it is", async () => {
+		const projectId = await createProject(world);
+		const body = await uploadRequest(world, PNG, "plan", "image/png");
+		const link = await linkFor(world.manager, projectId, body);
+		await put(link, fixtureBytes(PNG), "image/png");
+		const confirmed = await confirm(world.manager, projectId, body.id);
+
+		await put(link, fixtureBytes(FIXTURES.planPdf.name), "image/png");
+
+		const opened = await world.manager.agent.get(`/api/files/${body.id}`);
+		expect(await bytesBehind(opened.headers.location!)).toEqual(
+			fixtureBytes(PNG),
+		);
+		expect((await confirm(world.manager, projectId, body.id)).body).toEqual(
+			confirmed.body,
+		);
+	});
+
 	test("asking again for a confirmed file answers no link and leaves the file as it is", async () => {
 		const projectId = await createProject(world);
 		const confirmed = await uploadConfirmed(
@@ -124,15 +144,17 @@ describe("pending files left behind", () => {
 		);
 
 		expect(await storedRow(world, stale.id)).toBeUndefined();
-		expect(await world.storage.getSize(stale.storageKey)).toBeNull();
-		expect(await storedRow(world, recent.id)).toBeDefined();
-		expect(await world.storage.getSize(recent.storageKey)).toBe(
-			fixtureBytes(PNG).length,
-		);
-		expect(await storedRow(world, elsewhere.id)).toBeDefined();
-		expect(await world.storage.getSize(elsewhere.storageKey)).toBe(
-			fixtureBytes(PNG).length,
-		);
+		expect(await objectSizes(world, stale)).toEqual({
+			upload: null,
+			confirmed: null,
+		});
+		for (const kept of [recent, elsewhere]) {
+			expect(await storedRow(world, kept.id)).toBeDefined();
+			expect(await objectSizes(world, kept)).toEqual({
+				upload: fixtureBytes(PNG).length,
+				confirmed: null,
+			});
+		}
 	});
 
 	test("asking again for a pending file keeps it from counting as left behind", async () => {

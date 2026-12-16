@@ -62,7 +62,7 @@ auth/            Better Auth instance, the module that mounts it, its hand-writt
 common/          cross-cutting filters, pipes, guards, interceptors; problems/ holds the error contract
 proxy-gate/      the Express middleware that refuses anything not sent by the Pages proxy ([0066](adr/0066-api-only-answers-the-pages-proxy.md))
 files/           a project's stored files: upload link, confirm, read redirect, and what plans and pins require of them;
-                 storage/ is the one piece that talks to object storage (S3 API): signed links, size, first bytes, delete ([0100](adr/0100-object-storage-r2-direct-upload-and-seaweedfs-emulator.md))
+                 storage/ is the one piece that talks to object storage (S3 API): signed links, size, first bytes, copy, delete ([0100](adr/0100-object-storage-r2-direct-upload-and-seaweedfs-emulator.md))
 db/              DatabaseModule: pool, Drizzle instance, the entity barrel, shared columns, boot connection check
 lib/             stateful or talks to the world: env schema, clients
 utils/           pure functions, no state or I/O

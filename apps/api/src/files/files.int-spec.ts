@@ -3,11 +3,13 @@ import request from "supertest";
 import { FIXTURES, fixtureBytes } from "../../test/fixtures/files-fixtures";
 import {
 	askLink,
+	bytesBehind,
 	confirm,
 	createProject,
 	deliver,
 	filesPath,
 	linkFor,
+	objectSizes,
 	put,
 	storedRow,
 	uploadConfirmed,
@@ -16,12 +18,6 @@ import {
 } from "../../test/files-support";
 
 const world = useFilesWorld();
-
-async function bytesBehind(location: string): Promise<Buffer> {
-	const res = await fetch(location);
-	expect(res.status).toBe(200);
-	return Buffer.from(await res.arrayBuffer());
-}
 
 describe("asking for a link, uploading, confirming and opening", () => {
 	test("a JPEG photo confirms with its size and dimensions, and opening redirects to its bytes", async () => {
@@ -124,14 +120,17 @@ describe("files that are refused", () => {
 				fixtureBytes(fixture),
 				contentType,
 			);
-			const { storageKey } = (await storedRow(world, body.id))!;
+			const row = (await storedRow(world, body.id))!;
 
 			const res = await confirm(world.manager, projectId, body.id);
 
 			expect(res.status).toBe(400);
 			expect(res.body).toMatchObject({ code: "FILE_INVALID" });
 			expect(await storedRow(world, body.id)).toBeUndefined();
-			expect(await world.storage.getSize(storageKey)).toBeNull();
+			expect(await objectSizes(world, row)).toEqual({
+				upload: null,
+				confirmed: null,
+			});
 		},
 	);
 
@@ -156,14 +155,17 @@ describe("files that are refused", () => {
 			oversized,
 			"image/png",
 		);
-		const { storageKey } = (await storedRow(world, body.id))!;
+		const row = (await storedRow(world, body.id))!;
 
 		const res = await confirm(world.manager, projectId, body.id);
 
 		expect(res.status).toBe(400);
 		expect(res.body).toMatchObject({ code: "FILE_INVALID" });
 		expect(await storedRow(world, body.id)).toBeUndefined();
-		expect(await world.storage.getSize(storageKey)).toBeNull();
+		expect(await objectSizes(world, row)).toEqual({
+			upload: null,
+			confirmed: null,
+		});
 	});
 
 	test("an empty upload is deleted with its record and answers 400 FILE_INVALID", async () => {
@@ -179,14 +181,17 @@ describe("files that are refused", () => {
 			new Uint8Array(0),
 			"image/png",
 		);
-		const { storageKey } = (await storedRow(world, body.id))!;
+		const row = (await storedRow(world, body.id))!;
 
 		const res = await confirm(world.manager, projectId, body.id);
 
 		expect(res.status).toBe(400);
 		expect(res.body).toMatchObject({ code: "FILE_INVALID" });
 		expect(await storedRow(world, body.id)).toBeUndefined();
-		expect(await world.storage.getSize(storageKey)).toBeNull();
+		expect(await objectSizes(world, row)).toEqual({
+			upload: null,
+			confirmed: null,
+		});
 	});
 
 	test("asking for a link for more than 20 MB answers 400 naming the size", async () => {

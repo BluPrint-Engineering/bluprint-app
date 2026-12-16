@@ -51,7 +51,7 @@ export class ProjectFilesController {
 	@HttpCode(200)
 	@ApiOperation({
 		summary: "Confirm an uploaded file",
-		description: `Reads the uploaded file's size and first bytes and marks it ready. A file that is not a PNG or JPEG of its declared type, whose width and height cannot be read, or larger than 20 MB is deleted and answers \`400 FILE_INVALID\`; a file not uploaded yet answers \`409 FILE_NOT_UPLOADED\`. Confirming again answers the same file. A file that is not in the project answers \`404 FILE_NOT_FOUND\`. ${WHO_WRITES}`,
+		description: `Copies the upload to the file's own place in storage, which a later upload through the same link never reaches, reads that copy's size and first bytes and marks the file ready. A file that is not a PNG or JPEG of its declared type, whose width and height cannot be read, empty or larger than 20 MB is deleted and answers \`400 FILE_INVALID\`; a file not uploaded yet answers \`409 FILE_NOT_UPLOADED\`. Confirming again answers the same file. A file that is not in the project answers \`404 FILE_NOT_FOUND\`. ${WHO_WRITES}`,
 	})
 	@ZodResponse({
 		status: 200,

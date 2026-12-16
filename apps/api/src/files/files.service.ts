@@ -13,6 +13,7 @@ import { ProblemException } from "../common/problems/problem.exception";
 import { ProjectsRepository } from "../projects/projects.repository";
 import { ProjectsService } from "../projects/projects.service";
 import { UnitsService } from "../units/units.service";
+import { confirmedKey, uploadKey } from "./file-keys";
 import { FilesRepository, type StoredFileRow } from "./files.repository";
 import { checkImage, checkSize, HEADER_BYTES } from "./inspection/check-upload";
 import { ObjectStorage } from "./storage/object-storage";
@@ -61,7 +62,7 @@ export class FilesService {
 			uploadUrl:
 				file.state === "pending"
 					? await this.storage.createUploadUrl(
-							file.storageKey,
+							uploadKey(file),
 							file.contentType,
 						)
 					: null,
@@ -78,6 +79,10 @@ export class FilesService {
 		if (!file) throw fileNotFound();
 		if (file.state === "ready") return toStoredFile(file);
 
+		const upload = uploadKey(file);
+		if (await this.storage.copy(upload, file.storageKey)) {
+			await this.storage.remove(upload);
+		}
 		const size = await this.storage.getSize(file.storageKey);
 		if (size === null) throw fileNotUploaded();
 		const wrongSize = checkSize(size);
@@ -133,7 +138,7 @@ export class FilesService {
 			...request,
 			projectId,
 			uploadedBy: userId,
-			storageKey: `projects/${projectId}/files/${request.id}`,
+			storageKey: confirmedKey({ projectId, id: request.id }),
 		});
 		if (claimed) return claimed;
 
@@ -158,14 +163,19 @@ export class FilesService {
 	private async removeStalePending(projectId: string): Promise<void> {
 		const stale = await this.files.stalePending(projectId, STALE_CLEANUP_BATCH);
 		const removals = await Promise.allSettled(
-			stale.map(({ storageKey }) => this.storage.remove(storageKey)),
+			stale.map((file) =>
+				Promise.all([
+					this.storage.remove(uploadKey({ ...file, projectId })),
+					this.storage.remove(file.storageKey),
+				]),
+			),
 		);
 
 		const removed = stale.filter((file, index) => {
 			const removal = removals[index]!;
 			if (removal.status === "fulfilled") return true;
 			this.logger.warn(
-				`Removing the stale upload ${file.storageKey} failed, kept for the next request: ${String(removal.reason)}`,
+				`Removing the stale file ${file.id} from storage failed, kept for the next request: ${String(removal.reason)}`,
 			);
 			return false;
 		});

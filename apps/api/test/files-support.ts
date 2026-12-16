@@ -12,6 +12,7 @@ import { Test } from "@nestjs/testing";
 import { eq, sql } from "drizzle-orm";
 import { AppModule } from "../src/app.module";
 import { DATABASE, Database } from "../src/db/database.module";
+import { uploadKey } from "../src/files/file-keys";
 import { ObjectStorage } from "../src/files/storage/object-storage";
 import { project, projectMember, storedFile } from "../src/db/schema";
 import {
@@ -179,4 +180,20 @@ export async function storedRow(world: FilesWorld, fileId: string) {
 	return world.db.query.storedFile.findFirst({
 		where: eq(storedFile.id, fileId),
 	});
+}
+
+export async function objectSizes(
+	world: FilesWorld,
+	row: { projectId: string; id: string; storageKey: string },
+) {
+	return {
+		upload: await world.storage.getSize(uploadKey(row)),
+		confirmed: await world.storage.getSize(row.storageKey),
+	};
+}
+
+export async function bytesBehind(location: string): Promise<Buffer> {
+	const res = await fetch(location);
+	expect(res.status).toBe(200);
+	return Buffer.from(await res.arrayBuffer());
 }

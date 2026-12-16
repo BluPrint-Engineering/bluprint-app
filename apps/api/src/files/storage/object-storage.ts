@@ -1,4 +1,5 @@
 import {
+	CopyObjectCommand,
 	CreateBucketCommand,
 	DeleteObjectCommand,
 	GetObjectCommand,
@@ -113,6 +114,23 @@ export class ObjectStorage {
 			return (await object.Body?.transformToByteArray()) ?? null;
 		} catch (error) {
 			if (isMissing(error)) return null;
+			throw error;
+		}
+	}
+
+	async copy(from: string, to: string): Promise<boolean> {
+		const { config, server } = await this.ready();
+		try {
+			await server.send(
+				new CopyObjectCommand({
+					Bucket: config.bucket,
+					Key: to,
+					CopySource: encodeURI(`${config.bucket}/${from}`),
+				}),
+			);
+			return true;
+		} catch (error) {
+			if (isMissing(error)) return false;
 			throw error;
 		}
 	}
