@@ -304,9 +304,9 @@ else
 fi
 pause
 
-stage "Cloudflare: allow the app's origin (CORS)"
-say "Browsers upload and open files straight from the bucket, so it must allow the app's origin."
-note "Rule: scripts/r2-production/cors.json, GET and PUT from the app's origin only."
+stage "Cloudflare: allow the app's origins (CORS)"
+say "Browsers upload and open files straight from the bucket, so it must allow the app's origins."
+note "Rule: scripts/r2-production/cors.json, GET and PUT from the app's origins only."
 if (( created )); then
   installed="(The bucket was created in this run, so it has no CORS rules yet.)"
 elif ! installed=$("$WRANGLER" r2 bucket cors list "$BUCKET" --jurisdiction "$JURISDICTION" 2>&1); then
@@ -392,7 +392,7 @@ failed=0
 incomplete=0
 step "files:check: upload, read and delete a sample file"
 if with_production_env bun run files:check; then results+=("files:check passed"); else results+=("files:check FAILED"); failed=1; fi
-step "CORS: preflights from the app's origin are allowed, every other one refused"
+step "CORS: preflights from the app's origins are allowed, every other one refused"
 if cors_check; then results+=("CORS preflights passed"); else results+=("CORS preflights FAILED"); failed=1; fi
 step "Size: does R2 refuse an upload larger than the signed size?"
 if probe=$(with_production_env bun "$HERE/size-probe.ts" 2>&1); then results+=("$probe"); else results+=("size probe gave no answer: $probe"); incomplete=1; fi
