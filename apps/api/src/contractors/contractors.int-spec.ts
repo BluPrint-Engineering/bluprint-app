@@ -12,7 +12,12 @@ import {
 import { bootApp } from "../../test/boot-app";
 import { AppModule } from "../app.module";
 import { DATABASE, Database } from "../db/database.module";
-import { contractor, project, projectMember } from "../db/schema";
+import {
+	contractor,
+	contractorDiscipline,
+	project,
+	projectMember,
+} from "../db/schema";
 
 let app: INestApplication;
 let db: Database;
@@ -120,7 +125,7 @@ describe("POST /api/projects/:id/contractors", () => {
 		});
 	});
 
-	test.each(["wack", "WACK", " Wack  ", "Wáck", "W  ack".replace("  ", "")])(
+	test.each(["wack", "WACK", " Wack  ", "Wáck"])(
 		"refuses %j when Wack already exists, ignoring accent and case",
 		async (name) => {
 			const projectId = await createProject(admin);
@@ -133,6 +138,16 @@ describe("POST /api/projects/:id/contractors", () => {
 			expect(await listOf(admin, projectId)).toHaveLength(1);
 		},
 	);
+
+	test("refuses a name that differs only in repeated spaces", async () => {
+		const projectId = await createProject(admin);
+		await add(admin, projectId, "Hellers Instalações");
+
+		const res = await add(admin, projectId, "Hellers   Instalações");
+
+		expect(res.status).toBe(409);
+		expect(res.body).toMatchObject({ code: "CONTRACTOR_NAME_TAKEN" });
+	});
 
 	test("accepts the same name in another project", async () => {
 		const first = await createProject(admin);
@@ -463,5 +478,20 @@ describe("the contractor tables", () => {
 				where: eq(contractor.projectId, projectId),
 			}),
 		).toEqual([]);
+	});
+
+	test("the database refuses a discipline of another project", async () => {
+		const projectId = await createProject(admin);
+		const other = await createProject(admin);
+		const created = (await add(admin, projectId, "Wack")).body as Listed;
+		const foreign = (await disciplineIds(other))["Elétrica"]!;
+
+		await expect(
+			db.insert(contractorDiscipline).values({
+				contractorId: created.id,
+				disciplineId: foreign,
+				projectId,
+			}),
+		).rejects.toThrow();
 	});
 });

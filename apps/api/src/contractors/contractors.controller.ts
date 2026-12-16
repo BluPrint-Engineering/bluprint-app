@@ -23,7 +23,10 @@ import { CreateContractorDto } from "./dto/create-contractor.dto";
 import { UpdateContractorDto } from "./dto/update-contractor.dto";
 
 const WHO_WRITES =
-	"Anyone linked to the project may write, and the admin of its organization; a project that cannot be seen answers `404 PROJECT_NOT_FOUND`, and a delivered one `409 PROJECT_DELIVERED`. A contractor that is not in the project answers `404 CONTRACTOR_NOT_FOUND`.";
+	"Anyone linked to the project may write, and the admin of its organization; a project that cannot be seen answers `404 PROJECT_NOT_FOUND`, and a delivered one `409 PROJECT_DELIVERED`.";
+
+const NO_SUCH_CONTRACTOR =
+	"A contractor that is not in the project answers `404 CONTRACTOR_NOT_FOUND`.";
 
 @ApiTags("Contractors")
 @Controller("projects/:id/contractors")
@@ -72,7 +75,7 @@ export class ContractorsController {
 	@Patch(":contractorId")
 	@ApiOperation({
 		summary: "Rename a contractor or change its disciplines",
-		description: `Changes the name, the disciplines or both. \`disciplineIds\` is the whole set and replaces the current one; General, or a discipline that is not in the project, answers \`409 DISCIPLINE_IS_GENERAL\` or \`400 DISCIPLINE_NOT_FOUND\`. A name taken by another contractor answers \`409 CONTRACTOR_NAME_TAKEN\`. ${WHO_WRITES}`,
+		description: `Changes the name, the disciplines or both. \`disciplineIds\` is the whole set and replaces the current one; General, or a discipline that is not in the project, answers \`409 DISCIPLINE_IS_GENERAL\` or \`400 DISCIPLINE_NOT_FOUND\`. A name taken by another contractor answers \`409 CONTRACTOR_NAME_TAKEN\`. ${WHO_WRITES} ${NO_SUCH_CONTRACTOR}`,
 	})
 	@ZodResponse({
 		status: 200,
@@ -97,7 +100,7 @@ export class ContractorsController {
 	@HttpCode(200)
 	@ApiOperation({
 		summary: "Deactivate a contractor",
-		description: `Takes the contractor out of the choice for new pins; the pins it already has stay with it. Records who did it and when. Deactivating a deactivated contractor changes nothing. ${WHO_WRITES}`,
+		description: `Takes the contractor out of the choice for new pins; the pins it already has stay with it. Records who did it and when. Deactivating a deactivated contractor changes nothing. ${WHO_WRITES} ${NO_SUCH_CONTRACTOR}`,
 	})
 	@ZodResponse({
 		status: 200,
@@ -120,7 +123,7 @@ export class ContractorsController {
 	@HttpCode(200)
 	@ApiOperation({
 		summary: "Reactivate a contractor",
-		description: `Puts a deactivated contractor back in the choice for new pins and clears who deactivated it. Reactivating an active contractor changes nothing. ${WHO_WRITES}`,
+		description: `Puts a deactivated contractor back in the choice for new pins and clears who deactivated it. Reactivating an active contractor changes nothing. ${WHO_WRITES} ${NO_SUCH_CONTRACTOR}`,
 	})
 	@ZodResponse({
 		status: 200,

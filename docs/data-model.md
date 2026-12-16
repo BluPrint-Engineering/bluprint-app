@@ -132,16 +132,10 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 
 | Table | Why |
 | --- | --- |
-| `contractor` | The project's contractors, registered in the project settings; a reusable dropdown. Name unique per project ignoring accents ([0083](adr/0083-room-and-typology-names-ignore-accents.md)); `deactivated_at` and `deactivated_by` are both set or both empty, and a deactivated contractor is kept, never deleted. |
+| `contractor` | The project's contractors, registered in the project settings; a reusable dropdown. Name unique per project ignoring accents ([0083](adr/0083-room-and-typology-names-ignore-accents.md)); `deactivated_by` is set only with `deactivated_at` and goes null if that person is deleted; a deactivated contractor is kept, never deleted. |
 | `contractor_discipline` | The disciplines a contractor serves, e.g. Hellers → plumbing, Wack → electrical. `PK (contractor_id, discipline_id)`; both foreign keys carry `project_id`, so a contractor never serves a discipline of another project. General is refused by the service. |
 
 There is no default per unit and discipline ([0100](adr/0100-a-contractor-serves-disciplines-and-has-no-default-per-unit.md)). Both tables are migrated; `pin.contractor_id` is not.
-
---- | --- |
-| `contractor` | The project's contractors, registered in the project settings; a reusable dropdown. |
-| `location_discipline_contractor` | The **default** per unit + discipline, e.g. unit 901: plumbing → Hellers, electrical → Wack. `UQ (location_id, discipline_id)`. |
-
-There is no project-wide default, and the **absence of a row** is what the dashboard shows as "no contractor" ([0027](adr/0027-contractor-default-per-unit-and-discipline.md)).
 
 ---
 
