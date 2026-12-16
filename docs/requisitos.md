@@ -7,7 +7,7 @@ App de gestão de obra. Engenheiros e assistentes de engenharia mapeiam pendênc
 
 **Numeração:** o primeiro dígito do ID indica o módulo (RF-1xx = módulo 1, RF-2xx = módulo 2…). Novos requisitos entram no bloco do seu módulo, sem renumerar os existentes.
 
-Base: meetings de definição do projeto (Luca Mandelli + João Pedro Proença Nicola) e app de referência do Gui. Última atualização: 16/12/2026, empresas executoras (RF-301, RF-302, RF-305); 14/12/2026, RF-206, textos de ajuda dos passos 1 e 2, de Adicionar andares e de Tipologias, Disciplinas e Prévia de Montar.
+Base: meetings de definição do projeto (Luca Mandelli + João Pedro Proença Nicola) e app de referência do Gui. Última atualização: 16/12/2026, equipe da obra (RF-136 reescrita, RF-137 removida) e empresas executoras (RF-301, RF-302, RF-305); 14/12/2026, RF-206, textos de ajuda dos passos 1 e 2, de Adicionar andares e de Tipologias, Disciplinas e Prévia de Montar.
 
 ---
 
@@ -99,8 +99,7 @@ Cinza não pode ser cor de disciplina.
 | RF-133 | Convite **expira em 7 dias** e usa **token de uso único**, invalidado após aceite, recusa ou expiração | M |
 | RF-134 | Tela inicial lista as obras do usuário com o papel dele em cada uma; gerente e assistente só enxergam as obras a que foram vinculados | M |
 | RF-135 | Obreiro **não** tem conta nem acesso à plataforma — recebe apenas o relatório em PDF | M |
-| RF-136 | Gestão de pessoas: reenviar ou cancelar convite pendente, remover alguém de uma obra ou da organização, alterar papel padrão e alterar o papel numa obra específica | S |
-| RF-137 | Usuário sai de uma obra por conta própria | S |
+| RF-136 | Gestão de pessoas, em seis ações: **reenviar** e **cancelar** convite pendente (admin e gerente); **tirar alguém de uma obra** (o admin tira qualquer pessoa, o gerente tira só assistentes); **trocar o papel numa obra**, entre gerente e assistente (admin); **trocar o papel padrão** e **remover alguém da organização** (admin). Ninguém sai de uma obra por conta própria: quem tira é o admin ou o gerente | S |
 | RF-138 | Aviso ao vincular alguém a uma obra com papel diferente do padrão ("o Gui está cadastrado como assistente — confirmar como gerente nesta obra?") | S |
 | RF-139 | A pessoa pertence a **uma única organização** e só é vinculada a obras dela. Convite de outra organização para quem já tem vínculo é recusado; para mudar de construtora, a atual remove a pessoa (RF-136) e a nova a convida, com a mesma conta | M |
 | RF-140 | Cada obra da lista mostra nome, status, pendências abertas e última atividade, mais o papel da pessoa quando ele varia entre as obras (gerente e assistente; o admin tem o mesmo papel em todas) | M |
