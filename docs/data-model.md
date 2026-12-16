@@ -108,7 +108,7 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 | `location_discipline` | `location_id`, `discipline_id`, `applies` | A location's exceptions to those defaults, on or off; no row means the default, and General never has one ([0081](adr/0081-a-discipline-applies-per-location.md)). Both foreign keys carry `project_id`, so a discipline of one project never applies to a location of another. |
 | `plan` | `location_id`, `discipline_id`, `storage_key`, `image_width`, `image_height` | Uploaded per location **and** per discipline. The dimensions convert a pin's normalized coordinates. |
 
-**`UQ (project_id, color)`** already blocks blue and amber, because the plumbing and electrical seeds hold them. Gray is reserved for a completed pin and needs an application-level block ([0035](adr/0035-two-independent-palettes.md)).
+**`UQ (project_id, color)`** already blocks blue and amber, because the plumbing and electrical seeds hold them. Gray is not a discipline color and needs an application-level block ([0035](adr/0035-two-independent-palettes.md)).
 
 **There is no unique on `plan (location_id, discipline_id)`**, deliberately ([0031](adr/0031-new-plan-does-not-replace-the-old.md)). There **is** a redundant `UQ (id, location_id)` on `plan`, required by the composite foreign key from `pin` ([0044](adr/0044-pin-location-denormalized-with-composite-fk.md)).
 
