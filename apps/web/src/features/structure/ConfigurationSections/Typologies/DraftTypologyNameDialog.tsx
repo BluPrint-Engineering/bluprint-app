@@ -1,6 +1,6 @@
 import { sameRoomName, type TypologyLocationType } from "@bluprint/shared";
 import { useId, useState } from "react";
-import { FormDialog } from "../../components/FormDialog";
+import { FormDialog } from "@/components/FormDialog";
 import {
 	TYPOLOGY_NAME_TAKEN_TEXT,
 	typologyNameError,

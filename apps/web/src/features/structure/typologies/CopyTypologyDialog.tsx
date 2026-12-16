@@ -1,12 +1,12 @@
 import { sameRoomName, TYPOLOGY_NAME_MAX_LENGTH } from "@bluprint/shared";
 import { CircleAlert } from "lucide-react";
 import { useId, useState } from "react";
+import { FormDialog } from "@/components/FormDialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { isProjectDelivered } from "../../projects/api";
 import { typologyNamesTakenOf } from "../api/errors";
-import { FormDialog } from "../components/FormDialog";
 import { plural } from "../plural";
 import { RoomList, type RoomListItem } from "../rooms/RoomList";
 import { copiedTypologyName } from "./copiedTypologyName";

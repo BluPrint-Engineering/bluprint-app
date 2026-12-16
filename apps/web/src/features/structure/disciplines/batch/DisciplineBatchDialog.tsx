@@ -1,7 +1,7 @@
 import type { Discipline, LocationDetail, Structure } from "@bluprint/shared";
 import { Check } from "lucide-react";
 import { useId } from "react";
-import { FormDialog } from "../../components/FormDialog";
+import { FormDialog } from "@/components/FormDialog";
 import {
 	BATCH_HELP,
 	BATCH_PENDING,

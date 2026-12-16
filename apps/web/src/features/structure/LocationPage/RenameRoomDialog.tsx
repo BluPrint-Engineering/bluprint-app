@@ -5,6 +5,7 @@ import {
 } from "@bluprint/shared";
 import { useId, useState } from "react";
 import { toast } from "sonner";
+import { FormDialog } from "@/components/FormDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -12,7 +13,6 @@ import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
 import { isProjectDelivered } from "../../projects/api";
 import { isRoomGone, isRoomNameTaken } from "../api/errors";
 import { useRenameRoomMutation } from "../api/rooms";
-import { FormDialog } from "../components/FormDialog";
 import { holderText } from "./holderText";
 import { type RoomHolder, roomNameError, roomNameTakenText } from "./roomNames";
 

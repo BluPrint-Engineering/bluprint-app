@@ -15,6 +15,8 @@ export const sessionDraftKinds = [
 	"copy-typology",
 	"update-typology",
 	"create-discipline",
+	"create-contractor",
+	"update-contractor",
 ] as const;
 
 export type SessionDraftKind = (typeof sessionDraftKinds)[number];

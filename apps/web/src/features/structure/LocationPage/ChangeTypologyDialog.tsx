@@ -2,6 +2,7 @@ import type { LocationDetail } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { toast } from "sonner";
+import { FormDialog } from "@/components/FormDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -13,7 +14,6 @@ import {
 	typologiesQueryOptions,
 	useChangeTypologyMutation,
 } from "../api/typologies";
-import { FormDialog } from "../components/FormDialog";
 import { plural } from "../plural";
 import { holderText } from "./holderText";
 import type { RoomHolder } from "./roomNames";

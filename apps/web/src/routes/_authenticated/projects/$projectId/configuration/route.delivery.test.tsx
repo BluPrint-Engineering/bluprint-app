@@ -239,6 +239,7 @@ describe("the Status da obra card", () => {
 			"Status da obra",
 			"Estrutura",
 			"Tipologias",
+			"Empresas",
 		]);
 		expect(links[0]).toHaveAttribute("aria-current", "true");
 		await userEvent.click(nth(links, 1));

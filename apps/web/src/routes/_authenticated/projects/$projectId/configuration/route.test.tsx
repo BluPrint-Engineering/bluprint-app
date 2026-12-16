@@ -91,7 +91,13 @@ describe("project configuration", () => {
 			within(nav)
 				.getAllByRole("link")
 				.map((link) => link.textContent),
-		).toEqual(["Dados da obra", "Status da obra", "Estrutura", "Tipologias"]);
+		).toEqual([
+			"Dados da obra",
+			"Status da obra",
+			"Estrutura",
+			"Tipologias",
+			"Empresas",
+		]);
 		expect(
 			within(screen.getByRole("region", { name: "Status da obra" })).getByRole(
 				"heading",

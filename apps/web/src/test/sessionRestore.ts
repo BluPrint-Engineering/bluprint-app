@@ -7,6 +7,7 @@ import { renderAt, signedIn } from "@/test/renderApp";
 import { otherAccount, signInAgain, signOut } from "@/test/sessionExpiry";
 import { setViewport } from "@/test/viewport";
 import { configurationPage } from "./sessionRestore/configuration";
+import { contractorsPage } from "./sessionRestore/contractors";
 import { type Entry, openForms, type Page } from "./sessionRestore/entry";
 import { facadePage } from "./sessionRestore/facade";
 import { floorPage } from "./sessionRestore/floor";
@@ -210,6 +211,8 @@ export const PAGES = {
 	unit: () => roomsPage("unit", 100),
 	unitExhausted: () => roomsPage("unit", 0),
 	commonArea: () => roomsPage("area", 100),
+	contractors: () => contractorsPage(),
+	contractorsPhone: () => contractorsPage(true),
 };
 
 type PageKey = keyof typeof PAGES;
@@ -232,6 +235,8 @@ const GROUP_OF_PAGE = {
 	wizardExhausted: "wizard",
 	addFloors: "wizard",
 	addFloorsExhausted: "wizard",
+	contractors: "contractors",
+	contractorsPhone: "contractors",
 } as const satisfies Record<PageKey, string>;
 
 type PageGroup = (typeof GROUP_OF_PAGE)[PageKey];
@@ -327,6 +332,10 @@ export const ROWS: Row[] = [
 	[53, "tower", "newDisciplineInBatch", "create-discipline", "entry"],
 	[54, "unit", "newDisciplineInBatch", "create-discipline", "entry"],
 	[55, "commonArea", "newDisciplineInBatch", "create-discipline", "entry"],
+	[56, "contractors", "createContractor", "create-contractor", "full"],
+	[57, "contractorsPhone", "createContractor", "create-contractor", "entry"],
+	[58, "contractors", "editFromRow", "update-contractor", "full"],
+	[59, "contractors", "editFromMenu", "update-contractor", "entry"],
 ];
 
 function rowsReturningFocus(rows: Row[]): Row[] {

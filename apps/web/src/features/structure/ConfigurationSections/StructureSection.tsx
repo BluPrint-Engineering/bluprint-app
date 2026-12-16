@@ -4,12 +4,12 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight, ListPlus } from "lucide-react";
 import { LockNote } from "@/components/LockNote";
 import { SectionCard, SectionNote } from "@/components/SectionCard";
+import { SectionFailure, SectionSkeleton } from "@/components/SectionLoad";
 import { Button } from "@/components/ui/button";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { isBlankStructure, structureQueryOptions } from "../api/structure";
 import { AssistantButton } from "../locations/AddFloorsLink";
 import { plural } from "../plural";
-import { SectionFailure, SectionSkeleton } from "./SectionLoad";
 import { STRUCTURE_SECTION_ID } from "./sectionIds";
 
 const LOCKED = "Só leitura.";

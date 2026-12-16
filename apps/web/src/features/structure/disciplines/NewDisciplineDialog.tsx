@@ -5,6 +5,7 @@ import {
 } from "@bluprint/shared";
 import { Info, Plus } from "lucide-react";
 import { useId, useRef, useState } from "react";
+import { FormDialog } from "@/components/FormDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
 	Field,
@@ -14,7 +15,6 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { uuidV7 } from "@/lib/uuidV7";
-import { FormDialog } from "../components/FormDialog";
 import { DisciplineScopeField, type Scope } from "./DisciplineScopeField";
 import { NEW_DISCIPLINE_HELP } from "./disciplinesText";
 

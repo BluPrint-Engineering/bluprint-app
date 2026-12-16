@@ -1,11 +1,8 @@
 import { MAX_EXTRA_DISCIPLINES } from "@bluprint/shared";
 import { Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { SectionFailure, SectionSkeleton } from "@/components/SectionLoad";
 import { Button } from "@/components/ui/button";
-import {
-	SectionFailure,
-	SectionSkeleton,
-} from "../../ConfigurationSections/SectionLoad";
 import {
 	DISCIPLINE_LIMIT_TEXT,
 	NewDisciplineDialog,

@@ -5,6 +5,7 @@ import {
 	type Typology,
 	type TypologyList,
 } from "@bluprint/shared";
+import { contractorListApi } from "@/test/contractorsApi";
 import { type ApiHandler, json, problem } from "@/test/renderApp";
 import { emptyStructure } from "./builders";
 import { combine } from "./combine";
@@ -163,5 +164,6 @@ export function configurationSectionsApi(
 	return combine(
 		structureApi(projectId, structure),
 		typologiesApi(projectId, typologies),
+		contractorListApi(projectId),
 	);
 }
