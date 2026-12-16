@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { CropView } from "./Crop/usePlanCrop";
 import type { OpenedFile } from "./file/openedFile";
 import { PagePicker } from "./pdfPages/PagePicker";
 import { PlanPreview, type PreviewSource } from "./preview/PlanPreview";
@@ -24,11 +25,13 @@ export function DesktopFlow({
 	page,
 	onPage,
 	preview,
+	crop,
 }: {
 	opened: OpenedFile;
 	page: number | null;
 	onPage: (page: number) => void;
 	preview: PreviewSource;
+	crop: CropView | null;
 }) {
 	return (
 		<div className="grid gap-(--space-8)">
@@ -38,7 +41,7 @@ export function DesktopFlow({
 				</FlowSection>
 			)}
 			<FlowSection title={STEP_NAMES.preview}>
-				<PlanPreview source={preview} />
+				<PlanPreview source={preview} crop={crop} />
 			</FlowSection>
 		</div>
 	);

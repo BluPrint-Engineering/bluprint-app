@@ -1,6 +1,7 @@
 import { type ReactNode, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useBottomBarHeight } from "@/lib/useBottomBarHeight";
+import type { CropView } from "./Crop/usePlanCrop";
 import type { OpenedFile } from "./file/openedFile";
 import { PagePicker } from "./pdfPages/PagePicker";
 import { PlanPreview, type PreviewSource } from "./preview/PlanPreview";
@@ -27,6 +28,7 @@ export function MobileFlow({
 	page,
 	onPage,
 	preview,
+	crop,
 }: {
 	opened: OpenedFile;
 	step: UploadStep;
@@ -34,6 +36,7 @@ export function MobileFlow({
 	page: number | null;
 	onPage: (page: number) => void;
 	preview: PreviewSource;
+	crop: CropView | null;
 }) {
 	const go = (next: UploadStep) => {
 		onStep(next);
@@ -59,7 +62,7 @@ export function MobileFlow({
 				</>
 			) : (
 				<>
-					<PlanPreview source={preview} />
+					<PlanPreview source={preview} crop={crop} />
 					{opened.kind === "pdf" && (
 						<MobileBar>
 							<Button

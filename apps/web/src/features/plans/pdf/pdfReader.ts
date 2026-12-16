@@ -7,6 +7,7 @@ import {
 } from "pdfjs-dist/legacy/build/pdf.mjs";
 import workerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 import { BundledBinaryData } from "./bundledData";
+import { areaScale, type PageArea, pixelArea, WHOLE_PAGE } from "./pageArea";
 import { pageTitles } from "./pageTitles";
 import { type PdfFile, PdfOpenError, type RenderedPage } from "./pdfFile";
 
@@ -20,21 +21,27 @@ function toPng(canvas: HTMLCanvasElement): Promise<Blob> {
 	});
 }
 
-async function renderPage(
+async function renderArea(
 	doc: PDFDocumentProxy,
 	pageNumber: number,
+	area: PageArea,
 	longSide: number,
 	signal?: AbortSignal,
 ): Promise<RenderedPage> {
 	const page = await doc.getPage(pageNumber);
 	const natural = page.getViewport({ scale: 1 });
 	const viewport = page.getViewport({
-		scale: longSide / Math.max(natural.width, natural.height),
+		scale: areaScale(area, natural, longSide),
 	});
+	const pixels = pixelArea(area, viewport);
 	const canvas = document.createElement("canvas");
-	canvas.width = Math.round(viewport.width);
-	canvas.height = Math.round(viewport.height);
-	const task = page.render({ canvas, viewport });
+	canvas.width = pixels.width;
+	canvas.height = pixels.height;
+	const task = page.render({
+		canvas,
+		viewport,
+		transform: [1, 0, 0, 1, -pixels.left, -pixels.top],
+	});
 	const cancel = () => task.cancel();
 	signal?.addEventListener("abort", cancel, { once: true });
 	try {
@@ -73,7 +80,9 @@ export async function readPdf(file: Blob): Promise<PdfFile> {
 		pageCount: doc.numPages,
 		titles,
 		renderPage: (pageNumber, longSide, signal) =>
-			renderPage(doc, pageNumber, longSide, signal),
+			renderArea(doc, pageNumber, WHOLE_PAGE, longSide, signal),
+		renderArea: (pageNumber, area, longSide, signal) =>
+			renderArea(doc, pageNumber, area, longSide, signal),
 		destroy: () => void task.destroy(),
 	};
 }

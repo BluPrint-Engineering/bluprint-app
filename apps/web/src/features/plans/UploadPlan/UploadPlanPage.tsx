@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 import { PageMain } from "@/components/PageBand";
 import { useIsDesktop } from "@/lib/useIsDesktop";
+import { usePlanCrop } from "./Crop/usePlanCrop";
 import { DesktopFlow } from "./DesktopFlow";
 import { FileChoice } from "./file/FileChoice";
 import { outdatedForPdf, planFileAccept } from "./file/planFile";
@@ -53,6 +54,7 @@ export function UploadPlanPage({
 	const pick = () => input.current?.click();
 	const opened = state.kind === "pdf" || state.kind === "image" ? state : null;
 	const preview = previewSource(state, page, pagePreview);
+	const crop = usePlanCrop(opened, page, upload.crop, upload.setCrop);
 
 	return (
 		<>
@@ -77,6 +79,7 @@ export function UploadPlanPage({
 						page={page}
 						onPage={upload.selectPage}
 						preview={preview}
+						crop={crop}
 					/>
 				) : (
 					<MobileFlow
@@ -86,6 +89,7 @@ export function UploadPlanPage({
 						page={page}
 						onPage={upload.selectPage}
 						preview={preview}
+						crop={crop}
 					/>
 				)}
 			</PageMain>
