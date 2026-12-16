@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { config } from "dotenv";
-import { envSchema } from "../../lib/env";
 import { ObjectStorage } from "./object-storage";
 
 config({ path: ["../../.env.local", "../../.env"], quiet: true });
@@ -8,7 +7,7 @@ config({ path: ["../../.env.local", "../../.env"], quiet: true });
 const CONTENT_TYPE = "text/plain";
 
 async function main(): Promise<void> {
-	const storage = new ObjectStorage(envSchema.parse(process.env));
+	const storage = new ObjectStorage(process.env);
 	const key = `files-check/${randomUUID()}`;
 	const body = `files:check ${new Date().toISOString()}`;
 
