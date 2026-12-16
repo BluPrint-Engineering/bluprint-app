@@ -24,7 +24,7 @@ One `.env` at the repo root serves both apps; only `VITE_`-prefixed variables re
 ```bash
 bun run test        # api Jest + web Vitest
 bun run test:unit   # api only, no database needed
-bun run test:int    # api only, boots against Postgres
+bun run test:int    # api only, boots against Postgres and the S3 emulator
 bun run lint        # Biome everywhere except apps/api; ESLint + Prettier there
 bun run typecheck   # also: build, lint:fix, format
 bun run --filter @bluprint/api <script>              # one workspace; db:generate, db:migrate and db:seed live here

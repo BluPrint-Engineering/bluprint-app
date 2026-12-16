@@ -51,6 +51,8 @@ jobs:
 
   test-api:
     runs-on: ubuntu-latest
+    env:
+      S3_ENDPOINT: http://localhost:8333
     services:
       postgres:
         image: postgres:18-alpine
@@ -88,13 +90,9 @@ jobs:
         run: bun run --filter @bluprint/api db:migrate
 
       - name: Check the storage emulator
-        env:
-          S3_ENDPOINT: http://localhost:8333
         run: bun run files:check
 
       - name: Test
-        env:
-          S3_ENDPOINT: http://localhost:8333
         run: bun run test:api
 
   test-web:

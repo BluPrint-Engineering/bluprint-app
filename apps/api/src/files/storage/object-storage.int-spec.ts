@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { DeleteBucketCommand, S3Client } from "@aws-sdk/client-s3";
 import { envSchema } from "../../lib/env";
 import { ObjectStorage } from "./object-storage";
 
@@ -69,5 +70,37 @@ describe("ObjectStorage against the S3 emulator", () => {
 
 		expect(await storage.getSize(key)).toBeNull();
 		expect(await storage.getFirstBytes(key, 4)).toBeNull();
+	});
+});
+
+describe("ObjectStorage creating a bucket that does not exist yet", () => {
+	const env = {
+		...envSchema.parse(process.env),
+		S3_BUCKET: `race-${randomUUID().slice(0, 8)}`,
+	};
+
+	afterAll(async () => {
+		const client = new S3Client({
+			endpoint: env.S3_ENDPOINT,
+			region: "auto",
+			forcePathStyle: true,
+			credentials: {
+				accessKeyId: env.S3_ACCESS_KEY_ID as string,
+				secretAccessKey: env.S3_SECRET_ACCESS_KEY as string,
+			},
+		});
+		await client.send(new DeleteBucketCommand({ Bucket: env.S3_BUCKET }));
+	});
+
+	test("two instances starting together both succeed", async () => {
+		const first = new ObjectStorage(env);
+		const second = new ObjectStorage(env);
+
+		const sizes = await Promise.all([
+			first.getSize("missing"),
+			second.getSize("missing"),
+		]);
+
+		expect(sizes).toEqual([null, null]);
 	});
 });

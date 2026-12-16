@@ -35,7 +35,6 @@ function newClient(config: StorageConfig, endpoint: string): S3Client {
 		},
 		// The SDK's default adds a CRC32 checksum to every signed upload URL, which a browser PUT of the bare file cannot satisfy.
 		requestChecksumCalculation: "WHEN_REQUIRED",
-		responseChecksumValidation: "WHEN_REQUIRED",
 	});
 }
 
@@ -43,6 +42,13 @@ function isMissing(error: unknown): boolean {
 	return (
 		error instanceof S3ServiceException &&
 		(error.$metadata.httpStatusCode === 404 || error.name === "NoSuchKey")
+	);
+}
+
+function isConflict(error: unknown): boolean {
+	return (
+		error instanceof S3ServiceException &&
+		error.$metadata.httpStatusCode === 409
 	);
 }
 
@@ -138,6 +144,10 @@ async function ensureBucket(client: S3Client, bucket: string): Promise<void> {
 		await client.send(new HeadBucketCommand({ Bucket: bucket }));
 	} catch (error) {
 		if (!isMissing(error)) throw error;
-		await client.send(new CreateBucketCommand({ Bucket: bucket }));
+		try {
+			await client.send(new CreateBucketCommand({ Bucket: bucket }));
+		} catch (createError) {
+			if (!isConflict(createError)) throw createError;
+		}
 	}
 }
