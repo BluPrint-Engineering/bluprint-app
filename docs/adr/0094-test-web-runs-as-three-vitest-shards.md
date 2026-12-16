@@ -6,7 +6,7 @@ Amends [0091](0091-test-splits-into-test-api-and-test-web.md): `test-web` is one
 
 The acceptance ceiling for the slowest shard is 3m39, 15 s below that two-shard median. It is fixed here, not recalculated from later runs.
 
-An earlier measurement put three shards 15 to 43 s faster than two. That measurement is historical: it does not hold for every run, because the `e2e` job was the slowest in 4 of 7 runs measured while it used the R2 emulator.
+An earlier measurement put the slowest `test-web` shard 15 to 43 s faster with three shards than with two. That gain is for the `test-web` shard alone. It does not set the gain of the whole CI run: the `e2e` job was the slowest in 4 of 7 runs measured while it used the R2 emulator, so there the total run time is limited by `e2e`, not by `test-web`.
 
 ## Consequences
 
@@ -17,4 +17,4 @@ An earlier measurement put three shards 15 to 43 s faster than two. That measure
 ## Considered Options
 
 - **Two shards**: the previous decision, slowest shard at a 3m54 median.
-- **Sharding `e2e`**: it shortens the critical path only in runs where `e2e` is the slowest job; `test-web` stays the limit in the other runs, so it does not speed up every run on its own.
+- **Sharding `e2e`**: it shortens the total run time only in runs where `e2e` is the slowest job; `test-web` stays the limit in the other runs, so it does not speed up every run on its own.
