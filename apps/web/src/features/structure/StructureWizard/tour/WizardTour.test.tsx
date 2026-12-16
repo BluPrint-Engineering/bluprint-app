@@ -1,6 +1,12 @@
 import { TUTORIAL_CHAPTERS } from "@bluprint/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import {
+	act,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { json } from "@/test/renderApp";
@@ -136,6 +142,33 @@ describe("the chapter of step 1 on a phone", () => {
 		await waitFor(() =>
 			expect(screen.getByRole("button", { name: "Tutorial" })).toHaveFocus(),
 		);
+	});
+
+	it("a field focused right after Entendi keeps the focus and what is typed in it", async () => {
+		const user = userEvent.setup();
+		stubAccount({ seen: [] });
+		renderHarness();
+		await counter(1, 3);
+		await user.click(screen.getByRole("button", { name: "Próximo" }));
+		await user.click(screen.getByRole("button", { name: "Próximo" }));
+		const understood = await screen.findByRole("button", { name: "Entendi" });
+		await waitFor(() => expect(understood).toHaveFocus());
+		const finals = screen.getByLabelText("Finais");
+		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+		try {
+			fireEvent.click(understood);
+			await act(() => vi.advanceTimersByTimeAsync(0));
+			expect(screen.queryByRole("dialog")).toBeNull();
+			act(() => finals.focus());
+			await act(() => vi.advanceTimersByTimeAsync(1000));
+		} finally {
+			vi.useRealTimers();
+		}
+
+		await user.keyboard("01");
+
+		expect(finals).toHaveFocus();
+		expect(finals).toHaveValue("01");
 	});
 
 	it("Esc skips the whole tutorial: all five chapters are saved", async () => {

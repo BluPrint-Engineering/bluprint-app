@@ -91,10 +91,10 @@ export function useWizardTour({
 	useEffect(() => {
 		if (run || !returnFocus.current) return;
 		returnFocus.current = false;
-		const timer = setTimeout(
-			() => button.current?.focus({ preventScroll: true }),
-			FOCUS_DELAY_MS,
-		);
+		const timer = setTimeout(() => {
+			if (document.activeElement === document.body)
+				button.current?.focus({ preventScroll: true });
+		}, FOCUS_DELAY_MS);
 		return () => clearTimeout(timer);
 	}, [run]);
 
