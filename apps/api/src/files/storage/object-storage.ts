@@ -1,4 +1,5 @@
 import {
+	CopyObjectCommand,
 	CreateBucketCommand,
 	DeleteObjectCommand,
 	GetObjectCommand,
@@ -16,7 +17,8 @@ import {
 } from "./storage-config";
 
 export const UPLOAD_URL_TTL_SECONDS = 5 * 60;
-export const READ_URL_TTL_SECONDS = 60 * 60;
+export const READ_URL_WINDOW_SECONDS = 60 * 60;
+export const READ_URL_GRACE_SECONDS = 5 * 60;
 
 interface Clients {
 	config: StorageConfig;
@@ -73,12 +75,16 @@ export class ObjectStorage {
 		);
 	}
 
-	async createReadUrl(key: string): Promise<string> {
+	async createReadUrl(key: string, now = new Date()): Promise<string> {
 		const { config, signer } = await this.ready();
+		const windowMs = READ_URL_WINDOW_SECONDS * 1000;
 		return getSignedUrl(
 			signer,
 			new GetObjectCommand({ Bucket: config.bucket, Key: key }),
-			{ expiresIn: READ_URL_TTL_SECONDS },
+			{
+				signingDate: new Date(Math.floor(now.getTime() / windowMs) * windowMs),
+				expiresIn: READ_URL_WINDOW_SECONDS + READ_URL_GRACE_SECONDS,
+			},
 		);
 	}
 
@@ -108,6 +114,23 @@ export class ObjectStorage {
 			return (await object.Body?.transformToByteArray()) ?? null;
 		} catch (error) {
 			if (isMissing(error)) return null;
+			throw error;
+		}
+	}
+
+	async copy(from: string, to: string): Promise<boolean> {
+		const { config, server } = await this.ready();
+		try {
+			await server.send(
+				new CopyObjectCommand({
+					Bucket: config.bucket,
+					Key: to,
+					CopySource: encodeURI(`${config.bucket}/${from}`),
+				}),
+			);
+			return true;
+		} catch (error) {
+			if (isMissing(error)) return false;
 			throw error;
 		}
 	}

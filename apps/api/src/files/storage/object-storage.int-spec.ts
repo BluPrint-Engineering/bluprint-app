@@ -61,6 +61,21 @@ describe("ObjectStorage against the S3 emulator", () => {
 		expect(await storage.getSize(key)).toBeNull();
 	});
 
+	test("a copy keeps the bytes and the content type, and copying a missing file answers false", async () => {
+		const from = newKey();
+		const to = newKey();
+		await upload(from, "image/jpeg", "image/jpeg");
+
+		const copied = await storage.copy(from, to);
+		const missing = await storage.copy(newKey(), newKey());
+		const response = await fetch(await storage.createReadUrl(to));
+
+		expect(copied).toBe(true);
+		expect(missing).toBe(false);
+		expect(response.headers.get("content-type")).toBe("image/jpeg");
+		expect(Buffer.from(await response.arrayBuffer())).toEqual(PAYLOAD);
+	});
+
 	test("a removed file is gone, and removing it again is harmless", async () => {
 		const key = newKey();
 		await upload(key, "image/jpeg", "image/jpeg");

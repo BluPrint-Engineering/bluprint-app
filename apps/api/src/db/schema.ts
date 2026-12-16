@@ -4,6 +4,7 @@ export * from "../contractors/contractor.entity";
 export * from "../contractors/contractor-discipline.entity";
 export * from "../disciplines/discipline.entity";
 export * from "../disciplines/location-disciplines/location-discipline.entity";
+export * from "../files/stored-file.entity";
 export * from "../licenses/license.entity";
 export * from "../members/member.entity";
 export * from "../organizations/organization.entity";

@@ -50,10 +50,39 @@ describe("ObjectStorage signed links", () => {
 		expect([...url.searchParams.keys()].join(" ")).not.toMatch(/checksum/i);
 	});
 
-	test("the read link lasts 1 hour", async () => {
-		const url = new URL(await storage.createReadUrl("pin/1"));
+	test("the read link is the same all hour long, so a browser reuses the image (#466)", async () => {
+		const early = await storage.createReadUrl(
+			"pin/1",
+			new Date("2026-12-16T06:00:00Z"),
+		);
+		const late = await storage.createReadUrl(
+			"pin/1",
+			new Date("2026-12-16T06:59:59Z"),
+		);
 
-		expect(url.searchParams.get("X-Amz-Expires")).toBe("3600");
+		expect(late).toBe(early);
+	});
+
+	test("the read link changes when the hour turns", async () => {
+		const before = await storage.createReadUrl(
+			"pin/1",
+			new Date("2026-12-16T06:59:59Z"),
+		);
+		const after = await storage.createReadUrl(
+			"pin/1",
+			new Date("2026-12-16T07:00:00Z"),
+		);
+
+		expect(after).not.toBe(before);
+	});
+
+	test("a read link handed out in the hour's last second still opens for 5 minutes", async () => {
+		const url = new URL(
+			await storage.createReadUrl("pin/1", new Date("2026-12-16T06:59:59Z")),
+		);
+
+		expect(url.searchParams.get("X-Amz-Date")).toBe("20261216T060000Z");
+		expect(url.searchParams.get("X-Amz-Expires")).toBe("3900");
 	});
 
 	test("links point at the public endpoint when one is set", async () => {
