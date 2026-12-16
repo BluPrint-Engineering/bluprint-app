@@ -183,8 +183,8 @@ export class ProjectsService {
 	}
 
 	@Transactional(Propagation.Mandatory)
-	async touchActivity(projectId: string): Promise<void> {
-		await this.projects.touch(projectId);
+	async touchActivity(projectId: string, at: Date): Promise<void> {
+		await this.projects.touchAt(projectId, at);
 	}
 
 	@Transactional(Propagation.Mandatory)

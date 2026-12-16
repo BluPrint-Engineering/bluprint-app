@@ -98,7 +98,7 @@ export class PlansService {
 		);
 		if (fresh.length > 0) {
 			await this.units.markContent(projectId, fresh);
-			await this.projects.touchActivity(projectId);
+			await this.projects.touchActivity(projectId, writtenAt);
 		}
 
 		const byLocation = new Map(

@@ -1,6 +1,6 @@
 # A new plan never replaces the old one
 
-A pin's coordinates only make sense on the image it was created on; reusing pins on a new plan would move issues without anyone noticing. A new plan for a location and discipline that already have one becomes the **current** plan, and the old one stays as a **previous revision** with all its pins, never deleted or merged. Only the project manager deletes a plan, not even the admin (#476); saving and renaming are open to the project's manager and assistant and to the admin.
+A pin's coordinates only make sense on the image it was created on; reusing pins on a new plan would move issues without anyone noticing. A new plan for a location and discipline that already have one becomes the **current** plan, and the old one stays as a **previous revision** with all its pins, never deleted or merged. Saving and renaming are open to the project's manager and assistant and to the admin; who deletes a plan is set with plan deletion (#476).
 
 ## Consequences
 

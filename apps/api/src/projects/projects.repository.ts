@@ -270,6 +270,13 @@ export class ProjectsRepository {
 			.where(eq(project.id, projectId));
 	}
 
+	async touchAt(projectId: string, at: Date): Promise<void> {
+		await this.txHost.tx
+			.update(project)
+			.set({ lastActivityAt: sql`greatest(${project.lastActivityAt}, ${at})` })
+			.where(eq(project.id, projectId));
+	}
+
 	async findByIdInAnyOrganization(projectId: string) {
 		const [found] = await this.txHost.tx
 			.select({ ...getTableColumns(project), deliveredByName: deliverer.name })

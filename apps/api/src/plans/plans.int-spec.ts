@@ -208,21 +208,21 @@ describe("POST /api/projects/:id/plans", () => {
 		});
 	});
 
-	test("moves the project's last activity", async () => {
+	test("moves the project's last activity to when the plan was saved", async () => {
 		const site = await createSite(world);
 		const fileId = await planFile(world, site.projectId);
 		await setActivityLongAgo(world, site.projectId);
 
-		await saved(world.manager, site.projectId, {
+		const [item] = await saved(world.manager, site.projectId, {
 			fileId,
 			name: "Planta",
 			disciplineId: site.geral,
 			locationIds: [site.unit901],
 		});
 
-		expect(
-			(await lastActivity(world, site.projectId)).getTime(),
-		).toBeGreaterThan(LONG_AGO.getTime());
+		expect(await lastActivity(world, site.projectId)).toEqual(
+			new Date(item!.uploadedAt),
+		);
 	});
 
 	test("a refused request saves no plan, marks nothing and keeps the last activity", async () => {

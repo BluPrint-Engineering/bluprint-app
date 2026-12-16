@@ -1,6 +1,6 @@
 import { plan } from "../db/schema";
 import { eq } from "drizzle-orm";
-import { UnitsService } from "../units/units.service";
+import { ProjectsService } from "../projects/projects.service";
 import { useFilesWorld } from "../../test/files-support";
 import {
 	contentMarks,
@@ -84,7 +84,7 @@ describe("what a saved plan guarantees", () => {
 		expect(renaming.body).toMatchObject({ code: "VALIDATION_FAILED" });
 	});
 
-	test("a failure after the first write rolls back the revisions, the marks and the activity", async () => {
+	test("a failure after the last write rolls back the revisions, the marks and the activity", async () => {
 		const site = await createSite(world);
 		const [old] = await saved(world.manager, site.projectId, {
 			fileId: await planFile(world, site.projectId),
@@ -94,9 +94,14 @@ describe("what a saved plan guarantees", () => {
 		});
 		const next = await planFile(world, site.projectId);
 		await setActivityLongAgo(world, site.projectId);
+		const projects = world.app.get(ProjectsService);
+		const touchActivity = projects.touchActivity.bind(projects);
 		const failing = jest
-			.spyOn(world.app.get(UnitsService), "markContent")
-			.mockRejectedValueOnce(new Error("marks failed"));
+			.spyOn(projects, "touchActivity")
+			.mockImplementationOnce(async (projectId, at) => {
+				await touchActivity(projectId, at);
+				throw new Error("failed after every write");
+			});
 
 		const res = await save(world.manager, site.projectId, {
 			fileId: next,
