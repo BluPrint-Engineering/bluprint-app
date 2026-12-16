@@ -7,6 +7,11 @@
 # it. Author the per-step stages below the marker.
 
 set -euo pipefail
+# The one edit to this library, made before its first child (tput): a caller's `bash -x` would
+# echo the typed key, `set -a` would export it to every child, and an inherited S3_* key would
+# reach tput, wrangler, fly and brew.
+set +xa
+unset S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY
 
 # ──────────────────────────────────────────────────────────────────────────
 # Wizard library: delightful, consistent UX, identical across every wizard.
@@ -230,12 +235,20 @@ cors_check() {
     bun "$HERE/cors-check.ts" )
 }
 
-run_wizard() {
+# Prints cors.json the way `wrangler r2 bucket cors list` prints installed rules, which it can
+# show only as text, so the two compare line for line.
+cors_json_as_listed() {
+  CORS_FILE="$HERE/cors.json" bun -e 'const { rules } = await Bun.file(process.env.CORS_FILE).json();
+for (const r of rules) console.log([
+  `allowed_origins: ${r.allowed?.origins?.join(", ") || "(no origins)"}`,
+  `allowed_methods: ${r.allowed?.methods?.join(", ") || "(no methods)"}`,
+  `allowed_headers: ${r.allowed?.headers?.join(", ") || "(no headers)"}`,
+  `exposed_headers: ${r.exposeHeaders?.join(", ") || "(no exposed headers)"}`,
+  `max_age_seconds: ${r.maxAgeSeconds?.toString() || "(0 seconds)"}`,
+].join("\n"));'
+}
 
-# `bash -x` would echo the typed key, and a caller that exported these names would hand
-# it to wrangler, fly and brew as well.
-set +x
-unset S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY
+run_wizard() {
 
 TOTAL_STAGES=6
 REPO_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -289,12 +302,16 @@ pause
 stage "Cloudflare: allow the app's origin (CORS)"
 say "Browsers upload and open files straight from the bucket, so it must allow the app's origin."
 note "Rule: scripts/r2-production/cors.json, GET and PUT from the app's origin only."
-if cors_check >/dev/null 2>&1; then
-  ok "the bucket already answers preflights as cors.json asks; its rules stay as they are"
+installed=$("$WRANGLER" r2 bucket cors list "$BUCKET" --jurisdiction "$JURISDICTION" 2>&1) \
+  || installed+=$'\n'"(Wrangler couldn't read the rules; a new bucket has none.)"
+listed=$(sed -E $'s/\x1b\\[[0-9;]*m//g' <<<"$installed" \
+  | sed -nE 's/^(allowed_origins|allowed_methods|allowed_headers|exposed_headers|max_age_seconds):[[:space:]]+/\1: /p')
+wanted=$(cors_json_as_listed)
+if [[ -n "$wanted" && "$listed" == "$wanted" ]]; then
+  ok "the bucket's CORS rules already match cors.json"
 else
-  step "The bucket's rules now:"
-  "$WRANGLER" r2 bucket cors list "$BUCKET" --jurisdiction "$JURISDICTION" \
-    || note "Wrangler couldn't read them; a new bucket has none."
+  step "The bucket's rules now, which differ from cors.json:"
+  printf '%s\n' "$installed"
   if confirm "Replace them with scripts/r2-production/cors.json?"; then
     "$WRANGLER" r2 bucket cors set "$BUCKET" --file "$HERE/cors.json" --jurisdiction "$JURISDICTION" --force
     "$WRANGLER" r2 bucket cors list "$BUCKET" --jurisdiction "$JURISDICTION"
@@ -359,17 +376,21 @@ stage "Check the production bucket"
 say "Three checks run against the production bucket; the key reaches only the two that upload."
 results=()
 failed=0
+incomplete=0
 step "files:check: upload, read and delete a sample file"
 if with_production_env bun run files:check; then results+=("files:check passed"); else results+=("files:check FAILED"); failed=1; fi
 step "CORS: preflights from the app's origin are allowed, every other one refused"
 if cors_check; then results+=("CORS preflights passed"); else results+=("CORS preflights FAILED"); failed=1; fi
 step "Size: does R2 refuse an upload larger than the signed size?"
-if probe=$(with_production_env bun "$HERE/size-probe.ts" 2>&1); then results+=("$probe"); else results+=("size probe gave no answer: $probe"); fi
+if probe=$(with_production_env bun "$HERE/size-probe.ts" 2>&1); then results+=("$probe"); else results+=("size probe gave no answer: $probe"); incomplete=1; fi
 printf '  %s\n' "$probe"
 pause "Press Enter for the summary."
 
-if (( failed || ${#SKIPPED[@]} )); then
-  printf '\n'; warn "Production storage is not ready:"
+headline=""
+(( incomplete )) && headline="The checks above ran, but the size probe still owes its answer:"
+(( failed || ${#SKIPPED[@]} )) && headline="Production storage is not ready:"
+if [[ -n "$headline" ]]; then
+  printf '\n'; warn "$headline"
   for result in "${results[@]}" ${SKIPPED[@]+"${SKIPPED[@]}"}; do note "  - $result"; done
   exit 1
 fi

@@ -48,7 +48,12 @@ function listed(header: string | null): string[] {
 		.filter(Boolean);
 }
 
-async function isAllowed(url: string, preflight: Preflight): Promise<boolean> {
+type Answer = "allowed" | "allowed by wildcard" | "refused";
+
+// A browser accepts a `*` as well as its own origin, so `*` counts as allowed when refusal is
+// expected; when allowance is expected, only the exact origin passes, as the app's origin is the
+// only one the rule may name.
+async function answerTo(url: string, preflight: Preflight): Promise<Answer> {
 	const response = await fetch(url, {
 		method: "OPTIONS",
 		headers: {
@@ -59,14 +64,19 @@ async function isAllowed(url: string, preflight: Preflight): Promise<boolean> {
 			}),
 		},
 	});
+	const origin = response.headers.get("access-control-allow-origin");
 	const methods = listed(response.headers.get("access-control-allow-methods"));
 	const headers = listed(response.headers.get("access-control-allow-headers"));
-	return (
+	const allowed =
 		response.ok &&
-		response.headers.get("access-control-allow-origin") === preflight.origin &&
-		methods.includes(preflight.method.toLowerCase()) &&
-		preflight.headers.every((h) => headers.includes(h) || headers.includes("*"))
-	);
+		(origin === preflight.origin || origin === "*") &&
+		(methods.includes(preflight.method.toLowerCase()) ||
+			methods.includes("*")) &&
+		preflight.headers.every(
+			(h) => headers.includes(h) || headers.includes("*"),
+		);
+	if (!allowed) return "refused";
+	return origin === preflight.origin ? "allowed" : "allowed by wildcard";
 }
 
 async function main(): Promise<void> {
@@ -81,11 +91,11 @@ async function main(): Promise<void> {
 	for (const preflight of plannedPreflights(
 		rules.flatMap((rule) => rule.allowed.origins),
 	)) {
-		const allowed = await isAllowed(url, preflight);
-		const ok = allowed === preflight.expectAllowed;
+		const answer = await answerTo(url, preflight);
+		const ok = answer === (preflight.expectAllowed ? "allowed" : "refused");
 		if (!ok) failures++;
 		console.log(
-			`cors-check: ${ok ? "ok  " : "FAIL"} ${preflight.method} from ${preflight.origin} ${allowed ? "allowed" : "refused"}`,
+			`cors-check: ${ok ? "ok  " : "FAIL"} ${preflight.method} from ${preflight.origin} ${answer}`,
 		);
 	}
 	if (failures > 0)
