@@ -14,6 +14,7 @@ import { Injectable } from "@nestjs/common";
 import { ProblemException } from "../common/problems/problem.exception";
 import { ProjectsService } from "../projects/projects.service";
 import { UnitsService } from "../units/units.service";
+import { assertSpecific } from "./discipline-problems";
 import { LocationDisciplinesService } from "./location-disciplines/location-disciplines.service";
 import {
 	type DisciplineRow,
@@ -46,6 +47,15 @@ export class DisciplinesService {
 		return {
 			items: (await this.disciplines.list(projectId)).map(toDiscipline),
 		};
+	}
+
+	async assertSpecific(projectId: string, disciplineIds: string[]) {
+		const known = new Map(
+			(await this.disciplines.list(projectId)).map((row) => [row.id, row]),
+		);
+		for (const id of disciplineIds) {
+			assertSpecific(known.get(id), projectId, 400);
+		}
 	}
 
 	@Transactional()

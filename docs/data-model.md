@@ -120,7 +120,7 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 | `plan_id` + `location_id` | `location_id` denormalized from `plan`, locked by a composite foreign key ([0044](adr/0044-pin-location-denormalized-with-composite-fk.md)). |
 | `discipline_id` | **Recorded on the pin** ([0029](adr/0029-discipline-is-recorded-on-the-pin.md)). |
 | `room_id?` | The room, when the pin is in a unit or common area. Null on tower or floor plans. |
-| `contractor_id?` | Starts from the unit + discipline default and can be changed on the pin without touching the default ([0027](adr/0027-contractor-default-per-unit-and-discipline.md)). |
+| `contractor_id?` | One of the contractors that serve the pin's discipline ([0100](adr/0100-a-contractor-serves-disciplines-and-has-no-default-per-unit.md)). |
 | `x`, `y` | `decimal(8,6)`, **normalized 0–1** over the image ([0043](adr/0043-client-generated-pin-ids.md)). |
 | `created_by` | Authorship. Any project member edits; only the author and the manager delete ([0032](adr/0032-editing-pins-is-collaborative-deleting-is-not.md)). |
 
@@ -132,10 +132,10 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 
 | Table | Why |
 | --- | --- |
-| `contractor` | The project's contractors, registered in the project settings; a reusable dropdown. |
-| `location_discipline_contractor` | The **default** per unit + discipline, e.g. unit 901: plumbing → Hellers, electrical → Wack. `UQ (location_id, discipline_id)`. |
+| `contractor` | The project's contractors, registered in the project settings; a reusable dropdown. Name unique per project ignoring accents ([0083](adr/0083-room-and-typology-names-ignore-accents.md)); `deactivated_by` is set only with `deactivated_at` and goes null if that person is deleted; a deactivated contractor is kept, never deleted. |
+| `contractor_discipline` | The disciplines a contractor serves, e.g. Hellers → plumbing, Wack → electrical. `PK (contractor_id, discipline_id)`; both foreign keys carry `project_id`, so a contractor never serves a discipline of another project. General is refused by the service. |
 
-There is no project-wide default, and the **absence of a row** is what the dashboard shows as "no contractor" ([0027](adr/0027-contractor-default-per-unit-and-discipline.md)).
+There is no default per unit and discipline ([0100](adr/0100-a-contractor-serves-disciplines-and-has-no-default-per-unit.md)). Both tables are migrated; `pin.contractor_id` is not.
 
 ---
 
