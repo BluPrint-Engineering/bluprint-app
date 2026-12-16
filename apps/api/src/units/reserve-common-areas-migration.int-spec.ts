@@ -14,7 +14,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Client, Pool } from "pg";
 import { createDatabase, type Database } from "../db/database.module";
 import { applyMigrations, migrationsFolder } from "../db/migrator";
-import { license, organization, project } from "../db/schema";
+import { license, organization } from "../db/schema";
 
 const MIGRATION = "0016_reserve_common_areas";
 

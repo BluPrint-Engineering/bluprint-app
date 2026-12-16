@@ -14,3 +14,4 @@ export * from "../structure/location.entity";
 export * from "../structure/rooms/room.entity";
 export * from "../structure/typologies/typology.entity";
 export * from "../tutorial/tutorial-seen.entity";
+export * from "../units/spent-location.entity";

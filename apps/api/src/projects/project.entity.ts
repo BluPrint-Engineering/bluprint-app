@@ -26,7 +26,6 @@ export const project = pgTable(
 		name: text().notNull(),
 		status: projectStatus().notNull().default("active"),
 		reservedUnits: integer().notNull().default(0),
-		removedUsedUnits: integer().notNull().default(0),
 		deliveredBy: text().references(() => user.id, { onDelete: "set null" }),
 		deliveredAt: timestamp({ withTimezone: true }),
 		createdAt: createdAt(),
@@ -38,10 +37,6 @@ export const project = pgTable(
 		check(
 			"project_reserved_units_non_negative",
 			sql`${table.reservedUnits} >= 0`,
-		),
-		check(
-			"project_removed_used_units_non_negative",
-			sql`${table.removedUsedUnits} >= 0`,
 		),
 		check(
 			"project_delivery_only_when_delivered",

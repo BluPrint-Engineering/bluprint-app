@@ -91,15 +91,10 @@ export class StructureService {
 			roomIdsInUse,
 		});
 
-		const returning = fresh.filter(
-			({ type, hadContent }) => hadContent && usesReservation(type),
-		);
-		if (returning.length > 0) await this.units.lockEditable(projectId);
-		const taken = await this.units.takeBackKeptPlaces(
+		const markedBack = await this.units.takeBackSpent(
 			projectId,
-			returning.length,
+			fresh.filter(({ type }) => usesReservation(type)).map(({ id }) => id),
 		);
-		const markedBack = new Set(returning.slice(0, taken).map(({ id }) => id));
 		await this.units.assertAvailable(projectId, newUsed);
 		for (const discipline of request.disciplines) {
 			await this.disciplines
@@ -203,10 +198,7 @@ export class StructureService {
 			// TODO(#7): archive a subtree with content instead of failing here
 			throw new Error("A location with content is archived, not deleted.");
 		}
-		const withContentIds = await this.units.keepPlaceOfRemoved(
-			projectId,
-			subtreeIds,
-		);
+		await this.units.keepPlaceOfRemoved(projectId, subtreeIds);
 		await this.locations.delete(found.id);
 
 		const count = (type: LocationRow["type"]) =>
@@ -219,7 +211,6 @@ export class StructureService {
 				units: count("unit"),
 				commonAreas: count("common_area"),
 			},
-			withContentIds,
 		};
 	}
 

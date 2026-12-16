@@ -1,4 +1,3 @@
-import { removeLocationResultSchema } from "@bluprint/shared";
 import { TransactionHost } from "@nestjs-cls/transactional";
 import { DatabaseAdapter } from "../db/database.module";
 import {
@@ -29,22 +28,14 @@ describe("a unit or common area that received content stays used for good", () =
 		const { units } = await ninthFloor(projectId);
 		await markContent(projectId, units[0]!.id);
 
-		const marked = await remove(manager, projectId, units[0]!.id);
-		expect(marked.status).toBe(200);
-		expect(
-			removeLocationResultSchema.parse(marked.body).withContentIds,
-		).toEqual([units[0]!.id]);
+		expect((await remove(manager, projectId, units[0]!.id)).status).toBe(200);
 		expect(await balanceOf(projectId)).toEqual({
 			reserved: 10,
 			used: 4,
 			remaining: 6,
 		});
 
-		const plain = await remove(manager, projectId, units[1]!.id);
-		expect(plain.status).toBe(200);
-		expect(removeLocationResultSchema.parse(plain.body).withContentIds).toEqual(
-			[],
-		);
+		expect((await remove(manager, projectId, units[1]!.id)).status).toBe(200);
 		expect(await balanceOf(projectId)).toEqual({
 			reserved: 10,
 			used: 3,
@@ -54,18 +45,14 @@ describe("a unit or common area that received content stays used for good", () =
 
 	it("marks the units and common areas under a floor at that moment, not the ones made later", async () => {
 		const projectId = await newProject(10);
-		const { floor, units } = await ninthFloor(projectId, ["901", "902"]);
+		const { floor } = await ninthFloor(projectId, ["901", "902"]);
 		const hall = entry(floor.id, "common_area", "Hall", 5);
 		expect((await create(manager, projectId, [hall])).status).toBe(201);
 		await markContent(projectId, floor.id);
 		const later = entry(floor.id, "unit", "903", 6);
 		expect((await create(manager, projectId, [later])).status).toBe(201);
 
-		expect(
-			removeLocationResultSchema
-				.parse((await remove(manager, projectId, floor.id)).body)
-				.withContentIds.sort(),
-		).toEqual([units[0]!.id, units[1]!.id, hall.id].sort());
+		expect((await remove(manager, projectId, floor.id)).status).toBe(200);
 		expect(await balanceOf(projectId)).toEqual({
 			reserved: 10,
 			used: 3,
@@ -73,45 +60,32 @@ describe("a unit or common area that received content stays used for good", () =
 		});
 	});
 
-	it("takes the place back when the removal is undone, and only for what comes back marked", async () => {
+	it("takes the place back when the removal of a marked unit is undone, and keeps it spent after a second removal", async () => {
 		const projectId = await newProject(4);
 		const { units } = await ninthFloor(projectId);
 		await markContent(projectId, units[0]!.id);
-		const removed = removeLocationResultSchema.parse(
-			(await remove(manager, projectId, units[0]!.id)).body,
-		);
+		await remove(manager, projectId, units[0]!.id);
 		expect(await balanceOf(projectId)).toMatchObject({ used: 4, remaining: 0 });
 
-		const undone = await create(manager, projectId, [
-			{
-				...units[0]!,
-				hadContent: removed.withContentIds.includes(units[0]!.id),
-			},
-		]);
+		const undone = await create(manager, projectId, [units[0]!]);
 
 		expect(undone.status).toBe(201);
 		expect(await balanceOf(projectId)).toMatchObject({ used: 4, remaining: 0 });
-		const again = await remove(manager, projectId, units[0]!.id);
-		expect(removeLocationResultSchema.parse(again.body).withContentIds).toEqual(
-			[units[0]!.id],
-		);
+		await remove(manager, projectId, units[0]!.id);
+		expect(await balanceOf(projectId)).toMatchObject({ used: 4, remaining: 0 });
 	});
 
-	it("ignores hadContent on a new unit when the project keeps no removed place", async () => {
+	it("does not give a removed place to a new unit, only to the one removed", async () => {
 		const projectId = await newProject(4);
-		const { units } = await ninthFloor(projectId, ["901", "902", "903"]);
-		await remove(manager, projectId, units[2]!.id);
+		const { floor, units } = await ninthFloor(projectId);
+		await markContent(projectId, units[0]!.id);
+		await remove(manager, projectId, units[0]!.id);
 
-		const fresh = entry(units[0]!.parentId, "unit", "904", 3);
-		const res = await create(manager, projectId, [
-			{ ...fresh, hadContent: true },
+		const stranger = await create(manager, projectId, [
+			entry(floor.id, "unit", "905", 4),
 		]);
 
-		expect(res.status).toBe(201);
-		expect(await balanceOf(projectId)).toMatchObject({ used: 3 });
-		const removed = await remove(manager, projectId, fresh.id);
-		expect(
-			removeLocationResultSchema.parse(removed.body).withContentIds,
-		).toEqual([]);
+		expect(stranger.status).toBe(409);
+		expect(await balanceOf(projectId)).toMatchObject({ used: 4, remaining: 0 });
 	});
 });

@@ -141,23 +141,20 @@ export class UnitsService {
 	async keepPlaceOfRemoved(
 		projectId: string,
 		locationIds: string[],
-	): Promise<string[]> {
-		const marked = await this.units.findMarked(locationIds);
-		if (marked.length > 0) {
-			await this.units.addRemovedUsed(projectId, marked.length);
-		}
-
-		return marked;
+	): Promise<void> {
+		await this.units.spendMarked(projectId, locationIds);
 	}
 
 	@Transactional(Propagation.Mandatory)
-	async takeBackKeptPlaces(projectId: string, wanted: number): Promise<number> {
-		if (wanted === 0) return 0;
+	async takeBackSpent(
+		projectId: string,
+		locationIds: string[],
+	): Promise<Map<string, Date>> {
+		if (locationIds.length === 0) return new Map();
 
-		const taken = Math.min(wanted, await this.units.readRemovedUsed(projectId));
-		if (taken > 0) await this.units.addRemovedUsed(projectId, -taken);
+		await this.lockEditable(projectId);
 
-		return taken;
+		return this.units.takeSpent(projectId, locationIds);
 	}
 
 	async usedByProjects(projectIds: string[]): Promise<Map<string, number>> {

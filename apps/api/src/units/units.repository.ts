@@ -10,6 +10,7 @@ import { license } from "../licenses/license.entity";
 import { organization } from "../organizations/organization.entity";
 import { project } from "../projects/project.entity";
 import { location } from "../structure/location.entity";
+import { spentLocation } from "./spent-location.entity";
 
 @Injectable()
 export class UnitsRepository {
@@ -132,37 +133,51 @@ export class UnitsRepository {
 		`);
 	}
 
-	async findMarked(locationIds: string[]): Promise<string[]> {
-		if (locationIds.length === 0) return [];
+	async spendMarked(projectId: string, locationIds: string[]): Promise<void> {
+		if (locationIds.length === 0) return;
 
-		const rows = await this.txHost.tx
-			.select({ id: location.id })
+		const marked = await this.txHost.tx
+			.select({ locationId: location.id, contentAt: location.contentAt })
 			.from(location)
 			.where(
 				and(
+					eq(location.projectId, projectId),
 					inArray(location.id, locationIds),
 					isNotNull(location.contentAt),
 					inArray(location.type, locationTypesUsingReservation),
 				),
 			);
+		if (marked.length === 0) return;
 
-		return rows.map((row) => row.id);
+		await this.txHost.tx.insert(spentLocation).values(
+			marked.map(({ locationId, contentAt }) => ({
+				locationId,
+				projectId,
+				contentAt: contentAt!,
+			})),
+		);
 	}
 
-	async readRemovedUsed(projectId: string): Promise<number> {
-		const [row] = await this.txHost.tx
-			.select({ removed: project.removedUsedUnits })
-			.from(project)
-			.where(eq(project.id, projectId));
+	async takeSpent(
+		projectId: string,
+		locationIds: string[],
+	): Promise<Map<string, Date>> {
+		if (locationIds.length === 0) return new Map();
 
-		return row?.removed ?? 0;
-	}
+		const rows = await this.txHost.tx
+			.delete(spentLocation)
+			.where(
+				and(
+					eq(spentLocation.projectId, projectId),
+					inArray(spentLocation.locationId, locationIds),
+				),
+			)
+			.returning({
+				locationId: spentLocation.locationId,
+				contentAt: spentLocation.contentAt,
+			});
 
-	async addRemovedUsed(projectId: string, delta: number): Promise<void> {
-		await this.txHost.tx
-			.update(project)
-			.set({ removedUsedUnits: sql`${project.removedUsedUnits} + ${delta}` })
-			.where(eq(project.id, projectId));
+		return new Map(rows.map((row) => [row.locationId, row.contentAt]));
 	}
 
 	async countUsed(projectIds: string[]): Promise<Map<string, number>> {
@@ -182,13 +197,17 @@ export class UnitsRepository {
 			)
 			.groupBy(location.projectId);
 
-		const removed = await this.txHost.tx
-			.select({ projectId: project.id, removed: project.removedUsedUnits })
-			.from(project)
-			.where(inArray(project.id, projectIds));
+		const spent = await this.txHost.tx
+			.select({
+				projectId: spentLocation.projectId,
+				spent: sql<number>`count(*)::int`,
+			})
+			.from(spentLocation)
+			.where(inArray(spentLocation.projectId, projectIds))
+			.groupBy(spentLocation.projectId);
 		const used = new Map(rows.map((row) => [row.projectId, row.used]));
-		for (const { projectId, removed: count } of removed) {
-			if (count > 0) used.set(projectId, (used.get(projectId) ?? 0) + count);
+		for (const { projectId, spent: count } of spent) {
+			used.set(projectId, (used.get(projectId) ?? 0) + count);
 		}
 
 		return used;
@@ -210,7 +229,6 @@ export class UnitsRepository {
 			.select({
 				total: sql<number>`coalesce(sum(${project.reservedUnits}), 0)::int`,
 				inProgress: sql<number>`coalesce(sum(${project.reservedUnits}) filter (where ${project.status} = 'active'), 0)::int`,
-				inProgressRemovedUsed: sql<number>`coalesce(sum(${project.removedUsedUnits}) filter (where ${project.status} = 'active'), 0)::int`,
 			})
 			.from(project)
 			.where(eq(project.organizationId, organizationId));
@@ -227,13 +245,22 @@ export class UnitsRepository {
 				),
 			);
 
+		const [inProgressSpent] = await db
+			.select({ total: sql<number>`count(*)::int` })
+			.from(spentLocation)
+			.innerJoin(project, eq(project.id, spentLocation.projectId))
+			.where(
+				and(
+					eq(project.organizationId, organizationId),
+					eq(project.status, "active"),
+				),
+			);
+
 		return {
 			contracted: contracted!.total,
 			reserved: reserved!.total,
 			reclaimable:
-				reserved!.inProgress -
-				inProgressUsed!.total -
-				reserved!.inProgressRemovedUsed,
+				reserved!.inProgress - inProgressUsed!.total - inProgressSpent!.total,
 		};
 	}
 }
