@@ -22,7 +22,7 @@ export interface Fraction {
 export const MARKER_MIN_SIZE = 24;
 export const MARKER_MAX_SIZE = 32;
 export const MAX_SCALE = 3.4;
-export const TAP_RADIUS = 44;
+export const TAP_RADIUS = 22;
 
 export function markerSize(scale: number): number {
 	return Math.min(MARKER_MAX_SIZE, MARKER_MIN_SIZE * Math.sqrt(scale));

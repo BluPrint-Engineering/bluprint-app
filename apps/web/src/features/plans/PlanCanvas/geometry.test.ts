@@ -48,17 +48,17 @@ describe("nearestMarker", () => {
 		expect(nearestMarker(markers, tap, rect, 24)?.id).toBe("b");
 	});
 
-	it("picks no pin farther than 44 px from every head", () => {
-		const tap = { clientX: 500 + 45, clientY: 488 };
+	it("picks no pin farther than 22 px from every head", () => {
+		const tap = { clientX: 500 + 23, clientY: 488 };
 		expect(nearestMarker([pin("a", 0.5, 0.5)], tap, rect, 24)).toBeNull();
-		const edge = { clientX: 500 + 44, clientY: 488 };
+		const edge = { clientX: 500 + 22, clientY: 488 };
 		expect(nearestMarker([pin("a", 0.5, 0.5)], edge, rect, 24)?.id).toBe("a");
 	});
 
 	it("measures from the head, half a marker above the pin's point", () => {
-		const above = { clientX: 500, clientY: 500 - 12 - 44 };
+		const above = { clientX: 500, clientY: 500 - 12 - 22 };
 		expect(nearestMarker([pin("a", 0.5, 0.5)], above, rect, 24)?.id).toBe("a");
-		const below = { clientX: 500, clientY: 500 - 12 + 45 };
+		const below = { clientX: 500, clientY: 500 - 12 + 23 };
 		expect(nearestMarker([pin("a", 0.5, 0.5)], below, rect, 24)).toBeNull();
 	});
 });
