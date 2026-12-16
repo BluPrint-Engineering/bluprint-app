@@ -63,7 +63,7 @@ export function GroupToggle({
 								: "border-dashed border-input text-muted-foreground hover:bg-muted",
 						)
 					: cn(
-							"px-0",
+							"px-0 md:px-0",
 							marked
 								? "bg-accent text-foreground"
 								: "text-muted-foreground hover:bg-muted hover:text-foreground",

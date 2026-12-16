@@ -10,7 +10,7 @@ export function toggleIds(
 	ids: string[],
 ): Set<string> {
 	const next = new Set(selected);
-	const unmark = ids.length > 0 && ids.every((id) => selected.has(id));
+	const unmark = allMarked(ids, selected);
 	for (const id of ids) {
 		if (unmark) next.delete(id);
 		else next.add(id);
