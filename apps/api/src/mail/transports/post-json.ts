@@ -2,15 +2,18 @@ import { MailFailureReason, MailSendError } from "../mail-message";
 
 export const SEND_TIMEOUT_MS = 10_000;
 
+const PLAIN_TOKEN = /^[A-Za-z0-9_-]{1,128}$/;
+
 export interface JsonReply {
 	status: number;
 	body: unknown;
 }
 
 function describe(error: unknown): string {
-	if (!(error instanceof Error)) return String(error);
-	const cause = error.cause instanceof Error ? `: ${error.cause.message}` : "";
-	return `${error.name}${cause}`;
+	if (!(error instanceof Error)) return "unknown error";
+	const cause = error.cause as { code?: unknown; name?: unknown } | undefined;
+	const detail = plainToken(cause?.code) ?? plainToken(cause?.name);
+	return detail ? `${error.name}/${detail}` : error.name;
 }
 
 function parseJson(text: string): unknown {
@@ -21,19 +24,31 @@ function parseJson(text: string): unknown {
 	}
 }
 
+export function plainToken(value: unknown): string | undefined {
+	return typeof value === "string" && PLAIN_TOKEN.test(value)
+		? value
+		: undefined;
+}
+
+export function field(body: unknown, name: string): unknown {
+	return typeof body === "object" && body !== null
+		? (body as Record<string, unknown>)[name]
+		: undefined;
+}
+
 export async function postJson(
 	service: string,
 	url: string,
 	headers: Record<string, string>,
 	payload: unknown,
-	timeoutMs: number,
 ): Promise<JsonReply> {
 	try {
 		const response = await fetch(url, {
 			method: "POST",
 			headers: { "Content-Type": "application/json", ...headers },
 			body: JSON.stringify(payload),
-			signal: AbortSignal.timeout(timeoutMs),
+			redirect: "error",
+			signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
 		});
 		return { status: response.status, body: parseJson(await response.text()) };
 	} catch (error) {

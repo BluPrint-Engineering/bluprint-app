@@ -11,7 +11,13 @@ export interface CapturedRequest {
 }
 
 export type StandInReply =
-	{ status: number; body: unknown; delayMs?: number } | "drop-connection";
+	| {
+			status: number;
+			body: unknown;
+			headers?: Record<string, string>;
+			delayMs?: number;
+	  }
+	| "drop-connection";
 
 export interface StandInServer {
 	url: string;
@@ -40,10 +46,13 @@ export async function startStandInServer(): Promise<StandInServer> {
 				request.socket.destroy();
 				return;
 			}
-			const { status, body, delayMs = 0 } = reply;
+			const { status, body, headers = {}, delayMs = 0 } = reply;
 			const timer = setTimeout(() => {
 				timers.delete(timer);
-				response.writeHead(status, { "Content-Type": "application/json" });
+				response.writeHead(status, {
+					"Content-Type": "application/json",
+					...headers,
+				});
 				response.end(JSON.stringify(body));
 			}, delayMs);
 			timers.add(timer);

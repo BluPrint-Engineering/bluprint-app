@@ -15,15 +15,18 @@ describe("MailpitMailTransport against a local server standing in for Mailpit", 
 		await mailpit.close();
 	});
 
-	test("posts the message to /api/v1/send with the key in the X-Idempotency-Key header, and returns Mailpit's ID", async () => {
-		mailpit.replyWith({ status: 200, body: { ID: MAILPIT_MESSAGE_ID } });
-		const message = inviteMessage();
-		const transport = new MailpitMailTransport({
+	function transport() {
+		return new MailpitMailTransport({
 			MAILPIT_URL: mailpit.url,
 			MAIL_FROM: "BluPrint <convites@mail.bluprint.app.br>",
 		});
+	}
 
-		const receipt = await transport.send(message);
+	test("posts the message to /api/v1/send with the key in the X-Idempotency-Key header, and returns Mailpit's ID", async () => {
+		mailpit.replyWith({ status: 200, body: { ID: MAILPIT_MESSAGE_ID } });
+		const message = inviteMessage();
+
+		const receipt = await transport().send(message);
 
 		expect(receipt).toEqual({ messageId: MAILPIT_MESSAGE_ID });
 		expect(mailpit.requests).toHaveLength(1);
@@ -36,6 +39,15 @@ describe("MailpitMailTransport against a local server standing in for Mailpit", 
 			HTML: message.html,
 			Text: message.text,
 			Headers: { "X-Idempotency-Key": message.idempotencyKey },
+		});
+	});
+
+	test("a success whose ID is not a plain token fails with unavailable", async () => {
+		const message = inviteMessage();
+		mailpit.replyWith({ status: 200, body: { ID: message.to } });
+
+		await expect(transport().send(message)).rejects.toMatchObject({
+			reason: "unavailable",
 		});
 	});
 });

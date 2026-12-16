@@ -7,6 +7,11 @@ import {
 	MailTransport,
 } from "./mail-message";
 
+function describeFailure(error: unknown): string {
+	if (error instanceof MailSendError) return error.message;
+	return error instanceof Error ? error.name : "non-error thrown";
+}
+
 @Injectable()
 export class MailService {
 	private readonly logger = new Logger(MailService.name);
@@ -33,8 +38,9 @@ export class MailService {
 			return receipt;
 		} catch (error) {
 			const reason = error instanceof MailSendError ? error.reason : "unknown";
-			const detail = error instanceof Error ? error.message : String(error);
-			this.logger.warn(`Mail not sent: ${trace} reason=${reason} (${detail})`);
+			this.logger.warn(
+				`Mail not sent: ${trace} reason=${reason} (${describeFailure(error)})`,
+			);
 			throw error;
 		}
 	}

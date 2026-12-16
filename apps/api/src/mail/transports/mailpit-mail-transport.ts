@@ -5,48 +5,43 @@ import {
 	MailSendError,
 	MailTransport,
 } from "../mail-message";
+import { parseNamedMailbox } from "../mailbox";
 import {
+	field,
 	isSuccess,
+	plainToken,
 	postJson,
 	reasonForStatus,
-	SEND_TIMEOUT_MS,
 } from "./post-json";
 
 export type MailpitEnv = Pick<Env, "MAILPIT_URL" | "MAIL_FROM">;
 
 export const IDEMPOTENCY_HEADER = "X-Idempotency-Key";
 
-interface MailpitAddress {
-	Email: string;
-	Name: string;
-}
-
-function parseMailbox(mailbox: string): MailpitAddress {
-	const [, name = "", email = mailbox] =
-		/^(.*?)\s*<([^<>]+)>$/.exec(mailbox) ?? [];
-	return { Email: email.trim(), Name: name.trim() };
-}
-
 export class MailpitMailTransport implements MailTransport {
-	constructor(
-		private readonly env: MailpitEnv,
-		private readonly timeoutMs = SEND_TIMEOUT_MS,
-	) {}
+	constructor(private readonly env: MailpitEnv) {}
 
 	async send(message: MailMessage): Promise<MailReceipt> {
+		const from = parseNamedMailbox(this.env.MAIL_FROM);
+		if (!from) {
+			throw new MailSendError(
+				"not_configured",
+				"MAIL_FROM must look like Name <address>",
+			);
+		}
+
 		const reply = await postJson(
 			"Mailpit",
 			`${this.env.MAILPIT_URL.replace(/\/+$/, "")}/api/v1/send`,
 			{},
 			{
-				From: parseMailbox(this.env.MAIL_FROM),
+				From: { Email: from.address, Name: from.name },
 				To: [{ Email: message.to }],
 				Subject: message.subject,
 				HTML: message.html,
 				Text: message.text,
 				Headers: { [IDEMPOTENCY_HEADER]: message.idempotencyKey },
 			},
-			this.timeoutMs,
 		);
 
 		if (!isSuccess(reply.status)) {
@@ -56,13 +51,13 @@ export class MailpitMailTransport implements MailTransport {
 			);
 		}
 
-		const id = (reply.body as { ID?: unknown } | undefined)?.ID;
-		if (typeof id !== "string" || id.length === 0) {
+		const messageId = plainToken(field(reply.body, "ID"));
+		if (!messageId) {
 			throw new MailSendError(
 				"unavailable",
-				`Mailpit answered ${reply.status} without an ID`,
+				`Mailpit answered ${reply.status} without a valid ID`,
 			);
 		}
-		return { messageId: id };
+		return { messageId };
 	}
 }

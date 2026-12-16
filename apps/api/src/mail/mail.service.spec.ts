@@ -1,6 +1,6 @@
 import { Logger } from "@nestjs/common";
 import { INVITE_LINK, inviteMessage } from "../../test/fixtures/mail-fixtures";
-import { MailSendError } from "./mail-message";
+import { MailMessage, MailSendError, MailTransport } from "./mail-message";
 import { MailService } from "./mail.service";
 import { MemoryMailTransport } from "./transports/memory-mail-transport";
 
@@ -65,6 +65,23 @@ describe("MailService", () => {
 		const log = loggedLines().join("\n");
 		expect(log).toContain("reason=unavailable");
 		expect(log).toContain(`idempotencyKey=${message.idempotencyKey}`);
+		expect(log).not.toContain(message.to);
+	});
+
+	test("a failure that is not a MailSendError logs its name, never its message", async () => {
+		class BrokenTransport extends MailTransport {
+			send(message: MailMessage): Promise<never> {
+				return Promise.reject(new TypeError(`cannot deliver to ${message.to}`));
+			}
+		}
+		const message = inviteMessage();
+
+		await expect(
+			new MailService(new BrokenTransport()).send(message),
+		).rejects.toBeInstanceOf(TypeError);
+
+		const log = loggedLines().join("\n");
+		expect(log).toContain("reason=unknown (TypeError)");
 		expect(log).not.toContain(message.to);
 	});
 

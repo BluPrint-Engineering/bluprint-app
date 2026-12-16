@@ -133,4 +133,45 @@ describe("mail variables", () => {
 		expect(result.success).toBe(false);
 		expect(result.error?.issues[0]?.path).toEqual(["MAIL_FROM"]);
 	});
+
+	test("refuses a MAIL_FROM with a line break inside the name", () => {
+		const result = envSchema.safeParse({
+			...REQUIRED,
+			MAIL_FROM:
+				"BluPrint\r\nBcc: x@example.com <convites@mail.bluprint.app.br>",
+		});
+
+		expect(result.success).toBe(false);
+		expect(result.error?.issues[0]?.path).toEqual(["MAIL_FROM"]);
+	});
+
+	test("a blank RESEND_API_KEY reads as absent", () => {
+		const result = envSchema.safeParse({ ...REQUIRED, RESEND_API_KEY: "" });
+
+		expect(result.success).toBe(true);
+		expect(result.data?.RESEND_API_KEY).toBeUndefined();
+	});
+
+	test("refuses a RESEND_API_URL over plain http to another host", () => {
+		const result = envSchema.safeParse({
+			...REQUIRED,
+			RESEND_API_URL: "http://api.resend.com",
+		});
+
+		expect(result.success).toBe(false);
+		expect(result.error?.issues[0]?.path).toEqual(["RESEND_API_URL"]);
+	});
+
+	test.each([
+		["http://localhost:4010"],
+		["http://127.0.0.1:4010"],
+		["http://[::1]:4010"],
+	])(
+		"accepts a RESEND_API_URL over plain http on this machine (%s)",
+		(RESEND_API_URL) => {
+			const result = envSchema.safeParse({ ...REQUIRED, RESEND_API_URL });
+
+			expect(result.data?.RESEND_API_URL).toBe(RESEND_API_URL);
+		},
+	);
 });

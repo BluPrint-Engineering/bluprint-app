@@ -1,6 +1,19 @@
 import { z } from "zod";
+import { parseNamedMailbox } from "../mail/mailbox";
 
-const NAMED_MAILBOX = /^[^<>]*[^<>\s][^<>]*<[^<>\s@]+@[^<>\s@]+>$/;
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+function isHttpsOrLoopback(value: string): boolean {
+	try {
+		const url = new URL(value);
+		return (
+			url.protocol === "https:" ||
+			(url.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname))
+		);
+	} catch {
+		return false;
+	}
+}
 
 export const envSchema = z
 	.object({
@@ -28,12 +41,24 @@ export const envSchema = z
 			.min(32, "PROXY_SECRET must be at least 32 characters")
 			.optional(),
 		MAIL_TRANSPORT: z.enum(["resend", "mailpit", "memory"]).optional(),
-		RESEND_API_KEY: z.string().min(1).optional(),
-		RESEND_API_URL: z.url().default("https://api.resend.com"),
+		RESEND_API_KEY: z
+			.string()
+			.optional()
+			.transform((key) => key || undefined),
+		RESEND_API_URL: z
+			.url()
+			.refine(
+				isHttpsOrLoopback,
+				"RESEND_API_URL must use https, or http on localhost",
+			)
+			.default("https://api.resend.com"),
 		MAILPIT_URL: z.url().default("http://localhost:8025"),
 		MAIL_FROM: z
 			.string()
-			.regex(NAMED_MAILBOX, "MAIL_FROM must look like Name <address>")
+			.refine(
+				(value) => parseNamedMailbox(value) !== undefined,
+				"MAIL_FROM must look like Name <address>",
+			)
 			.default("BluPrint <convites@mail.bluprint.app.br>"),
 		APP_URL: z.url().optional(),
 	})
