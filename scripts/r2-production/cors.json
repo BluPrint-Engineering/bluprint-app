@@ -1,0 +1,12 @@
+{
+	"rules": [
+		{
+			"allowed": {
+				"origins": ["https://bluprint.pages.dev"],
+				"methods": ["GET", "PUT"],
+				"headers": ["content-type"]
+			},
+			"maxAgeSeconds": 3600
+		}
+	]
+}
