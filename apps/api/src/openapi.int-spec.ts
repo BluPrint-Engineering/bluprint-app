@@ -97,15 +97,15 @@ describe("GET /api/docs/openapi.json", () => {
 		expect(offenders).toEqual([]);
 	});
 
-	test("every operation has a summary, a tag, an id and a documented 2xx response", () => {
+	test("every operation has a summary, a tag, an id and a documented 2xx or redirect response", () => {
 		const incomplete = allOperations()
 			.filter(
 				([, , operation]) =>
 					!operation.summary ||
 					!operation.operationId ||
 					!operation.tags?.length ||
-					!Object.keys(operation.responses).some((status) =>
-						status.startsWith("2"),
+					!Object.keys(operation.responses).some(
+						(status) => status.startsWith("2") || status.startsWith("3"),
 					),
 			)
 			.map(([path, method]) => `${method.toUpperCase()} ${path}`);

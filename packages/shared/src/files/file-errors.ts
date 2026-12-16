@@ -1,0 +1,5 @@
+export const FILE_ID_TAKEN = "FILE_ID_TAKEN";
+export const FILE_INVALID = "FILE_INVALID";
+export const FILE_NOT_FOUND = "FILE_NOT_FOUND";
+export const FILE_NOT_READY = "FILE_NOT_READY";
+export const FILE_NOT_UPLOADED = "FILE_NOT_UPLOADED";

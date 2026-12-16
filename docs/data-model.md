@@ -111,7 +111,7 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 | --- | --- | --- |
 | `discipline` | `name`, `color?`, `type`, `has_own_plan`, `applies_everywhere` | Belongs to the project. `type` is `general`, `base` (Hidráulica, Elétrica) or `extra`; General is the only discipline without a color ([0028](adr/0028-general-discipline-has-no-pins.md)). `has_own_plan` false means its pins are created on the General plan. `applies_everywhere` is the default for units and common areas, chosen at creation and fixed; floors and towers default to the base disciplines only ([0081](adr/0081-a-discipline-applies-per-location.md)). The name is unique per project ignoring accents, case and repeated spaces, and an extra discipline takes the first unused color of a fixed list of ten ([0085](adr/0085-a-discipline-batch-changes-only-what-it-names.md)). |
 | `location_discipline` | `location_id`, `discipline_id`, `applies` | A location's exceptions to those defaults, on or off; no row means the default, and General never has one ([0081](adr/0081-a-discipline-applies-per-location.md)). Both foreign keys carry `project_id`, so a discipline of one project never applies to a location of another. |
-| `plan` | `location_id`, `discipline_id`, `storage_key`, `image_width`, `image_height` | Uploaded per location **and** per discipline. The dimensions convert a pin's normalized coordinates. |
+| `plan` | `location_id`, `discipline_id`, `file_id`, `image_width`, `image_height` | Uploaded per location **and** per discipline. The image is a `stored_file` (§7). The dimensions convert a pin's normalized coordinates. |
 
 **`UQ (project_id, color)`** already blocks blue and amber, because the plumbing and electrical seeds hold them. Gray is not a discipline color and needs an application-level block ([0035](adr/0035-two-independent-palettes.md)).
 
@@ -129,7 +129,7 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 | `x`, `y` | `decimal(8,6)`, **normalized 0–1** over the image ([0043](adr/0043-client-generated-pin-ids.md)). |
 | `created_by` | Authorship. Any project member edits; only the author and the manager delete ([0032](adr/0032-editing-pins-is-collaborative-deleting-is-not.md)). |
 
-`pin_photo` is a separate table because the MVP already targets several photos per pin; its `id` also comes from the client, for the same idempotency. Images live in S3-compatible object storage; `storage_key` holds the key.
+`pin_photo` is a separate table because the MVP already targets several photos per pin; its `id` also comes from the client, for the same idempotency. Images live in S3-compatible object storage, each one a `stored_file` (§7).
 
 `pin.project_id` is denormalized next to `location_id`: strictly redundant, but it is the tenancy filter of every query and index.
 
@@ -141,6 +141,23 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 | `contractor_discipline` | The disciplines a contractor serves, e.g. Hellers → plumbing, Wack → electrical. `PK (contractor_id, discipline_id)`; both foreign keys carry `project_id`, so a contractor never serves a discipline of another project. General is refused by the service. |
 
 There is no default per unit and discipline ([0101](adr/0101-a-contractor-serves-disciplines-and-has-no-default-per-unit.md)). Both tables are migrated; `pin.contractor_id` is not.
+
+## 7. Files
+
+`stored_file` is migrated: one row per image in object storage, a plan, a pin photo or a photo's thumbnail, before anything points at it. The API never carries the bytes ([0100](adr/0100-object-storage-r2-direct-upload-and-seaweedfs-emulator.md)): it records the file and hands the browser an upload link, then reads the stored file back to check it.
+
+| Column | Role |
+| --- | --- |
+| `id` | UUID v7 generated on the device, so a retried upload names the same file. An id already used in another project is refused. |
+| `project_id` | The tenancy filter. `UQ (id, project_id)` lets a plan or a photo require a file of its own project. Removing the project removes the rows; the objects stay. |
+| `purpose` | `plan`, `pin_photo` or `thumbnail`. |
+| `storage_key` | The object's key, unique, so deleting one row's object never deletes another's. |
+| `content_type`, `size` | `image/png` or `image/jpeg`, 1 byte to 20 MB. The size is the one requested until the confirm reads the stored one. |
+| `width`, `height` | Read from the file's first bytes at the confirm, as a browser shows the image: a JPEG's orientation is applied. Null while pending. |
+| `state` | `pending` from the first link until the confirm checks type, size and dimensions, then `ready`. Only a `ready` file opens or can be required by a plan or a pin; an invalid one is deleted with its object. |
+| `uploaded_by`, `link_issued_at`, `uploaded_at` | Who asked for the link (null once that person is deleted), when the last link was issued, and when the confirm marked the file ready. |
+
+There is no scheduler, because the API machine sleeps when nobody uses it: each link request deletes the project's pending files whose last link is more than an hour old, objects first and rows after, so a failed object deletion is retried on the next request. Deleting files for a plan or a pin goes the other way, rows first and objects after, so a failure leaves an orphan object rather than a row without its image. The read link is signed at the start of the hour and lasts until 5 minutes past the next, so its address changes only when the hour turns and a browser reuses the image it downloaded.
 
 ---
 

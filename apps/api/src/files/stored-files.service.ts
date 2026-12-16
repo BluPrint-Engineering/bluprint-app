@@ -1,0 +1,60 @@
+import {
+	FILE_NOT_READY,
+	type FilePurpose,
+	type StoredFile,
+} from "@bluprint/shared";
+import { Injectable, Logger } from "@nestjs/common";
+import { ProblemException } from "../common/problems/problem.exception";
+import { FilesRepository } from "./files.repository";
+import { ObjectStorage } from "./storage/object-storage";
+import { toStoredFile } from "./stored-file";
+
+@Injectable()
+export class StoredFilesService {
+	private readonly logger = new Logger(StoredFilesService.name);
+
+	constructor(
+		private readonly files: FilesRepository,
+		private readonly storage: ObjectStorage,
+	) {}
+
+	async requireReady(
+		projectId: string,
+		fileIds: readonly string[],
+		purpose: FilePurpose,
+	): Promise<StoredFile[]> {
+		const distinct = [...new Set(fileIds)];
+		const found = new Map(
+			(await this.files.findReady(projectId, distinct, purpose)).map((row) => [
+				row.id,
+				toStoredFile(row),
+			]),
+		);
+
+		const notReady = distinct.filter((id) => !found.has(id));
+		if (notReady.length > 0) {
+			throw new ProblemException({
+				status: 409,
+				code: FILE_NOT_READY,
+				detail: `Not a confirmed ${purpose} of this project: ${notReady.join(", ")}.`,
+			});
+		}
+
+		return distinct.map((id) => found.get(id)!);
+	}
+
+	async remove(projectId: string, fileIds: readonly string[]): Promise<void> {
+		const keys = await this.files.delete(projectId, [...new Set(fileIds)]);
+		const removals = await Promise.allSettled(
+			keys.map((key) => this.storage.remove(key)),
+		);
+
+		removals.forEach((removal, index) => {
+			if (removal.status === "rejected") {
+				this.logger.warn(
+					`Removing ${keys[index]} from storage failed after its record was deleted: ${String(removal.reason)}`,
+				);
+			}
+		});
+	}
+}
