@@ -69,13 +69,13 @@ Run it again to replace the key; it keeps what is already right. A change to the
 
 ## Production email
 
-The Resend account owner creates the API's sending key and stores it in Fly as `RESEND_API_KEY` by running the wizard, which has Resend confirm the key can only send before Fly gets it:
+The Resend account owner creates the API's sending key and stores it in Fly as `RESEND_API_KEY` by running the wizard. Resend confirms the key can only send, the owner confirms it is restricted to `mail.bluprint.app.br`, and the wizard checks that Fly saved the key and applied it to the API's machine:
 
 ```bash
 bash scripts/resend-production/wizard.sh
 ```
 
-Run it again to replace the key. The sending domain, its DNS records and its region are in [ARCHITECTURE.md, §6](docs/ARCHITECTURE.md#6-deployment--infrastructure).
+Run it again to replace the key. The API reads the key once its email piece lands; the sending domain, its DNS records and its region are in [ARCHITECTURE.md, §6](docs/ARCHITECTURE.md#6-deployment--infrastructure).
 
 ## Project structure
 
