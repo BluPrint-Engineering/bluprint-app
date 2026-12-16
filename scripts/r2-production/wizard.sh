@@ -217,6 +217,9 @@ ask_matching() {
   done
 }
 
+# Wrangler colours its tables; the comparisons below read plain text.
+plain() { sed -E $'s/\x1b\\[[0-9;]*m//g'; }
+
 find_fly() { command -v fly || command -v flyctl || true; }
 
 # env(1) would put the key on its own command line, where ps shows it; exporting
@@ -290,21 +293,31 @@ if ! buckets=$("$WRANGLER" r2 bucket list --jurisdiction "$JURISDICTION" 2>&1); 
   warn "Wrangler couldn't list the account's EU buckets; fix the error above, then re-run."
   exit 1
 fi
-buckets=$(sed -E $'s/\x1b\\[[0-9;]*m//g' <<<"$buckets")
+created=0
+buckets=$(plain <<<"$buckets")
 if grep -Eq "^name:[[:space:]]+$BUCKET\$" <<<"$buckets"; then
   ok "bucket $BUCKET already exists in the EU jurisdiction"
 else
   confirm "Create the bucket '$BUCKET' in the EU jurisdiction?" || { warn "Stopped: every next stage needs the bucket."; exit 1; }
   "$WRANGLER" r2 bucket create "$BUCKET" --jurisdiction "$JURISDICTION" --no-update-config
+  created=1
 fi
 pause
 
 stage "Cloudflare: allow the app's origin (CORS)"
 say "Browsers upload and open files straight from the bucket, so it must allow the app's origin."
 note "Rule: scripts/r2-production/cors.json, GET and PUT from the app's origin only."
-installed=$("$WRANGLER" r2 bucket cors list "$BUCKET" --jurisdiction "$JURISDICTION" 2>&1) \
-  || installed+=$'\n'"(Wrangler couldn't read the rules; a new bucket has none.)"
-listed=$(sed -E $'s/\x1b\\[[0-9;]*m//g' <<<"$installed" \
+if (( created )); then
+  installed="(The bucket was created in this run, so it has no CORS rules yet.)"
+elif ! installed=$("$WRANGLER" r2 bucket cors list "$BUCKET" --jurisdiction "$JURISDICTION" 2>&1); then
+  # Unread rules are unknown rules: replacing them could drop an origin nobody saw.
+  printf '%s\n' "$installed"
+  warn "Wrangler couldn't read the bucket's CORS rules; fix the error above, then re-run."
+  note "If it says the bucket has no CORS rules, apply them, then re-run:"
+  note "  apps/web/node_modules/.bin/wrangler r2 bucket cors set $BUCKET --file scripts/r2-production/cors.json --jurisdiction $JURISDICTION"
+  exit 1
+fi
+listed=$(plain <<<"$installed" \
   | sed -nE 's/^(allowed_origins|allowed_methods|allowed_headers|exposed_headers|max_age_seconds):[[:space:]]+/\1: /p')
 wanted=$(cors_json_as_listed)
 if [[ -n "$wanted" && "$listed" == "$wanted" ]]; then
