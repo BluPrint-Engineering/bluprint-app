@@ -1,5 +1,6 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import type { Locator, Page } from "@playwright/test";
+import { createOrganization, signInAs } from "../accounts";
 import { expect, test } from "../tutorial-seen";
 
 test.use({
@@ -85,20 +86,6 @@ const createdTowers = [
 		],
 	},
 ];
-
-async function signUp(page: Page) {
-	await page.goto("/signup");
-	await page.getByLabel("Nome completo").fill("Bruno Teste");
-	await page.getByLabel("E-mail").fill(`wizard-${randomUUID()}@e2e.test`);
-	await page.getByLabel("Senha", { exact: true }).fill("tres-lajes-e-um-prumo");
-	await page
-		.getByRole("checkbox", {
-			name: "Aceito os termos de uso e a política de privacidade",
-		})
-		.click();
-	await page.getByRole("button", { name: "Criar conta" }).click();
-	await expect(page).toHaveURL("/projects");
-}
 
 async function createProject(
 	page: Page,
@@ -205,7 +192,8 @@ test("a draft survives reload and a second tab cannot overwrite newer changes", 
 	page,
 	context,
 }) => {
-	await signUp(page);
+	const { admin } = await createOrganization();
+	await signInAs(page, admin);
 	await createProject(page, "Obra rascunho", "75");
 	await page.getByRole("link", { name: "Montar estrutura" }).click();
 	await describeRange(page, 0, { first: "1", last: "4", finals: "01, 02" });
@@ -235,7 +223,8 @@ test("a new account builds the team's two towers with the wizard and the server 
 	page,
 	isMobile,
 }) => {
-	await signUp(page);
+	const { admin } = await createOrganization();
+	await signInAs(page, admin);
 	const projectId = await createProject(page, "Casa Moinhos", "75");
 	const api = `/api/projects/${projectId}`;
 	const before = await readApi<UnitsBalance>(page, `${api}/units`);

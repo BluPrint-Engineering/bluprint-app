@@ -1,7 +1,9 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { Client } from "pg";
+import { createOrganization, signInAs } from "../accounts";
 import { DATABASE_URL_E2E } from "../env";
+import { SEED_PASSWORD } from "../seed-account";
 
 test.use({
 	storageState: { cookies: [], origins: [] },
@@ -14,20 +16,8 @@ test.describe.configure({ retries: 0 });
 test("an idle session sends the next visit to login and back to the same screen", async ({
 	page,
 }) => {
-	const email = `idle-${randomUUID()}@e2e.test`;
-	const password = "tres-lajes-e-um-prumo";
-
-	await page.goto("/signup");
-	await page.getByLabel("Nome completo").fill("Bruno Teste");
-	await page.getByLabel("E-mail").fill(email);
-	await page.getByLabel("Senha", { exact: true }).fill(password);
-	await page
-		.getByRole("checkbox", {
-			name: "Aceito os termos de uso e a política de privacidade",
-		})
-		.click();
-	await page.getByRole("button", { name: "Criar conta" }).click();
-	await expect(page).toHaveURL("/projects");
+	const { admin } = await createOrganization();
+	await signInAs(page, admin);
 
 	await page.goto("/projects/new");
 	await expect(page.getByRole("heading", { name: "Nova obra" })).toBeVisible();
@@ -38,7 +28,7 @@ test("an idle session sends the next visit to login and back to the same screen"
 		await client.query(
 			`UPDATE "session" SET expires_at = now() - interval '1 second'
 			 WHERE user_id = (SELECT id FROM "user" WHERE email = $1)`,
-			[email],
+			[admin.email],
 		);
 	} finally {
 		await client.end();
@@ -57,8 +47,8 @@ test("an idle session sends the next visit to login and back to the same screen"
 	await page.goto("/projects/new");
 
 	await expect(page).toHaveURL("/login?redirect=%2Fprojects%2Fnew");
-	await page.getByLabel("E-mail").fill(email);
-	await page.getByLabel("Senha", { exact: true }).fill(password);
+	await page.getByLabel("E-mail").fill(admin.email);
+	await page.getByLabel("Senha", { exact: true }).fill(SEED_PASSWORD);
 	await page.getByRole("button", { name: "Entrar" }).click();
 
 	await expect(page).toHaveURL("/projects/new");

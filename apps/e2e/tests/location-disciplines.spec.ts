@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
+import { createOrganization, signInAs } from "../accounts";
 
 test.use({
 	storageState: { cookies: [], origins: [] },
@@ -13,20 +14,6 @@ interface Site {
 	projectId: string;
 	floor: string;
 	units: Record<"201" | "202" | "203", string>;
-}
-
-async function signUp(page: Page) {
-	await page.goto("/signup");
-	await page.getByLabel("Nome completo").fill("Bruno Teste");
-	await page.getByLabel("E-mail").fill(`lote-${randomUUID()}@e2e.test`);
-	await page.getByLabel("Senha", { exact: true }).fill("tres-lajes-e-um-prumo");
-	await page
-		.getByRole("checkbox", {
-			name: "Aceito os termos de uso e a política de privacidade",
-		})
-		.click();
-	await page.getByRole("button", { name: "Criar conta" }).click();
-	await expect(page).toHaveURL("/projects");
 }
 
 async function createSite(page: Page): Promise<Site> {
@@ -93,7 +80,8 @@ const box = (page: Page, name: string) =>
 test("creates a discipline for the whole project, turns it off at a unit, applies a floor batch that touches only Hidráulica, and the unit keeps Gesso off (ADR 0099)", async ({
 	page,
 }) => {
-	await signUp(page);
+	const { admin } = await createOrganization();
+	await signInAs(page, admin);
 	const site = await createSite(page);
 
 	await page.goto(location(site, site.units["201"]));

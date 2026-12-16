@@ -1,7 +1,6 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { expect, type Locator, type Page, test } from "@playwright/test";
-
-const PASSWORD = "tres-lajes-e-um-prumo";
+import { createOrganization, signInAs } from "../accounts";
 
 test.use({
 	storageState: { cookies: [], origins: [] },
@@ -11,24 +10,18 @@ test.use({
 	},
 });
 
-async function signUpWithAnObra(page: Page, email: string) {
-	await page.goto("/signup");
-	await page.getByLabel("Nome completo").fill("Ana da Obra");
-	await page.getByLabel("E-mail").fill(email);
-	await page.getByLabel("Senha", { exact: true }).fill(PASSWORD);
-	await page
-		.getByRole("checkbox", {
-			name: "Aceito os termos de uso e a política de privacidade",
-		})
-		.click();
-	await page.getByRole("button", { name: "Criar conta" }).click();
-	await expect(page).toHaveURL("/projects");
+async function signInWithAnObra(page: Page) {
+	const { admin } = await createOrganization();
+	await signInAs(page, admin);
 	await page.goto("/projects/new");
 	await page.getByLabel("Nome da obra").fill("Casa do Tutorial");
 	await page.getByLabel("Unidades reservadas").fill("5");
 	await page.getByRole("button", { name: "Criar obra" }).click();
 	await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}\/configuration$/);
-	return page.url().replace(/\/configuration$/, "/structure/new");
+	return {
+		admin,
+		wizard: page.url().replace(/\/configuration$/, "/structure/new"),
+	};
 }
 
 const chapter = (page: Page, size: number) =>
@@ -42,8 +35,7 @@ test("first time shows chapter 1, Pular ends it, and neither a reload nor anothe
 	isMobile,
 }) => {
 	const size = isMobile ? 3 : 4;
-	const email = `tutorial-${randomUUID()}@e2e.test`;
-	const wizard = await signUpWithAnObra(page, email);
+	const { admin, wizard } = await signInWithAnObra(page);
 
 	await page.goto(wizard);
 	await expect(chapter(page, size)).toBeVisible();
@@ -68,11 +60,7 @@ test("first time shows chapter 1, Pular ends it, and neither a reload nor anothe
 	});
 	try {
 		const second = await other.newPage();
-		await second.goto("/login");
-		await second.getByLabel("E-mail").fill(email);
-		await second.getByLabel("Senha", { exact: true }).fill(PASSWORD);
-		await second.getByRole("button", { name: "Entrar" }).click();
-		await expect(second).toHaveURL("/projects");
+		await signInAs(second, admin);
 		await second.goto(wizard);
 		await expect(
 			second.getByRole("button", { name: "Tutorial", exact: true }),
@@ -91,10 +79,7 @@ test("Entendi on the last stop saves only chapter 1 and returns focus to Tutoria
 	isMobile,
 }) => {
 	const size = isMobile ? 3 : 4;
-	const wizard = await signUpWithAnObra(
-		page,
-		`tutorial-${randomUUID()}@e2e.test`,
-	);
+	const { wizard } = await signInWithAnObra(page);
 
 	await page.goto(wizard);
 	for (let stop = 1; stop < size; stop++) {
@@ -124,10 +109,7 @@ test("Entendi on the last stop saves only chapter 1 and returns focus to Tutoria
 test("a long obra name wraps beside the Tutorial button instead of running under it", async ({
 	page,
 }) => {
-	const wizard = await signUpWithAnObra(
-		page,
-		`tutorial-${randomUUID()}@e2e.test`,
-	);
+	const { wizard } = await signInWithAnObra(page);
 	await page.goto(wizard);
 	await page.getByRole("button", { name: "Pular" }).click();
 	await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -152,10 +134,7 @@ test("a failed read of the seen chapters does not open the tutorial, and the but
 	page,
 	isMobile,
 }) => {
-	const wizard = await signUpWithAnObra(
-		page,
-		`tutorial-${randomUUID()}@e2e.test`,
-	);
+	const { wizard } = await signInWithAnObra(page);
 	let aborted = 0;
 	await page.route("**/api/me/tutorial", (route) => {
 		aborted += 1;
@@ -175,10 +154,7 @@ test("a failed read of the seen chapters does not open the tutorial, and the but
 });
 
 test("a delivered obra never opens the tutorial", async ({ page }) => {
-	const wizard = await signUpWithAnObra(
-		page,
-		`tutorial-${randomUUID()}@e2e.test`,
-	);
+	const { wizard } = await signInWithAnObra(page);
 	const projectId = wizard.match(/\/projects\/([0-9a-f-]{36})\//)?.[1];
 	const delivered = await page.request.post(
 		`/api/projects/${projectId}/delivery`,
@@ -272,10 +248,7 @@ test("on a phone each chapter of steps 2 to 5 opens once, on its step, and the c
 	isMobile,
 }) => {
 	test.skip(!isMobile, "the step-by-step flow exists only on a phone");
-	const wizard = await signUpWithAnObra(
-		page,
-		`tutorial-${randomUUID()}@e2e.test`,
-	);
+	const { wizard } = await signInWithAnObra(page);
 	await page.goto(wizard);
 	await walkChapter(page, [...FIRST], false);
 	await page.getByLabel("Primeiro andar").fill("1");
@@ -309,10 +282,7 @@ test("on a desktop each chapter of steps 2 to 4 opens once when its section is r
 	isMobile,
 }) => {
 	test.skip(isMobile, "the single-page flow exists only on a desktop");
-	const wizard = await signUpWithAnObra(
-		page,
-		`tutorial-${randomUUID()}@e2e.test`,
-	);
+	const { wizard } = await signInWithAnObra(page);
 	await page.goto(wizard);
 	await walkChapter(page, [...FIRST, "A prévia mostra o resultado"], false);
 
@@ -343,8 +313,7 @@ test("Entendi on a later chapter is seen in another browser of the same person, 
 	browser,
 	isMobile,
 }) => {
-	const email = `tutorial-${randomUUID()}@e2e.test`;
-	const wizard = await signUpWithAnObra(page, email);
+	const { admin, wizard } = await signInWithAnObra(page);
 	await page.goto(wizard);
 	await walkChapter(
 		page,
@@ -362,11 +331,7 @@ test("Entendi on a later chapter is seen in another browser of the same person, 
 	});
 	try {
 		const second = await other.newPage();
-		await second.goto("/login");
-		await second.getByLabel("E-mail").fill(email);
-		await second.getByLabel("Senha", { exact: true }).fill(PASSWORD);
-		await second.getByRole("button", { name: "Entrar" }).click();
-		await expect(second).toHaveURL("/projects");
+		await signInAs(second, admin);
 		const read = second.waitForResponse(
 			async (response) =>
 				response.url().endsWith("/api/me/tutorial") &&
@@ -399,10 +364,7 @@ test("on a phone, a Prévia over the location limit has no façade: its chapter 
 	isMobile,
 }) => {
 	test.skip(!isMobile, "the Prévia chapter exists only on a phone");
-	const wizard = await signUpWithAnObra(
-		page,
-		`tutorial-${randomUUID()}@e2e.test`,
-	);
+	const { wizard } = await signInWithAnObra(page);
 	const seen = [
 		"structure.towers",
 		"structure.areas",
@@ -439,10 +401,7 @@ test("on a desktop, Tutorial walks every chapter one stop at a time, seen ones i
 	isMobile,
 }) => {
 	test.skip(isMobile, "the single-page flow exists only on a desktop");
-	const wizard = await signUpWithAnObra(
-		page,
-		`tutorial-${randomUUID()}@e2e.test`,
-	);
+	const { wizard } = await signInWithAnObra(page);
 	await page.goto(wizard);
 	await page.getByRole("button", { name: "Pular" }).click();
 	await expect(page.getByRole("dialog")).toHaveCount(0);
