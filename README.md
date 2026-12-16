@@ -69,7 +69,7 @@ Run it again to replace the key; it keeps what is already right. A change to the
 
 ## Production email
 
-The Resend account owner creates the API's sending key and stores it in Fly as `RESEND_API_KEY` by running the wizard. Resend confirms the key can only send, the owner confirms it is restricted to `mail.bluprint.app.br`, and the wizard checks that Fly saved the key and applied it to the API's machine:
+The Resend account owner creates the API's sending key and stores it in Fly as `RESEND_API_KEY` by running the wizard. Resend confirms the key can only send, the owner confirms it is restricted to `mail.bluprint.app.br`, and the wizard writes it only when Fly has no other secret waiting to deploy, then checks that Fly saved and applied it to the API's machine:
 
 ```bash
 bash scripts/resend-production/wizard.sh

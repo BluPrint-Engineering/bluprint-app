@@ -236,11 +236,15 @@ key_access() {
   esac
 }
 
-# fly_key_state prints RESEND_API_KEY's digest and deployment status on the Fly app, or nothing if it has none.
-fly_key_state() {
+# fly_secrets_state prints RESEND_API_KEY's digest and status on the Fly app ("- absent" without it), then the
+# other secrets Fly hasn't confirmed on every machine, as NAME(status) comma-separated, or "-". Writing any secret deploys those
+# too. flyctl leaves status out when it can't tell (or predates it), which reads as Unknown.
+fly_secrets_state() {
   "$FLY" secrets list --app "$FLY_APP" --json | bun -e '
-const secret = (await Bun.stdin.json()).find((s) => s.name === "RESEND_API_KEY");
-if (secret) console.log(`${secret.digest} ${secret.status ?? "Unknown"}`);'
+const secrets = await Bun.stdin.json();
+const key = secrets.find((s) => s.name === "RESEND_API_KEY");
+const pending = secrets.filter((s) => s.name !== "RESEND_API_KEY" && s.status !== "Deployed").map((s) => `${s.name}(${s.status ?? "Unknown"})`);
+console.log(key?.digest ?? "-", key ? (key.status ?? "Unknown") : "absent", pending.join(",") || "-");'
 }
 
 run_wizard() {
@@ -248,6 +252,8 @@ run_wizard() {
 TOTAL_STAGES=2
 DOMAIN="mail.bluprint.app.br"
 FLY_APP="bluprint-api"
+# A new name per key, so a rotation's checks read the new key's row, never the one in use.
+KEY_NAME="bluprint-api-$(date +%Y%m%d-%H%M)"
 RESEND_API="https://api.resend.com"
 # Production values never land on disk: with no ENV_FILE, ask_secret offers no
 # saved default, and nothing below calls write_env.
@@ -264,7 +270,7 @@ open_url "https://resend.com/domains"
 step "Sign in to Resend with the company account."
 confirm "Does $DOMAIN show Verified under Domains?" \
   || { warn "Stopped: the domain's DNS records come first, as docs/ARCHITECTURE.md section 6 lists."; exit 1; }
-step "Under API Keys, select Create API Key, and name it bluprint-api."
+step "Under API Keys, select Create API Key, and name it $KEY_NAME."
 step "Permission: Sending access. Domain: $DOMAIN. Then select Add."
 step "Copy the key; Resend never shows it again."
 note "Input is hidden. The key goes only to Resend, for a check, and to Fly."
@@ -278,10 +284,11 @@ while true; do
   esac
   confirm "Paste a key again?" || { warn "Stopped before Fly: $FLY_APP keeps its current secrets."; exit 1; }
 done
-while ! confirm "Does the bluprint-api row under API Keys show Sending access and $DOMAIN?"; do
-  step "Select More options next to bluprint-api, then Edit API key, and set Sending access and $DOMAIN."
-  note "Editing keeps the same key, so there is nothing to paste again. Ctrl-C stops here, before Fly."
-done
+confirm "Does the $KEY_NAME row under API Keys show Sending access and $DOMAIN?" || {
+  warn "Stopped before Fly: $FLY_APP keeps its current secrets."
+  note "Delete $KEY_NAME under API Keys, then re-run to create another."
+  exit 1
+}
 pause
 
 stage "Fly: store the key"
@@ -302,34 +309,37 @@ if ! "$FLY" auth whoami >/dev/null 2>&1; then
   step "Fly isn't signed in: a browser tab opens. Sign in with the company account."
   "$FLY" auth login
 fi
-before=$(fly_key_state) || { warn "Fly couldn't list $FLY_APP's secrets; fix the error above, then re-run."; exit 1; }
-[[ -n "$before" ]] && note "$FLY_APP already holds RESEND_API_KEY (digest ${before%% *}): this replaces it."
-note "Fly saves the key, then updates the API's machine and restarts it if it is running."
-confirm "Write RESEND_API_KEY to $FLY_APP?" || { warn "Stopped: $FLY_APP keeps its current secrets."; exit 1; }
-imported=1
-printf 'RESEND_API_KEY=%s\n' "$RESEND_API_KEY" | "$FLY" secrets import --app "$FLY_APP" || imported=0
-after=$(fly_key_state) || {
-  warn "Fly couldn't list $FLY_APP's secrets, so whether it saved the key is unknown."
-  warn "Check with fly secrets list --app $FLY_APP before trying again."
-  exit 1
-}
-digest=${after%% *} status=${after#* }
-if [[ -z "$after" ]] || { [[ "$digest" == "${before%% *}" ]] && (( ! imported )); }; then
-  warn "Fly didn't save the key: fix the error above, then re-run."
+state=$(fly_secrets_state) || { warn "Fly couldn't list $FLY_APP's secrets; fix the error above, then re-run."; exit 1; }
+read -r before_digest before_status pending <<< "$state"
+if [[ "$pending" != - ]]; then
+  warn "Fly hasn't confirmed these $FLY_APP secrets on its machine: ${pending//,/, }. Writing the key would deploy them too."
+  warn "Stopped: $FLY_APP keeps its current secrets. Whoever changed those deploys them first; Unknown can also mean an old flyctl."
   exit 1
 fi
-if (( ! imported )) || [[ "$status" != Deployed ]]; then
-  warn "Fly saved the key (digest $digest), but didn't confirm the API's machine has it (status: $status)."
-  warn "Apply it with fly secrets deploy --app $FLY_APP; the key is saved, so don't paste it again."
+[[ "$before_status" != absent ]] && note "$FLY_APP already holds RESEND_API_KEY (digest $before_digest): this replaces it."
+note "Fly saves the key, then updates the API's machine and restarts it if it is running."
+confirm "Write RESEND_API_KEY to $FLY_APP?" || { warn "Stopped: $FLY_APP keeps its current secrets."; exit 1; }
+import_result="finished"
+printf 'RESEND_API_KEY=%s\n' "$RESEND_API_KEY" | "$FLY" secrets import --app "$FLY_APP" || import_result="failed, error above"
+state=$(fly_secrets_state) || {
+  warn "fly secrets import $import_result, then Fly couldn't list $FLY_APP's secrets."
+  warn "The outcome is unknown: write or deploy nothing more until someone checks $FLY_APP."
+  exit 1
+}
+read -r digest status _ <<< "$state"
+if [[ "$import_result" != finished || "$status" != Deployed ]]; then
+  warn "fly secrets import $import_result. RESEND_API_KEY was $before_status, digest $before_digest; now $status, digest $digest."
+  warn "The outcome is uncertain: write or deploy nothing more until someone checks $FLY_APP."
   exit 1
 fi
 ok "$FLY_APP holds RESEND_API_KEY (digest $digest), deployed"
+[[ "$before_status" != absent ]] && note "Delete the previous bluprint-api key under API Keys: the API now uses $KEY_NAME."
 pause "Press Enter for the summary."
 
 finish
 say "Production email"
 note "  domain  $DOMAIN, Verified (you checked)"
-note "  key     sending only (Resend checked), restricted to $DOMAIN (you checked)"
+note "  key     $KEY_NAME, sending only (Resend checked), restricted to $DOMAIN (you checked)"
 note "  fly     RESEND_API_KEY on $FLY_APP, digest $digest, deployed (Fly checked)"
 printf '\n'
 }
