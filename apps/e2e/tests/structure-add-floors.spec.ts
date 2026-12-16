@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
+import { createOrganization, signInAs } from "../accounts";
 import { expect, test } from "../tutorial-seen";
 
 test.use({
@@ -9,20 +10,6 @@ test.use({
 	},
 });
 test.describe.configure({ retries: 0 });
-
-async function signUp(page: Page) {
-	await page.goto("/signup");
-	await page.getByLabel("Nome completo").fill("Bruno Teste");
-	await page.getByLabel("E-mail").fill(`floors-${randomUUID()}@e2e.test`);
-	await page.getByLabel("Senha", { exact: true }).fill("tres-lajes-e-um-prumo");
-	await page
-		.getByRole("checkbox", {
-			name: "Aceito os termos de uso e a política de privacidade",
-		})
-		.click();
-	await page.getByRole("button", { name: "Criar conta" }).click();
-	await expect(page).toHaveURL("/projects");
-}
 
 async function createProject(page: Page) {
 	await page.goto("/projects/new");
@@ -47,7 +34,8 @@ function location(
 test("added floors land between the ones the tower has, read from the façade", async ({
 	page,
 }) => {
-	await signUp(page);
+	const { admin } = await createOrganization();
+	await signInAs(page, admin);
 	const projectId = await createProject(page);
 	const tower = location(null, "tower", "Torre A", 0);
 	const floors = [

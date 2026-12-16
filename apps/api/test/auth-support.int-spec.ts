@@ -1,17 +1,28 @@
-import { Server } from "node:http";
+import { IncomingMessage, Server } from "node:http";
+import { organizationSchema, organizationUnitsSchema } from "@bluprint/shared";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
+import request from "supertest";
+import { z } from "zod";
 import { AppModule } from "../src/app.module";
 import { DATABASE, Database } from "../src/db/database.module";
-import { organization, project, user } from "../src/db/schema";
+import { member, organization, project, user } from "../src/db/schema";
 import {
 	joinOrganization,
 	organizationOf,
+	PASSWORD,
 	SignUps,
 	signUp,
 } from "./auth-support";
-import { bootApp } from "./boot-app";
+import { bootApp, SUPERTEST_CONNECTS_TO } from "./boot-app";
+
+const SIGN_UP_ROUTE = "/api/auth/sign-up/email";
+const SIGN_IN_ROUTE = "/api/auth/sign-in/email";
+
+const sessionUserSchema = z.object({
+	user: z.object({ id: z.string(), email: z.email() }),
+});
 
 let app: INestApplication;
 let server: Server;
@@ -53,6 +64,66 @@ async function organizationsAmong(ids: string[]) {
 		.where(inArray(organization.id, ids));
 	return rows.map(({ id }) => id).toSorted();
 }
+
+async function membersOf(organizationId: string) {
+	const rows = await db
+		.select({ userId: member.userId })
+		.from(member)
+		.where(eq(member.organizationId, organizationId));
+	return rows.map(({ userId }) => userId);
+}
+
+async function requestPathsDuring<T>(work: () => Promise<T>) {
+	const paths: string[] = [];
+	const recordPath = (req: IncomingMessage) =>
+		paths.push(
+			new URL(req.url ?? "/", `http://${SUPERTEST_CONNECTS_TO}`).pathname,
+		);
+	server.on("request", recordPath);
+	try {
+		return { result: await work(), paths };
+	} finally {
+		server.off("request", recordPath);
+	}
+}
+
+describe("signUp", () => {
+	test("gives an account that signs in as the admin of an organization of its own with 500 free units, without a request to the sign-up route", async () => {
+		const suite = new SignUps(server, db);
+		try {
+			const { result: person, paths } = await requestPathsDuring(() =>
+				suite.add("Admin Criada pelo Ajudante"),
+			);
+
+			expect(paths).not.toContain(SIGN_UP_ROUTE);
+
+			const session = await person.agent.get("/api/auth/get-session");
+			const signedIn = sessionUserSchema.parse(session.body).user;
+			expect(signedIn.id).toBe(person.userId);
+			const signIn = await request(server)
+				.post(SIGN_IN_ROUTE)
+				.send({ email: signedIn.email, password: PASSWORD });
+			expect(signIn.status).toBe(200);
+
+			const own = organizationSchema.parse(
+				(await person.agent.get("/api/organization")).body,
+			);
+			expect(own.role).toBe("admin");
+			expect(await membersOf(own.id)).toEqual([person.userId]);
+			const units = organizationUnitsSchema.parse(
+				(await person.agent.get("/api/organization/units")).body,
+			);
+			expect(units).toEqual({
+				contracted: 500,
+				reserved: 0,
+				free: 500,
+				reclaimable: 0,
+			});
+		} finally {
+			await suite.removeAll();
+		}
+	});
+});
 
 describe("SignUps", () => {
 	test("removing a suite's sign-ups deletes its people and organizations and keeps another suite's", async () => {

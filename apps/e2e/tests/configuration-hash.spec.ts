@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { createOrganization, signInAs } from "../accounts";
 
 test.use({
 	storageState: { cookies: [], origins: [] },
@@ -9,17 +10,8 @@ test.use({
 });
 
 test("opening configuration#tipologias shows Tipologias", async ({ page }) => {
-	await page.goto("/signup");
-	await page.getByLabel("Nome completo").fill("Hash Test");
-	await page.getByLabel("E-mail").fill(`hash-${randomUUID()}@e2e.test`);
-	await page.getByLabel("Senha", { exact: true }).fill("tres-lajes-e-um-prumo");
-	await page
-		.getByRole("checkbox", {
-			name: "Aceito os termos de uso e a política de privacidade",
-		})
-		.click();
-	await page.getByRole("button", { name: "Criar conta" }).click();
-	await expect(page).toHaveURL("/projects");
+	const { admin } = await createOrganization();
+	await signInAs(page, admin);
 
 	const projectId = randomUUID();
 	const created = await page.request.post("/api/projects", {

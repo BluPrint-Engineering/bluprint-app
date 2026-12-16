@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import type { Page, Request } from "@playwright/test";
+import { createOrganization, signInAs } from "../accounts";
 import { expect, test } from "../tutorial-seen";
 
 test.use({
@@ -50,22 +51,6 @@ const applyingAfterCreation: Record<string, string[]> = {
 	"301": ["Hidráulica", "Elétrica", "Gesso"],
 	"302": ["Hidráulica", "Elétrica", "Gesso"],
 };
-
-async function signUp(page: Page) {
-	await page.goto("/signup");
-	await page.getByLabel("Nome completo").fill("Bruno Teste");
-	await page
-		.getByLabel("E-mail")
-		.fill(`wizard-disciplinas-${randomUUID()}@e2e.test`);
-	await page.getByLabel("Senha", { exact: true }).fill("tres-lajes-e-um-prumo");
-	await page
-		.getByRole("checkbox", {
-			name: "Aceito os termos de uso e a política de privacidade",
-		})
-		.click();
-	await page.getByRole("button", { name: "Criar conta" }).click();
-	await expect(page).toHaveURL("/projects");
-}
 
 async function createProject(page: Page): Promise<string> {
 	const projectId = randomUUID();
@@ -131,7 +116,8 @@ const isStructureCreation = (request: Request) =>
 test("the disciplines adjusted in the wizard are the ones the server reads back at every location", async ({
 	page,
 }) => {
-	await signUp(page);
+	const { admin } = await createOrganization();
+	await signInAs(page, admin);
 	const projectId = await createProject(page);
 
 	await page.goto(`/projects/${projectId}/structure/new`);

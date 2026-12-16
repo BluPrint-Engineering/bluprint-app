@@ -5,6 +5,7 @@ import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { eq } from "drizzle-orm";
 import request from "supertest";
+import { signUp } from "../../test/auth-support";
 import { bootApp } from "../../test/boot-app";
 import { AppModule } from "../app.module";
 import { DATABASE, Database } from "../db/database.module";
@@ -24,13 +25,10 @@ beforeAll(async () => {
 	app = await bootApp(moduleRef);
 	db = app.get<Database>(DATABASE);
 
-	agent = request.agent(app.getHttpServer() as Server);
-	const res = await agent.post("/api/auth/sign-up/email").send({
-		email: `${randomUUID()}@example.com`,
-		password: "senha-de-obra-123",
-		name: "Admin da Construtora",
-	});
-	userId = (res.body as { user: { id: string } }).user.id;
+	({ agent, userId } = await signUp(
+		app.getHttpServer() as Server,
+		"Admin da Construtora",
+	));
 	const found = await db.query.member.findFirst({
 		where: eq(member.userId, userId),
 	});

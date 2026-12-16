@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { createOrganization, signInAs } from "../accounts";
 
 const ADMIN_NAME = "Entrega Teste";
 const PROJECT_NAME = "Residencial Entrega";
@@ -9,14 +10,8 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test("an admin delivers a project, and it stays closed after a reload", async ({
 	page,
 }) => {
-	const signedUp = await page.request.post("/api/auth/sign-up/email", {
-		data: {
-			name: ADMIN_NAME,
-			email: `entrega-${randomUUID()}@e2e.test`,
-			password: "tres-lajes-e-um-prumo",
-		},
-	});
-	expect(signedUp.ok()).toBe(true);
+	const { admin } = await createOrganization({ adminName: ADMIN_NAME });
+	await signInAs(page, admin);
 
 	const projectId = randomUUID();
 	const created = await page.request.post("/api/projects", {

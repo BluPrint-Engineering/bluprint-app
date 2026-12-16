@@ -1,17 +1,16 @@
-import { randomUUID } from "node:crypto";
 import { Server } from "node:http";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { problemDetailsSchema } from "@bluprint/shared";
+import { eq } from "drizzle-orm";
 import request from "supertest";
-import { SignUps } from "../../test/auth-support";
+import { PASSWORD, SignUps } from "../../test/auth-support";
 import { bootApp } from "../../test/boot-app";
 import { DATABASE, Database } from "../db/database.module";
+import { user } from "../db/schema";
 
 const PROXY_SECRET = "s".repeat(40);
-const SIGN_UP = "/api/auth/sign-up/email";
 const SIGN_IN = "/api/auth/sign-in/email";
-const PASSWORD = "senha-de-obra-123";
 
 let app: INestApplication;
 let server: Server;
@@ -29,15 +28,14 @@ beforeAll(async () => {
 	app = await bootApp(moduleRef);
 
 	server = app.getHttpServer() as Server;
-	signUps = new SignUps(server, app.get<Database>(DATABASE));
+	const db = app.get<Database>(DATABASE);
+	signUps = new SignUps(server, db);
 
-	email = `${randomUUID()}@example.com`;
-	const signUp = await request(server)
-		.post(SIGN_UP)
-		.set("X-Proxy-Secret", PROXY_SECRET)
-		.send({ email, password: PASSWORD, name: "Engenheira de Obra" });
-	expect(signUp.status).toBe(200);
-	await signUps.record((signUp.body as { user: { id: string } }).user.id);
+	const { userId } = await signUps.add("Engenheira de Obra");
+	const account = await db.query.user.findFirst({
+		where: eq(user.id, userId),
+	});
+	email = account!.email;
 });
 
 afterAll(async () => {

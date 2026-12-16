@@ -1,5 +1,6 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import type { Locator, Page } from "@playwright/test";
+import { createOrganization, signInAs } from "../accounts";
 import { expect, test } from "../tutorial-seen";
 
 test.use({
@@ -10,17 +11,8 @@ test.use({
 });
 
 async function openBlankWizard(page: Page) {
-	await page.goto("/signup");
-	await page.getByLabel("Nome completo").fill("Barra Teste");
-	await page.getByLabel("E-mail").fill(`wizard-bar-${randomUUID()}@e2e.test`);
-	await page.getByLabel("Senha", { exact: true }).fill("tres-lajes-e-um-prumo");
-	await page
-		.getByRole("checkbox", {
-			name: "Aceito os termos de uso e a política de privacidade",
-		})
-		.click();
-	await page.getByRole("button", { name: "Criar conta" }).click();
-	await expect(page).toHaveURL("/projects");
+	const { admin } = await createOrganization();
+	await signInAs(page, admin);
 	await page.goto("/projects/new");
 	await page.getByLabel("Nome da obra").fill("Casa da Barra");
 	await page.getByLabel("Unidades reservadas").fill("5");

@@ -1,11 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { Server } from "node:http";
+import { AuthService } from "@thallesp/nestjs-better-auth";
 import { eq, inArray } from "drizzle-orm";
 import request from "supertest";
+import { createAuth } from "../src/auth/auth";
 import { Database } from "../src/db/database.module";
 import { member, organization, user } from "../src/db/schema";
+import { appOf, SUPERTEST_CONNECTS_TO } from "./boot-app";
 
-const SIGN_UP = "/api/auth/sign-up/email";
+type Auth = ReturnType<typeof createAuth>;
 
 export const PASSWORD = "senha-de-obra-123";
 
@@ -15,11 +18,14 @@ export type Person = {
 };
 
 export async function signUp(server: Server, name: string): Promise<Person> {
+	const auth = appOf(server).get<AuthService<Auth>>(AuthService).instance;
+	const { headers, response } = await auth.api.signUpEmail({
+		body: { email: `${randomUUID()}@example.com`, password: PASSWORD, name },
+		returnHeaders: true,
+	});
 	const agent = request.agent(server);
-	const res = await agent
-		.post(SIGN_UP)
-		.send({ email: `${randomUUID()}@example.com`, password: PASSWORD, name });
-	return { userId: (res.body as { user: { id: string } }).user.id, agent };
+	agent.jar.setCookies(headers.getSetCookie(), SUPERTEST_CONNECTS_TO, "/");
+	return { userId: response.user.id, agent };
 }
 
 export async function organizationOf(

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { createOrganization, signInAs } from "../accounts";
 
 const TWO_PAGE_PLAN = fileURLToPath(
 	new URL("../fixtures/two-page-plan.pdf", import.meta.url),
@@ -21,14 +22,8 @@ test.use({
 });
 
 async function createUnit(page: Page) {
-	const signedUp = await page.request.post("/api/auth/sign-up/email", {
-		data: {
-			name: "Planta Teste",
-			email: `planta-${randomUUID()}@e2e.test`,
-			password: "tres-lajes-e-um-prumo",
-		},
-	});
-	expect(signedUp.ok()).toBe(true);
+	const { admin } = await createOrganization();
+	await signInAs(page, admin);
 
 	const projectId = randomUUID();
 	const created = await page.request.post("/api/projects", {

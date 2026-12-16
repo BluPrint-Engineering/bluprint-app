@@ -1,5 +1,6 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { createOrganization, signInAs } from "../accounts";
 
 test.use({
 	storageState: { cookies: [], origins: [] },
@@ -12,17 +13,8 @@ test.describe.configure({ retries: 0 });
 test("a new account creates its first project from the list, renames it and finds it back", async ({
 	page,
 }) => {
-	await page.goto("/signup");
-	await page.getByLabel("Nome completo").fill("Bruno Teste");
-	await page.getByLabel("E-mail").fill(`new-project-${randomUUID()}@e2e.test`);
-	await page.getByLabel("Senha", { exact: true }).fill("tres-lajes-e-um-prumo");
-	await page
-		.getByRole("checkbox", {
-			name: "Aceito os termos de uso e a política de privacidade",
-		})
-		.click();
-	await page.getByRole("button", { name: "Criar conta" }).click();
-	await expect(page).toHaveURL("/projects");
+	const { admin } = await createOrganization();
+	await signInAs(page, admin);
 
 	await expect(page.getByText("Nenhuma obra ainda")).toBeVisible();
 	await expect(page.getByText("500 unidades livres")).toBeVisible();
