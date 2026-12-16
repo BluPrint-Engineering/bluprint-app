@@ -3,19 +3,25 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { UploadProblem } from "./openedFile";
 import { ProblemLine } from "./ProblemLine";
-import { PLAN_FILE_MAX_MB, type PlanFileKind } from "./planFile";
+import {
+	FIRST_WEBKIT_WITH_PDF,
+	type OutdatedForPdf,
+	PLAN_FILE_MAX_MB,
+	type PlanFileKind,
+} from "./planFile";
 
 export function FileChoice({
-	pdfAllowed,
+	outdatedForPdf,
 	opening,
 	problem,
 	onPick,
 }: {
-	pdfAllowed: boolean;
+	outdatedForPdf: OutdatedForPdf | null;
 	opening: PlanFileKind | null;
 	problem: UploadProblem | null;
 	onPick: () => void;
 }) {
+	const pdfAllowed = outdatedForPdf === null;
 	return (
 		<section
 			aria-label="Arquivo da planta"
@@ -45,10 +51,10 @@ export function FileChoice({
 					{opening === "pdf" ? "Abrindo o PDF" : "Abrindo a imagem"}
 				</p>
 			)}
-			{!pdfAllowed && (
+			{outdatedForPdf && (
 				<p className="flex items-start gap-(--space-2) text-left text-sm text-muted-foreground">
 					<Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-					PDF pede iOS 18 ou mais novo.
+					PDF pede {outdatedForPdf} {FIRST_WEBKIT_WITH_PDF} ou mais novo.
 				</p>
 			)}
 			{problem && <ProblemLine problem={problem} />}

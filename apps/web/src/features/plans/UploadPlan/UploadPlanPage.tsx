@@ -3,7 +3,7 @@ import { PageMain } from "@/components/PageBand";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { DesktopFlow } from "./DesktopFlow";
 import { FileChoice } from "./file/FileChoice";
-import { planFileAccept, readsPdf } from "./file/planFile";
+import { outdatedForPdf, planFileAccept } from "./file/planFile";
 import { MobileFlow } from "./MobileFlow";
 import type { PreviewSource } from "./preview/PlanPreview";
 import { type PagePreview, usePagePreview } from "./preview/usePagePreview";
@@ -40,7 +40,8 @@ export function UploadPlanPage({
 	projectId: string;
 	locationId: string | undefined;
 }) {
-	const pdfAllowed = useMemo(() => readsPdf(navigator.userAgent), []);
+	const outdated = useMemo(() => outdatedForPdf(navigator.userAgent), []);
+	const pdfAllowed = outdated === null;
 	const desktop = useIsDesktop();
 	const input = useRef<HTMLInputElement>(null);
 	const upload = useUploadPlan(pdfAllowed);
@@ -65,7 +66,7 @@ export function UploadPlanPage({
 			<PageMain>
 				{!opened ? (
 					<FileChoice
-						pdfAllowed={pdfAllowed}
+						outdatedForPdf={outdated}
 						opening={state.kind === "opening" ? state.opening : null}
 						problem={upload.problem}
 						onPick={pick}

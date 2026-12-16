@@ -3,6 +3,8 @@ const IPHONE_IOS_18 =
 	"Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
 const IPHONE_IOS_17 =
 	"Mozilla/5.0 (iPhone; CPU iPhone OS 17_6_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1";
+const IPAD_DESKTOP_MODE_SAFARI_17 =
+	"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15";
 const PDF_READER = /\/assets\/(pdfReader|pdf\.worker)[^/]*\.m?js$/;
 
 export default async function uploadPlan({ page, context, shot: rawShot, note, expect, query, device }) {
@@ -118,12 +120,11 @@ export default async function uploadPlan({ page, context, shot: rawShot, note, e
 	expect(requests.filter((r) => r.method !== "GET")).toEqual([]);
 	note(`requests other than GET during the journey: ${requests.filter((r) => r.method !== "GET").length}`);
 
-	if (device === "phone") {
-		await page.evaluate((ua) => localStorage.setItem("verify-user-agent", ua), IPHONE_IOS_17);
-		await page.goto(route);
-		await expect(choice.getByText("PNG ou JPEG · até 50 MB")).toBeVisible();
-		await expect(choice.getByText("PDF pede iOS 18 ou mais novo.")).toBeVisible();
-		expect(await page.locator("input[type=file]").getAttribute("accept")).toBe("image/png,image/jpeg");
-		await shot("ios-17");
-	}
+	const old = device === "phone" ? { ua: IPHONE_IOS_17, line: "PDF pede iOS 18 ou mais novo.", name: "ios-17" } : { ua: IPAD_DESKTOP_MODE_SAFARI_17, line: "PDF pede Safari 18 ou mais novo.", name: "safari-17" };
+	await page.evaluate((ua) => localStorage.setItem("verify-user-agent", ua), old.ua);
+	await page.goto(route);
+	await expect(choice.getByText("PNG ou JPEG · até 50 MB")).toBeVisible();
+	await expect(choice.getByText(old.line)).toBeVisible();
+	expect(await page.locator("input[type=file]").getAttribute("accept")).toBe("image/png,image/jpeg");
+	await shot(old.name);
 }

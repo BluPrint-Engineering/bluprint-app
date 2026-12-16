@@ -105,7 +105,7 @@ The interface for engineers in the field (phone) and in the office (desktop), mo
 | Routing / data | TanStack Router · TanStack Query v5 |
 | Forms | React Hook Form + Zod v4 |
 | UI | shadcn/ui over Radix (vaul for the drawer) · lucide-react |
-| PDF plans | pdf.js legacy build, loaded only by the plan upload route: the chosen page becomes a PNG of up to 4096 px on the long side in the browser, and the PDF never leaves the device. It needs Safari 18, so an iPhone on iOS 17 or older picks images only |
+| PDF plans | pdf.js legacy build, loaded only by the plan upload route: the chosen page becomes a PNG of up to 4096 px on the long side in the browser, and the PDF never leaves the device. It needs Safari 18, so an iPhone or iPad on iOS 17 or older, or a Mac on Safari 17 or older, picks images only |
 
 ### 3.2 API (`apps/api`)
 

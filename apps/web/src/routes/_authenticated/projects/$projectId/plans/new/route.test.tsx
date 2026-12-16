@@ -9,6 +9,8 @@ const IPHONE_IOS_17 =
 	"Mozilla/5.0 (iPhone; CPU iPhone OS 17_6_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1";
 const IPHONE_IOS_18 =
 	"Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1";
+const IPAD_DESKTOP_MODE_SAFARI_17 =
+	"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15";
 
 const user = userEvent.setup({ applyAccept: false });
 
@@ -101,5 +103,20 @@ describe("choosing the plan file (#479)", () => {
 			"Escolha um PNG ou JPEG.",
 		);
 		expectNothingOpened();
+	});
+
+	test("offers only images on an iPad in desktop mode with Safari 17 and says why", async () => {
+		vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
+			IPAD_DESKTOP_MODE_SAFARI_17,
+		);
+		const input = await openRoute();
+
+		expect(input).toHaveAttribute("accept", "image/png,image/jpeg");
+		expect(
+			within(fileChoice()).getByText("PNG ou JPEG · até 50 MB"),
+		).toBeVisible();
+		expect(
+			within(fileChoice()).getByText("PDF pede Safari 18 ou mais novo."),
+		).toBeVisible();
 	});
 });
