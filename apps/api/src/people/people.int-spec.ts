@@ -28,14 +28,14 @@ let casa: string;
 usePeopleApp();
 
 beforeAll(async () => {
-	admin = await signUps.add("Ana Admin");
-	manager = await signUps.add("Bruno Gerente");
 	assistant = await signUps.add("Carla Assistente");
 	outsider = await signUps.add("Olga de Fora");
+	manager = await signUps.add("Bruno Gerente");
+	admin = await signUps.add("Ana Admin");
 
 	const organizationId = await organizationOf(db, admin.userId);
-	await joinOrganization(db, manager, organizationId, "manager");
 	await joinOrganization(db, assistant, organizationId, "assistant");
+	await joinOrganization(db, manager, organizationId, "manager");
 
 	torre = await insertProject(organizationId, "Torre Ipê");
 	casa = await insertProject(organizationId, "Casa Moinhos", "delivered");
