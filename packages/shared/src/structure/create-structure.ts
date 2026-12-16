@@ -123,6 +123,10 @@ export const newLocationSchema = z.object({
 		description:
 			"The rooms of the location's typology that the location took out, by their id in the typology. Only a location with a `typologyId` that lists its `rooms` takes them.",
 	}),
+	hadContent: z.boolean().optional().meta({
+		description:
+			"Set when a unit or a common area is put back after a removal that kept its place in the reservation (`withContentIds` of the removal): it comes back marked and takes that place again instead of using a new one. Ignored where the project has no such removed place left, and for a location that already exists.",
+	}),
 	disciplines: z.array(newLocationDisciplineSchema).optional().meta({
 		description:
 			"Whether each discipline applies at the location, each discipline at most once, so a copy or a location put back keeps its list. A discipline left out, or the whole field left out, follows the default of the location's kind. Ignored, like the rest of the location, when the location already exists.",

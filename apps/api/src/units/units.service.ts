@@ -132,6 +132,34 @@ export class UnitsService {
 		return this.readReservations(organizationId);
 	}
 
+	@Transactional(Propagation.Mandatory)
+	async markContent(projectId: string, locationId: string): Promise<void> {
+		await this.units.markContent(projectId, locationId);
+	}
+
+	@Transactional(Propagation.Mandatory)
+	async keepPlaceOfRemoved(
+		projectId: string,
+		locationIds: string[],
+	): Promise<string[]> {
+		const marked = await this.units.findMarked(locationIds);
+		if (marked.length > 0) {
+			await this.units.addRemovedUsed(projectId, marked.length);
+		}
+
+		return marked;
+	}
+
+	@Transactional(Propagation.Mandatory)
+	async takeBackKeptPlaces(projectId: string, wanted: number): Promise<number> {
+		if (wanted === 0) return 0;
+
+		const taken = Math.min(wanted, await this.units.readRemovedUsed(projectId));
+		if (taken > 0) await this.units.addRemovedUsed(projectId, -taken);
+
+		return taken;
+	}
+
 	async usedByProjects(projectIds: string[]): Promise<Map<string, number>> {
 		return this.units.countUsed(projectIds);
 	}

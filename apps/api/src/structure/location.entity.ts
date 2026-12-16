@@ -6,6 +6,7 @@ import {
 	integer,
 	pgTable,
 	text,
+	timestamp,
 	unique,
 	uniqueIndex,
 	uuid,
@@ -29,6 +30,7 @@ export const location = pgTable(
 		typologyId: uuid(),
 		name: text().notNull(),
 		position: integer().notNull(),
+		contentAt: timestamp({ withTimezone: true }),
 		createdAt: createdAt(),
 	},
 	(table) => {

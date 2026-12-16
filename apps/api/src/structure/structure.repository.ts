@@ -88,6 +88,7 @@ export class StructureRepository {
 	async insertAll(
 		projectId: string,
 		locations: PlacedLocation[],
+		withContent: ReadonlySet<string>,
 	): Promise<void> {
 		for (let start = 0; start < locations.length; start += INSERT_CHUNK) {
 			await this.txHost.tx.insert(location).values(
@@ -101,6 +102,7 @@ export class StructureRepository {
 						name,
 						position,
 						typologyId: typologyId ?? null,
+						contentAt: withContent.has(id) ? new Date() : null,
 					})),
 			);
 		}

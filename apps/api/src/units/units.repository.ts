@@ -4,7 +4,7 @@ import {
 } from "@bluprint/shared";
 import { TransactionHost } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { DatabaseAdapter } from "../db/database.module";
 import { license } from "../licenses/license.entity";
 import { organization } from "../organizations/organization.entity";
@@ -111,6 +111,60 @@ export class UnitsRepository {
 		return delivered!;
 	}
 
+	async markContent(projectId: string, rootId: string): Promise<void> {
+		await this.txHost.tx.execute(sql`
+			with recursive subtree as (
+				select ${location.id} as id
+				from ${location}
+				where ${location.id} = ${rootId} and ${location.projectId} = ${projectId}
+				union all
+				select l.id
+				from ${location} l
+				join subtree on l.parent_id = subtree.id
+			)
+			update ${location}
+			set content_at = coalesce(content_at, now())
+			where id in (select id from subtree)
+				and type in (${sql.join(
+					locationTypesUsingReservation.map((type) => sql`${type}`),
+					sql`, `,
+				)})
+		`);
+	}
+
+	async findMarked(locationIds: string[]): Promise<string[]> {
+		if (locationIds.length === 0) return [];
+
+		const rows = await this.txHost.tx
+			.select({ id: location.id })
+			.from(location)
+			.where(
+				and(
+					inArray(location.id, locationIds),
+					isNotNull(location.contentAt),
+					inArray(location.type, locationTypesUsingReservation),
+				),
+			);
+
+		return rows.map((row) => row.id);
+	}
+
+	async readRemovedUsed(projectId: string): Promise<number> {
+		const [row] = await this.txHost.tx
+			.select({ removed: project.removedUsedUnits })
+			.from(project)
+			.where(eq(project.id, projectId));
+
+		return row?.removed ?? 0;
+	}
+
+	async addRemovedUsed(projectId: string, delta: number): Promise<void> {
+		await this.txHost.tx
+			.update(project)
+			.set({ removedUsedUnits: sql`${project.removedUsedUnits} + ${delta}` })
+			.where(eq(project.id, projectId));
+	}
+
 	async countUsed(projectIds: string[]): Promise<Map<string, number>> {
 		if (projectIds.length === 0) return new Map();
 
@@ -128,7 +182,16 @@ export class UnitsRepository {
 			)
 			.groupBy(location.projectId);
 
-		return new Map(rows.map((row) => [row.projectId, row.used]));
+		const removed = await this.txHost.tx
+			.select({ projectId: project.id, removed: project.removedUsedUnits })
+			.from(project)
+			.where(inArray(project.id, projectIds));
+		const used = new Map(rows.map((row) => [row.projectId, row.used]));
+		for (const { projectId, removed: count } of removed) {
+			if (count > 0) used.set(projectId, (used.get(projectId) ?? 0) + count);
+		}
+
+		return used;
 	}
 
 	async sum(organizationId: string): Promise<{
@@ -147,6 +210,7 @@ export class UnitsRepository {
 			.select({
 				total: sql<number>`coalesce(sum(${project.reservedUnits}), 0)::int`,
 				inProgress: sql<number>`coalesce(sum(${project.reservedUnits}) filter (where ${project.status} = 'active'), 0)::int`,
+				inProgressRemovedUsed: sql<number>`coalesce(sum(${project.removedUsedUnits}) filter (where ${project.status} = 'active'), 0)::int`,
 			})
 			.from(project)
 			.where(eq(project.organizationId, organizationId));
@@ -166,7 +230,10 @@ export class UnitsRepository {
 		return {
 			contracted: contracted!.total,
 			reserved: reserved!.total,
-			reclaimable: reserved!.inProgress - inProgressUsed!.total,
+			reclaimable:
+				reserved!.inProgress -
+				inProgressUsed!.total -
+				reserved!.inProgressRemovedUsed,
 		};
 	}
 }

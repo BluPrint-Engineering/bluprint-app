@@ -77,6 +77,7 @@ describe("DELETE /api/projects/:id/locations/:locationId", () => {
 				expect(removeLocationResultSchema.parse(res.body)).toEqual({
 					outcome: "deleted",
 					removed,
+					withContentIds: [],
 				});
 				expect(await exists(target.id)).toBe(false);
 				expect(await exists(floor.id)).toBe(true);
@@ -98,6 +99,7 @@ describe("DELETE /api/projects/:id/locations/:locationId", () => {
 			expect(removeLocationResultSchema.parse(res.body)).toEqual({
 				outcome: "deleted",
 				removed: { floors: 1, units: 2, commonAreas: 1 },
+				withContentIds: [],
 			});
 			const after = await readStructure(projectId);
 			expect(floorNames(after)).toEqual(["2º andar"]);
@@ -120,6 +122,7 @@ describe("DELETE /api/projects/:id/locations/:locationId", () => {
 			expect(removeLocationResultSchema.parse(res.body)).toEqual({
 				outcome: "deleted",
 				removed: { floors: 2, units: 4, commonAreas: 1 },
+				withContentIds: [],
 			});
 			const after = await readStructure(projectId);
 			expect(after.towers.map((tower) => tower.name)).toEqual(["Torre B"]);
