@@ -213,6 +213,30 @@ describe("GET /api/projects/:id/contractors", () => {
 	});
 });
 
+describe("the OpenAPI document", () => {
+	test("lists the five contractor routes", async () => {
+		const res = await admin.agent.get("/api/docs/openapi.json");
+		const paths = (res.body as { paths: Record<string, object> }).paths;
+
+		const found = Object.entries(paths)
+			.filter(([route]) => route.includes("/contractors"))
+			.flatMap(([route, item]) =>
+				Object.keys(item).map((method) => `${method} ${route}`),
+			)
+			.sort();
+
+		expect(found).toEqual(
+			[
+				"get /api/projects/{id}/contractors",
+				"post /api/projects/{id}/contractors",
+				"patch /api/projects/{id}/contractors/{contractorId}",
+				"post /api/projects/{id}/contractors/{contractorId}/deactivate",
+				"post /api/projects/{id}/contractors/{contractorId}/reactivate",
+			].sort(),
+		);
+	});
+});
+
 describe("PATCH /api/projects/:id/contractors/:contractorId", () => {
 	test("renames and sets disciplines in one request, counting a repeated id once", async () => {
 		const projectId = await createProject(admin);
@@ -441,9 +465,10 @@ describe("who can read and write", () => {
 });
 
 describe("a delivered project", () => {
-	test("keeps listing its contractors and refuses every write with PROJECT_DELIVERED", async () => {
+	test("keeps listing its contractors, with no disciplines and zero pending pins, and refuses every write with PROJECT_DELIVERED", async () => {
 		const projectId = await createProject(admin);
 		const created = (await add(admin, projectId, "Wack")).body as Listed;
+		expect(created).toMatchObject({ disciplineIds: [], pendingPins: 0 });
 		await db
 			.update(project)
 			.set({ status: "delivered", deliveredAt: new Date() })
