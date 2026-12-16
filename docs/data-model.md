@@ -101,7 +101,7 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 
 ### `spent_location`
 
-`location_id` (PK, no foreign key: the location is gone), `project_id` (cascade), `parent_id`, `type` and `content_at`. One row per removed unit or common area that had received content; it keeps its place in the reservation ([0074](adr/0074-a-license-is-units-and-each-project-reserves-its-own.md)). Putting the removal back with the same id deletes the row and restores `content_at`; a new id never takes a row; the same id under another parent or kind, or in another project, is refused with `LOCATION_ID_TAKEN`. Settled in migration `0021` (#471).
+`location_id` (PK, no foreign key: the location is gone), `project_id` (cascade), `parent_id`, `type` and `content_at`. One row per removed unit or common area that had received content; it keeps its place in the reservation ([0074](adr/0074-a-license-is-units-and-each-project-reserves-its-own.md)). Putting the removal back with the same id deletes the row and restores `content_at`; a new id never takes a row; the same id under another parent or kind, or in another project, is refused with `LOCATION_ID_TAKEN`. Settled in migration `0022` (#471).
 
 ## 4. Disciplines and plans
 
