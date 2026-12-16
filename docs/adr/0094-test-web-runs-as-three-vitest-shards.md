@@ -2,7 +2,11 @@
 
 Amends [0091](0091-test-splits-into-test-api-and-test-web.md): `test-web` is one matrix job with three shards; the rest stands.
 
-`test-web` was the slowest job of the workflow and the critical path of every run. With two shards its slowest shard took a 3m54 median on `main`. `.github/workflows/ci.yml` now runs it as `shard: [1, 2, 3]` with `fail-fast: false`, each shard building `@bluprint/shared` and calling `bun run --filter @bluprint/web test --shard=<n>/3`. The jobs show as `test-web (1/3)`, `test-web (2/3)` and `test-web (3/3)`. The fan-in `ci` is unchanged: `needs: [static, test-api, test-web, e2e]` sees the matrix as one result, which is not `success` when any shard failed, was cancelled or was skipped.
+`test-web` is one of the longest jobs of the workflow, and in some runs the slowest, so it sets the critical path of those runs. With two shards its slowest shard took a 3m54 median on `main`. `.github/workflows/ci.yml` now runs it as `shard: [1, 2, 3]` with `fail-fast: false`, each shard building `@bluprint/shared` and calling `bun run --filter @bluprint/web test --shard=<n>/3`. The jobs show as `test-web (1/3)`, `test-web (2/3)` and `test-web (3/3)`. The fan-in `ci` is unchanged: `needs: [static, test-api, test-web, e2e]` sees the matrix as one result, which is not `success` when any shard failed, was cancelled or was skipped.
+
+The acceptance ceiling for the slowest shard is 3m39, 15 s below that two-shard median. It is fixed here, not recalculated from later runs.
+
+An earlier measurement put three shards 15 to 43 s faster than two. That measurement is historical: it does not hold for every run, because the `e2e` job was the slowest in 4 of 7 runs measured while it used the R2 emulator.
 
 ## Consequences
 
@@ -13,4 +17,4 @@ Amends [0091](0091-test-splits-into-test-api-and-test-web.md): `test-web` is one
 ## Considered Options
 
 - **Two shards**: the previous decision, slowest shard at a 3m54 median.
-- **Sharding `e2e`**: the web suite stays the bottleneck, so the workflow gets no faster.
+- **Sharding `e2e`**: it shortens the critical path only in runs where `e2e` is the slowest job; `test-web` stays the limit in the other runs, so it does not speed up every run on its own.
