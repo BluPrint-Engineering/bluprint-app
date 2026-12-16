@@ -188,6 +188,29 @@ function inkShare(image: Locator): Promise<number> {
 	});
 }
 
+const HOLD_THUMBNAILS = `{
+	const held = [];
+	let holding = true;
+	const toBlob = HTMLCanvasElement.prototype.toBlob;
+	HTMLCanvasElement.prototype.toBlob = function (callback, ...options) {
+		toBlob.call(
+			this,
+			(blob) => (holding ? held.push(() => callback(blob)) : callback(blob)),
+			...options,
+		);
+	};
+	window.addEventListener("release-thumbnails", () => {
+		holding = false;
+		for (const show of held.splice(0)) show();
+	});
+}`;
+
+async function holdThumbnails(page: Page) {
+	await page.addInitScript(HOLD_THUMBNAILS);
+	return () =>
+		page.evaluate('window.dispatchEvent(new Event("release-thumbnails"))');
+}
+
 function sentRequests(page: Page) {
 	const sent: string[] = [];
 	page.on("request", (request) => {
@@ -243,6 +266,31 @@ test("turns page 2 of a two-page PDF into a 4096 px preview without sending the 
 		)
 		.toEqual(A4_PORTRAIT_AT_4096_PX);
 	expect(sent).toEqual([]);
+});
+
+test("picks the page pressed while its thumbnail is still drawing (#479)", async ({
+	page,
+}) => {
+	const releaseThumbnails = await holdThumbnails(page);
+	const { projectId, unit } = await createUnit(page);
+
+	await page.goto(`/projects/${projectId}/plans/new?location=${unit}`);
+	await pickPlan(page, TWO_PAGE_PLAN);
+
+	const second = page
+		.getByRole("list", { name: "Páginas do PDF" })
+		.getByRole("button", { name: "Página 2 Sem título" });
+	const drawing = await boxOf(second.locator("[data-slot=skeleton]"));
+	await page.mouse.move(
+		drawing.x + drawing.width / 2,
+		drawing.y + drawing.height / 2,
+	);
+	await page.mouse.down();
+	await releaseThumbnails();
+	await expect(second.locator("img")).toBeVisible();
+	await page.mouse.up();
+
+	await expect(second).toHaveAttribute("aria-pressed", "true");
 });
 
 test("draws a black-and-white scan and a JPEG 2000 scan, whose images need pdf.js's decoders (#479)", async ({
