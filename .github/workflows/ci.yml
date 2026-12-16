@@ -22,6 +22,10 @@ env:
   # auth integration test needs to create an account. Quoted because unquoted
   # YAML hands `z.stringbool()` a real boolean, which it rejects.
   ALLOW_SELF_SIGNUP: "true"
+  # Match the identity the seaweedfs service below starts with; they only open that throwaway emulator.
+  S3_BUCKET: bluprint-ci
+  S3_ACCESS_KEY_ID: bluprint
+  S3_SECRET_ACCESS_KEY: bluprint-dev-secret
 
 jobs:
   static:
@@ -61,6 +65,18 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 10
+      seaweedfs:
+        image: chrislusf/seaweedfs:4.58
+        env:
+          AWS_ACCESS_KEY_ID: bluprint
+          AWS_SECRET_ACCESS_KEY: bluprint-dev-secret
+        ports:
+          - 8333:8333
+        options: >-
+          --health-cmd "wget -q -O /dev/null http://127.0.0.1:8333/status"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -71,7 +87,14 @@ jobs:
       - name: Run migrations
         run: bun run --filter @bluprint/api db:migrate
 
+      - name: Check the storage emulator
+        env:
+          S3_ENDPOINT: http://localhost:8333
+        run: bun run files:check
+
       - name: Test
+        env:
+          S3_ENDPOINT: http://localhost:8333
         run: bun run test:api
 
   test-web:
@@ -100,6 +123,7 @@ jobs:
       # Inside a job container the service is reached by its name, not on the runner's localhost.
       DATABASE_URL_E2E: postgresql://bluprint:bluprint@postgres:5432/bluprint
       SEED_ALLOW_HOST: postgres
+      S3_ENDPOINT: http://seaweedfs:8333
     services:
       postgres:
         image: postgres:18-alpine
@@ -112,6 +136,16 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 10
+      seaweedfs:
+        image: chrislusf/seaweedfs:4.58
+        env:
+          AWS_ACCESS_KEY_ID: bluprint
+          AWS_SECRET_ACCESS_KEY: bluprint-dev-secret
+        options: >-
+          --health-cmd "wget -q -O /dev/null http://127.0.0.1:8333/status"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -127,6 +161,9 @@ jobs:
         uses: ./.github/actions/setup-workspace
         with:
           job-container: "true"
+
+      - name: Check the storage emulator
+        run: bun run files:check
 
       - name: E2E
         env:
