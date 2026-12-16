@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsDesktop } from "@/lib/useIsDesktop";
+import { ContractorsSection } from "../../contractors";
 import { StructureSection, TypologiesSection } from "../../structure";
 import { ProjectScreen } from "../components/ProjectScreen";
 import { ProjectDetailsSection } from "./ProjectDetailsSection";
@@ -104,6 +105,7 @@ export function ProjectConfigurationPage({
 							<ProjectStatusSection project={project} />
 							<StructureSection project={project} />
 							<TypologiesSection project={project} />
+							<ContractorsSection project={project} />
 						</div>
 					</div>
 				</div>

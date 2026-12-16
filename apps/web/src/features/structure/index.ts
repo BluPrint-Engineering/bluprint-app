@@ -1,3 +1,4 @@
+export { disciplinesQueryOptions } from "./api/reads";
 export { StructureSection } from "./ConfigurationSections/StructureSection";
 export {
 	STRUCTURE_SECTION_ID,

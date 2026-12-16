@@ -1,4 +1,4 @@
-import { CheckRow } from "../../components/CheckRow";
+import { CheckRow } from "@/components/CheckRow";
 import { BATCH_PLACES_NOTE, EMPTY_FLOOR } from "../disciplinesText";
 import { BatchNote } from "./BatchNote";
 import type { LocationBatchPlace } from "./useLocationBatchPlace";

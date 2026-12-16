@@ -190,7 +190,13 @@ describe("Tipologias in two groups (C1)", () => {
 			within(nav)
 				.getAllByRole("link")
 				.map((link) => link.textContent),
-		).toEqual(["Dados da obra", "Status da obra", "Estrutura", "Tipologias"]);
+		).toEqual([
+			"Dados da obra",
+			"Status da obra",
+			"Estrutura",
+			"Tipologias",
+			"Empresas",
+		]);
 	});
 
 	test("keeps the frame while the tipologias load and offers another try when they fail", async () => {

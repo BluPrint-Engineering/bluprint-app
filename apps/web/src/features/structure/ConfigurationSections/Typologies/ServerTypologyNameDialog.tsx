@@ -1,8 +1,8 @@
 import type { Typology } from "@bluprint/shared";
 import { CircleAlert } from "lucide-react";
 import { useId } from "react";
+import { FormDialog } from "@/components/FormDialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { FormDialog } from "../../components/FormDialog";
 import { NameField } from "./NameField";
 import { CREATE_TEXT, type NameDialogTarget } from "./typologyNameTarget";
 import { CHANGED_TEXT, changedTitleText } from "./typologySaveText";

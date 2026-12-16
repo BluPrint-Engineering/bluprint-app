@@ -1,7 +1,4 @@
-import {
-	SectionFailure,
-	SectionSkeleton,
-} from "../../ConfigurationSections/SectionLoad";
+import { SectionFailure, SectionSkeleton } from "@/components/SectionLoad";
 import type { CatalogLoad } from "../steps/DisciplineList";
 
 export function DisciplinesHeldNotice({

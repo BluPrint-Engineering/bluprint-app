@@ -18,12 +18,14 @@ function isTextEntry(element: Element | null) {
 export function HelpTip({
 	section,
 	title,
+	aside,
 	className,
 	tour,
 	children,
 }: {
 	section: string;
 	title: ReactNode;
+	aside?: ReactNode;
 	className?: string;
 	tour?: string | undefined;
 	children: ReactNode;
@@ -85,6 +87,7 @@ export function HelpTip({
 						<CircleHelp className="size-4.5" aria-hidden />
 					</span>
 				</Collapsible.Trigger>
+				{aside && <div className="ml-auto shrink-0">{aside}</div>}
 			</div>
 			<Collapsible.Content
 				className={cn(

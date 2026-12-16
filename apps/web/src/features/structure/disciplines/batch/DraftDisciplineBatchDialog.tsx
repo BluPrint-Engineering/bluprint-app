@@ -1,7 +1,7 @@
 import type { CreateDiscipline, Discipline } from "@bluprint/shared";
 import { Check } from "lucide-react";
 import { useId, useMemo, useRef, useState } from "react";
-import { FormDialog } from "../../components/FormDialog";
+import { FormDialog } from "@/components/FormDialog";
 import {
 	type DisciplineAdjustment,
 	type DisciplineLocation,

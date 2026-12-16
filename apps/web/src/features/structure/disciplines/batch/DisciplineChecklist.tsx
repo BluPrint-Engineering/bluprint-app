@@ -1,8 +1,8 @@
 import { Plus } from "lucide-react";
 import type { Ref } from "react";
+import { CheckRow } from "@/components/CheckRow";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CheckRow } from "../../components/CheckRow";
 import {
 	BATCH_READ_FAILED,
 	BATCH_READING,

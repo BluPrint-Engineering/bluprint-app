@@ -9,10 +9,10 @@ import {
 } from "react";
 import { LockNote } from "@/components/LockNote";
 import { SectionCard, SectionNote } from "@/components/SectionCard";
+import { SectionFailure, SectionSkeleton } from "@/components/SectionLoad";
 import { useSessionDraft } from "@/features/auth";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { typologiesQueryOptions } from "../../api/typologies";
-import { SectionFailure, SectionSkeleton } from "../SectionLoad";
 import { TYPOLOGIES_SECTION_ID } from "../sectionIds";
 import { CopyDialog } from "./CopyDialog";
 import { copyTargetOf } from "./copyTarget";
