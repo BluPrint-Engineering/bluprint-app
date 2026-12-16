@@ -1,5 +1,5 @@
 import type { Typology } from "@bluprint/shared";
-import { isNumberedFloor } from "../../locations/floorLabel";
+import { isNumberedFloor } from "@/utils/floorLabel";
 import { type CatalogTypology, catalogOf } from "../draft/typologyCatalog";
 import type { WizardDraft } from "../draft/wizardDraftFormat";
 import type {

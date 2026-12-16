@@ -4,8 +4,8 @@ import {
 	type StructureFloor,
 	type StructureTower,
 } from "@bluprint/shared";
+import { floorNumber, highestFloorNumber } from "@/utils/floorLabel";
 import type { DuplicateSource } from "./duplicate";
-import { floorNumber, highestFloorNumber } from "./floorLabel";
 
 function renumbered(
 	name: string,
