@@ -14,7 +14,7 @@ import { ProjectsRepository } from "../projects/projects.repository";
 import { ProjectsService } from "../projects/projects.service";
 import { UnitsService } from "../units/units.service";
 import { FilesRepository, type StoredFileRow } from "./files.repository";
-import { checkUpload, HEADER_BYTES } from "./inspection/check-upload";
+import { checkImage, checkSize, HEADER_BYTES } from "./inspection/check-upload";
 import { ObjectStorage } from "./storage/object-storage";
 import { toStoredFile } from "./stored-file";
 
@@ -25,6 +25,14 @@ function fileNotFound(): ProblemException {
 		status: 404,
 		code: FILE_NOT_FOUND,
 		detail: "The file does not exist or is not visible to the caller.",
+	});
+}
+
+function fileNotUploaded(): ProblemException {
+	return new ProblemException({
+		status: 409,
+		code: FILE_NOT_UPLOADED,
+		detail: "The file was not uploaded yet.",
 	});
 }
 
@@ -71,34 +79,23 @@ export class FilesService {
 		if (file.state === "ready") return toStoredFile(file);
 
 		const size = await this.storage.getSize(file.storageKey);
-		const firstBytes =
-			size === null
-				? null
-				: await this.storage.getFirstBytes(file.storageKey, HEADER_BYTES);
-		if (size === null || firstBytes === null) {
-			throw new ProblemException({
-				status: 409,
-				code: FILE_NOT_UPLOADED,
-				detail: "The file was not uploaded yet.",
-			});
-		}
+		if (size === null) throw fileNotUploaded();
+		const wrongSize = checkSize(size);
+		if (wrongSize) return this.refuse(file, wrongSize);
 
-		const verdict = checkUpload(size, firstBytes, file.contentType);
-		if (!verdict.ok) {
-			await this.storage.remove(file.storageKey);
-			await this.files.deletePending(file.id);
-			throw new ProblemException({
-				status: 400,
-				code: FILE_INVALID,
-				detail: `${verdict.detail} The file was deleted.`,
-			});
-		}
+		const firstBytes = await this.storage.getFirstBytes(
+			file.storageKey,
+			HEADER_BYTES,
+		);
+		if (firstBytes === null) throw fileNotUploaded();
+		const image = checkImage(firstBytes, file.contentType);
+		if (!image.ok) return this.refuse(file, image.detail);
 
 		const ready =
 			(await this.files.markReady(file.id, {
-				size: verdict.size,
-				width: verdict.width,
-				height: verdict.height,
+				size,
+				width: image.width,
+				height: image.height,
 			})) ?? (await this.files.findInProject(projectId, fileId));
 		if (!ready) throw fileNotFound();
 
@@ -113,6 +110,16 @@ export class FilesService {
 		}
 
 		return this.storage.createReadUrl(file.storageKey);
+	}
+
+	private async refuse(file: StoredFileRow, detail: string): Promise<never> {
+		await this.storage.remove(file.storageKey);
+		await this.files.deletePending(file.id);
+		throw new ProblemException({
+			status: 400,
+			code: FILE_INVALID,
+			detail: `${detail} The file was deleted.`,
+		});
 	}
 
 	@Transactional()

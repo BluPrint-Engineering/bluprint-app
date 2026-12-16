@@ -1,4 +1,8 @@
 import { FileUpload } from "@bluprint/shared";
+import {
+	TransactionAlreadyActiveError,
+	TransactionHost,
+} from "@nestjs-cls/transactional";
 import { eq, sql } from "drizzle-orm";
 import { FIXTURES, fixtureBytes } from "../../test/fixtures/files-fixtures";
 import {
@@ -14,6 +18,7 @@ import {
 	useFilesWorld,
 } from "../../test/files-support";
 import { ProblemException } from "../common/problems/problem.exception";
+import { DatabaseAdapter } from "../db/database.module";
 import { storedFile } from "../db/schema";
 import { StoredFilesService } from "./stored-files.service";
 
@@ -228,6 +233,31 @@ describe("what plans and pins use from the files module", () => {
 		expect(await storedRow(world, elsewhere.id)).toBeDefined();
 		expect(await world.storage.getSize(elsewhereKey)).toBe(
 			fixtureBytes(PNG).length,
+		);
+	});
+
+	test("removing files inside a transaction is refused and leaves them, so a rollback never brings back a record whose upload is gone", async () => {
+		const projectId = await createProject(world);
+		const photo = await uploadConfirmed(
+			world,
+			world.manager,
+			projectId,
+			FIXTURES.pinPhotoJpeg.name,
+			"pin_photo",
+			"image/jpeg",
+		);
+		const photoKey = (await storedRow(world, photo.id))!.storageKey;
+		const txHost =
+			world.app.get<TransactionHost<DatabaseAdapter>>(TransactionHost);
+
+		const refused = txHost.withTransaction(() =>
+			files().remove(projectId, [photo.id]),
+		);
+
+		await expect(refused).rejects.toBeInstanceOf(TransactionAlreadyActiveError);
+		expect(await storedRow(world, photo.id)).toBeDefined();
+		expect(await world.storage.getSize(photoKey)).toBe(
+			fixtureBytes(FIXTURES.pinPhotoJpeg.name).length,
 		);
 	});
 });

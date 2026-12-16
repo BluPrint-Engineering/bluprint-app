@@ -166,6 +166,29 @@ describe("files that are refused", () => {
 		expect(await world.storage.getSize(storageKey)).toBeNull();
 	});
 
+	test("an empty upload is deleted with its record and answers 400 FILE_INVALID", async () => {
+		const projectId = await createProject(world);
+		const body = await uploadRequest(
+			world,
+			FIXTURES.planPng.name,
+			"plan",
+			"image/png",
+		);
+		await put(
+			await linkFor(world.manager, projectId, body),
+			new Uint8Array(0),
+			"image/png",
+		);
+		const { storageKey } = (await storedRow(world, body.id))!;
+
+		const res = await confirm(world.manager, projectId, body.id);
+
+		expect(res.status).toBe(400);
+		expect(res.body).toMatchObject({ code: "FILE_INVALID" });
+		expect(await storedRow(world, body.id)).toBeUndefined();
+		expect(await world.storage.getSize(storageKey)).toBeNull();
+	});
+
 	test("asking for a link for more than 20 MB answers 400 naming the size", async () => {
 		const projectId = await createProject(world);
 		const body = {

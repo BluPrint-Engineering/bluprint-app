@@ -3,6 +3,7 @@ import {
 	type FilePurpose,
 	type StoredFile,
 } from "@bluprint/shared";
+import { Propagation, Transactional } from "@nestjs-cls/transactional";
 import { Injectable, Logger } from "@nestjs/common";
 import { ProblemException } from "../common/problems/problem.exception";
 import { FilesRepository } from "./files.repository";
@@ -43,6 +44,7 @@ export class StoredFilesService {
 		return distinct.map((id) => found.get(id)!);
 	}
 
+	@Transactional(Propagation.Never)
 	async remove(projectId: string, fileIds: readonly string[]): Promise<void> {
 		const keys = await this.files.delete(projectId, [...new Set(fileIds)]);
 		const removals = await Promise.allSettled(

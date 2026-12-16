@@ -3,22 +3,19 @@ import { readImageHeader } from "./image-header";
 
 export const HEADER_BYTES = 256 * 1024;
 
-export type UploadVerdict =
-	| { ok: true; size: number; width: number; height: number }
-	| { ok: false; detail: string };
+export type ImageVerdict =
+	{ ok: true; width: number; height: number } | { ok: false; detail: string };
 
-export function checkUpload(
-	size: number,
+export function checkSize(size: number): string | null {
+	return size < 1 || size > MAX_FILE_BYTES
+		? `The file has ${size} bytes; a file has 1 to ${MAX_FILE_BYTES}.`
+		: null;
+}
+
+export function checkImage(
 	firstBytes: Uint8Array,
 	declared: FileContentType,
-): UploadVerdict {
-	if (size < 1 || size > MAX_FILE_BYTES) {
-		return {
-			ok: false,
-			detail: `The file has ${size} bytes; a file has 1 to ${MAX_FILE_BYTES}.`,
-		};
-	}
-
+): ImageVerdict {
 	const image = readImageHeader(firstBytes);
 	if (!image) {
 		return {
@@ -33,5 +30,5 @@ export function checkUpload(
 		};
 	}
 
-	return { ok: true, size, width: image.width, height: image.height };
+	return { ok: true, width: image.width, height: image.height };
 }
