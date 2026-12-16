@@ -1,0 +1,37 @@
+# Upload plan
+
+`/projects/:projectId/plans/new` (Subir planta) takes one plan file from the device, a PNG, JPEG or PDF of up to 50 MB, and shows it as the plan will be: a PDF lists its pages with the title its bookmarks give each one or `Sem título`, and the chosen page becomes a PNG of up to 4096 px on the long side, drawn in the browser; an image goes straight to the preview. The preview spans the width and zooms with the plan's `Aproximar` and `Afastar`. The file never leaves the device on this screen: saving it is a later step, so nothing is sent. The phone walks the steps as blocks (`Página`, `Prévia`, `Detalhes`) with the action in a bottom bar; the desktop shows the pages and the preview on one page. No screen links here yet; the `location` and `discipline` search parameters carry where the person came from.
+
+## Sub-features
+
+- `upload-entry` opens the route with `?location=<id>`: the back link names the location (a unit in mono) and goes to its page; without it the link is `Obra`. The file choice says `PNG, JPEG ou PDF · até 50 MB` and its input accepts `image/png,image/jpeg,application/pdf`, one file.
+- `upload-pdf-pages` opens a PDF: the band shows `<file> · N páginas` with `Trocar`, and `Páginas do PDF` lists one card per page with its thumbnail, its bookmark title over `Página N`, or `Página N` over `Sem título`. The chosen card is pressed and carries a check. On the phone `Continuar` stays disabled until a page is chosen.
+- `upload-preview` draws the chosen page as a PNG (2896×4096 for an A4 portrait page) under `Prévia`, edge to edge on the phone, with `Aproximar` and `Afastar`. On the phone the step blocks show `Página` done with a check, `Prévia` current and `Detalhes` next, and `Voltar` returns to the pages.
+- `upload-image` opens a PNG or JPEG straight on the preview (`Prévia da imagem`); on the phone the steps are only `Prévia` and `Detalhes`.
+- `upload-errors` refuses another type with `Escolha um PNG, JPEG ou PDF.` and a file above the cap with `O arquivo tem N MB. O limite é 50 MB.`, keeping the file already open. A PDF that does not open goes back to the file choice with `Não deu para abrir este PDF. Escolha outro arquivo.`, or `Este PDF tem senha. Escolha uma cópia sem senha.` for a locked one.
+- `upload-old-iphone` on an iPhone below iOS 18 accepts only `image/png,image/jpeg`, says `PNG ou JPEG · até 50 MB` and adds `PDF pede iOS 18 ou mais novo.`.
+- `upload-on-device` loads the PDF reader (`/assets/pdfReader-*.js` and `/assets/pdf.worker.min-*.mjs`) only once a PDF is chosen on this route, and sends no request other than `GET` through the whole flow.
+
+## How to get to it (user POV)
+
+- No screen links to it yet. Open `/projects/<project id>/plans/new?location=<location id>` for a project the person can see.
+
+## Driving it with drive.ts
+
+Preconditions:
+
+- `instance.ts doctor` prints no `FAIL`.
+- Run `.claude/skills/verify/journeys/upload-plan.ts` with `--as admin` on `--device both`. It opens unit 903 of `Residencial Jardins` (Torre A, 9º andar) and uses `apps/e2e/fixtures/two-page-plan.pdf`: page 1 A3 landscape with the bookmark `Pavimento tipo`, page 2 A4 portrait with none.
+
+- **Entry.** The journey checks the accept list, the `903` back link and that no PDF reader chunk was requested before the PDF.
+- **Pages.** It picks the fixture through the file chooser, waits for both thumbnails and chooses page 2.
+- **Preview.** It continues on the phone, checks the preview's natural size `2896x4096`, zooms in and out.
+- **Image.** It feeds the rendered page back as `Detalhe do banheiro.png` and checks the image opens straight on the preview.
+- **Errors.** It picks a `.dwg`, a 52,3 MB PDF and a truncated PDF, each with its message, then checks no request other than `GET` was sent.
+- **Old iPhone.** On the phone it reloads with an iOS 17 user agent and checks the accept list and the line.
+
+## Gotchas
+
+- Playwright's `iPhone 13` user agent says iOS 15, which the screen treats as an old iPhone. The journey and `apps/e2e/tests/upload-plan.spec.ts` give the phone an iOS 18 user agent; the journey keeps it in `localStorage` (`verify-user-agent`) so it can switch to iOS 17 mid-run.
+- WebKit can paint a large preview a moment after the image reports its size; take the phone's preview shot after `decode()` and, for an image-heavy page, expect a short blank frame.
+- Playwright refuses an in-memory file above 50 MiB, so the over-cap file is 52,3 MB (above 50 MB, under 50 MiB).

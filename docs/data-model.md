@@ -147,7 +147,7 @@ There is no default per unit and discipline ([0101](adr/0101-a-contractor-serves
 ## Still open
 
 - **The `location` table name.** Our choice; `space` and `place` were the other candidates. `location` won because the pin's field is already called "local" (place) in the product spec.
-- **Rendering plans with pins** and **image handling** remain out of scope ([`ARCHITECTURE.md` §9](ARCHITECTURE.md#9-future-considerations--roadmap)).
+- **Rendering plans with pins** and **plan upload** remain out of scope ([`ARCHITECTURE.md` §9](ARCHITECTURE.md#9-future-considerations--roadmap)).
 
 ## What deliberately does not exist
 
