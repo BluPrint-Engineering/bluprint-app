@@ -6,6 +6,7 @@ import { ClsModule } from "nestjs-cls";
 import { AuthModule } from "./auth/auth.module";
 import { DATABASE, DatabaseModule } from "./db/database.module";
 import { DisciplinesModule } from "./disciplines/disciplines.module";
+import { StorageModule } from "./files/storage/storage.module";
 import { HealthModule } from "./health/health.module";
 import { envSchema } from "./lib/env";
 import { OrganizationsModule } from "./organizations/organizations.module";
@@ -36,6 +37,7 @@ import { TutorialModule } from "./tutorial/tutorial.module";
 		}),
 		AuthModule,
 		HealthModule,
+		StorageModule,
 		OrganizationsModule,
 		ProjectsModule,
 		StructureModule,

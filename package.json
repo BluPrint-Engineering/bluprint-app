@@ -21,6 +21,7 @@
 		"lint": "bun run --filter @bluprint/shared build && biome check . && bun run --filter @bluprint/api lint",
 		"lint:fix": "bun run --filter @bluprint/shared build && biome check --write . && bun run --filter @bluprint/api lint:fix",
 		"format": "biome format --write . && bun run --filter @bluprint/api format",
+		"files:check": "bun run --filter @bluprint/api files:check",
 		"worktree:setup": "bun scripts/worktree.ts setup",
 		"worktree:prune": "bun scripts/worktree.ts prune"
 	},

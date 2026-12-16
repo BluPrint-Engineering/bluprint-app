@@ -90,6 +90,10 @@ export function databasesFor(slug: string): {
 	return { dev, test: `${dev}_test`, e2e: `${dev}_e2e` };
 }
 
+export function bucketFor(slug: string): string {
+	return `bluprint-wt-${slug.replace(/_/g, "-")}`;
+}
+
 // Minimal KEY=VALUE reader; no multiline values, unlike dotenv.
 export function parseEnvFile(path: string): Record<string, string> {
 	if (!existsSync(path)) return {};
@@ -152,6 +156,10 @@ DATABASE_URL_TEST=${urlWithDatabase(baseUrl, test)}
 DATABASE_URL_E2E=${urlWithDatabase(baseUrl, e2e)}
 E2E_API_PORT=${e2eApiPort}
 E2E_WEB_PORT=${e2eWebPort}
+S3_ENDPOINT=http://localhost:8333
+S3_BUCKET=${bucketFor(slug)}
+S3_ACCESS_KEY_ID=bluprint
+S3_SECRET_ACCESS_KEY=bluprint-dev-secret
 `;
 }
 

@@ -14,7 +14,7 @@ A map of the codebase: where things live and how they connect. The reasoning beh
 ├── docs/                 ARCHITECTURE.md, data-model.md, requisitos.md (pt-BR product spec), adr/, agents/
 ├── .github/              CI and deploy workflows, PR template
 ├── CONTEXT.md            domain glossary
-├── docker-compose.yml    local Postgres, shared by every worktree; creates the test database
+├── docker-compose.yml    local Postgres and S3 emulator, shared by every worktree; creates the test database
 ├── Dockerfile            API image (.dockerignore keeps the web app out)
 └── fly.toml              Fly config for the API
 ```
@@ -61,6 +61,7 @@ auth/            Better Auth instance, the module that mounts it, its hand-writt
 <domain>/        one module per domain: controller, service, repository, module, entity, dto/
 common/          cross-cutting filters, pipes, guards, interceptors; problems/ holds the error contract
 proxy-gate/      the Express middleware that refuses anything not sent by the Pages proxy ([0066](adr/0066-api-only-answers-the-pages-proxy.md))
+files/storage/    the one piece that talks to object storage (S3 API): signed links, size, first bytes, delete ([0100](adr/0100-object-storage-r2-direct-upload-and-seaweedfs-emulator.md))
 db/              DatabaseModule: pool, Drizzle instance, the entity barrel, shared columns, boot connection check
 lib/             stateful or talks to the world: env schema, clients
 utils/           pure functions, no state or I/O
@@ -87,7 +88,7 @@ flowchart LR
   api --> auth[Better Auth module]
   api --> pg[(PostgreSQL)]
   auth --> pg
-  api -.->|planned| s3[(Object storage, provider open)]
+  api -->|signed links| s3[(Object storage: R2, SeaweedFS locally)]
 ```
 
 The browser only ever sees one origin, so the session cookie is first-party ([0009](adr/0009-single-origin-api-prefix-and-proxy.md)). The API mounts everything under `/api`; `apiFetch` adds the prefix, so its callers pass `/health`, while the OpenAPI document and integration tests use `/api/health`.
@@ -129,7 +130,7 @@ Primary database, each table a `<name>.entity.ts` in the feature that owns it, l
 
 ### 4.2 Object storage
 
-Plan images and pin photos, behind a generic S3-compatible API. Provider still open, Cloudflare R2 the favourite, chosen with the first upload ([0059](adr/0059-first-deploy-neon-fly-pages.md)); nothing stores files yet.
+Plan images and pin photos, behind the S3 API: Cloudflare R2 (EU) in production, SeaweedFS in the compose file, CI and the integration tests ([0100](adr/0100-object-storage-r2-direct-upload-and-seaweedfs-emulator.md)). The browser uploads and reads through signed links; `apps/api/src/files/storage/` is the only code that talks to the store, and `bun run files:check` proves a store works. Production's bucket is not wired yet: without `S3_*` the API boots and the piece fails naming them.
 
 ## 5. External Integrations / APIs
 
@@ -139,7 +140,7 @@ No third-party API is called at runtime yet: Better Auth is a library inside the
 
 - **Hosts** ([0059](adr/0059-first-deploy-neon-fly-pages.md)): the API on Fly.io (`bluprint-api`, region `gru`), the web app on Cloudflare Pages (`bluprint`, `https://bluprint.pages.dev`), whose Function proxies `/api/*` to the API so the browser sees one origin ([0009](adr/0009-single-origin-api-prefix-and-proxy.md)) and only that proxy gets through ([0066](adr/0066-api-only-answers-the-pages-proxy.md)); Postgres on Neon (§4.1). Accounts are on the company email.
 - **API image**: a multi-stage `Dockerfile` (Bun builds, Node 24 alpine runs `node dist/main`); `node dist/db/migrate` applies the migrations with Drizzle's programmatic migrator, so `drizzle-kit` stays a dev dependency. `fly.toml` is the Fly config: `release_command` runs the migrations before each release, the health check hits `GET /api/health`, and the machine scales to zero as a temporary exception to [0016](adr/0016-api-is-a-long-lived-process.md), until the first outside user ([0059](adr/0059-first-deploy-neon-fly-pages.md)). Secrets are set on the host, never in the file.
-- **CI**: GitHub Actions running the root scripts ([0018](adr/0018-ci-runs-root-scripts.md)) in parallel `static`, `test-api`, `test-web` and `e2e` jobs, behind a fan-in `ci` job that is the required check ([0061](adr/0061-ci-runs-as-parallel-jobs-behind-a-fan-in-ci.md), [0091](adr/0091-test-splits-into-test-api-and-test-web.md)). `test-api` and `e2e` each get their own Postgres service container; `test-web` needs none and runs as two Vitest shards ([0094](adr/0094-test-web-runs-as-two-vitest-shards.md)). A push to `main` runs the same jobs as a pull request ([0090](adr/0090-ci-runs-every-job-on-a-push-to-main-and-deploy-waits-for-all.md)); `e2e` runs in the Playwright container image ([0065](adr/0065-e2e-runs-in-the-playwright-container-image.md)).
+- **CI**: GitHub Actions running the root scripts ([0018](adr/0018-ci-runs-root-scripts.md)) in parallel `static`, `test-api`, `test-web` and `e2e` jobs, behind a fan-in `ci` job that is the required check ([0061](adr/0061-ci-runs-as-parallel-jobs-behind-a-fan-in-ci.md), [0091](adr/0091-test-splits-into-test-api-and-test-web.md)). `test-api` and `e2e` each get their own Postgres and SeaweedFS service containers; `test-web` needs none and runs as two Vitest shards ([0094](adr/0094-test-web-runs-as-two-vitest-shards.md)). A push to `main` runs the same jobs as a pull request ([0090](adr/0090-ci-runs-every-job-on-a-push-to-main-and-deploy-waits-for-all.md)); `e2e` runs in the Playwright container image ([0065](adr/0065-e2e-runs-in-the-playwright-container-image.md)).
 - **Deploy**: `deploy.yml` runs on `workflow_run` after CI finishes on a push to `main`, on the commit CI approved, one deploy at a time. One `deploy` job first checks that commit is still the tip of `main` and otherwise deploys nothing, so a re-run of an older run never deploys over a newer one and a rollback is a revert commit ([0090](adr/0090-ci-runs-every-job-on-a-push-to-main-and-deploy-waits-for-all.md)); then it builds the web app with `VITE_ALLOW_SELF_SIGNUP=false`, runs `flyctl deploy` (migrations as the release command) and, if that succeeded, `wrangler pages deploy`. Secrets sit on the host that reads them; GitHub only holds `FLY_API_TOKEN`, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` ([0059](adr/0059-first-deploy-neon-fly-pages.md)).
 - **Runtime floor**: Node 24.9+ for the API ([0014](adr/0014-node-24-9-floor.md)).
 - **Monitoring & logging**: not yet.
@@ -154,9 +155,9 @@ No third-party API is called at runtime yet: Better Auth is a library inside the
 
 ## 8. Development & Testing Environment
 
-- **Setup**: `docker compose up -d --wait`, then `bun run --filter @bluprint/api db:migrate` and, optionally, `db:seed` for a database with sample data. Then `bun run dev` (web :5173, API :3000). One `.env` at the root serves both apps.
+- **Setup**: `docker compose up -d --wait` (Postgres and the SeaweedFS emulator), then `bun run --filter @bluprint/api db:migrate` and, optionally, `db:seed` for a database with sample data. Then `bun run dev` (web :5173, API :3000). One `.env` at the root serves both apps.
 - **Worktrees** ([0049](adr/0049-per-worktree-isolation.md)): a `SessionStart` hook runs `bun run worktree:setup` the first time a session opens in a linked worktree outside `~/.no-mistakes/worktrees/` (pipeline checkouts have no `.env` to copy), giving it its own ports and `bluprint_wt_*` databases in a git-ignored `.env.local`; `bun run worktree:prune` drops the databases of a worktree that's gone. Cookies aren't port-scoped, so testing more than one worktree by hand needs a separate browser profile per worktree.
-- **Tests**: Vitest + Testing Library in web; Jest + Supertest in the API ([0007](adr/0007-jest-for-api-vitest-for-web.md)). In the API, `*.spec.ts` is unit-only (no database, no HTTP; mock the injected dependency, never Drizzle's query-builder chain) and `*.int-spec.ts` boots the real `AppModule` against Postgres. `test:unit` never needs the container.
+- **Tests**: Vitest + Testing Library in web; Jest + Supertest in the API ([0007](adr/0007-jest-for-api-vitest-for-web.md)). In the API, `*.spec.ts` is unit-only (no database, no HTTP; mock the injected dependency, never Drizzle's query-builder chain) and `*.int-spec.ts` boots the real `AppModule` against Postgres (the storage piece's own int-spec also needs the S3 emulator). `test:unit` never needs the containers.
 - **End-to-end**: `apps/e2e`, Playwright against the built app on `iPhone 13` (WebKit) and `Desktop Chrome`, its own `bluprint_e2e` database and ports ([0050](adr/0050-playwright-for-end-to-end.md)). `bun run e2e` builds first, prepares the database (`prepare-database.ts`, since Playwright starts its servers before its own `globalSetup` would run), then runs Playwright; running `playwright test` directly skips that preparation. CI publishes the HTML report, with screenshots of failures only, as the `playwright-report` artifact, and a test that passes only on retry fails the run ([0092](adr/0092-e2e-screenshots-only-on-failure-and-a-flaky-test-fails-ci.md)); `E2E_VIDEO=1` records every test. A PR's screenshots come from the `verify` skill's driver instead ([0075](adr/0075-pr-captures-from-the-verify-skill.md)).
 - **What each layer proves** (#274): an `*.int-spec.ts` owns what the API stores and refuses; every refusal checks the status and the problem `code`, and a validation refusal checks which input it names. A web route test owns each state of a screen and the message for each error code. An e2e test owns one user flow end to end against the real API, plus what jsdom cannot do: session cookies and redirects, scroll loading, hash scrolling, real tabs and storage, and focus after a menu closes. An e2e test never repeats a case that a route test and an int-spec already prove together. Pixel positions belong to the `verify` captures, response time to observability (#184), and no test builds data only to be large.
 - **Migrations**: `drizzle-kit migrate` only reads `DATABASE_URL`. After pulling a new migration, run it against `DATABASE_URL_TEST` too, or `test:int` fails with `relation ... does not exist` while CI is green.

@@ -16,6 +16,11 @@ export const envSchema = z
 		AUTH_RATE_LIMIT: z.stringbool().default(true),
 		// no default: apiDocsEnabled derives one from NODE_ENV (ADR 0046)
 		API_DOCS_ENABLED: z.stringbool().optional(),
+		S3_ENDPOINT: z.url().optional(),
+		S3_PUBLIC_ENDPOINT: z.url().optional(),
+		S3_BUCKET: z.string().min(3).optional(),
+		S3_ACCESS_KEY_ID: z.string().min(1).optional(),
+		S3_SECRET_ACCESS_KEY: z.string().min(1).optional(),
 		PROXY_SECRET: z
 			.string()
 			.min(32, "PROXY_SECRET must be at least 32 characters")
