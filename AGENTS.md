@@ -29,7 +29,7 @@ Most of the product is specified but not built, so the code will not always tell
 ## Commands
 
 ```bash
-docker compose up -d --wait  # Postgres and the S3 emulator, once per session; serves dev and the integration tests
+docker compose up -d --wait  # Postgres, the S3 emulator and Mailpit, once per session; serves dev and the integration tests
 bun run dev                  # web :5173, api :3000; a worktree gets its own ports from .env.local
 bun run test                 # api Jest + web Vitest
 bun run lint                 # Biome; ESLint + Prettier in apps/api

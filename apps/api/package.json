@@ -21,6 +21,7 @@
 		"db:migrate": "drizzle-kit migrate",
 		"db:studio": "drizzle-kit studio",
 		"files:check": "bun src/files/storage/files-check.ts",
+		"mail:test": "bun run --filter @bluprint/shared build && bun src/mail/mail-test.ts",
 		"db:seed": "bun run --filter @bluprint/shared build && bun src/db/seed/seed.ts"
 	},
 	"dependencies": {

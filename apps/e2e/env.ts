@@ -15,3 +15,5 @@ export const WEB_BASE_URL = `http://localhost:${E2E_WEB_PORT}`;
 export const DATABASE_URL_E2E =
 	process.env.DATABASE_URL_E2E ??
 	"postgresql://bluprint:bluprint@localhost:5432/bluprint_e2e";
+
+export const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://localhost:8025";
