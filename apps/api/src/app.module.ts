@@ -5,6 +5,7 @@ import { TransactionalAdapterDrizzleOrm } from "@nestjs-cls/transactional-adapte
 import { ClsModule } from "nestjs-cls";
 import { AuthModule } from "./auth/auth.module";
 import { DATABASE, DatabaseModule } from "./db/database.module";
+import { ContractorsModule } from "./contractors/contractors.module";
 import { DisciplinesModule } from "./disciplines/disciplines.module";
 import { HealthModule } from "./health/health.module";
 import { envSchema } from "./lib/env";
@@ -39,6 +40,7 @@ import { TutorialModule } from "./tutorial/tutorial.module";
 		OrganizationsModule,
 		ProjectsModule,
 		StructureModule,
+		ContractorsModule,
 		DisciplinesModule,
 		TutorialModule,
 	],

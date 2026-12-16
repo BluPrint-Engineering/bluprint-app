@@ -7,7 +7,7 @@ App de gestão de obra. Engenheiros e assistentes de engenharia mapeiam pendênc
 
 **Numeração:** o primeiro dígito do ID indica o módulo (RF-1xx = módulo 1, RF-2xx = módulo 2…). Novos requisitos entram no bloco do seu módulo, sem renumerar os existentes.
 
-Base: meetings de definição do projeto (Luca Mandelli + João Pedro Proença Nicola) e app de referência do Gui. Última atualização: 14/12/2026, RF-206, textos de ajuda dos passos 1 e 2, de Adicionar andares e de Tipologias, Disciplinas e Prévia de Montar.
+Base: meetings de definição do projeto (Luca Mandelli + João Pedro Proença Nicola) e app de referência do Gui. Última atualização: 16/12/2026, empresas executoras (RF-301, RF-302, RF-305); 14/12/2026, RF-206, textos de ajuda dos passos 1 e 2, de Adicionar andares e de Tipologias, Disciplinas e Prévia de Montar.
 
 ---
 
@@ -134,16 +134,14 @@ Cinza fica reservado para **pin concluído** e não pode ser cor de disciplina.
 
 ## 3. Empresas executoras
 
-> **Princípio:** mesma lógica do papel do usuário — existe um **padrão** que preenche sozinho e um **override** onde a realidade for diferente.
+> **Princípio:** a empresa é cadastrada uma vez na obra e diz quais disciplinas atende; quem cria o pin escolhe entre as que atendem a disciplina dele.
 
 | ID | Requisito | Prio |
 | --- | --- | --- |
-| RF-301 | Cadastro das **empresas executoras** que atuam na obra, na configuração do projeto (vira dropdown reutilizável) | M |
-| RF-302 | Cada unidade tem uma **empresa executora padrão por disciplina** (na 901: hidráulica → Hellers, elétrica → Wack) | M |
+| RF-301 | Cadastro das **empresas executoras** que atuam na obra, na configuração do projeto (vira dropdown reutilizável). O nome é único na obra, ignorando acento, maiúscula e espaços repetidos. Gerente, assistente e admin cadastram, renomeiam, desativam e reativam | M |
+| RF-302 | Cada empresa informa as **disciplinas que atende**. Nasce sem nenhuma, e a Geral não é disciplina de empresa | M |
 | RF-303 | O pin nasce com a empresa executora do par **unidade + disciplina**, e quem cria pode **trocar no próprio pin** sem alterar o padrão da unidade | M |
-| RF-304 | O padrão de cada unidade é alterável a qualquer momento; a atribuição é volátil ao longo da obra | M |
-| RF-305 | O preenchimento do padrão é **por unidade**, no cadastro dela — não existe padrão único da obra, porque na prática cada unidade tem a sua empreiteira por disciplina | M |
-| RF-306 | Preencher a empresa executora de várias unidades de uma vez (seleção múltipla ou aplicar a um andar inteiro) | S |
+| RF-305 | A empresa **desativada** sai da escolha de novos pins, e os pins dela ficam com ela; reativar a devolve à escolha. O app guarda quem desativou e quando, e nunca exclui a empresa | M |
 | RF-307 | Unidade sem empresa definida aparece como "sem empresa" no dashboard, nunca em branco silencioso | S |
 
 ## 4. Disciplinas e plantas

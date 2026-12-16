@@ -84,7 +84,7 @@ The person who executes the work. Has no account and receives the report only.
 _Avoid_: crew member, laborer
 
 **Contractor** (pt-BR: *empresa executora*, *empreiteira*):
-The company that executes a discipline's work on a unit. Ex.: Hellers, Wack.
+The company that executes work in one or more disciplines of a project. Ex.: Hellers, Wack. It can be deactivated: it leaves the choice for new pins and keeps the ones it has.
 _Avoid_: vendor, subcontractor
 
 ### Site structure
