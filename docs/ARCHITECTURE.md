@@ -107,6 +107,7 @@ The interface for engineers in the field (phone) and in the office (desktop), mo
 | Routing / data | TanStack Router · TanStack Query v5 |
 | Forms | React Hook Form + Zod v4 |
 | UI | shadcn/ui over Radix (vaul for the drawer) · lucide-react |
+| PDF plans | pdf.js legacy build, loaded only by the plan upload route: the chosen page becomes a PNG of up to 4096 px on the long side in the browser, and the PDF never leaves the device. Its wasm image decoders (JBIG2 and CCITT fax, JPEG 2000) and the Symbol and Dingbats fonts ship as assets of that route, so a scanned page draws too. It needs Safari 18, so an iPhone or iPad on iOS 17 or older, or a Mac on Safari 17 or older, picks images only |
 
 ### 3.2 API (`apps/api`)
 
@@ -175,7 +176,7 @@ No third-party API is called at runtime yet: Better Auth is a library inside the
 ## 9. Future Considerations / Roadmap
 
 - **Rendering plans with pins**: decided in the plan epic (#7/#8), with real plans and volume in hand; expect ~100–300 pins per plan, not thousands.
-- **Image handling**: direct upload to storage or through the API, what to do with PDFs. Same epic.
+- **Plan upload**: direct to storage or through the API. Same epic; a PDF already becomes a PNG on the device (§3.1).
 - **Removing self-signup** and the sign-up seeding hook with invitations (#11/#12, [0012](adr/0012-signup-seeding-as-compensated-saga.md)).
 
 ## 10. Project Identification

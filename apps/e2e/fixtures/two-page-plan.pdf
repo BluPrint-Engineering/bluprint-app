@@ -1,0 +1,102 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /Outlines 3 0 R /PageMode /UseOutlines >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [8 0 R 9 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Outlines /First 4 0 R /Last 4 0 R /Count 1 >>
+endobj
+4 0 obj
+<< /Title (Pavimento tipo) /Parent 3 0 R /Dest [8 0 R /Fit] >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 729 >>
+stream
+1 J 1 j
+0.15 0.2 0.3 RG
+6 w
+120 140 760 560 re S
+3 w
+420 140 m 420 520 l S
+420 580 m 420 700 l S
+120 420 m 300 420 l S
+360 420 m 420 420 l S
+640 140 m 640 360 l S
+640 420 m 640 700 l S
+640 360 m 880 360 l S
+0.6 w
+0.55 0.6 0.65 RG
+[6 4] 0 d
+300 420 m 360 420 l S
+420 520 m 420 580 l S
+640 360 m 640 420 l S
+[] 0 d
+0.2 0.25 0.3 rg
+BT /F1 18 Tf 230 560 Td (Sala) Tj ET
+BT /F1 18 Tf 220 270 Td (Cozinha) Tj ET
+BT /F1 18 Tf 480 420 Td (Dormit\363rio 1) Tj ET
+BT /F1 18 Tf 720 520 Td (Dormit\363rio 2) Tj ET
+BT /F1 18 Tf 730 240 Td (Banho) Tj ET
+0.15 0.2 0.3 RG 1.5 w
+930 60 220 90 re S
+BT /F1 14 Tf 945 120 Td (PAVIMENTO TIPO) Tj ET
+BT /F1 10 Tf 945 95 Td (Planta baixa - escala 1:50) Tj ET
+BT /F1 10 Tf 945 75 Td (Folha 1 de 2) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Length 418 >>
+stream
+1 J 1 j
+0.15 0.2 0.3 RG
+5 w
+110 300 380 420 re S
+2 w
+110 500 m 300 500 l S
+300 500 m 300 720 l S
+0.8 w
+150 560 110 120 re S
+360 340 90 120 re S
+0.2 0.25 0.3 rg
+BT /F1 14 Tf 180 620 Td (Box) Tj ET
+BT /F1 14 Tf 370 480 Td (Bancada) Tj ET
+BT /F1 14 Tf 150 400 Td (Banheiro social) Tj ET
+1.5 w
+330 60 230 80 re S
+BT /F1 13 Tf 345 110 Td (DETALHE DO BANHEIRO) Tj ET
+BT /F1 10 Tf 345 90 Td (Escala 1:20 - folha 2 de 2) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 1190.55 841.89] /Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R >>
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 5 0 R >> >> /Contents 7 0 R >>
+endobj
+10 0 obj
+<< /Title (Planta de teste - duas folhas) /Producer (BluPrint e2e fixture) >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000103 00000 n 
+0000000166 00000 n 
+0000000237 00000 n 
+0000000315 00000 n 
+0000000412 00000 n 
+0000001192 00000 n 
+0000001661 00000 n 
+0000001794 00000 n 
+0000001926 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R /Info 10 0 R >>
+startxref
+2020
+%%EOF

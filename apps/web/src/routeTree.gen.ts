@@ -21,6 +21,7 @@ import { Route as AuthenticatedProjectsProjectIdIndexRouteImport } from './route
 import { Route as AuthenticatedProjectsProjectIdConfigurationRouteRouteImport } from './routes/_authenticated/projects/$projectId/configuration/route'
 import { Route as AuthenticatedProjectsProjectIdContractorsRouteRouteImport } from './routes/_authenticated/projects/$projectId/contractors/route'
 import { Route as AuthenticatedProjectsProjectIdLocationsLocationIdRouteRouteImport } from './routes/_authenticated/projects/$projectId/locations/$locationId/route'
+import { Route as AuthenticatedProjectsProjectIdPlansNewRouteRouteImport } from './routes/_authenticated/projects/$projectId/plans/new/route'
 import { Route as AuthenticatedProjectsProjectIdStructureNewRouteRouteImport } from './routes/_authenticated/projects/$projectId/structure/new/route'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -88,6 +89,12 @@ const AuthenticatedProjectsProjectIdLocationsLocationIdRouteRoute =
     path: '/projects/$projectId/locations/$locationId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedProjectsProjectIdPlansNewRouteRoute =
+  AuthenticatedProjectsProjectIdPlansNewRouteRouteImport.update({
+    id: '/projects/$projectId/plans/new',
+    path: '/projects/$projectId/plans/new',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedProjectsProjectIdStructureNewRouteRoute =
   AuthenticatedProjectsProjectIdStructureNewRouteRouteImport.update({
     id: '/projects/$projectId/structure/new',
@@ -107,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/projects/$projectId/contractors': typeof AuthenticatedProjectsProjectIdContractorsRouteRoute
   '/projects/$projectId/': typeof AuthenticatedProjectsProjectIdIndexRoute
   '/projects/$projectId/locations/$locationId': typeof AuthenticatedProjectsProjectIdLocationsLocationIdRouteRoute
+  '/projects/$projectId/plans/new': typeof AuthenticatedProjectsProjectIdPlansNewRouteRoute
   '/projects/$projectId/structure/new': typeof AuthenticatedProjectsProjectIdStructureNewRouteRoute
 }
 export interface FileRoutesByTo {
@@ -121,6 +129,7 @@ export interface FileRoutesByTo {
   '/projects/$projectId/contractors': typeof AuthenticatedProjectsProjectIdContractorsRouteRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdIndexRoute
   '/projects/$projectId/locations/$locationId': typeof AuthenticatedProjectsProjectIdLocationsLocationIdRouteRoute
+  '/projects/$projectId/plans/new': typeof AuthenticatedProjectsProjectIdPlansNewRouteRoute
   '/projects/$projectId/structure/new': typeof AuthenticatedProjectsProjectIdStructureNewRouteRoute
 }
 export interface FileRoutesById {
@@ -137,6 +146,7 @@ export interface FileRoutesById {
   '/_authenticated/projects/$projectId/contractors': typeof AuthenticatedProjectsProjectIdContractorsRouteRoute
   '/_authenticated/projects/$projectId/': typeof AuthenticatedProjectsProjectIdIndexRoute
   '/_authenticated/projects/$projectId/locations/$locationId': typeof AuthenticatedProjectsProjectIdLocationsLocationIdRouteRoute
+  '/_authenticated/projects/$projectId/plans/new': typeof AuthenticatedProjectsProjectIdPlansNewRouteRoute
   '/_authenticated/projects/$projectId/structure/new': typeof AuthenticatedProjectsProjectIdStructureNewRouteRoute
 }
 export interface FileRouteTypes {
@@ -153,6 +163,7 @@ export interface FileRouteTypes {
     | '/projects/$projectId/contractors'
     | '/projects/$projectId/'
     | '/projects/$projectId/locations/$locationId'
+    | '/projects/$projectId/plans/new'
     | '/projects/$projectId/structure/new'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -167,6 +178,7 @@ export interface FileRouteTypes {
     | '/projects/$projectId/contractors'
     | '/projects/$projectId'
     | '/projects/$projectId/locations/$locationId'
+    | '/projects/$projectId/plans/new'
     | '/projects/$projectId/structure/new'
   id:
     | '__root__'
@@ -182,6 +194,7 @@ export interface FileRouteTypes {
     | '/_authenticated/projects/$projectId/contractors'
     | '/_authenticated/projects/$projectId/'
     | '/_authenticated/projects/$projectId/locations/$locationId'
+    | '/_authenticated/projects/$projectId/plans/new'
     | '/_authenticated/projects/$projectId/structure/new'
   fileRoutesById: FileRoutesById
 }
@@ -277,6 +290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProjectsProjectIdLocationsLocationIdRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/projects/$projectId/plans/new': {
+      id: '/_authenticated/projects/$projectId/plans/new'
+      path: '/projects/$projectId/plans/new'
+      fullPath: '/projects/$projectId/plans/new'
+      preLoaderRoute: typeof AuthenticatedProjectsProjectIdPlansNewRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/projects/$projectId/structure/new': {
       id: '/_authenticated/projects/$projectId/structure/new'
       path: '/projects/$projectId/structure/new'
@@ -297,6 +317,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProjectsProjectIdContractorsRouteRoute: typeof AuthenticatedProjectsProjectIdContractorsRouteRoute
   AuthenticatedProjectsProjectIdIndexRoute: typeof AuthenticatedProjectsProjectIdIndexRoute
   AuthenticatedProjectsProjectIdLocationsLocationIdRouteRoute: typeof AuthenticatedProjectsProjectIdLocationsLocationIdRouteRoute
+  AuthenticatedProjectsProjectIdPlansNewRouteRoute: typeof AuthenticatedProjectsProjectIdPlansNewRouteRoute
   AuthenticatedProjectsProjectIdStructureNewRouteRoute: typeof AuthenticatedProjectsProjectIdStructureNewRouteRoute
 }
 
@@ -314,6 +335,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedProjectsProjectIdIndexRoute,
   AuthenticatedProjectsProjectIdLocationsLocationIdRouteRoute:
     AuthenticatedProjectsProjectIdLocationsLocationIdRouteRoute,
+  AuthenticatedProjectsProjectIdPlansNewRouteRoute:
+    AuthenticatedProjectsProjectIdPlansNewRouteRoute,
   AuthenticatedProjectsProjectIdStructureNewRouteRoute:
     AuthenticatedProjectsProjectIdStructureNewRouteRoute,
 }
