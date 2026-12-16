@@ -207,19 +207,29 @@ finish() {
 ok() { printf '  %s✓%s %s\n' "$GREEN" "$RESET" "$1"; }
 
 # ask_key KEY "Prompt" REGEX "what it should look like" reads a secret with echo off before the prompt is
-# printed, because the library's ask_secret prints first and a paste landing in between would show. The
-# terminal is restored on any exit. It asks until the answer matches, so a paste slip stops here.
+# printed, because the library's ask_secret prints first and a paste landing in between would show. It refuses
+# to ask when echo can't be turned off, and Ctrl-C during the read restores the terminal before stopping.
+# It asks until the answer matches, so a paste slip stops here.
 ask_key() {
   local key="$1" prompt="$2" pattern="$3" shape="$4" input
-  trap 'stty echo 2>/dev/null || true' EXIT INT TERM
+  if ! _KEY_TTY=$(stty -g 2>/dev/null) || ! stty -echo 2>/dev/null; then
+    warn "This terminal can't hide what you type, so the key would show."
+    return 1
+  fi
+  trap 'stty "$_KEY_TTY" 2>/dev/null; printf "\n"; exit 130' INT TERM
   while true; do
-    stty -echo 2>/dev/null || true
     printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
-    input=""; read -r input || { stty echo 2>/dev/null || true; printf '\n'; return 1; }
-    stty echo 2>/dev/null || true; printf '\n'
-    if [[ "$input" =~ $pattern ]]; then printf -v "$key" '%s' "$input"; return 0; fi
+    input=""
+    if ! read -r input; then
+      stty "$_KEY_TTY"; trap - INT TERM; printf '\n'
+      return 1
+    fi
+    printf '\n'
+    [[ "$input" =~ $pattern ]] && break
     warn "That doesn't look right: expected $shape. Try again."
   done
+  stty "$_KEY_TTY"; trap - INT TERM
+  printf -v "$key" '%s' "$input"
 }
 
 find_fly() { command -v fly || command -v flyctl || true; }
@@ -345,7 +355,7 @@ if [[ "$import_result" != finished || "$status" != Deployed ]]; then
   exit 1
 fi
 ok "$FLY_APP holds RESEND_API_KEY (digest $digest), deployed"
-[[ "$before_status" != absent ]] && note "Keep the previous Resend key until mail:test (#510) sends with $KEY_NAME; delete it then."
+[[ "$before_status" != absent ]] && note "The previous Resend key stays active. Revoking it is a separate step, once Resend's logs show sends with $KEY_NAME."
 pause "Press Enter for the summary."
 
 finish
