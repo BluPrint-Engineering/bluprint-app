@@ -1,4 +1,19 @@
 import { z } from "zod";
+import { parseNamedMailbox } from "../mail/mailbox";
+
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+function isHttpsOrLoopback(value: string): boolean {
+	try {
+		const url = new URL(value);
+		return (
+			url.protocol === "https:" ||
+			(url.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname))
+		);
+	} catch {
+		return false;
+	}
+}
 
 export const envSchema = z
 	.object({
@@ -25,10 +40,37 @@ export const envSchema = z
 			.string()
 			.min(32, "PROXY_SECRET must be at least 32 characters")
 			.optional(),
+		MAIL_TRANSPORT: z.enum(["resend", "mailpit", "memory"]).optional(),
+		RESEND_API_KEY: z
+			.string()
+			.optional()
+			.transform((key) => key || undefined),
+		RESEND_API_URL: z
+			.url()
+			.refine(
+				isHttpsOrLoopback,
+				"RESEND_API_URL must use https, or http on localhost",
+			)
+			.default("https://api.resend.com"),
+		MAILPIT_URL: z.url().default("http://localhost:8025"),
+		MAIL_FROM: z
+			.string()
+			.refine(
+				(value) => parseNamedMailbox(value) !== undefined,
+				"MAIL_FROM must look like Name <address>",
+			)
+			.default("BluPrint <convites@mail.bluprint.app.br>"),
+		APP_URL: z.url().optional(),
 	})
 	.refine((env) => env.NODE_ENV !== "production" || env.PROXY_SECRET, {
 		message: "PROXY_SECRET is required when NODE_ENV=production",
 		path: ["PROXY_SECRET"],
-	});
+	})
+	.transform(({ MAIL_TRANSPORT, APP_URL, ...env }) => ({
+		...env,
+		MAIL_TRANSPORT:
+			MAIL_TRANSPORT ?? (env.NODE_ENV === "production" ? "resend" : "mailpit"),
+		APP_URL: APP_URL ?? env.CORS_ORIGIN,
+	}));
 
 export type Env = z.infer<typeof envSchema>;

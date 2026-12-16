@@ -7,3 +7,4 @@ if (process.env.DATABASE_URL_TEST) {
 }
 
 process.env.PASSWORD_BREACH_CHECK = "false";
+process.env.MAIL_TRANSPORT = "memory";

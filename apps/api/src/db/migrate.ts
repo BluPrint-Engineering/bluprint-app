@@ -2,7 +2,7 @@ import { envSchema } from "../lib/env";
 import { applyMigrations } from "./migrator";
 
 async function main(): Promise<void> {
-	const databaseUrl = envSchema.shape.DATABASE_URL.parse(
+	const databaseUrl = envSchema.in.shape.DATABASE_URL.parse(
 		process.env.DATABASE_URL,
 	);
 	await applyMigrations(databaseUrl);
