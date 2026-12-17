@@ -16,6 +16,6 @@ Requirements: RF-112, RF-201
 
 ## Considered Options
 
-- **Lock the button only**: what the signup does; a response lost after the project was created still turns the user's retry into a second project and a second license.
+- **Lock the button only**: what the sign-up screen did; a response lost after the project was created still turns the user's retry into a second project and a second license.
 - **An `Idempotency-Key` header**: the general pattern, but it needs a key table, a retention rule and replayed responses for one route, where the primary key already gives the same guarantee.
 - **A queue on the server**: the lost response happens between the phone and the API, before any server queue, and a queue still receives the request twice.
