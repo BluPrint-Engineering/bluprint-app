@@ -12,7 +12,39 @@ async function settled(page) {
 	);
 }
 
-async function alone({ page, shot, expect, accounts }) {
+async function invite({ page, shot, expect, query }, opener) {
+	const form = page.getByRole("dialog", { name: "Adicionar pessoas" });
+	const invites = page.getByRole("region", { name: "Convites" });
+	const email = `visita-${crypto.randomUUID().slice(0, 8)}@obra.test`;
+	const row = invites.getByRole("listitem").filter({ hasText: email });
+	const status = async () => (await query("SELECT status FROM invitation WHERE email = $1", [email]))[0]?.status;
+	await opener.click();
+	await expect(form.getByRole("checkbox", { checked: true })).toHaveCount(0);
+	await form.getByRole("combobox", { name: "Pessoas" }).fill(email);
+	await form.getByRole("option", { name: `Convidar ${email}` }).click();
+	await form.getByRole("button", { name: "Adicionar 1 pessoa" }).click();
+	await expect(row).toContainText("Vence em 7 dias");
+	await expect(page.getByText("Só você por aqui")).toHaveCount(0);
+	expect(await status()).toBe("pending");
+	expect((await query("SELECT 1 FROM invitation_project p JOIN invitation i ON i.id = p.invitation_id WHERE i.email = $1", [email])).length).toBe(0);
+	await shot("invitation");
+	await page.getByRole("textbox", { name: "Buscar por nome ou e-mail" }).fill(email.toUpperCase());
+	await expect(row).toBeVisible();
+	await page.getByRole("button", { name: "Limpar busca" }).click();
+	await row.getByRole("button", { name: `Ações do convite de ${email}` }).click();
+	await expect(page.getByRole("menuitem", { name: "Reenviar" })).toBeVisible();
+	await page.getByRole("menuitem", { name: "Cancelar convite" }).click();
+	await expect(page.getByText("Convite cancelado")).toBeVisible();
+	await expect(row).toHaveCount(0);
+	expect(await status()).toBe("cancelled");
+	await shot("invitation-cancelled", { screenOnly: true });
+	await page.getByRole("button", { name: "Desfazer" }).click();
+	await expect(row).toBeVisible();
+	await expect.poll(status).toBe("pending");
+}
+
+async function alone(args) {
+	const { page, shot, expect, accounts } = args;
 	await page.goto("/login");
 	await page.getByLabel("E-mail").fill(ALONE_EMAIL);
 	await page.getByLabel("Senha", { exact: true }).fill(accounts.SEED_PASSWORD);
@@ -21,8 +53,10 @@ async function alone({ page, shot, expect, accounts }) {
 	await page.getByRole("link", { name: "Pessoas" }).click();
 	await expect(page.getByText("Só você por aqui")).toBeVisible();
 	await expect(page.getByText("Adicione quem trabalha nas obras.")).toBeVisible();
-	await expect(page.getByRole("status").filter({ hasText: "Só você por aqui" }).getByRole("button", { name: "Adicionar pessoas" })).toBeVisible();
+	const opener = page.getByRole("status").filter({ hasText: "Só você por aqui" }).getByRole("button", { name: "Adicionar pessoas" });
+	await expect(opener).toBeVisible();
 	await shot("alone");
+	await invite(args, opener);
 }
 
 async function notAdmin({ page, shot, expect }) {
@@ -82,6 +116,19 @@ export default async function people(input) {
 	await expect(list.getByText("Ninguém com esse nome.")).toBeVisible();
 	await page.getByRole("button", { name: "Limpar busca" }).click();
 	await expect(list.getByRole("listitem")).toHaveCount(10);
+	await invite(args, page.getByRole("button", { name: "Adicionar pessoas", exact: true }));
+
+	await list.getByRole("link", { name: /Gabriela Souza/ }).click();
+	await page.getByRole("button", { name: "Pôr em outra obra" }).click();
+	const addition = page.getByRole("dialog", { name: "Adicionar pessoas" });
+	await expect(addition.getByRole("list", { name: "Pessoas escolhidas" })).toHaveText([/Gabriela Souza\s*Assistente/]);
+	await expect(addition.getByRole("checkbox", { checked: true })).toHaveCount(0);
+	await shot("person-addition");
+	await addition.getByRole("checkbox", { name: "Residencial Jardins", exact: true }).check();
+	await addition.getByRole("button", { name: "Adicionar 1 pessoa" }).click();
+	await expect(projectRow("Residencial Jardins")).toContainText("Assistente");
+	expect((await teamRoles(gabriela))["Residencial Jardins"]).toBe("assistant");
+	await page.getByRole("link", { name: "Pessoas" }).click();
 
 	await page.goto(`/people/${await idOf(accounts.ADMIN_EMAIL)}`);
 	await expect(page).toHaveURL(/\/people$/);
@@ -146,7 +193,7 @@ export default async function people(input) {
 	await list.getByRole("link", { name: /Gabriela Souza/ }).click();
 	await page.getByRole("button", { name: "Remover da construtora" }).click();
 	const removal = page.getByRole("alertdialog", { name: "Remover Gabriela Souza da construtora?" });
-	await expect(removal).toContainText("Não está em nenhuma obra");
+	await expect(removal).toContainText("Sai de 1 obra");
 	await expect(removal).toContainText("Perde o acesso ao BluPrint");
 	await expect(removal).toContainText("O que fez continua no histórico");
 	await shot("remove-dialog", { screenOnly: true });

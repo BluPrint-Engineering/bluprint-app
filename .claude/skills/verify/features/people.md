@@ -27,7 +27,7 @@ From `Pessoas` in the title row of `/projects` the organization's admin opens `/
 Preconditions:
 
 - `instance.ts doctor` prints no `FAIL`.
-- Run `.claude/skills/verify/journeys/people.ts` with `--as admin`, `--as manager` and `--as none`, each on `--device both`. The admin run changes Carla's roles, makes her admin and removes Gabriela, on each device from the seed. `--as none` signs in Karina of Alfa Construções, the only person in her organization.
+- Run `.claude/skills/verify/journeys/people.ts` with `--as admin`, `--as manager` and `--as none`, each on `--device both`. The admin run invites an outside e-mail from the list, puts Gabriela on `Residencial Jardins`, changes Carla's roles, makes her admin and removes Gabriela, on each device from the seed. `--as none` signs in Karina of Alfa Construções, the only person in her organization, and invites from the empty state.
 
 - **Entry.** On `/projects`, `page.getByRole("link", { name: "Pessoas" })` has `href="/people"`; clicking it lands on the list with 10 rows.
 - **Invitations.** Open `Adicionar pessoas` from the list or the empty state. In the dialog's `Pessoas` combobox fill a fresh external e-mail, choose `Convidar <e-mail>` and submit without projects. `Convites` shows the new row and `Só você por aqui` is absent. Search by the e-mail, open `Ações do convite de <e-mail>`, cancel, and use `Desfazer`. The row returns. A `SELECT status FROM invitation WHERE email = $1` reads `cancelled` and then `pending`. The route tests cover `Vencido` and `Não enviado`.
