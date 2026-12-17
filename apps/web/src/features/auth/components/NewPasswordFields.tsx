@@ -59,7 +59,7 @@ export function NewPasswordFields({
 					autoComplete="new-password"
 					aria-invalid={!!errors.password}
 					aria-describedby={errors.password ? undefined : "password-hint"}
-					{...register("password")}
+					{...register("password", { deps: "confirmPassword" })}
 				/>
 				{errors.password ? (
 					<FieldError errors={[errors.password]} />

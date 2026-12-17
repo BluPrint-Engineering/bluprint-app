@@ -80,6 +80,28 @@ describe("reset password route", () => {
 		expect(sent).toEqual([]);
 	});
 
+	test("fixing Senha nova after the mismatch swaps the phrase for the green line", async () => {
+		const { sent } = stubReset(null, () => json({ status: true }));
+
+		renderAt(`/reset-password/${TOKEN}`);
+		await fillPasswords(NEW_PASSWORD.slice(0, -1), NEW_PASSWORD);
+		await save();
+		expect(
+			await screen.findByText("As senhas não são iguais."),
+		).toBeInTheDocument();
+
+		await userEvent.type(
+			screen.getByLabelText("Senha nova"),
+			NEW_PASSWORD.slice(-1),
+		);
+
+		expect(await screen.findByText("As senhas são iguais")).toBeInTheDocument();
+		expect(
+			screen.queryByText("As senhas não são iguais."),
+		).not.toBeInTheDocument();
+		expect(sent).toEqual([]);
+	});
+
 	test("saving with a session open signs out and opens Entrar with the notice", async () => {
 		const { sent, signOuts } = stubReset(signedIn, () =>
 			json({ status: true }),
