@@ -9,6 +9,7 @@ import { ContractorsModule } from "./contractors/contractors.module";
 import { DisciplinesModule } from "./disciplines/disciplines.module";
 import { FilesModule } from "./files/files.module";
 import { HealthModule } from "./health/health.module";
+import { LicensesModule } from "./licenses/licenses.module";
 import { envSchema } from "./lib/env";
 import { MailModule } from "./mail/mail.module";
 import { OrganizationsModule } from "./organizations/organizations.module";
@@ -45,6 +46,7 @@ import { TutorialModule } from "./tutorial/tutorial.module";
 		HealthModule,
 		MailModule,
 		FilesModule,
+		LicensesModule,
 		OrganizationsModule,
 		PeopleModule,
 		ProjectsModule,
