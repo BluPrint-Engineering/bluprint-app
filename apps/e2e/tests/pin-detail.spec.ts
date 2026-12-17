@@ -63,20 +63,21 @@ test("opens a pin from the plan and the list, then saves a new title without mov
 		},
 	});
 
-	await expect(page.getByRole("heading", { name: "Pin 1" })).toBeVisible();
+	const detail = page.getByRole("region", { name: "Pin 1" });
+	await expect(detail.getByRole("heading", { name: "Pin 1" })).toBeVisible();
 	await expect(page.getByRole("heading", { name: "Pins" })).toHaveCount(0);
 	await expect(
 		onPlan.getByRole("img", { name: "Pin 1, selecionado" }),
 	).toBeVisible();
-	await expect(page.getByText("Registro do chuveiro pingando")).toBeVisible();
-	await expect(page.getByText("Goteira no registro")).toBeVisible();
-	const photo = page.getByRole("img", { name: "Foto 1" });
+	await expect(detail.getByText("Registro do chuveiro pingando")).toBeVisible();
+	await expect(detail.getByText("Goteira no registro")).toBeVisible();
+	const photo = detail.getByRole("img", { name: "Foto 1" });
 	await expect(photo).toBeVisible();
 	expect(await photo.evaluate((el) => el.closest("button, a"))).toBeNull();
-	await expect(page.getByText("Não se aplica")).toBeVisible();
-	await expect(page.getByText("Hidráulica")).toBeVisible();
-	await expect(page.getByText("Sem empresa")).toBeVisible();
-	await expect(page.getByText("Hidráulica 903")).toBeVisible();
+	await expect(detail.getByText("Não se aplica")).toBeVisible();
+	await expect(detail.getByText("Hidráulica", { exact: true })).toBeVisible();
+	await expect(detail.getByText("Sem empresa")).toBeVisible();
+	await expect(detail.getByText("Hidráulica 903")).toBeVisible();
 	await expect(
 		page.getByRole("button", { name: /Concluir|Reabrir|Excluir/ }),
 	).toHaveCount(0);
@@ -111,9 +112,13 @@ test("opens a pin from the plan and the list, then saves a new title without mov
 		)
 		.toBeLessThanOrEqual(1);
 
+	await expect(
+		page.getByRole("region", { name: "Pin 1" }).getByText("Hidráulica", {
+			exact: true,
+		}),
+	).toBeVisible();
 	await page.getByRole("button", { name: "Pins" }).click();
 	await expect(
 		page.getByRole("button", { name: /Registro trocado/ }),
 	).toBeVisible();
-	await expect(page.getByText("Hidráulica")).toBeVisible();
 });
