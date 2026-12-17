@@ -199,6 +199,7 @@ async function declineAndCancel({ page, shot, note, expect, ui, invite, leaveOrg
 	await ui.button("Recusar").click();
 	await expect(page).toHaveURL("/projects");
 	await expect(ui.heading("Obras")).toBeVisible();
+	await expect(page.getByText("Nenhuma obra por aqui")).toBeVisible();
 	await expect(page.getByText(`Você entrou na ${ORG}`)).toHaveCount(0);
 	await shot("projects-after-decline");
 	await page.goto(link);
@@ -248,7 +249,17 @@ async function linkStates({ page, shot, note, expect, ui, invite }) {
 	note("invite-closed (expired), invite-load-failed, invite-band: a failed read offers Tentar de novo, a replaced or unknown link reads as expired with no sender, and an admin invitation shows Todas as obras.");
 }
 
-export default async function inviteLink({ page, context, shot, note, expect, query, accounts, baseURL }) {
+export default async function inviteLink({ page, context, shot: anyShot, note, expect, query, accounts, baseURL }) {
+	// A sheet, a toast and a field leaving its error colour move for a moment, and a capture inside that motion shows
+	// them half drawn; a spinner or a loading pulse never stops, so only finite animations are awaited.
+	const shot = async (name: string, options?: { screenOnly?: boolean }) => {
+		await page.waitForFunction(() =>
+			document
+				.getAnimations()
+				.every((animation) => animation.playState !== "running" || animation.effect?.getTiming().iterations === Infinity),
+		);
+		return anyShot(name, options);
+	};
 	const admin = await context.browser().newContext({ baseURL });
 	const mail = mailbox(expect, `${baseURL}/invite/`);
 	const seen = new Map<string, string[]>();
