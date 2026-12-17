@@ -1,4 +1,11 @@
-import type { CreatePin, MovePin, Plan } from "@bluprint/shared";
+import {
+	type Contractor,
+	type CreatePin,
+	type MovePin,
+	type Plan,
+	pinSchema,
+	type UpdatePin,
+} from "@bluprint/shared";
 import type { Person } from "./auth-support";
 import { type FilesWorld, newFileId, uploadConfirmed } from "./files-support";
 import { FIXTURES } from "./fixtures/files-fixtures";
@@ -21,6 +28,18 @@ export const movePin = (
 	pinId: string,
 	input: MovePin,
 ) => person.agent.post(`${pinPath(projectId, pinId)}/move`).send(input);
+export const editPin = (
+	person: Person,
+	projectId: string,
+	id: string,
+	body: UpdatePin | Record<string, unknown>,
+) => person.agent.patch(pinPath(projectId, id)).send(body);
+export const completePin = (person: Person, projectId: string, id: string) =>
+	person.agent.post(`${pinPath(projectId, id)}/complete`);
+export const reopenPin = (person: Person, projectId: string, id: string) =>
+	person.agent.post(`${pinPath(projectId, id)}/reopen`);
+export const deletePin = (person: Person, projectId: string, id: string) =>
+	person.agent.delete(pinPath(projectId, id));
 
 export async function savePinPlan(
 	world: FilesWorld,
@@ -46,6 +65,13 @@ export async function pinSite(world: FilesWorld) {
 		plan,
 		input: await pinInput(world, site.projectId, plan.id, site.hidraulica),
 	};
+}
+
+export async function createdPin(world: FilesWorld, person = world.manager) {
+	const setup = await pinSite(world);
+	const post = await createPin(person, setup.site.projectId, setup.input);
+	expect(post.status).toBe(201);
+	return { ...setup, created: pinSchema.parse(post.body) };
 }
 
 export async function pinInput(
@@ -88,4 +114,46 @@ export async function pinPhotoInput(
 		"image/jpeg",
 	);
 	return { id, fileId: file.id, thumbnailId: thumbnail.id };
+}
+
+export async function createContractor(
+	world: FilesWorld,
+	projectId: string,
+	disciplineId: string,
+	name = "Moinhos Instalações",
+): Promise<string> {
+	const path = `/api/projects/${projectId}/contractors`;
+	const created = await world.manager.agent.post(path).send({ name });
+	expect(created.status).toBe(201);
+	const id = (created.body as Contractor).id;
+	const updated = await world.manager.agent
+		.patch(`${path}/${id}`)
+		.send({ name, disciplineIds: [disciplineId] });
+	expect(updated.status).toBe(200);
+	return id;
+}
+
+export async function deactivateContractor(
+	world: FilesWorld,
+	projectId: string,
+	contractorId: string,
+): Promise<void> {
+	const res = await world.manager.agent.post(
+		`/api/projects/${projectId}/contractors/${contractorId}/deactivate`,
+	);
+	expect(res.status).toBe(200);
+}
+
+export async function addKitchen(
+	world: FilesWorld,
+	projectId: string,
+	locationId: string,
+	name = "Cozinha",
+): Promise<string> {
+	const id = await newFileId(world);
+	const post = await world.manager.agent
+		.post(`/api/projects/${projectId}/locations/${locationId}/rooms`)
+		.send({ id, name });
+	expect(post.status).toBe(201);
+	return id;
 }

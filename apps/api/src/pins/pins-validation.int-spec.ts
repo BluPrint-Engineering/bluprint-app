@@ -1,13 +1,15 @@
-import type { Contractor, CreatePin } from "@bluprint/shared";
+import type { CreatePin } from "@bluprint/shared";
 import {
 	askLink,
-	newFileId,
 	uploadRequest,
 	useFilesWorld,
 } from "../../test/files-support";
 import { FIXTURES } from "../../test/fixtures/files-fixtures";
 import {
+	addKitchen,
+	createContractor,
 	createPin,
+	deactivateContractor,
 	pinPhotoInput,
 	pinSite,
 	savePinPlan,
@@ -170,7 +172,7 @@ describe("#474: the pin creation rules", () => {
 
 	test("refuses a missing room at a location that has rooms", async () => {
 		const { site, input } = await pinSite(world);
-		await addKitchen(site.projectId, site.unit901);
+		await addKitchen(world, site.projectId, site.unit901);
 
 		const post = await createPin(world.manager, site.projectId, input);
 
@@ -180,7 +182,7 @@ describe("#474: the pin creation rules", () => {
 
 	test("refuses a room from a different location", async () => {
 		const { site, input } = await pinSite(world);
-		const roomId = await addKitchen(site.projectId, site.unit902);
+		const roomId = await addKitchen(world, site.projectId, site.unit902);
 
 		const post = await createPin(world.manager, site.projectId, {
 			...input,
@@ -194,10 +196,11 @@ describe("#474: the pin creation rules", () => {
 	test("records the chosen room and an active contractor serving the pin's discipline", async () => {
 		const { site, input } = await pinSite(world);
 		const contractorId = await createContractor(
+			world,
 			site.projectId,
 			site.hidraulica,
 		);
-		const roomId = await addKitchen(site.projectId, site.unit901);
+		const roomId = await addKitchen(world, site.projectId, site.unit901);
 
 		const post = await createPin(world.manager, site.projectId, {
 			...input,
@@ -214,14 +217,12 @@ describe("#474: the pin creation rules", () => {
 		async (kind) => {
 			const { site, input } = await pinSite(world);
 			const contractorId = await createContractor(
+				world,
 				site.projectId,
 				kind === "deactivated" ? site.hidraulica : site.eletrica,
 			);
 			if (kind === "deactivated") {
-				const deactivate = await world.manager.agent.post(
-					`/api/projects/${site.projectId}/contractors/${contractorId}/deactivate`,
-				);
-				expect(deactivate.status).toBe(200);
+				await deactivateContractor(world, site.projectId, contractorId);
 			}
 
 			const post = await createPin(world.manager, site.projectId, {
@@ -244,32 +245,3 @@ describe("#474: the pin creation rules", () => {
 		expect(post.body).toMatchObject({ code: "PIN_PLAN_SUPERSEDED" });
 	});
 });
-
-async function createContractor(
-	projectId: string,
-	disciplineId: string,
-): Promise<string> {
-	const path = `/api/projects/${projectId}/contractors`;
-	const created = await world.manager.agent
-		.post(path)
-		.send({ name: "Moinhos Instalações" });
-	expect(created.status).toBe(201);
-	const id = (created.body as Contractor).id;
-	const updated = await world.manager.agent
-		.patch(`${path}/${id}`)
-		.send({ name: "Moinhos Instalações", disciplineIds: [disciplineId] });
-	expect(updated.status).toBe(200);
-	return id;
-}
-
-async function addKitchen(
-	projectId: string,
-	locationId: string,
-): Promise<string> {
-	const id = await newFileId(world);
-	const post = await world.manager.agent
-		.post(`/api/projects/${projectId}/locations/${locationId}/rooms`)
-		.send({ id, name: "Cozinha" });
-	expect(post.status).toBe(201);
-	return id;
-}

@@ -3,3 +3,4 @@ export * from "./move-pin.js";
 export * from "./pending-counts.js";
 export * from "./pin.js";
 export * from "./pin-errors.js";
+export * from "./update-pin.js";

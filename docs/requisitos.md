@@ -176,9 +176,9 @@ Cinza não pode ser cor de disciplina.
 | RF-505 | Pin fica vinculado à **conta de quem o criou** (rastreio de autoria) | M |
 | RF-506 | Status do pin: pendente / concluído, com distinção visual (concluído fica branco, com visto e contorno na cor da disciplina) | M |
 | RF-507 | Alterar o status do pin pela planta ou pela tela da unidade | M |
-| RF-508 | **Editar** um pin: qualquer usuário vinculado à obra pode, independentemente de quem o criou. **Excluir** um pin: só o usuário que o criou e o gerente da obra | M |
+| RF-508 | **Editar** um pin (título, descrição, cômodo e empresa): qualquer usuário vinculado à obra pode, independentemente de quem o criou. A disciplina e a posição não mudam na edição. **Excluir** um pin: só o usuário que o criou, o gerente da obra e o admin da organização. Excluir apaga as fotos do pin, e o número dele não volta a ser usado | M |
 | RF-509 | Criar pin exige **uma a três fotos**. Cada foto inclui uma miniatura; os dois arquivos precisam estar confirmados na mesma obra antes de gravar o pin | M |
-| RF-510 | Registro de data/hora de criação e de conclusão do pin | S |
+| RF-510 | Registro de data/hora de criação e de conclusão do pin, com quem concluiu. Reabrir limpa a conclusão, e concluir um pin já concluído não muda nada | S |
 | RF-511 | **Fila offline**: criar pin e tirar foto sem rede, guardados localmente e enviados **ao reabrir o app com sinal**, com indicador visível de quantos itens estão pendentes | S |
 | RF-512 | Comentários e histórico de alterações dentro do pin | C |
 | RF-513 | Atribuir pin a um assistente responsável | C |
