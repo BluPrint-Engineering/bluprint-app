@@ -107,12 +107,14 @@ export function LoginPage({
 							{...register("password")}
 						/>
 						{errors.password && <FieldError errors={[errors.password]} />}
-						<Link
-							to="/forgot-password"
-							className="-my-3 flex min-h-(--tap-min) items-center self-end rounded-md text-sm font-medium text-primary underline-offset-3 hover:underline focus-visible:shadow-(--shadow-focus) focus-visible:outline-none"
-						>
-							Esqueci minha senha
-						</Link>
+						<div className="-my-3 flex justify-end">
+							<Link
+								to="/forgot-password"
+								className="flex min-h-(--tap-min) items-center rounded-md text-sm font-medium text-primary underline-offset-3 hover:underline focus-visible:shadow-(--shadow-focus) focus-visible:outline-none"
+							>
+								Esqueci minha senha
+							</Link>
+						</div>
 					</Field>
 					<Button
 						type="submit"
