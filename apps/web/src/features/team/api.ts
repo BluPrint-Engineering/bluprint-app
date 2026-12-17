@@ -231,7 +231,6 @@ async function sendBatch({
 		});
 		return { added: people.length, invitations: results };
 	} catch (error) {
-		// a 401 stays bare: the session draft keeps only an ApiError 401, and it keeps the whole batch
 		if (error instanceof ApiError && error.status === 401) throw error;
 		throw new InvitationsFailed(error, people.length);
 	}
