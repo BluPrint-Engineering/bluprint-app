@@ -114,6 +114,35 @@ describe("/login route", () => {
 		expect(router.state.location.pathname).toBe("/projects");
 	});
 
+	test("S1 links to the forgot password screen under the password field", async () => {
+		stubApi(null);
+
+		const { router } = renderAt("/login");
+		const forgot = await screen.findByRole("link", {
+			name: "Esqueci minha senha",
+		});
+
+		expect(screen.getByLabelText("Senha").compareDocumentPosition(forgot)).toBe(
+			Node.DOCUMENT_POSITION_FOLLOWING,
+		);
+		expect(screen.queryByText("Senha nova salva")).not.toBeInTheDocument();
+
+		await userEvent.click(forgot);
+
+		await waitFor(() => {
+			expect(router.state.location.pathname).toBe("/forgot-password");
+		});
+	});
+
+	test("S1 shows that the new password was saved when the reset sends it back", async () => {
+		stubApi(null);
+
+		renderAt("/login?reset=done");
+
+		expect(await screen.findByText("Senha nova salva")).toBeInTheDocument();
+		expect(screen.getByLabelText("E-mail")).toBeInTheDocument();
+	});
+
 	test("shows the form at once when the API is down instead of retrying", async () => {
 		const failing = vi.fn(() => Promise.reject(new Error("down")));
 		vi.stubGlobal("fetch", failing);

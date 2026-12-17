@@ -1,5 +1,6 @@
 export {
 	discardSession,
+	leaveDeletedSession,
 	peekSession,
 	sessionQueryOptions,
 	signOut,
@@ -9,7 +10,9 @@ export { SessionCheckFailed } from "./components/SessionCheckFailed";
 export { SessionCover } from "./components/SessionCover";
 export { SessionSplash } from "./components/SessionSplash";
 export { warmCurrentTheme } from "./components/warmAuthAssets";
+export { ForgotPasswordPage } from "./ForgotPasswordPage/ForgotPasswordPage";
 export { LoginPage } from "./LoginPage/LoginPage";
+export { ResetPasswordPage } from "./ResetPasswordPage/ResetPasswordPage";
 export {
 	dropDraftsOfOtherAccounts,
 	forgetFailedSubmission,

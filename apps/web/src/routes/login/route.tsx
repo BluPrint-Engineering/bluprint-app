@@ -10,9 +10,12 @@ import {
 import { internalPath } from "@/utils/internalPath";
 
 export const Route = createFileRoute("/login")({
-	// the key stays present (as undefined), or the router's parent search merge lets the raw value through
-	validateSearch: (search): { redirect?: string | undefined } => ({
+	// the keys stay present (as undefined), or the router's parent search merge lets the raw value through
+	validateSearch: (
+		search,
+	): { redirect?: string | undefined; reset?: "done" | undefined } => ({
 		redirect: internalPath(search.redirect),
+		reset: search.reset === "done" ? "done" : undefined,
 	}),
 	beforeLoad: async ({ context, search }) => {
 		const session = await peekSession(context.queryClient);
@@ -27,10 +30,11 @@ export const Route = createFileRoute("/login")({
 function RouteComponent() {
 	const router = useRouter();
 	const { queryClient } = Route.useRouteContext();
-	const { redirect } = Route.useSearch();
+	const { redirect, reset } = Route.useSearch();
 	return (
 		<AuthShell>
 			<LoginPage
+				passwordSaved={reset === "done"}
 				onSuccess={() => {
 					// the cached "no session" would send the guard straight back to the login
 					discardSession(queryClient);

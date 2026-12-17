@@ -35,3 +35,35 @@ export async function signOut() {
 	const { error } = await authClient.signOut();
 	if (error) throw new Error(error.message ?? "Sign-out failed");
 }
+
+/** Carries authClient's flat `status` and `code`, not an `ApiError` (ADR 0047). */
+export class AuthRequestError extends Error {
+	constructor(
+		readonly status: number,
+		readonly code: string | undefined,
+	) {
+		super(`Auth request failed with ${status}${code ? ` ${code}` : ""}`);
+	}
+}
+
+export async function requestPasswordReset(email: string): Promise<void> {
+	const { error } = await authClient.requestPasswordReset({ email });
+	if (error) throw new AuthRequestError(error.status, error.code);
+}
+
+export async function resetPassword(
+	token: string,
+	newPassword: string,
+): Promise<void> {
+	const { error } = await authClient.resetPassword({ token, newPassword });
+	if (error) throw new AuthRequestError(error.status, error.code);
+}
+
+/** Saving a new password deletes the account's sessions, but Better Auth's cookie cache keeps this browser signed in for up to 5 minutes (ADR 0077). */
+export async function leaveDeletedSession(
+	queryClient: QueryClient,
+): Promise<void> {
+	const session = await peekSession(queryClient);
+	discardSession(queryClient);
+	if (session) await authClient.signOut().catch(() => undefined);
+}
