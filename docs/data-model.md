@@ -120,19 +120,25 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 
 ## 5. Pins and photos
 
-| Column | Role |
+| Column in `pin` | Role |
 | --- | --- |
-| `id` | **UUID v7 generated on the client** ([0043](adr/0043-client-generated-pin-ids.md)). |
-| `plan_id` + `location_id` | `location_id` denormalized from `plan`, locked by a composite foreign key ([0044](adr/0044-pin-location-denormalized-with-composite-fk.md)). |
-| `discipline_id` | **Recorded on the pin** ([0029](adr/0029-discipline-is-recorded-on-the-pin.md)). |
-| `room_id?` | The room, when the pin is in a unit or common area. Null on tower or floor plans. |
-| `contractor_id?` | One of the contractors that serve the pin's discipline ([0101](adr/0101-a-contractor-serves-disciplines-and-has-no-default-per-unit.md)). |
+| `id` | **UUID v7 generated on the client** ([0043](adr/0043-client-generated-pin-ids.md)). A replay in the same project reads the existing pin; a collision in another project is rejected. |
+| `plan_id` + `location_id` | `location_id` denormalized from `plan`, locked by a composite foreign key ([0044](adr/0044-pin-location-denormalized-with-composite-fk.md)). A previous revision keeps its pins but takes no new ones. |
+| `project_id` | Denormalized tenancy filter. The location, discipline and optional contractor must belong to this project. |
+| `number` | Positive sequence assigned once per location, shared across its plans. `UQ (location_id, number)`. |
+| `discipline_id` | **Recorded on the pin** ([0029](adr/0029-discipline-is-recorded-on-the-pin.md)). Inherited from a discipline plan or chosen on the General plan. The discipline must apply at the location. |
+| `room_id?` | A room at the pin's location, required when the location has rooms. Null on floor plans and at locations without rooms. |
+| `contractor_id?` | A contractor from this project that is active and serves the pin's discipline when it is created ([0101](adr/0101-a-contractor-serves-disciplines-and-has-no-default-per-unit.md)). |
 | `x`, `y` | `decimal(8,6)`, **normalized 0–1** over the image ([0043](adr/0043-client-generated-pin-ids.md)). |
-| `created_by` | Authorship. Any project member edits; only the author and the manager delete ([0032](adr/0032-editing-pins-is-collaborative-deleting-is-not.md)). |
+| `title`, `description?` | Title of 1–60 characters and optional description. |
+| `status` | `pending` on creation, `completed` when resolved. A completed pin has a completion time. |
+| `created_by?`, `created_at`, `updated_at`, `completed_by?`, `completed_at?` | Authorship and timestamps. User ids go null if the account is deleted. Completion is unset on creation. |
 
-`pin_photo` is a separate table because the MVP already targets several photos per pin; its `id` also comes from the client, for the same idempotency. Images live in S3-compatible object storage, each one a `stored_file` (§7).
+A new pin, its photos, the location's content mark and the project's activity timestamp are written in one transaction. A retry does not advance activity or the sequence. The per-plan list defaults to pending pins and can include all statuses, including on a previous revision.
 
-`pin.project_id` is denormalized next to `location_id`: strictly redundant, but it is the tenancy filter of every query and index.
+`pin_photo` stores a client-generated UUID v7 and a zero-based position unique within its pin. On creation a pin has one to three photos. Each row has two `stored_file` references in the same project: a ready photo (`pin_photo`) and a ready `thumbnail` (§7). The project cascades directly to its photo rows and files, so removing a project can remove both without allowing a referenced file to be removed on its own.
+
+`pin_number` keeps the last number per `(project_id, location_id)`. It outlives pin deletion and location removal so an undone removal can never reuse a number. The owning project's deletion removes its counters.
 
 ## 6. Contractors
 
@@ -141,7 +147,7 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 | `contractor` | The project's contractors, registered in the project settings; a reusable dropdown. Name unique per project ignoring accents ([0083](adr/0083-room-and-typology-names-ignore-accents.md)); `deactivated_by` is set only with `deactivated_at` and goes null if that person is deleted; a deactivated contractor is kept, never deleted. |
 | `contractor_discipline` | The disciplines a contractor serves, e.g. Hellers → plumbing, Wack → electrical. `PK (contractor_id, discipline_id)`; both foreign keys carry `project_id`, so a contractor never serves a discipline of another project. General is refused by the service. |
 
-There is no default per unit and discipline ([0101](adr/0101-a-contractor-serves-disciplines-and-has-no-default-per-unit.md)). Both tables are migrated; `pin.contractor_id` is not.
+There is no default per unit and discipline ([0101](adr/0101-a-contractor-serves-disciplines-and-has-no-default-per-unit.md)). Pins reference the contractor, not its mutable discipline links.
 
 ## 7. Files
 

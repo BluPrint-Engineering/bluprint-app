@@ -183,6 +183,13 @@
       "when": 1797470654512,
       "tag": "0025_plan",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797482760111,
+      "tag": "0026_pins",
+      "breakpoints": true
     }
   ]
 }

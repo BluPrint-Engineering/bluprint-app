@@ -57,7 +57,7 @@ export const planSchema = z.object({
 			"When a newer plan of the same discipline replaced it at its location and it became a previous revision, kept with its pins; `null` while it is the current plan.",
 	}),
 	pendingPins: z.int().min(0).meta({
-		description: "How many open pins the plan has. Always 0 until pins exist.",
+		description: "Reserved for the count of pending pins. Currently 0.",
 	}),
 });
 
