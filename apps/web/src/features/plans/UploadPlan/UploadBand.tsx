@@ -23,11 +23,14 @@ function LocationBackLink({
 			params={{ projectId, locationId }}
 			className={cn(location.data?.type === "unit" && "font-mono")}
 		>
-			{location.isPending ? (
-				<Skeleton className="h-4 w-12" />
-			) : (
-				(location.data?.name ?? "Local")
-			)}
+			{/* Browsers drop a click whose pressed node is removed or whose release lands outside the link, which a name replacing the skeleton mid-press would cause. */}
+			<span className="min-w-12">
+				{location.isPending ? (
+					<Skeleton className="pointer-events-none h-4 w-12" />
+				) : (
+					(location.data?.name ?? "Local")
+				)}
+			</span>
 		</BackLink>
 	);
 }

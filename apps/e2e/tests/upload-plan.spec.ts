@@ -1,7 +1,6 @@
-import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { createOrganization, signInAs } from "../accounts";
+import { boxOf, createUnit } from "../upload-plan";
 
 const TWO_PAGE_PLAN = fileURLToPath(
 	new URL("../fixtures/two-page-plan.pdf", import.meta.url),
@@ -27,57 +26,10 @@ test.use({
 	},
 });
 
-async function createUnit(page: Page) {
-	const { admin } = await createOrganization();
-	await signInAs(page, admin);
-
-	const projectId = randomUUID();
-	const created = await page.request.post("/api/projects", {
-		data: { id: projectId, name: "Residencial Aroeira", units: 20 },
-	});
-	expect(created.ok()).toBe(true);
-
-	const tower = randomUUID();
-	const floor = randomUUID();
-	const unit = randomUUID();
-	const structure = await page.request.post(
-		`/api/projects/${projectId}/structure`,
-		{
-			data: {
-				locations: [
-					{
-						id: tower,
-						parentId: null,
-						type: "tower",
-						name: "Torre A",
-						position: 0,
-					},
-					{
-						id: floor,
-						parentId: tower,
-						type: "floor",
-						name: "1º andar",
-						position: 0,
-					},
-					{ id: unit, parentId: floor, type: "unit", name: "101", position: 0 },
-				],
-			},
-		},
-	);
-	expect(structure.ok()).toBe(true);
-	return { projectId, unit };
-}
-
 async function pickPlan(page: Page, file: string) {
 	const chooser = page.waitForEvent("filechooser");
 	await page.getByRole("button", { name: "Escolher arquivo" }).click();
 	await (await chooser).setFiles(file);
-}
-
-async function boxOf(locator: Locator) {
-	const box = await locator.boundingBox();
-	if (!box) throw new Error(`${locator} has no box`);
-	return box;
 }
 
 function naturalSize(image: Locator) {
