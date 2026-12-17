@@ -2,7 +2,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { AuthShell, LoginPage, SessionSplash, signOut } from "@/features/auth";
+import {
+	AuthShell,
+	LoginPage,
+	peekSession,
+	SessionSplash,
+	signOut,
+} from "@/features/auth";
 import { InviteSignUpPage } from "../InviteSignUpPage/InviteSignUpPage";
 import { InviteBand } from "./InviteBand";
 import {
@@ -40,7 +46,8 @@ function InviteLinkFlow({ token }: { token: string }) {
 		setSignOutFailed(false);
 		setSigningOut(true);
 		try {
-			await signOut();
+			const session = await peekSession(queryClient);
+			await signOut(session?.user.id);
 			queryClient.clear();
 			reload();
 		} catch {

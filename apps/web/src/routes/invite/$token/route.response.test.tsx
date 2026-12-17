@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { structureDraftKey } from "@/features/structure";
 import {
 	closedInvite,
 	EMAIL,
@@ -13,7 +14,7 @@ import {
 	openInvite,
 	setup,
 } from "@/test/inviteLink";
-import { json, problem } from "@/test/renderApp";
+import { json, problem, signedIn } from "@/test/renderApp";
 
 const PASSWORD = "primavera-de-andaimes-na-laje-24";
 const clickAccept = async () =>
@@ -25,6 +26,7 @@ const clickDecline = async () =>
 
 describe("invite link response and states (#87)", () => {
 	afterEach(() => {
+		localStorage.clear();
 		vi.unstubAllGlobals();
 	});
 
@@ -123,7 +125,9 @@ describe("invite link response and states (#87)", () => {
 		).not.toBeInTheDocument();
 	});
 
-	test("a session for another e-mail can sign out without responding to the invite", async () => {
+	test("a session for another e-mail can sign out without responding to the invite, dropping its structure drafts (ADR 0086)", async () => {
+		const draft = structureDraftKey(signedIn.user.id, ID);
+		localStorage.setItem(draft, "{}");
 		let checked = false;
 		const { fetchMock, router } = setup({
 			authenticated: true,
@@ -149,6 +153,7 @@ describe("invite link response and states (#87)", () => {
 				/\/(accept|decline)$/.test(String(url)),
 			),
 		).toBe(false);
+		expect(localStorage.getItem(draft)).toBeNull();
 	});
 
 	test.each([

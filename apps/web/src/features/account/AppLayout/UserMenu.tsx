@@ -16,7 +16,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { discardSession, sessionQueryOptions, signOut } from "@/features/auth";
-import { dropStructureDrafts, requestDraftSignOut } from "@/features/structure";
+import { requestDraftSignOut } from "@/features/structure";
 import { useTheme } from "@/lib/useTheme";
 import { initialsOf } from "@/utils/initialsOf";
 import { organizationQueryOptions } from "../api";
@@ -63,7 +63,7 @@ export function UserMenu({ user }: { user: AccountUser }) {
 		const accountId = queryClient.getQueryData(sessionQueryOptions.queryKey)
 			?.user.id;
 		try {
-			await signOut();
+			await signOut(accountId);
 		} catch {
 			setSigningOut(false);
 			setOpen(false);
@@ -72,7 +72,6 @@ export function UserMenu({ user }: { user: AccountUser }) {
 			);
 			return;
 		}
-		if (accountId) dropStructureDrafts(accountId, false);
 		// the cached session would send the login straight back here
 		discardSession(queryClient);
 		await router.navigate({ to: "/login" });
