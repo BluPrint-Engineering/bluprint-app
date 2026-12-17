@@ -79,18 +79,14 @@ export function PlanView({
 	const current =
 		plans.data?.items.filter(({ supersededAt }) => supersededAt === null) ?? [];
 	const selected = current.find(({ id }) => id === planId) ?? current[0];
-	const catalog = disciplines.data?.items ?? [];
-	const chips = buildChips(catalog, current, location, canUpload);
-	const pending = [plans, disciplines].filter((query) => !query.data);
-	const failed = pending.some((query) => firstLoadState(query) === "failed");
-	const offline = pending.some((query) => firstLoadState(query) === "offline");
-	const ready = pending.length === 0;
+	const catalog = disciplines.data?.items;
+	const state = firstLoadState(plans);
 
 	return (
 		<>
-			{ready && (
+			{plans.data && catalog && (
 				<PlanChips
-					chips={chips}
+					chips={buildChips(catalog, current, location, canUpload)}
 					selectedId={selected?.id}
 					projectId={projectId}
 					locationId={location.id}
@@ -99,19 +95,19 @@ export function PlanView({
 			)}
 			<div
 				className={
-					selected && ready
+					selected
 						? "min-w-0 lg:col-span-2 lg:row-start-2"
 						: "min-w-0 lg:col-span-3 lg:row-start-2"
 				}
 			>
-				{ready ? (
+				{plans.data ? (
 					selected ? (
 						<PlanImage
 							key={selected.id}
 							plan={selected}
 							color={
-								catalog.find(({ id }) => id === selected.disciplineId)?.color ??
-								null
+								catalog?.find(({ id }) => id === selected.disciplineId)
+									?.color ?? null
 							}
 						/>
 					) : (
@@ -121,21 +117,19 @@ export function PlanView({
 							canUpload={canUpload}
 						/>
 					)
-				) : failed || offline ? (
-					<LoadFailure
-						state={failed ? "failed" : "offline"}
-						title="Não foi possível carregar as plantas"
-						onRetry={() => {
-							for (const query of pending) void query.refetch();
-						}}
-					/>
-				) : (
+				) : state === "loading" ? (
 					<div role="status" aria-busy="true" aria-label="Carregando plantas">
 						<Skeleton className="h-48 w-full max-w-2xl" />
 					</div>
+				) : (
+					<LoadFailure
+						state={state}
+						title="Não foi possível carregar as plantas"
+						onRetry={() => void plans.refetch()}
+					/>
 				)}
 			</div>
-			{selected && ready && (
+			{selected && (
 				<div
 					aria-hidden="true"
 					className="hidden lg:col-start-3 lg:row-start-2 lg:block"

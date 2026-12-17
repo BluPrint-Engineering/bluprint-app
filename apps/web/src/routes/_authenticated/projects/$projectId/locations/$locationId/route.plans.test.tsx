@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { api, ninth, OBRA, pathOf, several } from "@/test/locationPage";
 import { nth } from "@/test/nth";
 import { project } from "@/test/projectsApi";
-import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
+import { json, problem, renderAt, signedIn, stubApi } from "@/test/renderApp";
 import { combine } from "@/test/structureApi/combine";
 import {
 	baseCatalog,
@@ -41,8 +41,15 @@ function plan(name: string, disciplineId: string, pendingPins: number): Plan {
 
 function open(
 	path: string,
-	items: Plan[] = [],
-	status: "active" | "delivered" = "active",
+	{
+		items = [],
+		status = "active",
+		disciplines = () => json({ items: catalog }),
+	}: {
+		items?: Plan[];
+		status?: "active" | "delivered";
+		disciplines?: () => Promise<Response>;
+	} = {},
 ) {
 	const details = {
 		[unit.id]: {
@@ -55,7 +62,7 @@ function open(
 		api: combine(
 			(url) => {
 				if (url.pathname === `/api/projects/${OBRA.id}/disciplines`)
-					return json({ items: catalog });
+					return disciplines();
 				if (url.pathname.endsWith("/plans")) return json({ items });
 			},
 			api(
@@ -119,7 +126,7 @@ describe("#482: plans at a location", () => {
 		const water = plan("Hidráulica 901", plumbing.id, 1);
 		const { router } = open(
 			`${pathOf(unit.id)}?from=${ninth.id}&plan=${previous.id}`,
-			[current, previous, water],
+			{ items: [current, previous, water] },
 		);
 		const active = await screen.findByRole("img", {
 			name: "Planta: Planta baixa 901",
@@ -158,9 +165,34 @@ describe("#482: plans at a location", () => {
 		).not.toBeInTheDocument();
 	});
 
+	it("draws the plan when only the discipline catalog fails, without chips", async () => {
+		const current = plan("Planta baixa 901", general.id, 2);
+		let catalogReads = 0;
+		open(pathOf(unit.id), {
+			items: [current],
+			disciplines: () => {
+				catalogReads += 1;
+				return problem(500, "INTERNAL_ERROR");
+			},
+		});
+		expect(
+			await screen.findByRole("img", { name: "Planta: Planta baixa 901" }),
+		).toHaveAttribute("src", `/api/files/${current.fileId}`);
+		await waitFor(() => expect(catalogReads).toBe(4));
+		expect(
+			screen.getByRole("img", { name: "Planta: Planta baixa 901" }),
+		).toBeVisible();
+		expect(
+			screen.queryByText("Não foi possível carregar as plantas"),
+		).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole("group", { name: "Plantas do local" }),
+		).not.toBeInTheDocument();
+	});
+
 	it("keeps plans readable and hides every upload entry when the project is delivered", async () => {
 		const current = plan("Planta baixa 901", general.id, 0);
-		open(pathOf(unit.id), [current], "delivered");
+		open(pathOf(unit.id), { items: [current], status: "delivered" });
 		expect(
 			await screen.findByRole("img", { name: "Planta: Planta baixa 901" }),
 		).toBeVisible();
