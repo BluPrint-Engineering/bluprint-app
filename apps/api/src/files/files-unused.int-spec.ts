@@ -202,6 +202,38 @@ describe("pin photos and thumbnails no pin uses", () => {
 		});
 	});
 
+	test("a bucket that never answers is given up on, so the link request answers and the file waits for the next request", async () => {
+		const projectId = await createProject(world);
+		const cancelled = await pinPhotoInput(world, projectId);
+		const { photoRow, thumbnailRow } = await rowsOf(cancelled);
+		await pairUploadedAgo(cancelled, "2 hours");
+		const remove = world.storage.remove.bind(world.storage);
+		const hanging = jest
+			.spyOn(world.storage, "remove")
+			.mockImplementation((key, signal) =>
+				key === photoRow.storageKey
+					? new Promise((_, gaveUp) =>
+							signal?.addEventListener("abort", () =>
+								gaveUp(new Error("The bucket did not answer in time.")),
+							),
+						)
+					: remove(key, signal),
+			);
+
+		try {
+			await askAnyLink(world, projectId);
+		} finally {
+			hanging.mockRestore();
+		}
+
+		expect(await storedRow(world, photoRow.id)).toBeDefined();
+		expect(await storedRow(world, thumbnailRow.id)).toBeUndefined();
+
+		await askAnyLink(world, projectId);
+
+		expect(await storedRow(world, photoRow.id)).toBeUndefined();
+	});
+
 	test("a pin saved with an hour-old pair while the link request is cleaning up keeps the pair", async () => {
 		const { site, created } = await createdPin(world);
 		const attaching = await pinPhotoInput(world, site.projectId);

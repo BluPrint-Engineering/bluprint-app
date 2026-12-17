@@ -24,6 +24,7 @@ import { ObjectStorage } from "./storage/object-storage";
 import { toStoredFile } from "./stored-file";
 
 const LEFTOVER_CLEANUP_BATCH = 50;
+const REMOVAL_UNDER_LOCK_TIMEOUT_MS = 5_000;
 
 function fileNotFound(): ProblemException {
 	return new ProblemException({
@@ -201,19 +202,24 @@ export class FilesService {
 		);
 		await this.files.deleteUnusedPinFiles(
 			projectId,
-			await this.removeObjects(projectId, unused),
+			await this.removeObjects(
+				projectId,
+				unused,
+				AbortSignal.timeout(REMOVAL_UNDER_LOCK_TIMEOUT_MS),
+			),
 		);
 	}
 
 	private async removeObjects(
 		projectId: string,
 		files: LeftoverFile[],
+		signal?: AbortSignal,
 	): Promise<string[]> {
 		const removals = await Promise.allSettled(
 			files.map((file) =>
 				Promise.all([
-					this.storage.remove(uploadKey({ ...file, projectId })),
-					this.storage.remove(file.storageKey),
+					this.storage.remove(uploadKey({ ...file, projectId }), signal),
+					this.storage.remove(file.storageKey, signal),
 				]),
 			),
 		);

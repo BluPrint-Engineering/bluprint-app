@@ -135,10 +135,11 @@ export class ObjectStorage {
 		}
 	}
 
-	async remove(key: string): Promise<void> {
+	async remove(key: string, signal?: AbortSignal): Promise<void> {
 		const { config, server } = await this.ready();
 		await server.send(
 			new DeleteObjectCommand({ Bucket: config.bucket, Key: key }),
+			signal && { abortSignal: signal },
 		);
 	}
 
