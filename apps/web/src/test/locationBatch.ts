@@ -121,7 +121,7 @@ export type Server = ReturnType<typeof serverFor>;
 
 export async function open(server: Server, locationId: string, title: string) {
 	const stubbed = stubApi(signedIn, { api: server.handler });
-	renderAt(`/projects/${OBRA.id}/locations/${locationId}`);
+	renderAt(`/projects/${OBRA.id}/locations/${locationId}?tab=local`);
 	await screen.findByRole("heading", { level: 1, name: title });
 	await waitFor(() =>
 		expect(
@@ -220,7 +220,7 @@ export async function createTintaWhileHeld(
 		return held && isHeld(url) && reply ? held.then(() => reply) : reply;
 	};
 	stubApi(signedIn, { api: slow });
-	renderAt(`/projects/${OBRA.id}/locations/${locationId}`);
+	renderAt(`/projects/${OBRA.id}/locations/${locationId}?tab=local`);
 	await screen.findByRole("heading", { level: 1, name: title });
 	await waitFor(() => expect(cardButton()).toBeEnabled());
 	await openFromCard();

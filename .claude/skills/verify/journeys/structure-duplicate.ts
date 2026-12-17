@@ -70,7 +70,7 @@ export default async function structureDuplicate({ page, shot, expect, query }) 
 	await shot("t1-copied-floor-on-top");
 
 	const unit903 = await locationId("unit", "903", ninthA);
-	await page.goto(`/projects/${jardins}/locations/${unit903}`);
+	await page.goto(`/projects/${jardins}/locations/${unit903}?tab=local`);
 	await expect(page.getByRole("heading", { level: 1, name: "903" })).toBeVisible();
 	await turn("Pintura", false, unit903);
 	await turn("Piscina", true, unit903);

@@ -37,7 +37,7 @@ export default async function sessionRestore({ page, shot, expect, query, accoun
 			[row.project],
 		)
 	)[0].id;
-	await page.goto(`/projects/${row.project}/locations/${hall}`);
+	await page.goto(`/projects/${row.project}/locations/${hall}?tab=local`);
 	const changeButton = page.getByRole("button", { name: "Trocar tipologia" });
 	await changeButton.click();
 	const change = page.getByRole("dialog", { name: "Trocar a tipologia da área comum Hall" });

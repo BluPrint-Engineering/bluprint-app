@@ -71,7 +71,7 @@ function serverFor(
 
 async function open(handler: ApiHandler, locationId: string, title: string) {
 	const stubbed = stubApi(signedIn, { api: handler });
-	renderAt(`/projects/${OBRA.id}/locations/${locationId}`);
+	renderAt(`/projects/${OBRA.id}/locations/${locationId}?tab=local`);
 	await screen.findByRole("heading", { level: 1, name: title });
 	return stubbed;
 }

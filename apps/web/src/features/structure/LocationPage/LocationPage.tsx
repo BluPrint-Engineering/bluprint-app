@@ -20,15 +20,14 @@ import { isNotFound } from "../api/errors";
 import { locationQueryOptions, structureQueryOptions } from "../api/structure";
 import { FacadeSkeleton } from "../locations/Facade";
 import { useAdding } from "../locations/useAdding";
-import { CommonAreaBody } from "./CommonAreaBody";
 import { DisciplineBatchHost } from "./DisciplineBatchHost";
-import { FloorBody } from "./FloorBody";
+import { LocationContents } from "./LocationContents";
 import { LocationHeader } from "./LocationHeader";
 import { LocationPageMenu } from "./LocationPageMenu";
+import { LocationPanels } from "./LocationPanels";
 import { describeLocation } from "./locationBand";
 import { locationPlace } from "./locationPlace";
-import { TowerBody } from "./TowerBody";
-import { UnitBody } from "./UnitBody";
+import type { LocationSearch } from "./origin";
 
 function isLocationId(id: string) {
 	return locationParamsSchema.shape.locationId.safeParse(id).success;
@@ -63,25 +62,24 @@ function LocationView({
 	project,
 	location,
 	structure,
-	from,
+	search,
 }: {
 	project: ProjectSummary;
 	location: LocationDetail;
 	structure: Structure;
-	from?: string | undefined;
+	search: LocationSearch;
 }) {
 	const adding = useAdding();
 	const pageMenu = useRef<HTMLButtonElement>(null);
 	const navigate = useNavigate();
 	const projectId = project.id;
 	const canEdit = project.status !== "delivered";
-	const band = describeLocation(location, structure, from);
+	const band = describeLocation(location, structure, search.from);
+	const supportsPlan = location.type !== "tower";
 
-	const { tower, floorTower, floor, missing, towerName } = locationPlace(
-		location,
-		structure,
-	);
-	if (missing) return <LocationNotFound projectId={projectId} />;
+	const place = locationPlace(location, structure);
+	const { tower, floor, towerName } = place;
+	if (place.missing) return <LocationNotFound projectId={projectId} />;
 
 	const { parent } = band;
 	const leaveRemoved = () =>
@@ -94,6 +92,7 @@ function LocationView({
 					},
 		);
 
+	const canUpload = canEdit && supportsPlan;
 	const menu = canEdit && (
 		<LocationPageMenu
 			projectId={projectId}
@@ -104,6 +103,7 @@ function LocationView({
 			adding={adding}
 			triggerRef={pageMenu}
 			afterRemoval={leaveRemoved}
+			showUpload={canUpload}
 		/>
 	);
 
@@ -120,41 +120,23 @@ function LocationView({
 				tower={tower}
 				canEdit={canEdit}
 				menu={menu}
+				uploadLocationId={canUpload ? location.id : undefined}
 			/>
-			<PageMain>
-				{tower && (
-					<TowerBody
-						project={project}
-						location={location}
-						tower={tower}
-						towerName={towerName}
-						adding={adding}
-						menuButton={pageMenu}
-						canEdit={canEdit}
-					/>
-				)}
-				{floor && floorTower && (
-					<FloorBody
-						project={project}
-						location={location}
-						tower={floorTower}
-						floor={floor}
-						towerName={towerName}
-						adding={adding}
-						canEdit={canEdit}
-					/>
-				)}
-				{location.type === "unit" && (
-					<UnitBody projectId={projectId} unit={location} editable={canEdit} />
-				)}
-				{location.type === "common_area" && (
-					<CommonAreaBody
-						projectId={projectId}
-						area={location}
-						editable={canEdit}
-					/>
-				)}
-			</PageMain>
+			<LocationPanels
+				projectId={projectId}
+				location={location}
+				search={search}
+				canUpload={canUpload}
+			>
+				<LocationContents
+					project={project}
+					location={location}
+					place={place}
+					adding={adding}
+					pageMenu={pageMenu}
+					canEdit={canEdit}
+				/>
+			</LocationPanels>
 		</DisciplineBatchHost>
 	);
 }
@@ -162,11 +144,11 @@ function LocationView({
 export function LocationPage({
 	projectId,
 	locationId,
-	from,
+	search,
 }: {
 	projectId: string;
 	locationId: string;
-	from?: string | undefined;
+	search: LocationSearch;
 }) {
 	const validProject = isProjectId(projectId);
 	const validLocation = isLocationId(locationId);
@@ -198,7 +180,7 @@ export function LocationPage({
 				project={project.data}
 				location={location.data}
 				structure={structure.data}
-				from={from}
+				search={search}
 			/>
 		);
 	}

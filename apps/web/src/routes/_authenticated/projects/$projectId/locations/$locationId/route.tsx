@@ -14,8 +14,12 @@ export const Route = createFileRoute(
 
 function RouteComponent() {
 	const { projectId, locationId } = Route.useParams();
-	const { from } = Route.useSearch();
+	const search = Route.useSearch();
 	return (
-		<LocationPage projectId={projectId} locationId={locationId} from={from} />
+		<LocationPage
+			projectId={projectId}
+			locationId={locationId}
+			search={search}
+		/>
 	);
 }

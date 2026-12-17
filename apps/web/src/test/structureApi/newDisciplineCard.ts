@@ -101,7 +101,7 @@ export async function open(
 	title: string,
 ) {
 	const stubbed = stubApi(signedIn, { api: handler });
-	renderAt(`/projects/${OBRA.id}/locations/${locationId}`);
+	renderAt(`/projects/${OBRA.id}/locations/${locationId}?tab=local`);
 	await screen.findByRole("heading", { level: 1, name: title });
 	return stubbed;
 }

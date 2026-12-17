@@ -33,7 +33,7 @@ describe("what Aplicar waits for (ADR 0099)", () => {
 			return holding ? held.then(() => reply) : reply;
 		};
 		stubApi(signedIn, { api: slow });
-		renderAt(`/projects/${OBRA.id}/locations/${server.unit201.id}`);
+		renderAt(`/projects/${OBRA.id}/locations/${server.unit201.id}?tab=local`);
 		await screen.findByRole("heading", { level: 1, name: "201" });
 		await screen.findByText("3 de 4");
 		await openFromCard();

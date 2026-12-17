@@ -238,7 +238,7 @@ export function roomsPage(holder: "unit" | "area", remaining: number): Page {
 		);
 	}
 	return {
-		path: `/projects/${ADMIN_PROJECT.id}/locations/${located.id}`,
+		path: `/projects/${ADMIN_PROJECT.id}/locations/${located.id}?tab=local`,
 		ready: () => screen.findByRole("button", { name: pageMenu, hidden: true }),
 		inline: ["Adicionar cômodo"],
 		entries,

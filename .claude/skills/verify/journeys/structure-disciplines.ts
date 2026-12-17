@@ -11,7 +11,7 @@ export default async function disciplines({ page, shot: rawShot, expect, query }
 		(await query("SELECT d.name, ld.applies FROM location_discipline ld JOIN discipline d ON d.id = ld.discipline_id WHERE ld.location_id = $1 ORDER BY d.name", [id])).map((r) => `${r.name}:${r.applies}`);
 	const box = (name) => page.getByRole("checkbox", { name });
 	const open = async (project, id, title) => {
-		await page.goto(`/projects/${project}/locations/${id}`);
+		await page.goto(`/projects/${project}/locations/${id}?tab=local`);
 		await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 	};
 
@@ -109,7 +109,7 @@ export default async function disciplines({ page, shot: rawShot, expect, query }
 
 	const vilaNova = await projectId("Residencial Vila Nova");
 	const vilaUnit = (await query("SELECT u.id FROM location u JOIN project p ON p.id = u.project_id WHERE p.name = 'Residencial Vila Nova' AND u.type = 'unit' ORDER BY u.name LIMIT 1"))[0].id;
-	await page.goto(`/projects/${vilaNova}/locations/${vilaUnit}`);
+	await page.goto(`/projects/${vilaNova}/locations/${vilaUnit}?tab=local`);
 	await expect(page.getByText("A obra foi entregue: a estrutura não pode mais ser alterada.")).toBeVisible();
 	await expect(page.getByText("Hidráulica · ligada")).toBeVisible();
 	await expect(page.getByRole("checkbox")).toHaveCount(0);

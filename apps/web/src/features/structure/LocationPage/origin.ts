@@ -1,18 +1,27 @@
-import { locationParamsSchema } from "@bluprint/shared";
+import { locationParamsSchema, planParamsSchema } from "@bluprint/shared";
 
 export const PROJECT_ORIGIN = "project";
 
+export type LocationTab = "plan" | "local";
+
 export interface LocationSearch {
 	from?: string;
+	tab?: LocationTab;
+	plan?: string;
 }
 
 export function readLocationSearch(
 	search: Record<string, unknown>,
 ): LocationSearch {
-	const { from } = search;
+	const { from, tab, plan } = search;
 	const valid =
 		typeof from === "string" &&
 		(from === PROJECT_ORIGIN ||
 			locationParamsSchema.shape.locationId.safeParse(from).success);
-	return valid ? { from } : {};
+	const planId = planParamsSchema.shape.planId.safeParse(plan).data;
+	return {
+		...(valid && { from }),
+		...((tab === "plan" || tab === "local") && { tab }),
+		...(planId && { plan: planId }),
+	};
 }

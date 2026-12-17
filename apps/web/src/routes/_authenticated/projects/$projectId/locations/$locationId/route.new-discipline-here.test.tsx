@@ -71,6 +71,7 @@ describe("Nova disciplina turns itself on where it was created", () => {
 		expect(screen.getByRole("checkbox", { name: "Gesso" })).not.toBeChecked();
 
 		await user.click(await screen.findByRole("link", { name: /201/ }));
+		await user.click(await screen.findByRole("radio", { name: "Local" }));
 		await screen.findByRole("heading", { level: 1, name: "201" });
 		expect(await screen.findByText("3 de 3")).toBeInTheDocument();
 		expect(screen.getByRole("checkbox", { name: "Gesso" })).toBeChecked();

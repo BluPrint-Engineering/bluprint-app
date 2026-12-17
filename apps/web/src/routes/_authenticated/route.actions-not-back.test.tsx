@@ -211,7 +211,7 @@ describe("actions that must not come back", () => {
 					structureApi(obra.id, structure, details),
 				),
 			});
-			renderAt(`/projects/${obra.id}/locations/${ids[title]}`);
+			renderAt(`/projects/${obra.id}/locations/${ids[title]}?tab=local`);
 			const pintura = await screen.findByRole("checkbox", { name: "Pintura" });
 			stub.setSession(null);
 			await userEvent.click(pintura);

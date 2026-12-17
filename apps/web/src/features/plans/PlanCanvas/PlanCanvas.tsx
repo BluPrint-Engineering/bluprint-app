@@ -2,6 +2,7 @@ import { Minus, Plus } from "lucide-react";
 import { type CSSProperties, type ReactNode, useRef, useState } from "react";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
 	type Fraction,
 	MAX_SCALE,
@@ -17,6 +18,9 @@ export const NO_PAN_CLASS = "plan-no-pan";
 interface PlanCanvasProps {
 	imageUrl: string;
 	imageAlt: string;
+	imageSize?: { width: number; height: number };
+	onImageError?: () => void;
+	className?: string;
 	markers: readonly PlanMarker[];
 	selectedId?: string | null;
 	onPlanTap?: (fraction: Fraction) => void;
@@ -29,6 +33,9 @@ interface PlanCanvasProps {
 export function PlanCanvas({
 	imageUrl,
 	imageAlt,
+	imageSize,
+	onImageError,
+	className,
 	markers,
 	selectedId = null,
 	onPlanTap,
@@ -55,7 +62,7 @@ export function PlanCanvas({
 	}
 
 	return (
-		<div className="relative w-full overflow-hidden bg-muted">
+		<div className={cn("relative w-full overflow-hidden bg-muted", className)}>
 			<TransformWrapper
 				minScale={1}
 				maxScale={MAX_SCALE}
@@ -77,8 +84,11 @@ export function PlanCanvas({
 									<img
 										src={imageUrl}
 										alt={imageAlt}
+										width={imageSize?.width}
+										height={imageSize?.height}
+										onError={onImageError}
 										draggable={false}
-										className="block w-full select-none"
+										className="block h-auto w-full select-none"
 									/>
 									{markers.map((marker) => (
 										<div

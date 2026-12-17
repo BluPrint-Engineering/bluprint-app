@@ -13,7 +13,7 @@ export default async function newDiscipline({ page, shot: rawShot, expect, query
 	const extras = async () =>
 		Number((await query("SELECT count(*) AS n FROM discipline WHERE project_id = $1 AND type = 'extra'", [jardins]))[0].n);
 	const open = async (id, title) => {
-		await page.goto(`/projects/${jardins}/locations/${id}`);
+		await page.goto(`/projects/${jardins}/locations/${id}?tab=local`);
 		await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 	};
 	const newButton = page.getByRole("button", { name: "Nova disciplina" });

@@ -45,7 +45,7 @@ describe("unit page", () => {
 			}),
 		});
 
-		renderAt(pathOf(unit503.id));
+		renderAt(pathOf(unit503.id, "local"));
 
 		expect(
 			await screen.findByRole("heading", { level: 1, name: "503" }),
@@ -80,7 +80,7 @@ describe("unit page", () => {
 			}),
 		});
 
-		renderAt(pathOf(unit501.id));
+		renderAt(pathOf(unit501.id, "local"));
 
 		await screen.findByRole("heading", { level: 1, name: "501" });
 		expect(
@@ -111,7 +111,7 @@ describe("unit page", () => {
 			}),
 		});
 
-		renderAt(pathOf(unit504.id));
+		renderAt(pathOf(unit504.id, "local"));
 
 		await screen.findByRole("heading", { level: 1, name: "504" });
 		const typology = sectionOf("Tipologia");
@@ -128,7 +128,7 @@ describe("unit page", () => {
 	test("offers only the add row to a unit without rooms yet", async () => {
 		stubApi(signedIn, { api: api(typedStructure) });
 
-		renderAt(pathOf(unit504.id));
+		renderAt(pathOf(unit504.id, "local"));
 
 		await screen.findByRole("heading", { level: 1, name: "504" });
 		expect(
@@ -144,7 +144,7 @@ describe("unit page", () => {
 			api: api(typedStructure, { ...OBRA, status: "delivered" }),
 		});
 
-		renderAt(pathOf(unit504.id));
+		renderAt(pathOf(unit504.id, "local"));
 
 		expect(
 			await screen.findByText("Nenhum cômodo cadastrado."),
@@ -162,7 +162,7 @@ describe("unit page", () => {
 			),
 		});
 
-		renderAt(pathOf(unit502.id));
+		renderAt(pathOf(unit502.id, "local"));
 
 		expect(await screen.findByText(LOCKED)).toBeInTheDocument();
 		expect(

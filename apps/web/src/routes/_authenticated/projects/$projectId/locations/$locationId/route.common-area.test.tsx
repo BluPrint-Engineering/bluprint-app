@@ -26,7 +26,7 @@ describe("common area page", () => {
 			}),
 		});
 
-		renderAt(pathOf(salao.id));
+		renderAt(pathOf(salao.id, "local"));
 
 		expect(
 			await screen.findByRole("heading", { level: 1, name: "Salão de festas" }),
@@ -46,7 +46,7 @@ describe("common area page", () => {
 	test("offers only the add row to a common area without rooms yet", async () => {
 		stubApi(signedIn, { api: api(typedStructure) });
 
-		renderAt(pathOf(nth(typedStructure.commonAreas, 0).id));
+		renderAt(pathOf(nth(typedStructure.commonAreas, 0).id, "local"));
 
 		await screen.findByRole("heading", { level: 1 });
 		expect(
@@ -61,7 +61,7 @@ describe("common area page", () => {
 			api: api(typedStructure, { ...OBRA, status: "delivered" }),
 		});
 
-		renderAt(pathOf(nth(typedStructure.commonAreas, 0).id));
+		renderAt(pathOf(nth(typedStructure.commonAreas, 0).id, "local"));
 
 		expect(
 			await screen.findByText("Nenhum cômodo cadastrado."),

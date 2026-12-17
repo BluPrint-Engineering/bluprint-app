@@ -48,8 +48,8 @@ export const several = structureOf([towerA, towerB, emptyTower], ["Guarita"]);
 
 export const single = structureOf([towerA], ["Guarita"]);
 
-export function pathOf(id: string) {
-	return `/projects/${OBRA.id}/locations/${id}`;
+export function pathOf(id: string, tab?: "local") {
+	return `/projects/${OBRA.id}/locations/${id}${tab ? `?tab=${tab}` : ""}`;
 }
 
 export function api(
