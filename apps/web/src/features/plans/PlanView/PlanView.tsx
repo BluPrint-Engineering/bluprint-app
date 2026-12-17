@@ -101,7 +101,10 @@ export function PlanView({
 					projectId={projectId}
 					plan={selected}
 					rooms={location.rooms}
-					catalog={catalog}
+					planColor={
+						catalog?.find(({ id }) => id === selected.disciplineId)?.color ??
+						null
+					}
 					filter={pinFilter}
 					onFilterChange={setPinFilter}
 				/>

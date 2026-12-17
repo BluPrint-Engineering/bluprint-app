@@ -1,29 +1,19 @@
-import type { Discipline, LocationDetail, Plan } from "@bluprint/shared";
-import { useQuery } from "@tanstack/react-query";
-import { type PinFilter, PinList, pinColorOf } from "@/features/pins";
-import { planPinsQueryOptions } from "@/features/pins/api/pins";
+import type { LocationDetail, Plan } from "@bluprint/shared";
+import {
+	isShown,
+	type PinFilter,
+	PinList,
+	type PlanPins,
+	pinColorOf,
+	usePlanPins,
+} from "@/features/pins";
 import type { PlanMarker } from "../PlanCanvas/geometry";
 import { PlanImage } from "./PlanImage";
 
-export function PlanWithPins({
-	projectId,
-	plan,
-	rooms,
-	catalog,
-	filter,
-	onFilterChange,
-}: {
-	projectId: string;
-	plan: Plan;
-	rooms: LocationDetail["rooms"];
-	catalog: Discipline[] | undefined;
-	filter: PinFilter;
-	onFilterChange: (filter: PinFilter) => void;
-}) {
-	const pins = useQuery(planPinsQueryOptions(projectId, plan.id));
+function markersOf({ items, catalog }: PlanPins, filter: PinFilter) {
 	const colorOf = pinColorOf(catalog);
-	const markers = (pins.data?.items ?? [])
-		.filter(({ status }) => filter === "all" || status === "pending")
+	return items
+		.filter((pin) => isShown(pin, filter))
 		.map(
 			(pin): PlanMarker => ({
 				id: pin.id,
@@ -34,6 +24,25 @@ export function PlanWithPins({
 				done: pin.status === "completed",
 			}),
 		);
+}
+
+export function PlanWithPins({
+	projectId,
+	plan,
+	rooms,
+	planColor,
+	filter,
+	onFilterChange,
+}: {
+	projectId: string;
+	plan: Plan;
+	rooms: LocationDetail["rooms"];
+	planColor: string | null;
+	filter: PinFilter;
+	onFilterChange: (filter: PinFilter) => void;
+}) {
+	const read = usePlanPins(projectId, plan.id);
+	const markers = read.data ? markersOf(read.data, filter) : [];
 
 	return (
 		<>
@@ -41,17 +50,14 @@ export function PlanWithPins({
 				<PlanImage
 					key={plan.id}
 					plan={plan}
-					color={
-						catalog?.find(({ id }) => id === plan.disciplineId)?.color ?? null
-					}
+					color={planColor}
 					markers={markers}
 				/>
 			</div>
 			<PinList
-				projectId={projectId}
+				read={read}
 				plan={plan}
 				rooms={rooms}
-				catalog={catalog}
 				filter={filter}
 				onFilterChange={onFilterChange}
 				className="lg:col-start-3 lg:row-span-2 lg:row-start-1"

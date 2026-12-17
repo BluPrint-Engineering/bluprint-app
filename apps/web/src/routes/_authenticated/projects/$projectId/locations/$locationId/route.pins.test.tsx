@@ -94,10 +94,12 @@ const geral = plan("Planta baixa 901", general.id);
 const water = plan("Hidráulica 901", plumbing.id);
 const power = plan("Elétrica 901", electric.id);
 
+type Read = "pins" | "contractors";
+
 function open(
 	plans: Plan[],
 	pins: PinItem[],
-	{ pinsRead }: { pinsRead?: () => Promise<Response> } = {},
+	reads: Partial<Record<Read, () => Promise<Response>>> = {},
 ) {
 	stubApi(signedIn, {
 		api: combine(
@@ -106,12 +108,12 @@ function open(
 				if (url.pathname === `${base}/disciplines`)
 					return json({ items: catalog });
 				if (url.pathname === `${base}/contractors`)
-					return json({ items: [wack, luz] });
+					return reads.contractors?.() ?? json({ items: [wack, luz] });
 				if (url.pathname === `${base}/locations/${unit.id}/plans`)
 					return json({ items: plans });
 				const onPlan = /\/plans\/([^/]+)\/pins$/.exec(url.pathname)?.[1];
 				if (onPlan) {
-					if (pinsRead) return pinsRead();
+					if (reads.pins) return reads.pins();
 					const everyStatus = url.searchParams.get("status") === "all";
 					return json({
 						items: pins.filter(
@@ -273,25 +275,63 @@ describe("#489: pins on the plan and in the list", () => {
 		expect(await card("Válvula trocada")).toBeVisible();
 	});
 
-	it("keeps the plan in view and offers Tentar de novo when the pins cannot be read", async () => {
-		let attempts = 0;
-		open([geral], all, {
-			pinsRead: () => {
-				attempts += 1;
-				return attempts > 4
-					? json({ items: [leak] })
-					: problem(500, "INTERNAL_ERROR");
-			},
+	it("paints each pin on the Geral plan in its own discipline's color", async () => {
+		const outlet = pin(geral, {
+			title: "Tomada sem espelho",
+			disciplineId: electric.id,
+			roomId: living.id,
+			contractorId: luz.id,
 		});
-		expect(
-			await screen.findByText("Não foi possível carregar os pins"),
-		).toBeVisible();
-		expect(
-			screen.getByRole("img", { name: "Planta: Planta baixa 901" }),
-		).toBeVisible();
-		await userEvent.click(
-			screen.getByRole("button", { name: "Tentar de novo" }),
+		open([geral], [leak, outlet]);
+		await card("Tomada sem espelho");
+		const drawn = within(
+			screen.getByRole("region", { name: "Planta: Planta baixa 901" }),
 		);
-		expect(await card("Registro do chuveiro pingando")).toBeVisible();
+		const fill = (name: string) =>
+			drawn
+				.getByRole("img", { name })
+				.querySelector("path")
+				?.getAttribute("fill");
+		expect(fill(`Pin ${leak.number}`)).toBe("#2563EB");
+		expect(fill(`Pin ${outlet.number}`)).toBe("#D97706");
 	});
+
+	it.each([
+		["pins", () => json({ items: [leak] })],
+		["contractors", () => json({ items: [wack, luz] })],
+	] as const)(
+		"keeps the plan in view and offers Tentar de novo when the %s cannot be read",
+		async (read, answer) => {
+			let attempts = 0;
+			open([geral], [leak], {
+				[read]: () => {
+					attempts += 1;
+					return attempts > 4 ? answer() : problem(500, "INTERNAL_ERROR");
+				},
+			});
+			expect(
+				await screen.findByText("Não foi possível carregar os pins"),
+			).toBeVisible();
+			const drawn = screen.getByRole("region", {
+				name: "Planta: Planta baixa 901",
+			});
+			expect(
+				within(drawn).getByRole("img", { name: "Planta: Planta baixa 901" }),
+			).toBeVisible();
+			expect(
+				within(drawn).queryByRole("img", { name: /^Pin / }),
+			).not.toBeInTheDocument();
+			expect(
+				screen.queryByRole("list", { name: "Pins" }),
+			).not.toBeInTheDocument();
+			await userEvent.click(
+				screen.getByRole("button", { name: "Tentar de novo" }),
+			);
+			expect(
+				within(await card("Registro do chuveiro pingando")).getByText(
+					"Banheiro social · Hidráulica · Wack Hidráulica",
+				),
+			).toBeVisible();
+		},
+	);
 });
