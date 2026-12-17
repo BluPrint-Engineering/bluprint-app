@@ -6,14 +6,17 @@ import {
 	problemDetailsSchema,
 	projectListSchema,
 } from "@bluprint/shared";
+import { ConfigService } from "@nestjs/config";
 import { eq } from "drizzle-orm";
 import request from "supertest";
 import {
 	accountsWith,
 	inviteeAccount,
 	membershipsOf,
+	NEW_PASSWORD,
 	namedProject,
 	projectLinksOf,
+	SIGN_UP,
 	sendInvitation,
 	signUpRequest,
 } from "../../../test/invitation-acceptance-support";
@@ -28,6 +31,7 @@ import {
 import { expectProblem } from "../../../test/people-support";
 import { deliverProject, link } from "../../../test/project-team-support";
 import { account, license, organization, session } from "../../db/schema";
+import type { Env } from "../../lib/env";
 import { InviteeAccounts } from "./invitee-accounts";
 
 const world = useInvitationWorld({
@@ -345,4 +349,81 @@ describe("sign-ups that race", () => {
 			).toEqual([]);
 		},
 	);
+});
+
+describe("a sign-up sent from another site", () => {
+	function signUpFrom(
+		headers: Record<string, string>,
+		token: string,
+		type: "json" | "form",
+	) {
+		return request(server)
+			.post(SIGN_UP)
+			.set(headers)
+			.type(type)
+			.send({ token, name: "Maria Souza", password: NEW_PASSWORD });
+	}
+
+	async function openInvitation() {
+		const email = newEmail();
+		const { id, token } = await sendInvitation(
+			world,
+			world.people.ana,
+			email,
+			"assistant",
+			[aurora],
+		);
+		return { email, id, token };
+	}
+
+	test.each([
+		[
+			"an HTML form posted from another site",
+			{ Origin: "https://evil.example.com" },
+			"form",
+		],
+		[
+			"a cross-site navigation with no Origin",
+			{ "Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate" },
+			"form",
+		],
+		["a sandboxed frame's null Origin", { Origin: "null" }, "form"],
+		[
+			"a script on another site",
+			{ Origin: "https://evil.example.com", "Sec-Fetch-Site": "cross-site" },
+			"json",
+		],
+	] as const)(
+		"%s answers 403 INVALID_ORIGIN, sets no session and leaves the invitation open",
+		async (_from, headers, type) => {
+			const { email, id, token } = await openInvitation();
+
+			const res = await signUpFrom(headers, token, type);
+
+			expectProblem(res, 403, "INVALID_ORIGIN");
+			expect(res.headers["set-cookie"]).toBeUndefined();
+			expect((await invitationRow(world.db, id)).status).toBe("pending");
+			expect(await accountsWith(world.db, email)).toEqual([]);
+		},
+	);
+
+	test("the app's own origin passes", async () => {
+		const { email, token } = await openInvitation();
+		const appOrigin = new URL(
+			world.app
+				.get<ConfigService<Env, true>>(ConfigService)
+				.get("CORS_ORIGIN", { infer: true }),
+		).origin;
+
+		const res = await signUpFrom(
+			{ Origin: appOrigin, "Sec-Fetch-Site": "same-origin" },
+			token,
+			"json",
+		);
+		const accounts = await accountsWith(world.db, email);
+		await Promise.all(accounts.map(({ id }) => world.removeAfterAll(id)));
+
+		expect(res.status).toBe(204);
+		expect(accounts).toHaveLength(1);
+	});
 });

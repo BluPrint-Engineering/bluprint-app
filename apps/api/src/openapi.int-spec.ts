@@ -263,6 +263,7 @@ describe("GET /api/docs/openapi.json", () => {
 		expect(statusesOf("/api/invitations/sign-up", "post")).toEqual([
 			"204",
 			"400",
+			"403",
 			"409",
 		]);
 		expect(statusesOf("/api/invitations/{id}/accept", "post")).toEqual([

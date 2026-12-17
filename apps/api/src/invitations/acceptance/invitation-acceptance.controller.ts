@@ -1,5 +1,13 @@
 import type { InvitationLookup } from "@bluprint/shared";
-import { Body, Controller, HttpCode, Param, Post, Res } from "@nestjs/common";
+import {
+	Body,
+	Controller,
+	HttpCode,
+	Param,
+	Post,
+	Res,
+	UseGuards,
+} from "@nestjs/common";
 import {
 	ApiOperation,
 	ApiResponse,
@@ -20,6 +28,7 @@ import { InvitationLookupDto } from "./dto/invitation-lookup.dto";
 import { InvitationSignUpDto } from "./dto/invitation-sign-up.dto";
 import { InvitationAcceptanceService } from "./invitation-acceptance.service";
 import { InvitationSignUpService } from "./invitation-sign-up.service";
+import { SameOriginGuard } from "./same-origin.guard";
 
 const JOINS =
 	"The person joins the organization with the invitation's role, and every project still on the invitation and in progress with that project's role; an `admin` invitation joins no project, since the admin reaches every project.";
@@ -60,10 +69,11 @@ export class InvitationAcceptanceController {
 	@Post("sign-up")
 	@AllowAnonymous()
 	@ApiSecurity({})
+	@UseGuards(SameOriginGuard)
 	@HttpCode(204)
 	@ApiOperation({
 		summary: "Create the account from an invitation",
-		description: `Creates the account of the invited e-mail, accepts the invitation and signs the person in, in one request. Opening the link proves the e-mail, so the account is born with \`emailVerified\` true and there is no confirmation step. ${JOINS} No organization or license is created. An invitation that is not open, or a link a Resend replaced, answers \`409 INVITATION_NOT_OPEN\`; an e-mail that already has an account, \`409 ACCOUNT_ALREADY_EXISTS\`, which is also what the second of two identical requests gets. A password outside the policy answers \`400\` with \`PASSWORD_TOO_SHORT\`, \`PASSWORD_TOO_LONG\`, \`PASSWORD_TOO_GUESSABLE\` or \`PASSWORD_COMPROMISED\` (docs/adr/0052-password-policy.md); a name under 3 characters or a malformed body, \`400 VALIDATION_FAILED\`. Every refusal leaves the invitation open. When the invitation changes between its check and the acceptance, the new account is deleted and the answer is \`409 INVITATION_NOT_OPEN\`. While the breach check cannot reach Have I Been Pwned the answer is \`500\` and no account is created.`,
+		description: `Creates the account of the invited e-mail, accepts the invitation and signs the person in, in one request. Opening the link proves the e-mail, so the account is born with \`emailVerified\` true and there is no confirmation step. ${JOINS} No organization or license is created. An invitation that is not open, or a link a Resend replaced, answers \`409 INVITATION_NOT_OPEN\`; an e-mail that already has an account, \`409 ACCOUNT_ALREADY_EXISTS\`, which is also what the second of two identical requests gets. A password outside the policy answers \`400\` with \`PASSWORD_TOO_SHORT\`, \`PASSWORD_TOO_LONG\`, \`PASSWORD_TOO_GUESSABLE\` or \`PASSWORD_COMPROMISED\` (docs/adr/0052-password-policy.md); a name under 3 characters or a malformed body, \`400 VALIDATION_FAILED\`. A request sent from another site than the app's, by its \`Origin\` or a \`Sec-Fetch-Site\` of \`cross-site\`, answers \`403 INVALID_ORIGIN\`, so no other site can sign a browser in to an account it created. Every refusal leaves the invitation open. When the invitation changes between its check and the acceptance, the new account is deleted and the answer is \`409 INVITATION_NOT_OPEN\`. While the breach check cannot reach Have I Been Pwned the answer is \`500\` and no account is created.`,
 	})
 	@ApiResponse({
 		status: 204,
@@ -76,7 +86,7 @@ export class InvitationAcceptanceController {
 			},
 		},
 	})
-	@ApiErrorResponses(400, 409)
+	@ApiErrorResponses(400, 403, 409)
 	async signUp(
 		@Body() body: InvitationSignUpDto,
 		@Res({ passthrough: true }) response: Response,
