@@ -1,9 +1,9 @@
 import type { PersonListItem } from "@bluprint/shared";
 import { useId, useState } from "react";
 import { matchesSearch } from "@/utils/matchesSearch";
+import { peopleCountText } from "@/utils/peopleCountText";
 import { LIST_CARD } from "../components/listCard";
 import { SectionHeading } from "../components/SectionHeading";
-import { peopleCountText } from "../peopleText";
 import { PeopleSearch } from "./PeopleSearch";
 import { PersonRow } from "./PersonRow";
 

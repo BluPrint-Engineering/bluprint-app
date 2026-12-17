@@ -19,6 +19,8 @@ const SESSION = { session: { id: "s1" }, user: USER };
 
 type Session = typeof SESSION | null;
 
+const TEAM_PATH = /^\/api\/projects\/[^/]+\/team$/;
+
 export const organization: Organization = {
 	id: "0199a1f4-3c2e-7d5a-9b1e-2f4c6a8e0d13",
 	name: "Construtora Horizonte",
@@ -74,6 +76,9 @@ export function stubApi(
 				counts: { active: 0, delivered: 0 },
 			});
 		if (url.pathname === "/api/me/new-projects") return json({ projects: [] });
+		if (TEAM_PATH.test(url.pathname) && (init?.method ?? "GET") === "GET") {
+			return json({ members: [], admins: [] });
+		}
 		return json({});
 	});
 	vi.stubGlobal("fetch", fetchMock);

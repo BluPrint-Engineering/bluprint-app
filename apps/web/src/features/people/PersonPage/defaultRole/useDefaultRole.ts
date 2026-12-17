@@ -1,12 +1,13 @@
 import type { EffectiveRole, Person } from "@bluprint/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { firstName } from "@/utils/firstName";
 import {
 	peopleQueryOptions,
 	personQueryOptions,
 	updatePerson,
 } from "../../api";
-import { firstName, ROLE_LABELS } from "../../peopleText";
+import { ROLE_LABELS } from "../../peopleText";
 import { usePersonFailure } from "../usePersonFailure";
 
 export function useDefaultRole(userId: string) {
