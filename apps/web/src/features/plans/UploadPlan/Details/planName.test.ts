@@ -37,7 +37,7 @@ describe("suggested plan name (#480)", () => {
 		).toBeNull();
 	});
 
-	test("names the hint from the source, and editing has none", () => {
+	test("names the hint from the source", () => {
 		expect(nameHint("page")).toBe("Veio do título da página no PDF.");
 		expect(nameHint("file")).toBe("Veio do nome do arquivo.");
 		expect(nameHint(null)).toBeNull();

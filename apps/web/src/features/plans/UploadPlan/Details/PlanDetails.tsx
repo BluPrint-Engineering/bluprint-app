@@ -169,6 +169,7 @@ export function PlanDetails({
 						variant="outline"
 						size="lg"
 						className="flex-1"
+						disabled={save.saving}
 						onClick={save.onCancel}
 					>
 						Cancelar

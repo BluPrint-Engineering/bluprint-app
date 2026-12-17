@@ -23,7 +23,10 @@ import { usePlanSave } from "./usePlanSave";
 export function useReopenKeptPlan(
 	projectId: string,
 	draft: PlanDraft | undefined,
-	choose: (file: File) => Promise<void>,
+	reopen: (
+		file: File,
+		restored: { page: number | null; crop: PageArea | null },
+	) => Promise<void>,
 ) {
 	const { session } = useRouteContext({ from: "/_authenticated" });
 	const path = useRouterState({
@@ -33,8 +36,10 @@ export function useReopenKeptPlan(
 	useEffect(() => {
 		if (!draft) return;
 		const file = keptPlanFile(projectId);
-		if (file) void choose(file);
-	}, [draft, projectId, choose]);
+		if (file) {
+			void reopen(file, { page: draft.page, crop: draft.crop });
+		}
+	}, [draft, projectId, reopen]);
 	useEffect(() => {
 		if (!draft) dropKeptPlanFile(projectId);
 		return () => {
@@ -50,6 +55,7 @@ export function usePlanDetails(input: {
 	opened: OpenedFile | null;
 	page: number | null;
 	crop: PageArea | null;
+	image: Blob | null;
 	cropFailed: boolean;
 	onAnotherPage: () => void;
 	onCancel: () => void;
@@ -87,6 +93,7 @@ export function usePlanDetails(input: {
 		opened: input.opened,
 		page: input.page,
 		crop: input.crop,
+		image: input.image,
 		name: fields.name,
 		disciplineId: fields.disciplineId,
 		locationIds: fields.locationIds,
@@ -96,11 +103,12 @@ export function usePlanDetails(input: {
 	});
 	const save: PlanSave = {
 		label: fields.label,
-		disabled: !fields.canSave || saving.saved,
+		disabled: !fields.canSave || input.image === null || saving.saved,
 		saving: saving.saving,
 		failure: saving.failure,
 		onSave: saving.save,
 		onCancel: () => {
+			if (saving.saving) return;
 			clearDraft();
 			input.onCancel();
 		},

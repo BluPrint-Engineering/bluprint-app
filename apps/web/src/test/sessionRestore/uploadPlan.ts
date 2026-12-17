@@ -43,7 +43,7 @@ function savedPlan(body: {
 	};
 }
 
-export function uploadPlanPage(): Page {
+export function uploadPlanPage(phone = false): Page {
 	URL.createObjectURL = () => "blob:plan";
 	URL.revokeObjectURL = () => undefined;
 	HTMLImageElement.prototype.decode = function decode() {
@@ -100,6 +100,7 @@ export function uploadPlanPage(): Page {
 	const name = () => screen.findByRole("textbox", { name: "Nome da planta" });
 	return {
 		path,
+		...(phone && { phone: true as const }),
 		ready: async () => {
 			await screen.findByRole("heading", { name: "Subir planta" });
 			await act(async () => {
@@ -114,6 +115,11 @@ export function uploadPlanPage(): Page {
 						screen.getByLabelText("Arquivo da planta", { selector: "input" }),
 						new File(["jpeg"], FILE_NAME, { type: "image/jpeg" }),
 					);
+					if (phone) {
+						await user.click(
+							await screen.findByRole("button", { name: "Continuar" }),
+						);
+					}
 					await waitFor(async () => expect(await name()).toHaveValue("planta"));
 				},
 				fill: async () => {
@@ -136,9 +142,20 @@ export function uploadPlanPage(): Page {
 					).toBeChecked();
 				},
 				submit: click("button", "Salvar na 101"),
-				focusAfterCancel: () =>
-					screen.findByRole("button", { name: "Escolher arquivo" }),
+				...(!phone && {
+					focusAfterCancel: () =>
+						screen.findByRole("button", { name: "Escolher arquivo" }),
+				}),
 				cancel: async () => {
+					if (phone) {
+						await user.click(await screen.findByRole("link", { name: "101" }));
+						await waitFor(() =>
+							expect(
+								screen.queryByRole("heading", { name: "Subir planta" }),
+							).toBeNull(),
+						);
+						return;
+					}
 					await user.click(
 						await screen.findByRole("button", { name: "Cancelar" }),
 					);

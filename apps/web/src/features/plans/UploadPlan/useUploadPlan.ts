@@ -69,20 +69,64 @@ export function useUploadPlan(pdfAllowed: boolean) {
 		[pdfAllowed, replaceOpened],
 	);
 
+	const commands = useUploadCommands({
+		page,
+		setPage,
+		setCrop,
+		setStep,
+		setState,
+		setProblem,
+		replaceOpened,
+		attempt,
+		choose,
+	});
+
+	return {
+		state,
+		problem,
+		page,
+		crop,
+		setCrop,
+		step,
+		setStep,
+		choose,
+		...commands,
+	};
+}
+
+function useUploadCommands({
+	page,
+	setPage,
+	setCrop,
+	setStep,
+	setState,
+	setProblem,
+	replaceOpened,
+	attempt,
+	choose,
+}: {
+	page: number | null;
+	setPage: (page: number | null) => void;
+	setCrop: (crop: PageArea | null) => void;
+	setStep: (step: UploadStep) => void;
+	setState: (state: UploadState) => void;
+	setProblem: (problem: UploadProblem | null) => void;
+	replaceOpened: (next: OpenedFile | null) => void;
+	attempt: { current: number };
+	choose: (file: File) => Promise<void>;
+}) {
 	const selectPage = useCallback(
 		(next: number) => {
 			if (next !== page) setCrop(null);
 			setPage(next);
 		},
-		[page],
+		[page, setCrop, setPage],
 	);
-
 	const clearPage = useCallback(() => {
 		setPage(null);
 		setCrop(null);
 		setStep("page");
-	}, []);
-
+	}, [setCrop, setPage, setStep]);
 	const reset = useCallback(() => {
 		attempt.current += 1;
 		replaceOpened(null);
@@ -91,19 +135,18 @@ export function useUploadPlan(pdfAllowed: boolean) {
 		setPage(null);
 		setCrop(null);
 		setStep("page");
-	}, [replaceOpened]);
-
-	return {
-		state,
-		problem,
-		page,
-		selectPage,
-		clearPage,
-		crop,
-		setCrop,
-		step,
-		setStep,
-		choose,
-		reset,
-	};
+	}, [attempt, replaceOpened, setCrop, setPage, setProblem, setState, setStep]);
+	const reopen = useCallback(
+		async (
+			file: File,
+			restored: { page: number | null; crop: PageArea | null },
+		) => {
+			await choose(file);
+			setPage(restored.page);
+			setCrop(restored.crop);
+			setStep("details");
+		},
+		[choose, setCrop, setPage, setStep],
+	);
+	return { selectPage, clearPage, reset, reopen };
 }

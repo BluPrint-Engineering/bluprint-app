@@ -1,13 +1,24 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { uuidV7 } from "@/lib/uuidV7";
 import type { PlanDraft } from "../../api/createPlan";
 import { useCreatePlanMutation } from "../../api/createPlan";
 import type { PageArea } from "../../pdf/pageArea";
+import { WHOLE_PAGE } from "../../pdf/pageArea";
+import { cropImage } from "../Crop/cropImage";
 import type { OpenedFile } from "../file/openedFile";
-import { planImage } from "./planImage";
+import { imageToSave } from "./fitPlanImage";
+import { planImageKey } from "./planImageKey";
 import { type PlanSaveFailure, planSaveFailure } from "./saveFailure";
 import { type SaveLocation, savedNotice } from "./saveLabel";
+
+function redrawWholeImage(opened: OpenedFile, crop: PageArea | null) {
+	if (opened.kind !== "image" || crop) return null;
+	return (signal: AbortSignal) =>
+		cropImage(opened.file, opened.image.url, WHOLE_PAGE, signal).then(
+			(drawn) => drawn.blob,
+		);
+}
 
 export function usePlanSave(input: {
 	projectId: string;
@@ -15,6 +26,7 @@ export function usePlanSave(input: {
 	opened: OpenedFile | null;
 	page: number | null;
 	crop: PageArea | null;
+	image: Blob | null;
 	name: string;
 	disciplineId: string;
 	locationIds: string[];
@@ -22,58 +34,92 @@ export function usePlanSave(input: {
 	canSave: boolean;
 	onAnotherPage: () => void;
 }) {
-	const fileId = useRef(input.draft?.fileId ?? uuidV7());
-	const [rendering, setRendering] = useState(false);
+	const key = planImageKey(input.opened, input.page, input.crop);
+	const held = useRef({ key: "", id: "" });
+	if (held.current.key !== key) {
+		const restored =
+			input.draft?.imageKey === key && key !== ""
+				? input.draft.fileId
+				: undefined;
+		held.current = { key, id: restored ?? uuidV7() };
+	}
 	const [failure, setFailure] = useState<PlanSaveFailure | null>(null);
+	const [failureFor, setFailureFor] = useState(key);
+	if (failureFor !== key) {
+		setFailureFor(key);
+		setFailure(null);
+	}
 	const [savedKey, setSavedKey] = useState<string | null>(null);
+	const [fitting, setFitting] = useState(false);
+	const saveKey = `${input.name}|${input.disciplineId}|${input.locationIds.join(",")}|${key}`;
+	const saved = savedKey === saveKey;
+	const live = useRef(key);
+	live.current = key;
+	const abort = useRef<AbortController | null>(null);
+	useEffect(() => () => abort.current?.abort(), []);
 	const mutation = useCreatePlanMutation(input.projectId);
-	const key = `${input.name}|${input.disciplineId}|${input.locationIds.join(",")}|${input.page ?? ""}`;
-	const saved = savedKey === key;
 
 	async function save() {
-		if (!input.opened || !input.canSave || saved) return;
+		const opened = input.opened;
+		const image = input.image;
+		if (!opened || !image || !input.canSave || saved) return;
+		const started = key;
+		const fileId = held.current.id;
+		abort.current?.abort();
+		const controller = new AbortController();
+		abort.current = controller;
 		setFailure(null);
-		setRendering(true);
+		setFitting(true);
 		try {
-			const opened = input.opened;
-			const image = await planImage(
-				opened,
-				input.page,
-				input.crop,
-				new AbortController().signal,
+			const bytes = await imageToSave(
+				image,
+				redrawWholeImage(opened, input.crop),
+				controller.signal,
 			);
+			if (live.current !== started) return;
 			mutation.mutate(
 				{
 					name: input.name.trim(),
 					disciplineId: input.disciplineId,
 					locationIds: input.locationIds,
-					fileId: fileId.current,
-					image,
+					fileId,
+					page: input.page,
+					crop: input.crop,
+					imageKey: started,
+					image: bytes,
 				},
 				{
 					onSuccess: () => {
-						fileId.current = uuidV7();
-						setSavedKey(key);
+						if (live.current !== started) return;
+						held.current = { key: started, id: uuidV7() };
+						setSavedKey(saveKey);
 						toast(savedNotice(input.locations), {
 							id: "plan-saved",
 							...(opened.kind === "pdf" && {
-								action: { label: "Outra página", onClick: input.onAnotherPage },
+								action: {
+									label: "Outra página",
+									onClick: input.onAnotherPage,
+								},
 							}),
 						});
 					},
-					onError: (error) => setFailure(planSaveFailure(error)),
+					onError: (error) => {
+						if (live.current !== started) return;
+						setFailure(planSaveFailure(error));
+					},
 				},
 			);
 		} catch (error) {
+			if (live.current !== started || controller.signal.aborted) return;
 			setFailure(planSaveFailure(error));
 		} finally {
-			setRendering(false);
+			if (live.current === started) setFitting(false);
 		}
 	}
 
 	return {
 		failure,
-		saving: rendering || mutation.isPending,
+		saving: fitting || mutation.isPending,
 		saved,
 		save: () => void save(),
 	};

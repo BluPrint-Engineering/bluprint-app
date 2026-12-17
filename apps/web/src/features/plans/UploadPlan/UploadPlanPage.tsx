@@ -1,16 +1,22 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { PageMain } from "@/components/PageBand";
 import { useIsDesktop } from "@/lib/useIsDesktop";
-import { usePlanCrop } from "./Crop/usePlanCrop";
+import { type CropView, usePlanCrop } from "./Crop/usePlanCrop";
 import { DesktopFlow } from "./DesktopFlow";
 import { keepPlanFile } from "./Details/keptPlanFile";
-import { PlanDetails } from "./Details/PlanDetails";
+import { PlanDetails, type PlanSave } from "./Details/PlanDetails";
 import { usePlanDetails, useReopenKeptPlan } from "./Details/usePlanDetails";
 import { FileChoice } from "./file/FileChoice";
-import { outdatedForPdf, planFileAccept } from "./file/planFile";
+import type { OpenedFile, UploadProblem } from "./file/openedFile";
+import {
+	type OutdatedForPdf,
+	outdatedForPdf,
+	planFileAccept,
+} from "./file/planFile";
 import { MobileFlow } from "./MobileFlow";
 import type { PreviewSource } from "./preview/PlanPreview";
 import { type PagePreview, usePagePreview } from "./preview/usePagePreview";
+import type { UploadStep } from "./steps/steps";
 import { type BandFile, UploadBand } from "./UploadBand";
 import { type UploadState, useUploadPlan } from "./useUploadPlan";
 
@@ -23,6 +29,17 @@ function bandFile(state: UploadState): BandFile | null {
 		default:
 			return null;
 	}
+}
+
+function readyImage(
+	opened: OpenedFile | null,
+	preview: PagePreview,
+	crop: CropView | null,
+): Blob | null {
+	if (!opened) return null;
+	if (crop?.area) return crop.blob;
+	if (opened.kind === "image") return opened.file;
+	return preview.kind === "ready" ? preview.blob : null;
 }
 
 function previewSource(
@@ -76,6 +93,79 @@ function PlanForm({
 	);
 }
 
+type UploadBodyProps = {
+	state: UploadState;
+	outdated: OutdatedForPdf | null;
+	problem: UploadProblem | null;
+	focusChoose: boolean;
+	onPick: () => void;
+	desktop: boolean;
+	opened: OpenedFile | null;
+	page: number | null;
+	onPage: (page: number) => void;
+	preview: PreviewSource;
+	crop: CropView | null;
+	step: UploadStep;
+	onStep: (step: UploadStep) => void;
+	details: ReactNode;
+	save: PlanSave;
+};
+
+function UploadBody({
+	state,
+	outdated,
+	problem,
+	focusChoose,
+	onPick,
+	desktop,
+	opened,
+	page,
+	onPage,
+	preview,
+	crop,
+	step,
+	onStep,
+	details,
+	save,
+}: UploadBodyProps) {
+	if (!opened) {
+		return (
+			<FileChoice
+				outdatedForPdf={outdated}
+				opening={state.kind === "opening" ? state.opening : null}
+				problem={problem}
+				focusChoose={focusChoose}
+				onPick={onPick}
+			/>
+		);
+	}
+	if (desktop) {
+		return (
+			<DesktopFlow
+				opened={opened}
+				page={page}
+				onPage={onPage}
+				preview={preview}
+				crop={crop}
+				details={details}
+			/>
+		);
+	}
+	return (
+		<MobileFlow
+			opened={opened}
+			step={step}
+			onStep={onStep}
+			page={page}
+			onPage={onPage}
+			preview={preview}
+			crop={crop}
+			details={details}
+			save={save}
+		/>
+	);
+}
+
 export function UploadPlanPage({
 	projectId,
 	locationId,
@@ -106,18 +196,16 @@ export function UploadPlanPage({
 		opened,
 		page,
 		crop: upload.crop,
+		image: readyImage(opened, pagePreview, crop),
 		cropFailed: crop?.failed === true,
 		onAnotherPage: upload.clearPage,
 		onCancel: cancelToFile(upload.reset, setReturnFocus),
 	});
-	useReopenKeptPlan(projectId, details.draft, upload.choose);
+	useReopenKeptPlan(projectId, details.draft, upload.reopen);
 	useEffect(() => {
 		if (opened) keepPlanFile(projectId, opened.file);
 	}, [opened, projectId]);
 	const pick = () => input.current?.click();
-	const form = (
-		<PlanForm details={details} origin={locationId} buttons={desktop} />
-	);
 
 	return (
 		<>
@@ -127,38 +215,28 @@ export function UploadPlanPage({
 				file={bandFile(state)}
 				problem={upload.problem}
 				onSwap={pick}
+				swapDisabled={details.save.saving}
 			/>
 			<PageMain>
-				{!opened ? (
-					<FileChoice
-						outdatedForPdf={outdated}
-						opening={state.kind === "opening" ? state.opening : null}
-						problem={upload.problem}
-						focusChoose={returnFocus}
-						onPick={pick}
-					/>
-				) : desktop ? (
-					<DesktopFlow
-						opened={opened}
-						page={page}
-						onPage={upload.selectPage}
-						preview={preview}
-						crop={crop}
-						details={form}
-					/>
-				) : (
-					<MobileFlow
-						opened={opened}
-						step={upload.step}
-						onStep={upload.setStep}
-						page={page}
-						onPage={upload.selectPage}
-						preview={preview}
-						crop={crop}
-						details={form}
-						save={details.save}
-					/>
-				)}
+				<UploadBody
+					state={state}
+					outdated={outdated}
+					problem={upload.problem}
+					focusChoose={returnFocus}
+					onPick={pick}
+					desktop={desktop}
+					opened={opened}
+					page={page}
+					onPage={upload.selectPage}
+					preview={preview}
+					crop={crop}
+					step={upload.step}
+					onStep={upload.setStep}
+					details={
+						<PlanForm details={details} origin={locationId} buttons={desktop} />
+					}
+					save={details.save}
+				/>
 			</PageMain>
 			<input
 				ref={input}

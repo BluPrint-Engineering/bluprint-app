@@ -73,7 +73,7 @@ test("saves a PDF page as a plan and offers another page (#480)", async ({
 	await another.click();
 	await expect(
 		page.getByRole("button", { name: "Pavimento tipo Página 1" }),
-	).toBeVisible();
+	).toHaveAttribute("aria-pressed", "false");
 });
 
 test("saves an image without offering another page (#480)", async ({

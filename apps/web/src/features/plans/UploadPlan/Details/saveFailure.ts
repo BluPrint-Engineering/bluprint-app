@@ -5,6 +5,7 @@ import {
 	PROJECT_DELIVERED,
 } from "@bluprint/shared";
 import { ApiError } from "@/lib/api";
+import { PlanImageTooLarge } from "./fitPlanImage";
 
 export type PlanSaveFailure = { message: string; retry: boolean };
 
@@ -18,8 +19,12 @@ const REFUSED: Record<string, string> = {
 
 const RETRY =
 	"Não foi possível salvar a planta. Confira sua conexão e tente de novo.";
+const TOO_LARGE = "Imagem muito grande. Recorte a planta.";
 
 export function planSaveFailure(error: unknown): PlanSaveFailure {
+	if (error instanceof PlanImageTooLarge) {
+		return { message: TOO_LARGE, retry: false };
+	}
 	if (typeof navigator !== "undefined" && navigator.onLine === false) {
 		return { message: "Sem conexão. A planta não foi salva.", retry: true };
 	}

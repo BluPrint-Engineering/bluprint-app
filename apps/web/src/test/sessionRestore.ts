@@ -237,6 +237,7 @@ export const PAGES = {
 	plan: () => newPinPage(),
 	planPhone: () => newPinPage(true),
 	uploadPlan: uploadPlanPage,
+	uploadPlanPhone: () => uploadPlanPage(true),
 };
 
 type PageKey = keyof typeof PAGES;
@@ -269,6 +270,7 @@ const GROUP_OF_PAGE = {
 	plan: "pins",
 	planPhone: "pins",
 	uploadPlan: "plans",
+	uploadPlanPhone: "plans",
 } as const satisfies Record<PageKey, string>;
 
 type PageGroup = (typeof GROUP_OF_PAGE)[PageKey];
@@ -377,6 +379,7 @@ export const ROWS: Row[] = [
 	[66, "peopleAlone", "addPeople", "add-people", "entry"],
 	[67, "person", "addToProject", "add-people", "entry"],
 	[68, "uploadPlan", "createPlan", "create-plan", "full"],
+	[69, "uploadPlanPhone", "createPlan", "create-plan", "entry"],
 ];
 
 function rowsReturningFocus(rows: Row[]): Row[] {

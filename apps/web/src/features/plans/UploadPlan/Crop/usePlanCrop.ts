@@ -11,6 +11,7 @@ export type CropView = {
 	area: PageArea | null;
 	whole: WholeLabel;
 	image: CropImage | null;
+	blob: Blob | null;
 	failed: boolean;
 	onChange: (area: PageArea | null) => void;
 };
@@ -43,6 +44,7 @@ export function usePlanCrop(
 						alt: pdf ? `Recorte da página ${page}` : "Recorte da imagem",
 					}
 				: null,
+		blob: final?.kind === "ready" ? final.blob : null,
 		failed: final?.kind === "failed",
 		onChange,
 	};
