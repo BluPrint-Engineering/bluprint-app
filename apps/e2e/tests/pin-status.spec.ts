@@ -40,7 +40,7 @@ async function openPlanWithTwoPins(page: Page) {
 	return { projectId, shower };
 }
 
-test("completes a pin from its card and undoes it from the notice (#492)", async ({
+test("completes a pin from its card, undoes it from the notice, then opens it from the card's bottom strip (#492)", async ({
 	page,
 }) => {
 	await openPlanWithTwoPins(page);
@@ -61,6 +61,14 @@ test("completes a pin from its card and undoes it from the notice (#492)", async
 	await expect(
 		onPlan.getByRole("img", { name: "Pin 2", exact: true }),
 	).toBeVisible();
+
+	const card = list
+		.getByRole("listitem")
+		.filter({ hasText: "Sifão da pia solto" });
+	const box = await card.boundingBox();
+	if (!box) throw new Error("The card is not on screen");
+	await card.click({ position: { x: 24, y: box.height - 12 } });
+	await expect(page.getByRole("region", { name: "Pin 2" })).toBeVisible();
 });
 
 test("completes, reopens and deletes a pin from its detail (#492)", async ({

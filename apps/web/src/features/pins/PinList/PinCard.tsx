@@ -23,7 +23,7 @@ function CompleteButton({
 			size={desktop ? "sm" : "default"}
 			aria-label={`Concluir pin ${pin.number}`}
 			aria-disabled={status.busy || undefined}
-			className="aria-disabled:opacity-50"
+			className="relative z-10 aria-disabled:opacity-50"
 			onClick={() => status.change(pin, "completed")}
 		>
 			<Check aria-hidden="true" />
@@ -61,12 +61,12 @@ export function PinCard({
 	const done = pin.status === "completed";
 	const completable = canComplete && !done;
 	return (
-		<li className="grid rounded-xl bg-card shadow-(--ring-hairline)">
+		<li className="relative grid rounded-xl bg-card shadow-(--ring-hairline)">
 			<button
 				type="button"
 				onClick={() => onOpen(pin.id)}
 				className={cn(
-					"grid grid-cols-[28px_minmax(0,1fr)] items-start gap-(--space-3) rounded-xl px-(--space-4) pt-(--space-4) text-left focus-visible:ring-3 focus-visible:ring-ring/50",
+					"grid grid-cols-[28px_minmax(0,1fr)] items-start gap-(--space-3) px-(--space-4) pt-(--space-4) text-left outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50",
 					pin.photoCount > 0 || done || completable
 						? "pb-(--space-2)"
 						: "pb-(--space-3)",
