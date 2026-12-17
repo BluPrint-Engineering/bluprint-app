@@ -1,7 +1,8 @@
 import type { Plan } from "@bluprint/shared";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { DisciplineDot } from "@/components/DisciplineDot";
 import { LoadFailure } from "@/components/LoadFailure";
+import { cn } from "@/lib/utils";
 import type { PlanMarker } from "../PlanCanvas/geometry";
 import { PlanCanvas } from "../PlanCanvas/PlanCanvas";
 
@@ -9,10 +10,16 @@ export function PlanImage({
 	plan,
 	color,
 	markers,
+	selectedId = null,
+	onMarkerSelect,
+	compact = false,
 }: {
 	plan: Plan;
 	color: string | null;
 	markers: readonly PlanMarker[];
+	selectedId?: string | null;
+	onMarkerSelect?: (id: string) => void;
+	compact?: boolean;
 }) {
 	const [failed, setFailed] = useState(false);
 	if (failed) {
@@ -28,7 +35,11 @@ export function PlanImage({
 	return (
 		<section
 			aria-label={`Planta: ${plan.name}`}
-			className="relative -mx-(--page-pad) overflow-hidden bg-field-surface ring-1 ring-border md:mx-0 md:rounded-xl"
+			className={cn(
+				"relative -mx-(--page-pad) overflow-hidden bg-field-surface ring-1 ring-border md:mx-0 md:rounded-xl",
+				compact && "max-md:[--plan-pad-x:0px]",
+			)}
+			style={{ "--plan-side": side } as CSSProperties}
 		>
 			<PlanCanvas
 				imageUrl={`/api/files/${plan.fileId}`}
@@ -36,7 +47,9 @@ export function PlanImage({
 				imageSize={plan}
 				onImageError={() => setFailed(true)}
 				markers={markers}
-				padding={`var(--space-12) ${side} calc(var(--space-12) + var(--space-2))`}
+				selectedId={selectedId}
+				{...(onMarkerSelect === undefined ? {} : { onMarkerSelect })}
+				padding="var(--space-12) var(--plan-pad-x, var(--plan-side)) calc(var(--space-12) + var(--space-2))"
 				className="bg-field-surface"
 			/>
 			<div className="pointer-events-none absolute top-3 left-3 flex min-h-9 max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full bg-card px-3 text-sm font-medium shadow-[var(--ring-hairline),var(--shadow-sm)]">

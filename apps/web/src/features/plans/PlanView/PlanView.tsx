@@ -98,9 +98,11 @@ export function PlanView({
 			)}
 			{plans.data && selected ? (
 				<PlanWithPins
+					key={selected.id}
 					projectId={projectId}
 					plan={selected}
 					rooms={location.rooms}
+					canEdit={canUpload}
 					planColor={
 						catalog?.find(({ id }) => id === selected.disciplineId)?.color ??
 						null
