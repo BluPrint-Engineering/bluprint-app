@@ -14,6 +14,7 @@ import {
 	titleError,
 	useUpdatePinMutation,
 } from "../api/updatePin";
+import { PIN_DELIVERED, PIN_GONE } from "../pinText";
 import type { PinNames } from "./PinDetail";
 import { PinEditForm } from "./PinEditForm";
 
@@ -150,11 +151,11 @@ function meetWriteError(
 ) {
 	const kind = pinWriteError(failure);
 	if (kind === "delivered") {
-		toast("A obra foi entregue: os pins não podem mais ser alterados.");
+		toast(PIN_DELIVERED);
 		return onDone();
 	}
 	if (kind === "gone") {
-		toast("Este pin não está mais na planta.");
+		toast(PIN_GONE);
 		return onGone();
 	}
 	if (kind === "room")

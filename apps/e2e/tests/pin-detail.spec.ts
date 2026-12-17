@@ -78,9 +78,6 @@ test("opens a pin from the plan and the list, then saves a new title without mov
 	await expect(detail.getByText("Hidráulica", { exact: true })).toBeVisible();
 	await expect(detail.getByText("Sem empresa")).toBeVisible();
 	await expect(detail.getByText("Hidráulica 903")).toBeVisible();
-	await expect(
-		page.getByRole("button", { name: /Concluir|Reabrir|Excluir/ }),
-	).toHaveCount(0);
 
 	await page.getByRole("button", { name: "Pins" }).click();
 	await page

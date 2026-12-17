@@ -42,18 +42,22 @@ function names(
 }
 
 function PinCards({
+	projectId,
 	shown,
 	plan,
 	rooms,
 	pins,
 	headingId,
+	canComplete,
 	onOpen,
 }: {
+	projectId: string;
 	shown: PlanPins["items"];
 	plan: Plan;
 	rooms: readonly Room[];
 	pins: PlanPins;
 	headingId: string;
+	canComplete: boolean;
 	onOpen: (pinId: string) => void;
 }) {
 	const lookup = names(rooms, plan, pins);
@@ -63,9 +67,11 @@ function PinCards({
 			{shown.map((pin) => (
 				<PinCard
 					key={pin.id}
+					projectId={projectId}
 					pin={pin}
 					color={colorOf(pin.disciplineId)}
 					details={pinDetails(pin, lookup)}
+					canComplete={canComplete}
 					onOpen={onOpen}
 				/>
 			))}
@@ -74,18 +80,22 @@ function PinCards({
 }
 
 export function PinList({
+	projectId,
 	read,
 	plan,
 	rooms,
 	filter,
+	canComplete,
 	onFilterChange,
 	onOpen,
 	className,
 }: {
+	projectId: string;
 	read: PlanPinsRead;
 	plan: Plan;
 	rooms: readonly Room[];
 	filter: PinFilter;
+	canComplete: boolean;
 	onFilterChange: (filter: PinFilter) => void;
 	onOpen: (pinId: string) => void;
 	className?: string;
@@ -120,11 +130,13 @@ export function PinList({
 		}
 		return (
 			<PinCards
+				projectId={projectId}
 				shown={shown}
 				plan={plan}
 				rooms={rooms}
 				pins={read.data}
 				headingId={headingId}
+				canComplete={canComplete}
 				onOpen={onOpen}
 			/>
 		);

@@ -1,25 +1,11 @@
-import { type ReactNode, useRef } from "react";
+import { BottomBar } from "@/components/BottomBar";
 import { Button } from "@/components/ui/button";
-import { useBottomBarHeight } from "@/lib/useBottomBarHeight";
 import type { CropView } from "./Crop/usePlanCrop";
 import type { OpenedFile } from "./file/openedFile";
 import { PagePicker } from "./pdfPages/PagePicker";
 import { PlanPreview, type PreviewSource } from "./preview/PlanPreview";
 import { stepsFor, type UploadStep } from "./steps/steps";
 import { UploadSteps } from "./steps/UploadSteps";
-
-function MobileBar({ children }: { children: ReactNode }) {
-	const bar = useRef<HTMLDivElement>(null);
-	useBottomBarHeight(bar);
-	return (
-		<div
-			ref={bar}
-			className="fixed inset-x-0 bottom-0 z-30 flex gap-(--space-2) border-t border-border bg-background px-(--page-pad) pt-(--space-3) pb-[max(var(--space-3),env(safe-area-inset-bottom))]"
-		>
-			{children}
-		</div>
-	);
-}
 
 export function MobileFlow({
 	opened,
@@ -48,7 +34,7 @@ export function MobileFlow({
 			{step === "page" && opened.kind === "pdf" ? (
 				<>
 					<PagePicker pdf={opened.pdf} selected={page} onSelect={onPage} />
-					<MobileBar>
+					<BottomBar>
 						<Button
 							type="button"
 							size="lg"
@@ -58,13 +44,13 @@ export function MobileFlow({
 						>
 							Continuar
 						</Button>
-					</MobileBar>
+					</BottomBar>
 				</>
 			) : (
 				<>
 					<PlanPreview source={preview} crop={crop} />
 					{opened.kind === "pdf" && (
-						<MobileBar>
+						<BottomBar>
 							<Button
 								type="button"
 								variant="outline"
@@ -74,7 +60,7 @@ export function MobileFlow({
 							>
 								Voltar
 							</Button>
-						</MobileBar>
+						</BottomBar>
 					)}
 				</>
 			)}

@@ -161,9 +161,6 @@ describe("#491: pin detail and edit", () => {
 		expect(within(detail).getByText(plan.name)).toBeVisible();
 		expect(screen.queryByRole("heading", { name: "Pins" })).toBeNull();
 		expect(screen.getByRole("button", { name: "Pins" })).toBeVisible();
-		expect(
-			screen.queryByRole("button", { name: /Concluir|Reabrir|Excluir/ }),
-		).toBeNull();
 		const planRegion = screen.getByRole("region", {
 			name: `Planta: ${plan.name}`,
 		});
