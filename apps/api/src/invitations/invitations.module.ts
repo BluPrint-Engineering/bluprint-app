@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { MailModule } from "../mail/mail.module";
 import { MembersModule } from "../members/members.module";
 import { ProjectsModule } from "../projects/projects.module";
+import { InvitationAcceptanceModule } from "./acceptance/invitation-acceptance.module";
 import { InvitationAccess } from "./invitation-access";
 import { InvitationActionsService } from "./invitation-actions.service";
 import { InvitationBatchWriter } from "./invitation-batch-writer";
@@ -16,7 +17,12 @@ import { OrganizationInvitationsController } from "./organization-invitations.co
 import { ProjectInvitationsController } from "./project-invitations.controller";
 
 @Module({
-	imports: [MailModule, MembersModule, ProjectsModule],
+	imports: [
+		InvitationAcceptanceModule,
+		MailModule,
+		MembersModule,
+		ProjectsModule,
+	],
 	controllers: [
 		InvitationsController,
 		OrganizationInvitationsController,

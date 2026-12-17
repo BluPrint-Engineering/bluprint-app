@@ -20,7 +20,7 @@ export class HealthController {
 	@ApiOperation({
 		summary: "Health check",
 		description:
-			"Tells whether the API is up and whether it reaches Postgres. It is the route deployment uses as a healthcheck, and the only public route in the API's own Nest controllers; Better Auth's routes under `/api/auth` are public too.",
+			"Tells whether the API is up and whether it reaches Postgres. It is the route deployment uses as a healthcheck. It needs no session, like the invitation link's `POST /api/invitations/lookup` and `POST /api/invitations/sign-up` and Better Auth's routes under `/api/auth`.",
 	})
 	@ZodResponse({
 		status: 200,

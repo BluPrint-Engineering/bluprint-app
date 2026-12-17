@@ -23,7 +23,7 @@ const userSchema: SchemaObject = {
 		emailVerified: {
 			type: "boolean",
 			description:
-				"Always false: email verification is out (docs/adr/0010-self-hosted-better-auth.md).",
+				"True for an account created from an invitation link, which proves the e-mail; false otherwise, since Better Auth's own email verification is out (docs/adr/0010-self-hosted-better-auth.md).",
 		},
 		image: { type: "string", nullable: true },
 		createdAt: { type: "string", format: "date-time" },
