@@ -117,6 +117,10 @@ export function projectQueryOptions(id: string) {
 				type: "inactive",
 			});
 			void client.invalidateQueries({
+				queryKey: newProjectsQueryKey,
+				type: "active",
+			});
+			void client.invalidateQueries({
 				queryKey: ["projects"],
 				type: "active",
 				predicate: isOrderedList,
