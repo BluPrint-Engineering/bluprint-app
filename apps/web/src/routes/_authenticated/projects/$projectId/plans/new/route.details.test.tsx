@@ -205,9 +205,6 @@ describe("plan details and save (#480)", () => {
 		);
 
 		expect(screen.queryByRole("alert")).toBeNull();
-		expect(
-			screen.getByRole("button", { name: "Salvar na 101" }),
-		).toHaveAccessibleName("Salvar na 101");
 		await user.click(screen.getByRole("button", { name: "Salvar na 101" }));
 		expect(await screen.findByText("Planta salva na 101.")).toBeInTheDocument();
 		expect(fileIds).toHaveLength(2);
