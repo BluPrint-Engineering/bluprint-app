@@ -1,13 +1,17 @@
 # Location plan
 
-A unit, a floor and a common area have two tabs, `Planta` and `Local`, a segmented control (`radio` roles) under the page band; a tower has none. A unit and a common area open on `Planta`, a floor on `Local`, and the choice lives in the address as `?tab=plan` or `?tab=local`. `Local` holds what the page showed before the tabs: rooms, typology, disciplines and, on a floor, its units. `Planta` shows one chip per current plan of the location, the selected plan's image with its name in a pill, and the zoom buttons. Pins and their list are not on this tab yet.
+A unit, a floor and a common area have two tabs, `Planta` and `Local`, a segmented control (`radio` roles) under the page band; a tower has none. A unit and a common area open on `Planta`, a floor on `Local`, and the choice lives in the address as `?tab=plan` or `?tab=local`. `Local` holds what the page showed before the tabs: rooms, typology, disciplines and, on a floor, its units. `Planta` shows one chip per current plan of the location, the selected plan's image with its name in a pill, the zoom buttons, the plan's pins drawn on it and the `Pins` list of that plan.
 
 ## Sub-features
 
 - `plan-tabs` switches between `Planta` and `Local`; a reload or the browser's back button returns to the tab in the address.
 - `plan-chips` shows one chip per current plan (a plan whose `supersededAt` is null), in the catalog's discipline order: the discipline's color dot, its name and the plan's pending pins, read as `Geral 7 pendentes` (`1 pendente`). The selected chip is pressed and its plan id goes to the address as `?plan=<id>`; an id that is not a current plan of this location opens the first current plan instead. A previous revision never gets a chip.
 - `plan-missing-chip` shows a dashed chip with a plus for Geral and for each discipline with its own plan that is turned on at the location and has no current plan there (`Subir planta: Elétrica`). It opens `Subir planta` with `?location=<id>&discipline=<id>`. A discipline without its own plan, or one turned off at the location, gets none.
-- `plan-viewer` draws the plan from `/api/files/<fileId>` with the name in a pill at the top left and `Aproximar` / `Afastar` at the bottom right; a drag pans when zoomed. On a phone it runs from edge to edge of the screen; on a computer (`lg`) it sits left and a 440 px column stays free on the right for the pins.
+- `plan-viewer` draws the plan from `/api/files/<fileId>` with the name in a pill at the top left and `Aproximar` / `Afastar` at the bottom right; a drag pans when zoomed. On a phone it runs from edge to edge of the screen, with the `Pins` list under it; on a computer (`lg`) it sits left and the list fills the 440 px column on the right, its heading level with the chips.
+- `plan-pins` draws each listed pin on the plan as a map-pin marker (`img` named `Pin 3`, or `Pin 3, concluído`) in its discipline's color, its tip on the pin's `x`, `y` fraction of the image. The plan shows the same pins as the list's filter.
+- `pin-list` lists the selected plan's pins, read once with `GET …/plans/<planId>/pins?status=all`, in a `list` named `Pins`. Each card shows the marker, the title on one line (ellipsis when longer), then room, discipline (only on the Geral plan) and company joined by ` · `, `Sem empresa` when the pin has none, and the photo count (`2 fotos`).
+- `pin-filter` is a segmented control (`radio` roles) labelled `Mostrar`: `Pendentes <n>`, checked by default, lists the pending pins; `Todos <n>` adds the completed ones after them, the title grey, the `Concluído` badge and the white marker with a check. The choice survives a change of plan, not a reload.
+- `pin-empty` shows `Nenhum pin nesta planta` for a plan without pins, and `Nenhum pin pendente` under `Pendentes` when every pin is completed.
 - `plan-empty` shows `Nenhuma planta neste local` with a `Subir planta` button when the location has no current plan.
 - `plan-upload-entry` adds `Subir planta` to the page: an outline button in the band on a computer, an item of the page's actions menu on a phone.
 - `plan-delivered` keeps the plans readable in a delivered project and shows no upload entry: no dashed chip, no button and no menu.
@@ -29,9 +33,12 @@ Steps:
 - **Chips.** Save two Geral plans and one Hidráulica plan for 903, open `…/locations/<903>?plan=<older Geral id>` and check the newer Geral is pressed, the image's `naturalWidth` is 1600 and no chip shows the older one.
 - **Zoom.** Tap `Aproximar` and poll the image's on-screen width until it grows.
 - **Missing chip.** Tap `Subir planta: Elétrica` and check the address carries the location and the discipline.
+- **Pins.** Create pins with `POST /api/projects/<id>/pins`, each with one to three photos uploaded like the plan (`purpose: "pin_photo"` and `"thumbnail"`, the same fixture works), as `apps/e2e/pins/createPin.ts` does. Unit 903 has rooms (`Sala`, `Cozinha`, `Banheiro`…) from `GET …/locations/<903>`; contractors come from `POST …/contractors` then `PATCH` with `disciplineIds`. Open 903 and check `Pendentes <n>` is checked, each card's text, and each marker's tip against the image's bounding box.
 - **Delivered.** `POST /api/projects/<id>/delivery`, reopen 903 and check the image still loads and no `Subir planta` link or `Ações da unidade` button is left.
 
 ## Gotchas
 
 - Most structure journeys read `Local` content on a unit or common area: they open it with `?tab=local` or tap `Local` first.
 - The upload entry lives in the band on a computer and in the actions menu on a phone, so a journey that lists the menu items differs per device.
+- A pin's card glyph and its marker on the plan share the name `Pin 3`: scope a marker to the plan's `region` (`Planta: <name>`) and a card to the `Pins` list.
+- The chip's count reads the plan's `pendingPins`, which the list does not change.

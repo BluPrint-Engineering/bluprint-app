@@ -1,15 +1,20 @@
-import type { PlanMarker } from "./geometry";
-
 const OUTLINE = "var(--pin-outline)";
 
-interface PlanMarkerPinProps {
-	marker: PlanMarker;
+interface PinMarkerProps {
+	number: number;
+	color: string;
 	size: number;
-	selected: boolean;
+	done?: boolean | undefined;
+	selected?: boolean;
 }
 
-export function PlanMarkerPin({ marker, size, selected }: PlanMarkerPinProps) {
-	const { color, done, number } = marker;
+export function PinMarker({
+	number,
+	color,
+	size,
+	done = false,
+	selected = false,
+}: PinMarkerProps) {
 	return (
 		<svg
 			viewBox="0 0 24 24"
