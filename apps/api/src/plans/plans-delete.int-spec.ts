@@ -58,12 +58,15 @@ async function pinRowsOf(projectId: string) {
 	return { pins: pins.length, photos: photos.length };
 }
 
-async function revisions(site: Site, names: string[]): Promise<Plan[]> {
+async function revisions(
+	site: Site,
+	names: string[],
+	locationId = site.unit901,
+	disciplineId = site.hidraulica,
+): Promise<Plan[]> {
 	const plans: Plan[] = [];
 	for (const name of names) {
-		plans.push(
-			await savePinPlan(world, site, site.unit901, site.hidraulica, name),
-		);
+		plans.push(await savePinPlan(world, site, locationId, disciplineId, name));
 	}
 	return plans;
 }
@@ -126,6 +129,27 @@ describe("DELETE /api/projects/:id/plans/:planId", () => {
 			{ id: r01!.id, current: true },
 			{ id: r00!.id, current: false },
 		]);
+	});
+
+	test("brings back a previous revision only from the deleted plan's location and discipline", async () => {
+		const site = await createSite(world);
+		const [, , r02] = await revisions(site, ["R00", "R01", "R02"]);
+		const [g00] = await revisions(
+			site,
+			["G00", "G01"],
+			site.unit901,
+			site.geral,
+		);
+		const [x00] = await revisions(site, ["X00", "X01"], site.unit902);
+
+		const res = await removePlan(world.manager, site.projectId, r02!.id);
+
+		expect(res.status).toBe(204);
+		expect(
+			(await planRows(world, site.projectId))
+				.filter(({ id }) => id === g00!.id || id === x00!.id)
+				.map(({ supersededAt }) => supersededAt !== null),
+		).toEqual([true, true]);
 	});
 
 	test("deleting a previous revision leaves the current plan and the other revisions as they were", async () => {
