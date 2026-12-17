@@ -4,13 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useBottomBarHeight } from "@/lib/useBottomBarHeight";
 import { useVisualViewportBox } from "@/lib/useVisualViewportBox";
-import type { SaveFailure } from "./saveFailure";
-
-type Alerted = Extract<SaveFailure, { kind: "alert" }>;
+import type { Alerted } from "./useSavePin";
 
 interface ActionsProps {
 	saving: boolean;
 	locked: boolean;
+	label: string;
 	failure: Alerted | null;
 	onCancel: () => void;
 }
@@ -18,7 +17,7 @@ interface ActionsProps {
 function Buttons({
 	saving,
 	locked,
-	failure,
+	label,
 	onCancel,
 	size,
 }: ActionsProps & { size: "default" | "lg" }) {
@@ -36,11 +35,7 @@ function Buttons({
 			</Button>
 			<Button type="submit" size={size} className="flex-2" disabled={locked}>
 				{saving && <Spinner aria-hidden />}
-				{saving
-					? "Salvando…"
-					: failure?.retry
-						? "Tentar de novo"
-						: "Salvar pin"}
+				{label}
 			</Button>
 		</div>
 	);
@@ -49,7 +44,7 @@ function Buttons({
 function FailureAlert({ failure }: { failure: Alerted | null }) {
 	if (!failure) return null;
 	return (
-		<Alert variant="destructive">
+		<Alert variant={failure.notice ? "default" : "destructive"}>
 			<AlertDescription>{failure.message}</AlertDescription>
 		</Alert>
 	);

@@ -1,11 +1,11 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { expect } from "vitest";
 import { OBRA, pathOf } from "@/test/locationPage";
+import { pinServer } from "@/test/pinServer";
 import {
 	geral,
 	kitchen,
 	pin,
-	pinServer,
 	planPinsApi,
 	planRegion,
 	tapPlan,
@@ -21,7 +21,10 @@ const plumbing = () => screen.findByRole("radio", { name: "Hidráulica" });
 const photo = () => screen.queryByRole("img", { name: "Foto 1" });
 const atPlan = () => planRegion(PLAN);
 
-function createPinEntry(base: string): Entry {
+function createPinEntry(
+	base: string,
+	stored: ReturnType<typeof pinServer>,
+): Entry {
 	const upload = [
 		`POST ${base}/files`,
 		expect.stringMatching(/^PUT \/[\w-]+$/),
@@ -30,6 +33,7 @@ function createPinEntry(base: string): Entry {
 	return {
 		open: () => tapPlan(PLAN, 0.25, 0.5),
 		fill: async () => {
+			const uploaded = stored.confirmed.length + 2;
 			await user.upload(
 				screen.getByTestId("photo-input"),
 				new File(["jpeg"], "vazamento.jpg", { type: "image/jpeg" }),
@@ -38,6 +42,7 @@ function createPinEntry(base: string): Entry {
 			await user.type(await title(), "Registro pingando");
 			await user.selectOptions(await room(), kitchen.name);
 			await user.click(await plumbing());
+			await waitFor(() => expect(stored.confirmed).toHaveLength(uploaded));
 		},
 		expectTyped: async () => {
 			expect(await title()).toHaveValue("Registro pingando");
@@ -66,8 +71,8 @@ function createPinEntry(base: string): Entry {
 		shows: ["Título"],
 		focusAfterCancel: atPlan,
 		focusAfterSave: atPlan,
-		request: `POST ${base}/files`,
-		writesOnSave: [...upload, ...upload, `POST ${base}/pins`],
+		writesOnFill: [...upload, ...upload],
+		request: `POST ${base}/pins`,
 	};
 }
 
@@ -93,7 +98,9 @@ export function newPinPage(phone = false): Page {
 		...(phone && { phone: true }),
 		ready: () => screen.findAllByRole("img", { name: /^Pin \d+/ }),
 		inline: ["Título"],
-		entries: { createPin: createPinEntry(`/api/projects/${OBRA.id}`) },
+		entries: {
+			createPin: createPinEntry(`/api/projects/${OBRA.id}`, stored),
+		},
 		server,
 	};
 }

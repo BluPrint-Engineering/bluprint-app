@@ -1,6 +1,5 @@
 import type {
 	Contractor,
-	CreatePin,
 	Discipline,
 	Plan,
 	ProjectSummary,
@@ -77,6 +76,8 @@ export function plan(name: string, disciplineId: string): Plan {
 }
 
 let pinNumber = 0;
+export const nextPinNumber = () => ++pinNumber;
+
 export function pin(
 	onPlan: Plan,
 	fields: {
@@ -95,7 +96,7 @@ export function pin(
 		projectId: OBRA.id,
 		planId: onPlan.id,
 		locationId: unit.id,
-		number: ++pinNumber,
+		number: nextPinNumber(),
 		disciplineId: fields.disciplineId ?? onPlan.disciplineId,
 		roomId: fields.roomId,
 		contractorId: fields.contractorId,
@@ -199,100 +200,4 @@ export async function tapPlan(name: string, x: number, y: number) {
 		clientX: x * RECT.width,
 		clientY: y * RECT.height,
 	});
-}
-
-export type PinAnswer = "saved" | "offline" | "lost" | Promise<Response>;
-
-const NO_NETWORK = () => Promise.reject(new TypeError("Load failed"));
-
-export function pinServer(pins: PinItem[], projectId = OBRA.id) {
-	const base = `/api/projects/${projectId}`;
-	const sent: CreatePin[] = [];
-	const uploads: { id: string; purpose: string }[] = [];
-	let offline = false;
-	let nextAnswer: () => PinAnswer = () => "saved";
-	function answerPin(body: CreatePin) {
-		const answer = nextAnswer();
-		nextAnswer = () => "saved";
-		if (answer instanceof Promise) return answer;
-		if (answer === "offline") return NO_NETWORK();
-		const saved = savePin(pins, body, projectId);
-		return answer === "lost" ? NO_NETWORK() : json(saved, 201);
-	}
-	const handler: ApiHandler = (url, init) => {
-		const method = init?.method ?? "GET";
-		if (method === "GET") return undefined;
-		if (offline) return NO_NETWORK();
-		if (method === "PUT" && url.hostname === "storage.test") {
-			return new Response(null, { status: 200 });
-		}
-		if (url.pathname === `${base}/files`) {
-			const asked = JSON.parse(String(init?.body));
-			uploads.push({ id: asked.id, purpose: asked.purpose });
-			return json({
-				id: asked.id,
-				uploadUrl: `https://storage.test/${asked.id}`,
-			});
-		}
-		const confirmed = /\/files\/([^/]+)\/confirm$/.exec(url.pathname)?.[1];
-		if (confirmed) {
-			return json({
-				id: confirmed,
-				purpose: "pin_photo",
-				contentType: "image/jpeg",
-				size: 391_204,
-				width: 2048,
-				height: 1536,
-			});
-		}
-		if (url.pathname !== `${base}/pins`) return undefined;
-		const body: CreatePin = JSON.parse(String(init?.body));
-		sent.push(body);
-		return answerPin(body);
-	};
-	return {
-		handler,
-		sent,
-		uploads,
-		setOffline(next: boolean) {
-			offline = next;
-		},
-		answerNext(answer: PinAnswer) {
-			nextAnswer = () => answer;
-		},
-	};
-}
-
-function savePin(pins: PinItem[], body: CreatePin, projectId: string) {
-	const existing = pins.find(({ id }) => id === body.id);
-	const saved = existing ?? {
-		id: body.id,
-		projectId,
-		planId: body.planId,
-		locationId: unit.id,
-		number: ++pinNumber,
-		disciplineId:
-			body.disciplineId ??
-			[geral, water, power].find(({ id }) => id === body.planId)
-				?.disciplineId ??
-			"",
-		roomId: body.roomId ?? null,
-		contractorId: body.contractorId ?? null,
-		title: body.title,
-		x: body.x,
-		y: body.y,
-		status: "pending" as const,
-		photoCount: body.photos.length,
-	};
-	if (!existing) pins.push(saved);
-	return {
-		...saved,
-		description: body.description ?? null,
-		createdBy: signedIn.user.id,
-		createdAt: "2026-12-17T11:20:00Z",
-		updatedAt: "2026-12-17T11:20:00Z",
-		completedBy: null,
-		completedAt: null,
-		photos: body.photos.map((photo, position) => ({ ...photo, position })),
-	};
 }

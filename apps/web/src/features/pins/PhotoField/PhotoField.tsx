@@ -2,6 +2,7 @@ import { Camera, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { fileUrl } from "@/features/files/fileUrl";
 import {
 	ImageUnreadableError,
 	type ReducedImage,
@@ -11,31 +12,43 @@ import { uuidV7 } from "@/lib/uuidV7";
 
 export const MAX_PHOTOS = 3;
 
-export type PinPhoto = ReducedImage & { id: string };
+export type PinPhoto = {
+	id: string;
+	fileId: string;
+	thumbnailId: string;
+	image: ReducedImage | null;
+};
 
 type Props = {
 	value: PinPhoto[];
 	onChange: (photos: PinPhoto[]) => void;
+	onAdd?: (photos: PinPhoto[]) => void;
 	max?: number;
 	disabled?: boolean;
 	onBusyChange?: (busy: boolean) => void;
 };
 
 function useThumbnailUrls(photos: PinPhoto[]) {
-	const [urls, setUrls] = useState<string[]>([]);
+	const [urls, setUrls] = useState(new Map<string, string>());
 	useEffect(() => {
-		const created = photos.map((p) => URL.createObjectURL(p.thumbnail));
+		const created = new Map(
+			photos.flatMap(({ id, image }) =>
+				image ? [[id, URL.createObjectURL(image.thumbnail)] as const] : [],
+			),
+		);
 		setUrls(created);
 		return () => {
-			for (const url of created) URL.revokeObjectURL(url);
+			for (const url of created.values()) URL.revokeObjectURL(url);
 		};
 	}, [photos]);
-	return urls;
+	return ({ id, image, thumbnailId }: PinPhoto) =>
+		image ? urls.get(id) : fileUrl(thumbnailId);
 }
 
 export function PhotoField({
 	value,
 	onChange,
+	onAdd,
 	max = MAX_PHOTOS,
 	disabled = false,
 	onBusyChange,
@@ -49,7 +62,7 @@ export function PhotoField({
 		onBusyChange?.(next);
 	};
 	const [error, setError] = useState<string | null>(null);
-	const urls = useThumbnailUrls(value);
+	const thumbnailOf = useThumbnailUrls(value);
 
 	async function pick(files: File[]) {
 		setError(null);
@@ -61,7 +74,12 @@ export function PhotoField({
 		const added: PinPhoto[] = [];
 		for (const file of chosen) {
 			try {
-				added.push({ id: uuidV7(), ...(await reduceImage(file)) });
+				added.push({
+					id: uuidV7(),
+					fileId: uuidV7(),
+					thumbnailId: uuidV7(),
+					image: await reduceImage(file),
+				});
 			} catch (err) {
 				if (!(err instanceof ImageUnreadableError)) throw err;
 				message = "Não consegui abrir uma das fotos. Escolha outra.";
@@ -69,7 +87,14 @@ export function PhotoField({
 		}
 		setBusy(false);
 		setError(message);
-		if (added.length) onChange([...latest.current, ...added].slice(0, max));
+		if (!added.length) return;
+		onChange([...latest.current, ...added].slice(0, max));
+		onAdd?.(added);
+	}
+
+	function lose(photoId: string) {
+		setError("Uma foto não chegou ao servidor. Tire de novo.");
+		onChange(latest.current.filter(({ id }) => id !== photoId));
 	}
 
 	return (
@@ -84,9 +109,10 @@ export function PhotoField({
 				{value.map((photo, i) => (
 					<div key={photo.id} className="relative size-19 shrink-0">
 						<img
-							src={urls[i]}
+							src={thumbnailOf(photo)}
 							alt={`Foto ${i + 1}`}
 							className="size-full rounded-lg object-cover"
+							{...(!photo.image && { onError: () => lose(photo.id) })}
 						/>
 						<Button
 							type="button"

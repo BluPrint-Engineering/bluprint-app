@@ -21,6 +21,8 @@ import { wizardPage } from "./sessionRestore/wizard";
 
 export { click, pick } from "./sessionRestore/entry";
 
+const filled = (entry: Entry) => entry.writesOnFill ?? [];
+
 function start(page: Page) {
 	if (page.phone) setViewport("phone");
 	renderAt(page.path);
@@ -73,7 +75,7 @@ async function restoreThenCancel(page: Page, entry: Entry) {
 	await expireOnSave(page, entry);
 	await expectRestored(page, entry);
 	await entry.afterRestore?.();
-	expect(page.server.writes).toEqual([entry.request]);
+	expect(page.server.writes).toEqual([...filled(entry), entry.request]);
 
 	await entry.cancel();
 	const { focusAfterCancel } = entry;
@@ -93,7 +95,7 @@ async function runEntryRow(page: Page, key: string) {
 
 	await reload(page);
 	await expectNothingOpen(page);
-	expect(page.server.writes).toEqual([entry.request]);
+	expect(page.server.writes).toEqual([...filled(entry), entry.request]);
 }
 
 async function runHostileSequence(page: Page, key: string) {
@@ -118,7 +120,9 @@ async function runHostileSequence(page: Page, key: string) {
 	await entry.exit?.();
 	await expectNothingOpen(page);
 	expect(page.server.writes).toEqual([
+		...filled(entry),
 		entry.request,
+		...filled(entry),
 		entry.request,
 		...(entry.writesOnSave ?? [entry.request]),
 	]);
@@ -147,7 +151,11 @@ async function runStaleRestore(page: Page, key: string) {
 	await staleRestore.expectChangedAlert();
 	await entry.expectTyped();
 	expect(staleRestore.sentVersions()).toEqual([1]);
-	expect(page.server.writes).toEqual([entry.request, entry.request]);
+	expect(page.server.writes).toEqual([
+		...filled(entry),
+		entry.request,
+		entry.request,
+	]);
 }
 
 async function runOtherAccount(page: Page, key: string) {
@@ -174,7 +182,7 @@ async function runOtherAccount(page: Page, key: string) {
 	await signInAgain();
 	await reload(page);
 	await expectNothingOpen(page);
-	expect(page.server.writes).toEqual([entry.request]);
+	expect(page.server.writes).toEqual([...filled(entry), entry.request]);
 }
 
 async function runPlainFocus(page: Page, key: string) {
@@ -193,7 +201,10 @@ async function runPlainFocus(page: Page, key: string) {
 	await entry.fill();
 	await entry.submit();
 	await waitFor(async () => expect(await focusAfterSave()).toHaveFocus());
-	expect(page.server.writes).toEqual(entry.writesOnSave ?? [entry.request]);
+	expect(page.server.writes).toEqual([
+		...filled(entry),
+		...(entry.writesOnSave ?? [entry.request]),
+	]);
 }
 
 export const PAGES = {

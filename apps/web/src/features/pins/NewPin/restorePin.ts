@@ -1,11 +1,10 @@
 import { createPinSchema, type Plan } from "@bluprint/shared";
 import type { PinPhoto } from "../PhotoField/PhotoField";
-import type { NewPinValues, PinDraft, UploadIds } from "./newPinValues";
+import type { NewPinValues, PinDraft } from "./newPinValues";
 
 export interface RestoredPin {
 	draft: PinDraft;
 	values: NewPinValues;
-	uploadIds: Map<string, UploadIds>;
 }
 
 const keptPhotos = new Map<string, PinPhoto>();
@@ -26,13 +25,9 @@ export function restorePin(
 	const stored = createPinSchema.safeParse(variables);
 	if (!stored.success || stored.data.planId !== plan.id) return undefined;
 	const { id, x, y, photos, ...fields } = stored.data;
-	const uploadIds = new Map<string, UploadIds>();
-	const restoredPhotos = photos.flatMap(({ id: photoId, ...ids }) => {
-		const photo = keptPhotos.get(photoId);
-		if (!photo) return [];
-		uploadIds.set(photoId, ids);
-		return [photo];
-	});
+	const restoredPhotos = photos.map(
+		(photo): PinPhoto => keptPhotos.get(photo.id) ?? { ...photo, image: null },
+	);
 	return {
 		draft: { id, x, y },
 		values: {
@@ -43,6 +38,5 @@ export function restorePin(
 			disciplineId: fields.disciplineId ?? plan.disciplineId,
 			contractorId: fields.contractorId ?? "",
 		},
-		uploadIds,
 	};
 }

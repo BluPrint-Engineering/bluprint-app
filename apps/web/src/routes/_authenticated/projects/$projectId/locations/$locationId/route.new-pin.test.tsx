@@ -166,11 +166,13 @@ describe("#490: a tap on the plan opens Pin novo", () => {
 		).toHaveDisplayValue("Sem empresa");
 	});
 
-	it("sends the photo and its thumbnail, then the pin with the device's id, and lists it", async () => {
+	it("sends the photo and its thumbnail as soon as it is taken, then only the pin with the device's id on Salvar, and lists it", async () => {
 		const server = openNewPinScreen({ plans: [geral], pins: [leak] });
 		await tapPlan("Planta baixa 901", 0.25, 0.5);
 		await pinForm();
 		await fillOnGeral();
+		await waitFor(() => expect(server.confirmed).toHaveLength(2));
+		expect(server.sent).toEqual([]);
 		await savePin();
 
 		expect(
@@ -205,13 +207,13 @@ describe("#490: a tap on the plan opens Pin novo", () => {
 		expect(screen.queryByRole("form", { name: "Pin novo" })).toBeNull();
 	});
 
-	it("warns without signal, keeps the form with the photo, and Tentar de novo sends the same pin", async () => {
+	it("keeps a photo taken without signal, warns on Salvar, and Tentar de novo sends the photo, its thumbnail and the pin", async () => {
 		const server = openNewPinScreen({ plans: [geral], pins: [] });
 		await tapPlan("Planta baixa 901", 0.25, 0.5);
 		await pinForm();
-		await fillOnGeral();
 		vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
 		server.setOffline(true);
+		await fillOnGeral();
 		await savePin();
 
 		expect(
@@ -228,10 +230,14 @@ describe("#490: a tap on the plan opens Pin novo", () => {
 		await within(await screen.findByRole("list", { name: "Pins" })).findByText(
 			"Registro pingando",
 		);
+		expect(server.uploads.map(({ purpose }) => purpose)).toEqual([
+			"pin_photo",
+			"thumbnail",
+		]);
 		expect(server.sent).toHaveLength(1);
 	});
 
-	it("sends the same ids again when the answer to a saved pin was lost, and keeps one pin", async () => {
+	it("sends the same pin again when the answer to a saved pin was lost, keeps one pin, and the photo goes up once", async () => {
 		const pins: PinItem[] = [];
 		const server = openNewPinScreen({ plans: [geral], pins });
 		await tapPlan("Planta baixa 901", 0.25, 0.5);
@@ -247,11 +253,10 @@ describe("#490: a tap on the plan opens Pin novo", () => {
 		await within(await screen.findByRole("list", { name: "Pins" })).findByText(
 			"Registro pingando",
 		);
+		expect(await screen.findByText(/^Pin \d+ salvo\.$/)).toBeVisible();
 		const [first, second] = server.sent;
 		expect(second).toEqual(first);
 		expect(server.uploads.map(({ id }) => id)).toEqual([
-			first?.photos[0]?.fileId,
-			first?.photos[0]?.thumbnailId,
 			first?.photos[0]?.fileId,
 			first?.photos[0]?.thumbnailId,
 		]);

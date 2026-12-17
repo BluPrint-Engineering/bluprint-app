@@ -1,23 +1,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { toast } from "sonner";
 import { PinMarker } from "@/components/PinMarker";
 import { useIsWide } from "@/lib/useIsDesktop";
 import { cn } from "@/lib/utils";
-import { uuidV7 } from "@/lib/uuidV7";
-import { useCreatePinMutation } from "../api/createPin";
+import { startUploads } from "../api/photoUploads";
 import { InlineActions, PhoneActions } from "./NewPinActions";
 import {
 	blankPin,
 	type NewPinSetup,
 	type NewPinValues,
 	newPinSchema,
-	type PinDraft,
 	soleContractorId,
-	toSubmission,
-	type UploadIds,
 } from "./newPinValues";
 import {
 	CompanyField,
@@ -27,117 +21,97 @@ import {
 	RoomField,
 	TitleField,
 } from "./PinFields";
-import { keepPhotos, type RestoredPin } from "./restorePin";
-import { type SaveFailure, saveFailureOf } from "./saveFailure";
+import type { RestoredPin } from "./restorePin";
+import { photosOf } from "./savedVersion";
+import {
+	type Alerted,
+	type SaveOutcome,
+	type SavePinProps,
+	useSavePin,
+} from "./useSavePin";
 
-export interface NewPinFormProps {
-	projectId: string;
-	draft: PinDraft;
+export interface NewPinFormProps extends SavePinProps {
 	setup: NewPinSetup;
 	restored: RestoredPin | undefined;
 	blocked: string | null;
 	onDisciplineChange: (disciplineId: string) => void;
-	onCancel: () => void;
-	onSaved: () => void;
 	className?: string;
 }
 
-type Alerted = Extract<SaveFailure, { kind: "alert" }>;
-
-function useUploadIds(restored: RestoredPin | undefined) {
-	const ids = useRef(restored?.uploadIds ?? new Map<string, UploadIds>());
-	return (photoId: string): UploadIds => {
-		const known = ids.current.get(photoId);
-		if (known) return known;
-		const created = { fileId: uuidV7(), thumbnailId: uuidV7() };
-		ids.current.set(photoId, created);
-		return created;
-	};
-}
-
-function useSavePin({
-	projectId,
-	draft,
-	setup,
-	restored,
-	onSaved,
-	onCancel,
-}: NewPinFormProps) {
-	const queryClient = useQueryClient();
-	const create = useCreatePinMutation(projectId);
-	const uploadIdsOf = useUploadIds(restored);
-	const [failure, setFailure] = useState<Alerted | null>(null);
-
-	async function save(values: NewPinValues): Promise<SaveFailure | null> {
-		setFailure(null);
-		keepPhotos(values.photos);
-		try {
-			const pin = await create.mutateAsync(
-				toSubmission({ values, draft, setup, uploadIdsOf }),
-			);
-			toast.success(`Pin ${pin.number} salvo.`);
-			onSaved();
-			return null;
-		} catch (error) {
-			const found = saveFailureOf(error, {
-				onGeneral: setup.onGeneral,
-				online: navigator.onLine,
-			});
-			if (found.kind === "alert") setFailure(found);
-			return found;
-		}
-	}
-
-	function cancel() {
-		if (failure?.stalePlan) {
-			void queryClient.invalidateQueries({ queryKey: ["plans", projectId] });
-		}
-		onCancel();
-	}
-
-	return { save, cancel, saving: create.isPending, failure };
+function submitLabel({
+	saving,
+	alert,
+	savedNumber,
+}: {
+	saving: boolean;
+	alert: Alerted | null;
+	savedNumber: number | undefined;
+}) {
+	if (saving) return "Salvando…";
+	if (alert?.retry) return "Tentar de novo";
+	return savedNumber ? `Atualizar pin ${savedNumber}` : "Salvar pin";
 }
 
 function useNewPinForm(props: NewPinFormProps) {
 	const { setup, restored, blocked, onDisciplineChange } = props;
 	const [preparing, setPreparing] = useState(false);
-	const { save, cancel, saving, failure } = useSavePin(props);
+	const { save, cancel, saving, failure, saved } = useSavePin(props);
 	const form = useForm<NewPinValues>({
 		resolver: zodResolver(newPinSchema(setup)),
 		defaultValues: restored?.values ?? blankPin(setup),
 	});
-	const { setError, setValue } = form;
+	const { setError, setValue, getValues } = form;
 
 	function pickDiscipline(picked: string) {
 		setValue("contractorId", soleContractorId(setup.contractors, picked));
 		onDisciplineChange(picked);
 	}
 
-	const submit = form.handleSubmit(async (values) => {
-		const found = await save(values);
-		if (found?.kind !== "field") return;
-		setValue(found.field, "");
-		if (found.field === "disciplineId") pickDiscipline("");
-		setError(found.field, { message: found.message }, { shouldFocus: true });
-	});
+	function show(outcome: SaveOutcome) {
+		if (outcome?.kind === "saved-earlier") {
+			const { pin, differences } = outcome;
+			setValue("photos", photosOf(pin, getValues("photos")));
+			if (!differences.discipline) return;
+			setValue("disciplineId", pin.disciplineId);
+			setValue("contractorId", pin.contractorId ?? "");
+			onDisciplineChange(pin.disciplineId);
+			return;
+		}
+		if (outcome?.kind !== "field") return;
+		setValue(outcome.field, "");
+		if (outcome.field === "disciplineId") pickDiscipline("");
+		setError(
+			outcome.field,
+			{ message: outcome.message },
+			{ shouldFocus: true },
+		);
+	}
 
 	const alert: Alerted | null = blocked
 		? { kind: "alert", message: blocked, retry: false }
-		: failure;
+		: (failure ??
+			(saved && {
+				kind: "alert",
+				message: saved.notice,
+				retry: false,
+				notice: true,
+			}));
 	return {
 		form,
-		submit,
+		submit: form.handleSubmit(async (values) => show(await save(values))),
 		cancel,
 		pickDiscipline,
 		setPreparing,
 		saving,
 		alert,
+		label: submitLabel({ saving, alert, savedNumber: saved?.pin.number }),
+		savedEarlier: saved !== null,
 		locked: saving || preparing || blocked !== null,
 	};
 }
 
 export function NewPinForm(props: NewPinFormProps) {
-	const { setup, className } = props;
+	const { projectId, setup, className } = props;
 	const wide = useIsWide();
 	const formId = useId();
 	const headingId = useId();
@@ -153,9 +127,11 @@ export function NewPinForm(props: NewPinFormProps) {
 	useEffect(() => heading.current?.focus({ preventScroll: true }), []);
 
 	const fields = { control, register, errors, setup, disabled: pin.saving };
+	const keptAsSaved = { ...fields, disabled: pin.saving || pin.savedEarlier };
 	const actions = {
 		saving: pin.saving,
 		locked: pin.locked,
+		label: pin.label,
 		failure: pin.alert,
 		onCancel: pin.cancel,
 	};
@@ -185,12 +161,16 @@ export function NewPinForm(props: NewPinFormProps) {
 				</h2>
 			</div>
 			<div className="grid content-start gap-(--space-5)">
-				<PhotosField {...fields} onBusyChange={pin.setPreparing} />
+				<PhotosField
+					{...keptAsSaved}
+					onBusyChange={pin.setPreparing}
+					onAdd={(photos) => startUploads(projectId, photos)}
+				/>
 				<TitleField {...fields} />
 				<DescriptionField {...fields} />
 				{setup.rooms.length > 0 && <RoomField {...fields} />}
 				{setup.onGeneral && (
-					<DisciplineField {...fields} onPick={pin.pickDiscipline} />
+					<DisciplineField {...keptAsSaved} onPick={pin.pickDiscipline} />
 				)}
 				<CompanyField {...fields} />
 				{wide ? (

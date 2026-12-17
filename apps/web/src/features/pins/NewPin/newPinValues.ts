@@ -33,11 +33,6 @@ export interface NewPinValues {
 	contractorId: string;
 }
 
-export type UploadIds = Pick<
-	PinSubmission["photos"][number],
-	"fileId" | "thumbnailId"
->;
-
 export function contractorsServing(
 	contractors: readonly Contractor[],
 	disciplineId: string,
@@ -92,12 +87,10 @@ export function toSubmission({
 	values,
 	draft,
 	setup,
-	uploadIdsOf,
 }: {
 	values: NewPinValues;
-	draft: PinDraft;
+	draft: Pick<PinDraft, "id" | "x" | "y">;
 	setup: NewPinSetup;
-	uploadIdsOf: (photoId: string) => UploadIds;
 }): PinSubmission {
 	return {
 		id: draft.id,
@@ -109,9 +102,6 @@ export function toSubmission({
 		description: values.description.trim() || null,
 		x: draft.x,
 		y: draft.y,
-		photos: values.photos.map((photo) => ({
-			...photo,
-			...uploadIdsOf(photo.id),
-		})),
+		photos: values.photos,
 	};
 }

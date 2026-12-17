@@ -10,10 +10,10 @@ import {
 	savePin,
 	user,
 } from "@/test/newPinForm";
+import { pinServer } from "@/test/pinServer";
 import {
 	geral,
 	type PinItem,
-	pinServer,
 	planPinsApi,
 	planRegion,
 	tapPlan,

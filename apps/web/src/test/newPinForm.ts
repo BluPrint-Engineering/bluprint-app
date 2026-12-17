@@ -1,7 +1,8 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type Mock, vi } from "vitest";
-import { openPlanScreen, type PlanScreen, pinServer } from "@/test/planPins";
+import { pinServer } from "@/test/pinServer";
+import { openPlanScreen, type PlanScreen } from "@/test/planPins";
 
 export const user = userEvent.setup({ delay: null });
 

@@ -10,47 +10,29 @@ import {
 	pinSchema,
 } from "@bluprint/shared";
 import {
+	type QueryClient,
 	useIsMutating,
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
 import { contractorsQueryOptions } from "@/features/contractors/api";
-import type { ReducedImage } from "@/features/files/reduceImage";
-import { uploadImage } from "@/features/files/uploadImage";
 import {
 	isProjectDelivered,
 	projectQueryOptions,
 } from "@/features/projects/api";
 import { ApiError, apiFetch } from "@/lib/api";
-
-export type PinPhotoUpload = ReducedImage & {
-	id: string;
-	fileId: string;
-	thumbnailId: string;
-};
+import type { PinPhoto } from "../PhotoField/PhotoField";
+import { uploadPhoto } from "./photoUploads";
 
 export type PinSubmission = Omit<CreatePin, "photos"> & {
-	photos: PinPhotoUpload[];
+	photos: PinPhoto[];
 };
 
 async function createPin(
 	projectId: string,
 	{ photos, ...pin }: PinSubmission,
 ): Promise<Pin> {
-	for (const photo of photos) {
-		await uploadImage({
-			projectId,
-			purpose: "pin_photo",
-			image: photo.photo,
-			fileId: photo.fileId,
-		});
-		await uploadImage({
-			projectId,
-			purpose: "thumbnail",
-			image: photo.thumbnail,
-			fileId: photo.thumbnailId,
-		});
-	}
+	for (const photo of photos) await uploadPhoto(projectId, photo);
 	const body: CreatePin = {
 		...pin,
 		photos: photos.map(({ id, fileId, thumbnailId }) => ({
@@ -74,10 +56,29 @@ const LOCATION_REFUSALS: readonly string[] = [
 	DISCIPLINE_NOT_APPLIED,
 ];
 
-const createPinKey = (projectId: string) => ["create-pin", projectId];
+export const savePinKey = (projectId: string) => ["save-pin", projectId];
 
 export function useIsSavingPin(projectId: string): boolean {
-	return useIsMutating({ mutationKey: createPinKey(projectId) }) > 0;
+	return useIsMutating({ mutationKey: savePinKey(projectId) }) > 0;
+}
+
+export function refreshRefusedChoices(
+	queryClient: QueryClient,
+	projectId: string,
+	error: Error,
+): Promise<void> | undefined {
+	const refresh = (queryKey: readonly unknown[]) =>
+		queryClient.invalidateQueries({ queryKey });
+	if (isProjectDelivered(error)) {
+		return refresh(projectQueryOptions(projectId).queryKey);
+	}
+	const code = error instanceof ApiError ? error.problem?.code : undefined;
+	if (code && LOCATION_REFUSALS.includes(code)) {
+		return refresh(["structure", projectId, "location"]);
+	}
+	if (code === PIN_CONTRACTOR_INVALID) {
+		return refresh(contractorsQueryOptions(projectId).queryKey);
+	}
 }
 
 export function useCreatePinMutation(projectId: string) {
@@ -85,7 +86,7 @@ export function useCreatePinMutation(projectId: string) {
 	const refresh = (queryKey: readonly unknown[]) =>
 		queryClient.invalidateQueries({ queryKey });
 	return useMutation({
-		mutationKey: createPinKey(projectId),
+		mutationKey: savePinKey(projectId),
 		meta: { sessionDraft: "create-pin" },
 		// TanStack Query pauses an offline mutation by default; failing it lets the form warn and keep the photos
 		networkMode: "always",
@@ -96,17 +97,6 @@ export function useCreatePinMutation(projectId: string) {
 				refresh(["plans", projectId]),
 				refresh(contractorsQueryOptions(projectId).queryKey),
 			]),
-		onError: (error) => {
-			if (isProjectDelivered(error)) {
-				return refresh(projectQueryOptions(projectId).queryKey);
-			}
-			const code = error instanceof ApiError ? error.problem?.code : undefined;
-			if (code && LOCATION_REFUSALS.includes(code)) {
-				return refresh(["structure", projectId, "location"]);
-			}
-			if (code === PIN_CONTRACTOR_INVALID) {
-				return refresh(contractorsQueryOptions(projectId).queryKey);
-			}
-		},
+		onError: (error) => refreshRefusedChoices(queryClient, projectId, error),
 	});
 }

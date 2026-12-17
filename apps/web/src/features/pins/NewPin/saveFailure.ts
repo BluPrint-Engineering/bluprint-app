@@ -3,6 +3,7 @@ import {
 	DISCIPLINE_NOT_FOUND,
 	PIN_CONTRACTOR_INVALID,
 	PIN_DISCIPLINE_REQUIRED,
+	PIN_NOT_FOUND,
 	PIN_PLAN_SUPERSEDED,
 	PIN_ROOM_INVALID,
 	PIN_ROOM_REQUIRED,
@@ -20,7 +21,13 @@ export type SaveFailure =
 			>;
 			message: string;
 	  }
-	| { kind: "alert"; message: string; retry: boolean; stalePlan?: true };
+	| {
+			kind: "alert";
+			message: string;
+			retry: boolean;
+			stalePlan?: true;
+			notice?: true;
+	  };
 
 export const DELIVERED = "A obra foi entregue e não recebe pins novos.";
 export const NO_DISCIPLINE =
@@ -68,6 +75,13 @@ export function saveFailureOf(
 	const code = error instanceof ApiError ? error.problem?.code : undefined;
 	if (code === PROJECT_DELIVERED) {
 		return { kind: "alert", message: DELIVERED, retry: false };
+	}
+	if (code === PIN_NOT_FOUND) {
+		return {
+			kind: "alert",
+			message: "Este pin foi excluído. Cancele para voltar aos pins.",
+			retry: false,
+		};
 	}
 	if (code === PIN_PLAN_SUPERSEDED) {
 		return {

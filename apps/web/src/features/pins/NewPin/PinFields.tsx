@@ -11,7 +11,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { PhotoField } from "../PhotoField/PhotoField";
+import { PhotoField, type PinPhoto } from "../PhotoField/PhotoField";
 import {
 	contractorsServing,
 	type NewPinSetup,
@@ -61,7 +61,11 @@ export function PhotosField({
 	errors,
 	disabled,
 	onBusyChange,
-}: PinFieldProps & { onBusyChange: (busy: boolean) => void }) {
+	onAdd,
+}: PinFieldProps & {
+	onBusyChange: (busy: boolean) => void;
+	onAdd: (photos: PinPhoto[]) => void;
+}) {
 	return (
 		<Field data-invalid={!!errors.photos}>
 			<Controller
@@ -73,6 +77,7 @@ export function PhotosField({
 						onChange={field.onChange}
 						disabled={disabled}
 						onBusyChange={onBusyChange}
+						onAdd={onAdd}
 					/>
 				)}
 			/>
