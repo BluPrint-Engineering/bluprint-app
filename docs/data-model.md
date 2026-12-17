@@ -106,7 +106,7 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 
 ## 4. Disciplines and plans
 
-`discipline` and `location_discipline` are migrated. Every project is born with its three default disciplines in the same transaction that creates it, and the migration gave them to the projects that already existed; `location_discipline` starts empty. The name rule rides on an `IMMUTABLE` SQL wrapper of `unaccent`, `immutable_unaccent`, because an index cannot call `unaccent` itself. `plan` is migrated (`0024`, #472); what follows it is designed only.
+`discipline` and `location_discipline` are migrated. Every project is born with its three default disciplines in the same transaction that creates it, and the migration gave them to the projects that already existed; `location_discipline` starts empty. The name rule rides on an `IMMUTABLE` SQL wrapper of `unaccent`, `immutable_unaccent`, because an index cannot call `unaccent` itself. `plan` is migrated (`0025`, #472); what follows it is designed only.
 
 | Table | Columns that matter | Why |
 | --- | --- | --- |
