@@ -1,14 +1,17 @@
 import type { FilePurpose } from "@bluprint/shared";
 import { TransactionHost } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
-import { and, eq, inArray, lt, sql } from "drizzle-orm";
+import { and, eq, inArray, lt, notExists, type SQL, sql } from "drizzle-orm";
 import { DatabaseAdapter } from "../db/database.module";
+import { pinPhoto } from "../pins/pin-photo.entity";
 import { storedFile } from "./stored-file.entity";
 
 export type StoredFileRow = typeof storedFile.$inferSelect;
+export type LeftoverFile = Pick<StoredFileRow, "id" | "storageKey">;
 type NewStoredFile = typeof storedFile.$inferInsert;
 
 const STALE_AFTER = sql`now() - interval '1 hour'`;
+const PIN_PURPOSES: FilePurpose[] = ["pin_photo", "thumbnail"];
 
 @Injectable()
 export class FilesRepository {
@@ -110,10 +113,7 @@ export class FilesRepository {
 		return deleted.map(({ storageKey }) => storageKey);
 	}
 
-	stalePending(
-		projectId: string,
-		limit: number,
-	): Promise<Pick<StoredFileRow, "id" | "storageKey">[]> {
+	stalePending(projectId: string, limit: number): Promise<LeftoverFile[]> {
 		return this.txHost.tx
 			.select({ id: storedFile.id, storageKey: storedFile.storageKey })
 			.from(storedFile)
@@ -128,6 +128,56 @@ export class FilesRepository {
 			.where(
 				and(this.isStalePending(projectId), inArray(storedFile.id, fileIds)),
 			);
+	}
+
+	unusedPinFiles(
+		projectId: string,
+		limit: number,
+		among?: string[],
+	): Promise<LeftoverFile[]> {
+		return this.txHost.tx
+			.select({ id: storedFile.id, storageKey: storedFile.storageKey })
+			.from(storedFile)
+			.where(
+				and(
+					this.isUnusedPinFile(projectId),
+					among && inArray(storedFile.id, among),
+				),
+			)
+			.orderBy(storedFile.uploadedAt, storedFile.id)
+			.limit(limit);
+	}
+
+	async deleteUnusedPinFiles(
+		projectId: string,
+		fileIds: string[],
+	): Promise<void> {
+		if (fileIds.length === 0) return;
+		await this.txHost.tx
+			.delete(storedFile)
+			.where(
+				and(this.isUnusedPinFile(projectId), inArray(storedFile.id, fileIds)),
+			);
+	}
+
+	private isUnusedPinFile(projectId: string) {
+		return and(
+			eq(storedFile.projectId, projectId),
+			eq(storedFile.state, "ready"),
+			inArray(storedFile.purpose, PIN_PURPOSES),
+			lt(storedFile.uploadedAt, STALE_AFTER),
+			this.noPinPhotoWhere(eq(pinPhoto.fileId, storedFile.id)),
+			this.noPinPhotoWhere(eq(pinPhoto.thumbnailId, storedFile.id)),
+		);
+	}
+
+	private noPinPhotoWhere(reference: SQL) {
+		return notExists(
+			this.txHost.tx
+				.select({ one: sql`1` })
+				.from(pinPhoto)
+				.where(reference),
+		);
 	}
 
 	private isStalePending(projectId: string) {

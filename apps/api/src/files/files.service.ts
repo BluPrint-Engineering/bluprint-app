@@ -14,12 +14,16 @@ import { ProjectsRepository } from "../projects/projects.repository";
 import { ProjectsService } from "../projects/projects.service";
 import { UnitsService } from "../units/units.service";
 import { confirmedKey, uploadKey } from "./file-keys";
-import { FilesRepository, type StoredFileRow } from "./files.repository";
+import {
+	FilesRepository,
+	type LeftoverFile,
+	type StoredFileRow,
+} from "./files.repository";
 import { checkImage, checkSize, HEADER_BYTES } from "./inspection/check-upload";
 import { ObjectStorage } from "./storage/object-storage";
 import { toStoredFile } from "./stored-file";
 
-const STALE_CLEANUP_BATCH = 50;
+const LEFTOVER_CLEANUP_BATCH = 50;
 
 function fileNotFound(): ProblemException {
 	return new ProblemException({
@@ -56,6 +60,7 @@ export class FilesService {
 	): Promise<FileUpload> {
 		const file = await this.claim(userId, projectId, request);
 		await this.removeStalePending(projectId);
+		await this.removeUnusedPinFiles(projectId);
 
 		return {
 			id: file.id,
@@ -161,9 +166,51 @@ export class FilesService {
 	}
 
 	private async removeStalePending(projectId: string): Promise<void> {
-		const stale = await this.files.stalePending(projectId, STALE_CLEANUP_BATCH);
+		const stale = await this.files.stalePending(
+			projectId,
+			LEFTOVER_CLEANUP_BATCH,
+		);
+		await this.files.deleteStale(
+			projectId,
+			await this.removeObjects(projectId, stale),
+		);
+	}
+
+	private async removeUnusedPinFiles(projectId: string): Promise<void> {
+		const unused = await this.files.unusedPinFiles(
+			projectId,
+			LEFTOVER_CLEANUP_BATCH,
+		);
+		if (unused.length === 0) return;
+		await this.removeStillUnused(
+			projectId,
+			unused.map(({ id }) => id),
+		);
+	}
+
+	@Transactional()
+	private async removeStillUnused(
+		projectId: string,
+		fileIds: string[],
+	): Promise<void> {
+		await this.units.lockProject(projectId);
+		const unused = await this.files.unusedPinFiles(
+			projectId,
+			fileIds.length,
+			fileIds,
+		);
+		await this.files.deleteUnusedPinFiles(
+			projectId,
+			await this.removeObjects(projectId, unused),
+		);
+	}
+
+	private async removeObjects(
+		projectId: string,
+		files: LeftoverFile[],
+	): Promise<string[]> {
 		const removals = await Promise.allSettled(
-			stale.map((file) =>
+			files.map((file) =>
 				Promise.all([
 					this.storage.remove(uploadKey({ ...file, projectId })),
 					this.storage.remove(file.storageKey),
@@ -171,17 +218,15 @@ export class FilesService {
 			),
 		);
 
-		const removed = stale.filter((file, index) => {
-			const removal = removals[index]!;
-			if (removal.status === "fulfilled") return true;
-			this.logger.warn(
-				`Removing the stale file ${file.id} from storage failed, kept for the next request: ${String(removal.reason)}`,
-			);
-			return false;
-		});
-		await this.files.deleteStale(
-			projectId,
-			removed.map(({ id }) => id),
-		);
+		return files
+			.filter((file, index) => {
+				const removal = removals[index]!;
+				if (removal.status === "fulfilled") return true;
+				this.logger.warn(
+					`Removing the left-over file ${file.id} from storage failed, kept for the next request: ${String(removal.reason)}`,
+				);
+				return false;
+			})
+			.map(({ id }) => id);
 	}
 }
