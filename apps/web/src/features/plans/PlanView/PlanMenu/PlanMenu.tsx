@@ -43,15 +43,13 @@ export function PlanMenu({
 }) {
 	const trigger = useRef<HTMLButtonElement>(null);
 	const restored = useSessionDraft("rename-plan", restoredRename);
-	// The restored name belongs to the first opening only; a later one shows the saved name.
 	const [renaming, setRenaming] = useState<{ restoredName?: string } | null>(
 		restored?.planId === plan.id ? { restoredName: restored.name } : null,
 	);
 	const [deleting, setDeleting] = useState(false);
 	const role = useRole(projectId);
-	// A plan whose pins are still being counted is treated as having some.
-	const lockedForRole =
-		role === "assistant" && (pinCount === undefined || pinCount > 0);
+	const mayHavePins = pinCount === undefined || pinCount > 0;
+	const lockedForRole = role === "assistant" && mayHavePins;
 	const returnFocus = () => trigger.current;
 	return (
 		<>

@@ -8,10 +8,10 @@ export const DELETE_FAILED =
 export const DELETE_FORBIDDEN = "Só o gerente apaga uma planta que tem pins.";
 export const LOCKED_ITEM = "Só o gerente apaga planta com pin";
 
-export function leavesWithPlanText(pinCount: number | undefined) {
-	if (pinCount === undefined) return "Os pins da planta saem junto.";
-	if (pinCount === 0) return "Não dá para desfazer.";
-	return pinCount === 1
-		? "1 pin sai com a planta, com as fotos e os comentários."
-		: `${pinCount} pins saem com a planta, com as fotos e os comentários.`;
+export const NO_PINS = "Ela não tem pin.";
+export const PHOTOS_TOO = "As fotos e os comentários também.";
+export const PINS_UNKNOWN = "Os pins da planta saem junto.";
+
+export function pinsLeaveText(pinCount: number) {
+	return pinCount === 1 ? "1 pin sai junto." : `${pinCount} pins saem junto.`;
 }

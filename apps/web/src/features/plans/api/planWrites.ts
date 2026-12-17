@@ -63,8 +63,7 @@ export function useDeletePlanMutation(projectId: string) {
 		networkMode: "always",
 		mutationFn: (planId: string) =>
 			apiSend(`/projects/${projectId}/plans/${planId}`, { method: "DELETE" }),
-		onSuccess: (_none, planId) => {
-			queryClient.removeQueries({ queryKey: ["pins", projectId, planId] });
+		onSuccess: () => {
 			for (const queryKey of [
 				["plans", projectId],
 				["pending-pins", projectId],

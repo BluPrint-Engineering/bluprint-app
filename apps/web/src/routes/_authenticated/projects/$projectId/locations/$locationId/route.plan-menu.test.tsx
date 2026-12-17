@@ -127,7 +127,10 @@ describe("the plan menu", () => {
 			await screen.findByRole("menuitem", { name: "Apagar planta" }),
 		);
 		const dialog = await screen.findByRole("alertdialog");
-		expect(within(dialog).getByText(/^3 pins saem com a planta/)).toBeVisible();
+		expect(within(dialog).getByText("3 pins saem junto.")).toBeVisible();
+		expect(
+			within(dialog).getByText("As fotos e os comentários também."),
+		).toBeVisible();
 		await user.click(
 			within(dialog).getByRole("button", { name: "Apagar planta" }),
 		);
@@ -140,7 +143,7 @@ describe("the plan menu", () => {
 		await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
 	});
 
-	it("says there is nothing to undo when the plan has no pin", async () => {
+	it("says the plan has no pin", async () => {
 		open([]);
 		await openMenu();
 		await user.click(
@@ -148,7 +151,7 @@ describe("the plan menu", () => {
 		);
 		expect(
 			await within(await screen.findByRole("alertdialog")).findByText(
-				"Não dá para desfazer.",
+				"Ela não tem pin.",
 			),
 		).toBeVisible();
 	});
@@ -202,6 +205,11 @@ describe("the plan menu", () => {
 		const field = await screen.findByRole("textbox", { name: "Nome" });
 		await user.type(field, " 2");
 		await user.click(screen.getByRole("button", { name: "Salvar" }));
+		expect(
+			await screen.findByText(
+				"A obra foi entregue: as plantas não podem mais ser alteradas.",
+			),
+		).toBeVisible();
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 	});
 });

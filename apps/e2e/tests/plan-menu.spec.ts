@@ -39,7 +39,7 @@ test("renames a plan and deletes one without pins from the menu on its pill (#48
 		.click();
 	await page.getByRole("menuitem", { name: "Apagar planta" }).click();
 	const dialog = page.getByRole("alertdialog");
-	await expect(dialog.getByText("Não dá para desfazer.")).toBeVisible();
+	await expect(dialog.getByText("Ela não tem pin.")).toBeVisible();
 	await dialog.getByRole("button", { name: "Apagar planta" }).click();
 	await expect(page.getByText("Nenhuma planta neste local")).toBeVisible();
 	await expect(page.getByRole("region", { name: /^Planta:/ })).toHaveCount(0);

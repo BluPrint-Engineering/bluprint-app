@@ -1,5 +1,5 @@
 import type { Plan } from "@bluprint/shared";
-import { Trash2 } from "lucide-react";
+import { Camera, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmSheet } from "@/components/ConfirmSheet";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -9,9 +9,12 @@ import { planWriteError, useDeletePlanMutation } from "../../api/planWrites";
 import {
 	DELETE_FAILED,
 	DELETE_FORBIDDEN,
-	leavesWithPlanText,
+	NO_PINS,
+	PHOTOS_TOO,
+	PINS_UNKNOWN,
 	PLAN_DELIVERED,
 	PLAN_GONE,
+	pinsLeaveText,
 } from "./planMenuText";
 
 const REFUSED = {
@@ -19,6 +22,31 @@ const REFUSED = {
 	gone: PLAN_GONE,
 	forbidden: DELETE_FORBIDDEN,
 };
+
+function LeavesWith({ pinCount }: { pinCount: number | undefined }) {
+	if (pinCount === undefined)
+		return <p className="text-pretty">{PINS_UNKNOWN}</p>;
+	if (pinCount === 0) {
+		return <p className="text-pretty text-muted-foreground">{NO_PINS}</p>;
+	}
+	const rows = [
+		{ Icon: Trash2, text: pinsLeaveText(pinCount) },
+		{ Icon: Camera, text: PHOTOS_TOO },
+	];
+	return (
+		<ul className="grid gap-(--space-3)">
+			{rows.map(({ Icon, text }) => (
+				<li
+					key={text}
+					className="grid grid-cols-[18px_minmax(0,1fr)] items-start gap-(--space-3)"
+				>
+					<Icon className="mt-px size-4.5 text-muted-foreground" aria-hidden />
+					<span className="text-pretty">{text}</span>
+				</li>
+			))}
+		</ul>
+	);
+}
 
 export function DeletePlanDialog({
 	projectId,
@@ -58,7 +86,9 @@ export function DeletePlanDialog({
 		<ConfirmSheet
 			title={`Apagar a planta ${plan.name}?`}
 			description={
-				<p className="text-pretty">{leavesWithPlanText(pinCount)}</p>
+				<div>
+					<LeavesWith pinCount={pinCount} />
+				</div>
 			}
 			failure={
 				failed && (

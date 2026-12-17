@@ -7,7 +7,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useClearSessionDraft } from "@/features/auth";
 import { planWriteError, useRenamePlanMutation } from "../../api/planWrites";
-import { PLAN_GONE, RENAME_FAILED } from "./planMenuText";
+import { PLAN_DELIVERED, PLAN_GONE, RENAME_FAILED } from "./planMenuText";
 
 const EMPTY_NAME = "Escreva o nome da planta.";
 const LONG_NAME = `O nome vai até ${PLAN_NAME_MAX_LENGTH} caracteres.`;
@@ -54,6 +54,7 @@ export function RenamePlanDialog({
 				onError: (failure) => {
 					const kind = planWriteError(failure);
 					if (kind === "gone") toast(PLAN_GONE);
+					if (kind === "delivered") toast(PLAN_DELIVERED);
 					if (kind === "gone" || kind === "delivered") close();
 				},
 			},
