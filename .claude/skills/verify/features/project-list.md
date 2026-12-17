@@ -1,6 +1,6 @@
 # Project list
 
-`/projects` (Obras) is the home screen: a card per project the user can see, each one a link to the project's home, with a total such as `14 obras`. It opens in `Meu uso recente` (the label on `Ordenar:`): the project that person last entered or changed is first, projects they never entered follow by the project's last activity, and the choice is absent from the address. Opening a project and coming back puts that project first on the phone and the desktop. The organization's admin also sees the free units and `Nova obra`: beside the title on the desktop, in a fixed bar at the bottom on the phone, inside the empty block when there is no project. On the phone the list is one column and loads more as it scrolls; on the desktop it is paged, with the page in the address and a pager at the bottom.
+`/projects` (Obras) is the home screen: a card per project the user can see, each one a link to the project's home, with a total such as `14 obras`. It opens in `Meu uso recente` (the label on `Ordenar:`): the project that person last entered or changed is first, projects they never entered follow by the project's last activity, and the choice is absent from the address. Opening a project and coming back puts that project first on the phone and the desktop. The organization's admin also sees the free units and `Nova obra`: beside the title on the desktop, in a fixed bar at the bottom on the phone, inside the empty block when there is no project. The admin also sees `Pessoas` in the title row on both. On the phone the list is one column and loads more as it scrolls; on the desktop it is paged, with the page in the address and a pager at the bottom.
 
 ## Sub-features
 
@@ -10,6 +10,7 @@
 - `projects-role-scope` shows an admin every project of the organization and a manager only theirs.
 - `projects-card-link` makes the whole card a link to `/projects/<id>` (see [project-home.md](./project-home.md)).
 - `projects-new-entry` shows the admin the free units as a link to `/units` (`290 unidades livres`, `1 unidade livre`; see [units.md](./units.md)) and `Nova obra`, a link to `/projects/new`. A manager or assistant sees neither.
+- `projects-people-entry` shows the admin `Pessoas`, a link to `/people` (see [people.md](./people.md)). A manager or assistant does not see it.
 - `projects-no-units` disables `Nova obra` when no unit is free: `Nenhuma unidade livre. Baixe a reserva de uma obra ou fale com a BluPrint.` while some project has an unused reservation, `Nenhuma unidade livre. Fale com a BluPrint.` when none has. `Baixe a reserva de uma obra` is a link to `/units`; the second has no link. Igor of Vértice reaches the first.
 - `projects-bar-hidden` takes the phone's bar away when the list fails to load or the connection is down. Not reachable on a healthy instance; the web route-tree tests cover it.
 - `projects-empty` shows an admin whose organization has no project `Nenhuma obra ainda`, and any other user linked to no project `Nenhuma obra por aqui`.
