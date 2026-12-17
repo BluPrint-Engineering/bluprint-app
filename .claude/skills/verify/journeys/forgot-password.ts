@@ -72,48 +72,56 @@ export default async function forgotPassword({ page, shot, expect, accounts, bas
 	const ui = screens(page, expect);
 	const email = accounts.ADMIN_EMAIL;
 	const unknownEmail = `ninguem-${Date.now()}@horizonte.test`;
+	// An input fades its border and text colour for 150 ms after its error clears: a capture inside that fade shows a
+	// field that is no longer invalid still red.
+	const settledShot = async (name: string) => {
+		await page.waitForFunction(() =>
+			document.getAnimations().every((animation) => animation.playState !== "running"),
+		);
+		return shot(name);
+	};
 
 	await page.goto("/login");
 	await expect(page.getByRole("link", { name: "Esqueci minha senha" })).toBeVisible();
-	await shot("s1-login");
+	await settledShot("s1-login");
 	await page.getByRole("link", { name: "Esqueci minha senha" }).click();
 	await expect(page).toHaveURL("/forgot-password");
 	await expect(page.getByText("O link para criar uma senha nova chega no seu e-mail.")).toBeVisible();
-	await shot("s2-forgot-password");
+	await settledShot("s2-forgot-password");
 
 	await ui.requestLink(unknownEmail);
 	await ui.expectLinkSent(unknownEmail);
-	await shot("s3-no-account");
+	await settledShot("s3-no-account");
 	await page.getByRole("link", { name: "Voltar para Entrar" }).click();
 	await expect(page).toHaveURL("/login");
 	await page.getByRole("link", { name: "Esqueci minha senha" }).click();
 	const seen = await mail.idsTo(email);
 	await ui.requestLink(email);
 	await ui.expectLinkSent(email);
-	await shot("s3-account");
+	await settledShot("s3-account");
 
 	const first = await mail.newLink(email, seen);
 	expect(await mail.idsTo(unknownEmail)).toEqual([]);
 	await page.goto(`${MAILPIT}/view/${first.id}.html`);
-	await shot("s4-email");
+	await settledShot("s4-email");
 
 	await page.goto(first.link);
 	await expect(page.getByText("De 8 a 64 caracteres. Pode ser uma frase.")).toBeVisible();
-	await shot("s5-new-password");
+	await settledShot("s5-new-password");
 	await ui.fillPasswords(NEW_PASSWORD, `${NEW_PASSWORD}-9`);
 	await ui.save();
 	await expect(page.getByText("As senhas não são iguais.")).toBeVisible();
-	await shot("s5-passwords-differ");
+	await settledShot("s5-passwords-differ");
 	await ui.fillPasswords(GUESSABLE_PASSWORD, GUESSABLE_PASSWORD);
 	await ui.save();
 	await expect(page.getByText("Essa senha é fácil de adivinhar.", { exact: false })).toBeVisible();
-	await shot("s5-guessable");
+	await settledShot("s5-guessable");
 	await ui.fillPasswords(NEW_PASSWORD, NEW_PASSWORD);
 	await expect(page.getByText("As senhas são iguais")).toBeVisible();
-	await shot("s5-passwords-match");
+	await settledShot("s5-passwords-match");
 	await ui.save();
 	await ui.expectPasswordSaved();
-	await shot("s1-password-saved");
+	await settledShot("s1-password-saved");
 
 	await ui.signIn(email, accounts.SEED_PASSWORD);
 	await expect(page.getByText("E-mail ou senha incorretos.")).toBeVisible();
@@ -130,20 +138,20 @@ export default async function forgotPassword({ page, shot, expect, accounts, bas
 	await ui.save();
 	await ui.expectPasswordSaved();
 	expect(await (await page.request.get("/api/auth/get-session")).json()).toBeNull();
-	await shot("signed-in-save-lands-on-login");
+	await settledShot("signed-in-save-lands-on-login");
 
 	await page.goto(first.link);
 	await ui.fillPasswords(NEW_PASSWORD, NEW_PASSWORD);
 	await ui.save();
 	await expect(page.getByText("Este link venceu")).toBeVisible();
-	await shot("s6-link-expired");
+	await settledShot("s6-link-expired");
 	await page.getByRole("link", { name: "Pedir outro link" }).click();
 	await expect(page).toHaveURL("/forgot-password");
 
 	await ui.requestLink(email);
 	await expect(page.getByRole("alert")).toContainText("Muitos pedidos seguidos. Espere 1 hora e tente de novo.");
 	await expect(page.getByLabel("E-mail")).toHaveValue(email);
-	await shot("request-rate-limited");
+	await settledShot("request-rate-limited");
 
 	await mail.remove([first.id, second.id]);
 }
