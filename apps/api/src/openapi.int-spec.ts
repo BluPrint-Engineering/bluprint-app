@@ -248,6 +248,41 @@ describe("GET /api/docs/openapi.json", () => {
 		]);
 	});
 
+	test("documents the invitee's routes with every status they answer besides 500, and opens the link's two routes without a session", () => {
+		const statusesOf = (path: string, method: (typeof HTTP_METHODS)[number]) =>
+			Object.keys(document.paths[path]?.[method]?.responses ?? {})
+				.filter((status) => status !== "500")
+				.sort();
+		const lookup = document.paths["/api/invitations/lookup"]?.post;
+		const signUp = document.paths["/api/invitations/sign-up"]?.post;
+
+		expect(statusesOf("/api/invitations/lookup", "post")).toEqual([
+			"200",
+			"400",
+		]);
+		expect(statusesOf("/api/invitations/sign-up", "post")).toEqual([
+			"204",
+			"400",
+			"409",
+		]);
+		expect(statusesOf("/api/invitations/{id}/accept", "post")).toEqual([
+			"204",
+			"400",
+			"401",
+			"404",
+			"409",
+		]);
+		expect(statusesOf("/api/invitations/{id}/decline", "post")).toEqual([
+			"204",
+			"400",
+			"401",
+			"404",
+			"409",
+		]);
+		expect(statusesOf("/api/me/invitations", "get")).toEqual(["200", "401"]);
+		expect([lookup?.security, signUp?.security]).toEqual([[{}], [{}]]);
+	});
+
 	test("projects inherits the global session requirement", () => {
 		expect(document.paths["/api/projects"]?.get?.security).toBeUndefined();
 		expect(document.paths["/api/projects"]?.post?.security).toBeUndefined();

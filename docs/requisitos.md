@@ -7,7 +7,7 @@ App de gestão de obra. Engenheiros e assistentes de engenharia mapeiam pendênc
 
 **Numeração:** o primeiro dígito do ID indica o módulo (RF-1xx = módulo 1, RF-2xx = módulo 2…). Novos requisitos entram no bloco do seu módulo, sem renumerar os existentes.
 
-Base: meetings de definição do projeto (Luca Mandelli + João Pedro Proença Nicola) e app de referência do Gui. Última atualização: 17/12/2026, Adicionar pessoas (RF-128 reescrita, RF-129 ajustada à busca, RF-138 removida, RF-143 nova), convite por e-mail (RF-126, RF-127, RF-129, RF-133 e RF-139 reescritas) e Esqueci minha senha (RF-144); 16/12/2026, equipe da obra (RF-136 reescrita, RF-137 removida) e empresas executoras (RF-301, RF-302, RF-305); 14/12/2026, RF-206, textos de ajuda dos passos 1 e 2, de Adicionar andares e de Tipologias, Disciplinas e Prévia de Montar.
+Base: meetings de definição do projeto (Luca Mandelli + João Pedro Proença Nicola) e app de referência do Gui. Última atualização: 17/12/2026, entrar pelo convite (RF-130 reescrita), Adicionar pessoas (RF-128 reescrita, RF-129 ajustada à busca, RF-138 removida, RF-143 nova), convite por e-mail (RF-126, RF-127, RF-129, RF-133 e RF-139 reescritas) e Esqueci minha senha (RF-144); 16/12/2026, equipe da obra (RF-136 reescrita, RF-137 removida) e empresas executoras (RF-301, RF-302, RF-305); 14/12/2026, RF-206, textos de ajuda dos passos 1 e 2, de Adicionar andares e de Tipologias, Disciplinas e Prévia de Montar.
 
 ---
 
@@ -93,7 +93,7 @@ Cinza não pode ser cor de disciplina.
 | RF-127 | Convite **em lote**: até 30 e-mails por envio (colar vários de uma vez). Só o admin envia convite sem obra, o convite geral pelo painel da organização; o gerente sempre convida para pelo menos uma obra que gerencia | M |
 | RF-128 | **Adicionar pessoas** acha quem já é da construtora **pela busca por nome**, a partir de 2 letras e sem diferenciar acento nem maiúscula, ou pelo e-mail exato, e nunca mostra gente de outra construtora. Põe várias pessoas em várias obras de uma vez, cada pessoa com um papel para todas as obras; quem já é da construtora entra direto, sem e-mail, e quem já está na obra fica com o papel que tem. O admin marca qualquer obra em andamento; o gerente marca só as obras em que é gerente e só põe assistente | M |
 | RF-129 | Se a pessoa não aparece na busca do Adicionar pessoas, o convite é feito por e-mail ali mesmo — ela sai vinculada à organização **e** já vinculada àquela obra. Um convite leva várias obras, cada uma com o seu papel: um novo convite para um e-mail com convite pendente junta as obras nele, e a pessoa recebe um e-mail só, com todas | M |
-| RF-130 | Convidado **sem conta** é levado à tela de cadastro; ao concluir, um **modal** pergunta se aceita o convite | M |
+| RF-130 | Convidado **sem conta** cria a conta pelo link do convite, e **criar a conta aceita o convite**: sem modal de aceite e sem passo de confirmação de e-mail, porque abrir o link prova o e-mail. A conta nasce com o e-mail confirmado | M |
 | RF-131 | Convidado **com conta** vê o convite pendente e aceita ou recusa dentro da plataforma | M |
 | RF-132 | Ao aceitar, o vínculo é criado com o papel definido no convite | M |
 | RF-133 | Convite **expira em 7 dias** e usa **token de uso único**, invalidado após aceite, recusa ou expiração. O convite cujo e-mail não saiu fica **Não enviado**, com Reenviar. Reenviar troca o link, o anterior para de funcionar, e o prazo volta a 7 dias | M |

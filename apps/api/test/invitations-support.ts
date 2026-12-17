@@ -42,6 +42,7 @@ export interface InvitationWorld<K extends string> {
 	appUrl: string;
 	organizationId: string;
 	people: Record<K, Person>;
+	removeAfterAll(userId: string): Promise<void>;
 }
 
 async function seat(
@@ -80,13 +81,15 @@ export function useInvitationWorld<K extends string>(
 		world.appUrl = world.app
 			.get<ConfigService<Env, true>>(ConfigService)
 			.get("APP_URL", { infer: true });
-		signUps = new SignUps(world.app.getHttpServer() as Server, world.db);
+		const suite = new SignUps(world.app.getHttpServer() as Server, world.db);
+		signUps = suite;
+		world.removeAfterAll = (userId) => suite.record(userId);
 
 		for (const [key, { name, seat: kind }] of Object.entries(seats) as [
 			K,
 			{ name: string; seat: Seat },
 		][]) {
-			const person = await signUps.add(name);
+			const person = await suite.add(name);
 			world.people[key] = person;
 			if (kind === "founder") {
 				world.organizationId = await organizationOf(world.db, person.userId);
