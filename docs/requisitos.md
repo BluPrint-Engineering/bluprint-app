@@ -189,7 +189,7 @@ Cinza não pode ser cor de disciplina.
 | --- | --- | --- |
 | RF-601 | Ficha da unidade com **status**: em checklist · liberado para execução · em execução · liberado para reconferência · concluída | M |
 | RF-602 | Campos da unidade: data prevista de início, empresas executoras por disciplina, vendida/não vendida, observações internas | M |
-| RF-603 | Contagem de itens (pins) pendentes **por disciplina** dentro da unidade, somando os pins criados na Geral e nas plantas específicas | M |
+| RF-603 | Contagem de pins pendentes **por disciplina** no local (unidade, andar ou área comum), somando a planta própria, a Geral e as revisões anteriores. Pin concluído não entra. A fachada mostra a soma desses pendentes em cada local | M |
 | RF-604 | Navegação: obra → torre → andar → unidade → disciplina → planta. Unidade, andar e área comum têm as abas **Planta** e **Local**. Unidade e área comum abrem em Planta; o andar abre em Local, com a lista de unidades. Aba e planta selecionadas podem ser reabertas pelo endereço | M |
 | RF-605 | Filtro de pins da unidade por disciplina, status e empresa executora | S |
 

@@ -1,6 +1,6 @@
 # Project contractors
 
-From `Configuração da obra`, the `Empresas da obra` card counts the project's contractors (*empresas executoras*) and `Abrir empresas` opens `/projects/<id>/contractors`: the back link `Configuração da obra`, the title, the project's name and two lists, `Ativas` and `Desativadas`, each contractor with the disciplines it serves (a color dot and the name, or `Sem disciplina`) and its pending pins (`nenhum pendente` until contractor pin counts are implemented, #487). `Nova empresa` and `Editar empresa` take a name and the project's disciplines; deactivating asks first and moves the contractor to `Desativadas`, reactivating does not ask. The admin, the project's manager and its assistant all write; a delivered project is read-only.
+From `Configuração da obra`, the `Empresas da obra` card counts the project's contractors (*empresas executoras*) and `Abrir empresas` opens `/projects/<id>/contractors`: the back link `Configuração da obra`, the title, the project's name and two lists, `Ativas` and `Desativadas`, each contractor with the disciplines it serves (a color dot and the name, or `Sem disciplina`) and its pending pins (`nenhum pendente` when it has none; the count is real). `Nova empresa` and `Editar empresa` take a name and the project's disciplines; deactivating asks first and moves the contractor to `Desativadas`, reactivating does not ask. The admin, the project's manager and its assistant all write; a delivered project is read-only.
 
 ## Sub-features
 
@@ -41,4 +41,4 @@ Preconditions:
 
 - `Configuração da obra` is the back link here and the header link on the project home: both are links with that name, one per page.
 - A dropdown menu hides the rest of the page from the accessibility tree while it closes, so a `toHaveCount(0)` right after a menu item passes before the list updates: wait on the row in its new list first.
-- Pending pins are always 0 until contractor pin counts are implemented (#487), so the confirmation's second line and a non-zero `pendentes` are not reachable live; the web route tests cover them.
+- A contractor's pending pin count is real. Create a pin assigned to it through the API and the row and the deactivation confirmation show that number. The scripted journey creates no pin, so its confirmation shows only `Sai da lista de pin novo.`.

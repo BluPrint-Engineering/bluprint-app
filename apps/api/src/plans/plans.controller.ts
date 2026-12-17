@@ -55,7 +55,7 @@ export class PlansController {
 	@ApiOperation({
 		summary: "A location's plans",
 		description:
-			"Every plan of the unit, floor or common area: the current one of each discipline and the previous revisions, with each plan's open pins (currently 0; plan counts are not implemented). A tower has none. A location that does not exist in the project answers `404 LOCATION_NOT_FOUND`. The visibility is the project's: a project that does not exist, that the caller has no membership on, or that belongs to another organization answers the same `404 PROJECT_NOT_FOUND`.",
+			"Every plan of the unit, floor or common area: the current one of each discipline and the previous revisions, each with its own pending pins. A tower has none. A location that does not exist in the project answers `404 LOCATION_NOT_FOUND`. The visibility is the project's: a project that does not exist, that the caller has no membership on, or that belongs to another organization answers the same `404 PROJECT_NOT_FOUND`.",
 	})
 	@ZodResponse({
 		status: 200,

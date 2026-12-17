@@ -9,6 +9,7 @@ import { Transactional } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
 import { LocationDisciplinesService } from "../disciplines/location-disciplines/location-disciplines.service";
 import { StoredFilesService } from "../files/stored-files.service";
+import { PinCountsRepository } from "../pins/counts/pin-counts.repository";
 import { ProjectsService } from "../projects/projects.service";
 import { UnitsService } from "../units/units.service";
 import {
@@ -26,7 +27,7 @@ import {
 	PlansRepository,
 } from "./plans.repository";
 
-function toPlan(row: PlanRow): Plan {
+function toPlan(row: PlanRow, pendingPins: number): Plan {
 	return {
 		id: row.id,
 		locationId: row.locationId,
@@ -38,8 +39,7 @@ function toPlan(row: PlanRow): Plan {
 		uploadedBy: row.uploadedBy,
 		uploadedAt: row.uploadedAt.toISOString(),
 		supersededAt: row.supersededAt?.toISOString() ?? null,
-		// TODO(#487): count the plan's open pins
-		pendingPins: 0,
+		pendingPins,
 	};
 }
 
@@ -51,6 +51,7 @@ export class PlansService {
 		private readonly files: StoredFilesService,
 		private readonly locationDisciplines: LocationDisciplinesService,
 		private readonly plans: PlansRepository,
+		private readonly counts: PinCountsRepository,
 	) {}
 
 	@Transactional()
@@ -104,8 +105,10 @@ export class PlansService {
 		const byLocation = new Map(
 			[...kept, ...saved].map((row) => [row.locationId, row]),
 		);
+		const rows = locationIds.map((id) => byLocation.get(id)!);
+		const pending = await this.pendingOf(projectId, rows);
 		return {
-			items: locationIds.map((id) => toPlan(byLocation.get(id)!)),
+			items: rows.map((row) => toPlan(row, pending.get(row.id) ?? 0)),
 		};
 	}
 
@@ -118,8 +121,10 @@ export class PlansService {
 		const [found] = await this.plans.findLocations(projectId, [locationId]);
 		if (!found) throw locationNotFound();
 
+		const rows = await this.plans.listAt(projectId, locationId);
+		const pending = await this.pendingOf(projectId, rows);
 		return {
-			items: (await this.plans.listAt(projectId, locationId)).map(toPlan),
+			items: rows.map((row) => toPlan(row, pending.get(row.id) ?? 0)),
 		};
 	}
 
@@ -136,7 +141,15 @@ export class PlansService {
 		const renamed = await this.plans.rename(projectId, planId, name);
 		if (!renamed) throw planNotFound();
 
-		return toPlan(renamed);
+		const pending = await this.pendingOf(projectId, [renamed]);
+		return toPlan(renamed, pending.get(renamed.id) ?? 0);
+	}
+
+	private pendingOf(projectId: string, rows: readonly PlanRow[]) {
+		return this.counts.byPlan(
+			projectId,
+			rows.map(({ id }) => id),
+		);
 	}
 
 	private async requireDisciplineWithPlan(

@@ -10,6 +10,7 @@ import { Transactional } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
 import { ProblemException } from "../common/problems/problem.exception";
 import { DisciplinesService } from "../disciplines/disciplines.service";
+import { PinCountsRepository } from "../pins/counts/pin-counts.repository";
 import { ProjectsService } from "../projects/projects.service";
 import { UnitsService } from "../units/units.service";
 import {
@@ -17,7 +18,11 @@ import {
 	ContractorsRepository,
 } from "./contractors.repository";
 
-function toContractor(row: ContractorRow, disciplineIds: string[]): Contractor {
+function toContractor(
+	row: ContractorRow,
+	disciplineIds: string[],
+	pendingPins: number,
+): Contractor {
 	return {
 		id: row.id,
 		name: row.name,
@@ -25,7 +30,7 @@ function toContractor(row: ContractorRow, disciplineIds: string[]): Contractor {
 		deactivatedAt: row.deactivatedAt?.toISOString() ?? null,
 		deactivatedBy: row.deactivatedBy,
 		disciplineIds,
-		pendingPins: 0,
+		pendingPins,
 	};
 }
 
@@ -36,6 +41,7 @@ export class ContractorsService {
 		private readonly units: UnitsService,
 		private readonly disciplines: DisciplinesService,
 		private readonly contractors: ContractorsRepository,
+		private readonly counts: PinCountsRepository,
 	) {}
 
 	async list(userId: string, projectId: string): Promise<ContractorList> {
@@ -47,9 +53,17 @@ export class ContractorsService {
 			rows.map(({ id }) => id),
 		);
 
+		const pending = await this.counts.byContractor(
+			projectId,
+			rows.map(({ id }) => id),
+		);
 		return {
 			items: rows.map((row) =>
-				toContractor(row, disciplineIds.get(row.id) ?? []),
+				toContractor(
+					row,
+					disciplineIds.get(row.id) ?? [],
+					pending.get(row.id) ?? 0,
+				),
 			),
 		};
 	}
@@ -63,7 +77,7 @@ export class ContractorsService {
 		await this.beginWrite(userId, projectId);
 		await this.assertNameFree(projectId, name);
 
-		return toContractor(await this.contractors.insert(projectId, name), []);
+		return toContractor(await this.contractors.insert(projectId, name), [], 0);
 	}
 
 	@Transactional()
@@ -148,8 +162,9 @@ export class ContractorsService {
 	): Promise<Contractor> {
 		const row = await this.require(projectId, contractorId);
 		const ids = await this.contractors.disciplineIdsOf(projectId, [row.id]);
+		const pending = await this.counts.byContractor(projectId, [row.id]);
 
-		return toContractor(row, ids.get(row.id) ?? []);
+		return toContractor(row, ids.get(row.id) ?? [], pending.get(row.id) ?? 0);
 	}
 
 	private async assertNameFree(

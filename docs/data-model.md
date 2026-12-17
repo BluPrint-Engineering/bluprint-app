@@ -136,6 +136,8 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 
 A new pin, its photos, the location's content mark and the project's activity timestamp are written in one transaction. A retry does not advance activity or the sequence. Moving a pin updates its plan, point and `updated_at`, and the project's activity timestamp, in one transaction; number, photos, text, author, discipline and the created and completed dates stay. The point is stored to 6 decimal places. Sending the current plan and a point that rounds to the stored one writes nothing. The per-plan list defaults to pending pins and can include all statuses, including on a previous revision.
 
+Pending counts are not stored. A read groups rows with `status = pending`: by location for the facade, by the discipline recorded on the pin for one location (its own plan, General and previous revisions), by plan on each plan row, and by contractor on each contractor. A completed pin is excluded, and a location or discipline with none is omitted from the grouped reads.
+
 `pin_photo` stores a client-generated UUID v7 and a zero-based position unique within its pin. On creation a pin has one to three photos. Each row has two `stored_file` references in the same project: a ready photo (`pin_photo`) and a ready `thumbnail` (§7). The project cascades directly to its photo rows and files, so removing a project can remove both without allowing a referenced file to be removed on its own.
 
 `pin_number` keeps the last number per `(project_id, location_id)`. It outlives pin deletion and location removal so an undone removal can never reuse a number. The owning project's deletion removes its counters.
