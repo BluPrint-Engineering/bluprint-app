@@ -114,7 +114,7 @@ describe("adding a room (U3)", () => {
 				),
 		});
 		stubApi(signedIn, { api: handler });
-		renderAt(`/projects/${OBRA.id}/locations/${hall.id}`);
+		renderAt(`/projects/${OBRA.id}/locations/${hall.id}?tab=local`);
 		await screen.findByRole("heading", { level: 1, name: "Hall" });
 		await openAddField();
 
@@ -278,7 +278,7 @@ describe("adding a room (U3)", () => {
 			answer: () => problem(409, ROOM_NAME_TAKEN, { names: ["Lavabo"] }),
 		});
 		stubApi(signedIn, { api: handler });
-		renderAt(`/projects/${OBRA.id}/locations/${hall.id}`);
+		renderAt(`/projects/${OBRA.id}/locations/${hall.id}?tab=local`);
 		await screen.findByRole("heading", { level: 1, name: "Hall" });
 
 		await openAddField();
