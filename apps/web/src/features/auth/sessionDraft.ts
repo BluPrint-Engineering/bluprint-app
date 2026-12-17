@@ -20,6 +20,7 @@ export const sessionDraftKinds = [
 	"update-pin",
 	"add-people",
 	"comment-pin",
+	"create-pin",
 ] as const;
 
 export type SessionDraftKind = (typeof sessionDraftKinds)[number];

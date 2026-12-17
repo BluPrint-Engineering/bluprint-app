@@ -74,6 +74,9 @@ export function expiringServer(
 		signInNext(account: Account) {
 			nextAccount = account;
 		},
+		endSession() {
+			session = null;
+		},
 	};
 }
 

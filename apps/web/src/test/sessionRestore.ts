@@ -11,6 +11,7 @@ import { contractorsPage } from "./sessionRestore/contractors";
 import { type Entry, openForms, type Page } from "./sessionRestore/entry";
 import { facadePage } from "./sessionRestore/facade";
 import { floorPage } from "./sessionRestore/floor";
+import { newPinPage } from "./sessionRestore/newPin";
 import { pinsPage } from "./sessionRestore/pins";
 import { newProjectPage, unitsPage } from "./sessionRestore/projects";
 import { roomsPage } from "./sessionRestore/rooms";
@@ -19,6 +20,8 @@ import { towerPage } from "./sessionRestore/tower";
 import { wizardPage } from "./sessionRestore/wizard";
 
 export { click, pick } from "./sessionRestore/entry";
+
+const filled = (entry: Entry) => entry.writesOnFill ?? [];
 
 function start(page: Page) {
 	if (page.phone) setViewport("phone");
@@ -72,7 +75,7 @@ async function restoreThenCancel(page: Page, entry: Entry) {
 	await expireOnSave(page, entry);
 	await expectRestored(page, entry);
 	await entry.afterRestore?.();
-	expect(page.server.writes).toEqual([entry.request]);
+	expect(page.server.writes).toEqual([...filled(entry), entry.request]);
 
 	await entry.cancel();
 	const { focusAfterCancel } = entry;
@@ -92,7 +95,7 @@ async function runEntryRow(page: Page, key: string) {
 
 	await reload(page);
 	await expectNothingOpen(page);
-	expect(page.server.writes).toEqual([entry.request]);
+	expect(page.server.writes).toEqual([...filled(entry), entry.request]);
 }
 
 async function runHostileSequence(page: Page, key: string) {
@@ -117,9 +120,11 @@ async function runHostileSequence(page: Page, key: string) {
 	await entry.exit?.();
 	await expectNothingOpen(page);
 	expect(page.server.writes).toEqual([
+		...filled(entry),
 		entry.request,
+		...filled(entry),
 		entry.request,
-		entry.request,
+		...(entry.writesOnSave ?? [entry.request]),
 	]);
 	await reload(page);
 	await expectNothingOpen(page);
@@ -146,7 +151,11 @@ async function runStaleRestore(page: Page, key: string) {
 	await staleRestore.expectChangedAlert();
 	await entry.expectTyped();
 	expect(staleRestore.sentVersions()).toEqual([1]);
-	expect(page.server.writes).toEqual([entry.request, entry.request]);
+	expect(page.server.writes).toEqual([
+		...filled(entry),
+		entry.request,
+		entry.request,
+	]);
 }
 
 async function runOtherAccount(page: Page, key: string) {
@@ -173,7 +182,7 @@ async function runOtherAccount(page: Page, key: string) {
 	await signInAgain();
 	await reload(page);
 	await expectNothingOpen(page);
-	expect(page.server.writes).toEqual([entry.request]);
+	expect(page.server.writes).toEqual([...filled(entry), entry.request]);
 }
 
 async function runPlainFocus(page: Page, key: string) {
@@ -192,7 +201,10 @@ async function runPlainFocus(page: Page, key: string) {
 	await entry.fill();
 	await entry.submit();
 	await waitFor(async () => expect(await focusAfterSave()).toHaveFocus());
-	expect(page.server.writes).toEqual([entry.request]);
+	expect(page.server.writes).toEqual([
+		...filled(entry),
+		...(entry.writesOnSave ?? [entry.request]),
+	]);
 }
 
 export const PAGES = {
@@ -217,6 +229,8 @@ export const PAGES = {
 	contractorsPhone: () => contractorsPage(true),
 	pins: pinsPage,
 	team: teamPage,
+	plan: () => newPinPage(),
+	planPhone: () => newPinPage(true),
 };
 
 type PageKey = keyof typeof PAGES;
@@ -243,6 +257,8 @@ const GROUP_OF_PAGE = {
 	contractorsPhone: "contractors",
 	pins: "pins",
 	team: "team",
+	plan: "pins",
+	planPhone: "pins",
 } as const satisfies Record<PageKey, string>;
 
 type PageGroup = (typeof GROUP_OF_PAGE)[PageKey];
@@ -345,6 +361,8 @@ export const ROWS: Row[] = [
 	[60, "pins", "editPin", "update-pin", "full"],
 	[61, "team", "addPeople", "add-people", "full"],
 	[62, "pins", "commentPin", "comment-pin", "full"],
+	[63, "plan", "createPin", "create-pin", "full"],
+	[64, "planPhone", "createPin", "create-pin", "entry"],
 ];
 
 function rowsReturningFocus(rows: Row[]): Row[] {

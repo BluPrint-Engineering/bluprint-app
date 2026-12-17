@@ -1,16 +1,25 @@
 import { useSyncExternalStore } from "react";
 
-/** Must match Tailwind's `md` breakpoint. */
-const DESKTOP = "(min-width: 48rem)";
-
-function subscribe(onChange: () => void) {
-	const query = window.matchMedia(DESKTOP);
-	query.addEventListener("change", onChange);
-	return () => query.removeEventListener("change", onChange);
+function minWidthStore(query: string) {
+	return {
+		subscribe(onChange: () => void) {
+			const media = window.matchMedia(query);
+			media.addEventListener("change", onChange);
+			return () => media.removeEventListener("change", onChange);
+		},
+		matches: () => window.matchMedia(query).matches,
+	};
 }
 
-const isDesktop = () => window.matchMedia(DESKTOP).matches;
+/** Must match Tailwind's `md` breakpoint. */
+const desktop = minWidthStore("(min-width: 48rem)");
+/** Must match Tailwind's `lg` breakpoint. */
+const wide = minWidthStore("(min-width: 64rem)");
 
 export function useIsDesktop(): boolean {
-	return useSyncExternalStore(subscribe, isDesktop);
+	return useSyncExternalStore(desktop.subscribe, desktop.matches);
+}
+
+export function useIsWide(): boolean {
+	return useSyncExternalStore(wide.subscribe, wide.matches);
 }

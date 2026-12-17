@@ -1,141 +1,30 @@
-import type { Contractor, Discipline, Plan, Room } from "@bluprint/shared";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { api, ninth, OBRA, pathOf, several } from "@/test/locationPage";
-import { nth } from "@/test/nth";
-import { json, problem, renderAt, signedIn, stubApi } from "@/test/renderApp";
-import { combine } from "@/test/structureApi/combine";
-import { catalogDiscipline } from "@/test/structureApi/disciplines";
-import { nextId } from "@/test/structureApi/ids";
-
-const general = catalogDiscipline("Geral", { type: "general" });
-const plumbing = {
-	...catalogDiscipline("Hidráulica", { type: "base" }),
-	color: "#2563EB",
-};
-const electric = {
-	...catalogDiscipline("Elétrica", { type: "base" }),
-	color: "#D97706",
-};
-const catalog: Discipline[] = [general, plumbing, electric];
-const unit = nth(ninth.units, 0);
-
-function room(name: string): Room {
-	return { id: nextId(), name, typologyRoomId: nextId(), renamed: false };
-}
-const [living, kitchen, bathroom] = [
-	room("Sala"),
-	room("Cozinha"),
-	room("Banheiro social"),
-];
-
-function contractor(name: string, disciplineId: string): Contractor {
-	return {
-		id: nextId(),
-		name,
-		active: true,
-		deactivatedAt: null,
-		deactivatedBy: null,
-		disciplineIds: [disciplineId],
-		pendingPins: 0,
-	};
-}
-const wack = contractor("Wack Hidráulica", plumbing.id);
-const luz = contractor("Luz Forte Elétrica", electric.id);
-
-function plan(name: string, disciplineId: string): Plan {
-	return {
-		id: nextId(),
-		locationId: unit.id,
-		disciplineId,
-		fileId: nextId(),
-		width: 1600,
-		height: 1131,
-		name,
-		uploadedBy: "ana-ribeiro",
-		uploadedAt: "2026-12-14T17:30:00Z",
-		supersededAt: null,
-		pendingPins: 0,
-	};
-}
-
-let pinNumber = 0;
-function pin(
-	onPlan: Plan,
-	fields: {
-		title: string;
-		disciplineId?: string;
-		roomId: string | null;
-		contractorId: string | null;
-		photoCount?: number;
-		status?: "pending" | "completed";
-	},
-) {
-	return {
-		id: nextId(),
-		projectId: OBRA.id,
-		planId: onPlan.id,
-		locationId: unit.id,
-		number: ++pinNumber,
-		disciplineId: fields.disciplineId ?? onPlan.disciplineId,
-		roomId: fields.roomId,
-		contractorId: fields.contractorId,
-		title: fields.title,
-		x: 0.4,
-		y: 0.6,
-		status: fields.status ?? "pending",
-		photoCount: fields.photoCount ?? 1,
-	};
-}
-type PinItem = ReturnType<typeof pin>;
-
-const geral = plan("Planta baixa 901", general.id);
-const water = plan("Hidráulica 901", plumbing.id);
-const power = plan("Elétrica 901", electric.id);
-
-type Read = "pins" | "contractors";
+import {
+	bathroom,
+	electric,
+	geral,
+	kitchen,
+	living,
+	luz,
+	openPlanScreen,
+	type PinItem,
+	pin,
+	plumbing,
+	power,
+	type Read,
+	wack,
+	water,
+} from "@/test/planPins";
+import { json, problem } from "@/test/renderApp";
 
 function open(
-	plans: Plan[],
+	plans: Parameters<typeof openPlanScreen>[0]["plans"],
 	pins: PinItem[],
 	reads: Partial<Record<Read, () => Promise<Response>>> = {},
 ) {
-	stubApi(signedIn, {
-		api: combine(
-			(url) => {
-				const base = `/api/projects/${OBRA.id}`;
-				if (url.pathname === `${base}/disciplines`)
-					return json({ items: catalog });
-				if (url.pathname === `${base}/contractors`)
-					return reads.contractors?.() ?? json({ items: [wack, luz] });
-				if (url.pathname === `${base}/locations/${unit.id}/plans`)
-					return json({ items: plans });
-				const onPlan = /\/plans\/([^/]+)\/pins$/.exec(url.pathname)?.[1];
-				if (onPlan) {
-					if (reads.pins) return reads.pins();
-					const everyStatus = url.searchParams.get("status") === "all";
-					return json({
-						items: pins.filter(
-							(p) =>
-								p.planId === onPlan && (everyStatus || p.status === "pending"),
-						),
-					});
-				}
-			},
-			api(several, OBRA, {
-				[unit.id]: {
-					rooms: [living, kitchen, bathroom],
-					disciplines: [plumbing, electric].map(({ id, name }) => ({
-						id,
-						name,
-						applies: true,
-					})),
-				},
-			}),
-		),
-	});
-	renderAt(pathOf(unit.id));
+	openPlanScreen({ plans, pins, reads });
 }
 
 const pinList = () => screen.findByRole("list", { name: "Pins" });

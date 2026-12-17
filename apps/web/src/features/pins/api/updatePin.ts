@@ -76,7 +76,10 @@ export function pinWriteError(error: unknown): PinWriteError {
 	return "other";
 }
 
-function patchPin(projectId: string, fields: PinEditFields): Promise<Pin> {
+export function patchPin(
+	projectId: string,
+	fields: PinEditFields,
+): Promise<Pin> {
 	return apiFetch(`/projects/${projectId}/pins/${fields.pinId}`, pinSchema, {
 		method: "PATCH",
 		headers: { "content-type": "application/json" },

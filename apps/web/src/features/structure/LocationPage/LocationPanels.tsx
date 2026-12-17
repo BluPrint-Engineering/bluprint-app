@@ -12,13 +12,13 @@ export function LocationPanels({
 	projectId,
 	location,
 	search,
-	canUpload,
+	canEdit,
 	children,
 }: {
 	projectId: string;
 	location: LocationDetail;
 	search: LocationSearch;
-	canUpload: boolean;
+	canEdit: boolean;
 	children: ReactNode;
 }) {
 	const navigate = useNavigate({
@@ -60,7 +60,7 @@ export function LocationPanels({
 						projectId={projectId}
 						location={location}
 						planId={search.plan}
-						canUpload={canUpload}
+						canEdit={canEdit}
 						onSelect={(plan) => updateSearch({ plan })}
 					/>
 				) : (

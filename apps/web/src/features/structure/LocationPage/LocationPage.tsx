@@ -126,7 +126,7 @@ function LocationView({
 				projectId={projectId}
 				location={location}
 				search={search}
-				canUpload={canUpload}
+				canEdit={canEdit}
 			>
 				<LocationContents
 					project={project}

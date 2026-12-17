@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,8 +11,8 @@ vi.mock("@/features/files/reduceImage", async (original) => ({
 	reduceImage: reduce,
 }));
 
-function Harness() {
-	const [photos, setPhotos] = useState<PinPhoto[]>([]);
+function Harness({ kept = [] }: { kept?: PinPhoto[] }) {
+	const [photos, setPhotos] = useState<PinPhoto[]>(kept);
 	return <PhotoField value={photos} onChange={setPhotos} />;
 }
 
@@ -72,5 +72,27 @@ describe("PhotoField", () => {
 			expect(screen.getByRole("alert")).toHaveTextContent("Não consegui abrir"),
 		);
 		expect(screen.queryAllByRole("img")).toHaveLength(0);
+	});
+
+	it("shows a photo kept only on the server from its thumbnail there, and drops it with a message when that thumbnail does not load", async () => {
+		const onServer: PinPhoto = {
+			id: "0193b5c0-0000-7000-8000-000000000001",
+			fileId: "0193b5c0-0000-7000-8000-000000000002",
+			thumbnailId: "0193b5c0-0000-7000-8000-000000000003",
+			image: null,
+		};
+		render(<Harness kept={[onServer]} />);
+		const thumbnail = screen.getByRole("img", { name: "Foto 1" });
+		expect(thumbnail).toHaveAttribute(
+			"src",
+			"/api/files/0193b5c0-0000-7000-8000-000000000003",
+		);
+
+		fireEvent.error(thumbnail);
+		expect(await screen.findByRole("alert")).toHaveTextContent(
+			"Uma foto não chegou ao servidor. Tire de novo.",
+		);
+		expect(screen.queryAllByRole("img")).toHaveLength(0);
+		expect(screen.getByText("0 de 3")).toBeVisible();
 	});
 });

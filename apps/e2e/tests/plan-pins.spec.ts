@@ -1,27 +1,11 @@
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { createOrganization, signInAs } from "../accounts";
 import { createPin } from "../pins/createPin";
+import { tipOffset } from "../pins/tipOffset";
 import { savePlan } from "../plans/savePlan";
 import { createUnit } from "../structure/createUnit";
 
 test.use({ storageState: { cookies: [], origins: [] } });
-
-async function tipOffset(
-	drawing: Locator,
-	marker: Locator,
-	x: number,
-	y: number,
-) {
-	const [plan, pin] = await Promise.all([
-		drawing.boundingBox(),
-		marker.boundingBox(),
-	]);
-	if (!plan || !pin) throw new Error("The plan or the pin is not on screen");
-	return Math.hypot(
-		pin.x + pin.width / 2 - (plan.x + x * plan.width),
-		pin.y + pin.height - (plan.y + y * plan.height),
-	);
-}
 
 test("draws a pin created through the API at its point and lists it under its own plan (#489)", async ({
 	page,
