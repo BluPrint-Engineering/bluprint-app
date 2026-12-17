@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { Server } from "node:http";
 import { join } from "node:path";
 import { problemDetailsSchema } from "@bluprint/shared";
@@ -254,13 +254,13 @@ describe("requesting a link", () => {
 
 	test("keeps the email HTML in coverage/emails for the visual review", async () => {
 		const { email } = await account("Ana Lima");
+
 		await requestLink(email);
-		const [message] = mailsTo(email);
 
+		const sent = mailsTo(email);
+		expect(sent).toHaveLength(1);
 		mkdirSync(join(EMAIL_SNAPSHOT, ".."), { recursive: true });
-		writeFileSync(EMAIL_SNAPSHOT, message!.html);
-
-		expect(readFileSync(EMAIL_SNAPSHOT, "utf8")).toBe(message!.html);
+		writeFileSync(EMAIL_SNAPSHOT, sent[0]!.html);
 	});
 });
 
