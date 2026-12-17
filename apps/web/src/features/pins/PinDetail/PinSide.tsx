@@ -64,10 +64,12 @@ export function PinSide({
 	if (!selectedId) {
 		return (
 			<PinList
+				projectId={projectId}
 				read={read}
 				plan={plan}
 				rooms={rooms}
 				filter={filter}
+				canComplete={canEdit}
 				onFilterChange={onFilterChange}
 				onOpen={onOpen}
 				{...(className === undefined ? {} : { className })}

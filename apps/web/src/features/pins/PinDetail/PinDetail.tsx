@@ -1,13 +1,15 @@
 import type { Pin } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
-import { Check, ChevronLeft, Pencil } from "lucide-react";
+import { Check, ChevronLeft } from "lucide-react";
 import type { Ref } from "react";
 import { LoadFailure } from "@/components/LoadFailure";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { firstLoadState } from "@/lib/firstLoadState";
+import { cn } from "@/lib/utils";
 import { pinQueryOptions } from "../api/pins";
+import { PinMenu } from "./delete/PinMenu";
+import { PinActions } from "./PinActions";
 import { PinFacts } from "./PinFacts";
 import { PinPhotos } from "./PinPhotos";
 
@@ -69,16 +71,26 @@ export function PinDetail({
 	return (
 		<section
 			aria-labelledby="pin-detail-title"
-			className="grid content-start gap-(--space-4)"
+			className={cn(
+				"grid content-start gap-(--space-4)",
+				pin && canEdit && "max-md:pb-(--bottom-bar-height)",
+			)}
 		>
-			<BackToPins onBack={onBack} />
+			<div className="flex items-center justify-between gap-(--space-3)">
+				<BackToPins onBack={onBack} />
+				{pin && canEdit && (
+					<PinMenu projectId={projectId} pin={pin} onDeleted={onBack} />
+				)}
+			</div>
 			{pin ? (
 				<PinBody
+					projectId={projectId}
 					pin={pin}
 					names={names(pin)}
 					canEdit={canEdit}
 					{...(editRef === undefined ? {} : { editRef })}
 					onEdit={onEdit}
+					onGone={onBack}
 				/>
 			) : (
 				<PinReadState query={query} />
@@ -128,17 +140,21 @@ function PinReadState({
 }
 
 function PinBody({
+	projectId,
 	pin,
 	names,
 	canEdit,
 	editRef,
 	onEdit,
+	onGone,
 }: {
+	projectId: string;
 	pin: Pin;
 	names: PinNames;
 	canEdit: boolean;
 	editRef?: Ref<HTMLButtonElement>;
 	onEdit: () => void;
+	onGone: () => void;
 }) {
 	const done = pin.status === "completed";
 	return (
@@ -172,17 +188,13 @@ function PinBody({
 				planName={names.planName}
 			/>
 			{canEdit && (
-				<Button
-					ref={editRef}
-					type="button"
-					variant="outline"
-					size="lg"
-					className="w-full"
-					onClick={onEdit}
-				>
-					<Pencil aria-hidden="true" />
-					Editar
-				</Button>
+				<PinActions
+					projectId={projectId}
+					pin={pin}
+					{...(editRef === undefined ? {} : { editRef })}
+					onEdit={onEdit}
+					onGone={onGone}
+				/>
 			)}
 		</>
 	);

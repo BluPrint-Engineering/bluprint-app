@@ -5,7 +5,7 @@ import {
 import { queryOptions } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
 
-function pendingPinsKey(projectId: string) {
+export function pendingPinsKey(projectId: string) {
 	return ["pending-pins", projectId] as const;
 }
 
