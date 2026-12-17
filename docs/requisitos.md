@@ -7,7 +7,7 @@ App de gestão de obra. Engenheiros e assistentes de engenharia mapeiam pendênc
 
 **Numeração:** o primeiro dígito do ID indica o módulo (RF-1xx = módulo 1, RF-2xx = módulo 2…). Novos requisitos entram no bloco do seu módulo, sem renumerar os existentes.
 
-Base: meetings de definição do projeto (Luca Mandelli + João Pedro Proença Nicola) e app de referência do Gui. Última atualização: 17/12/2026, entrar pelo convite (RF-130 reescrita), Adicionar pessoas (RF-128 reescrita, RF-129 ajustada à busca, RF-138 removida, RF-143 nova), convite por e-mail (RF-126, RF-127, RF-129, RF-133 e RF-139 reescritas) e Esqueci minha senha (RF-144); 16/12/2026, equipe da obra (RF-136 reescrita, RF-137 removida) e empresas executoras (RF-301, RF-302, RF-305); 14/12/2026, RF-206, textos de ajuda dos passos 1 e 2, de Adicionar andares e de Tipologias, Disciplinas e Prévia de Montar.
+Base: meetings de definição do projeto (Luca Mandelli + João Pedro Proença Nicola) e app de referência do Gui. Última atualização: 17/12/2026, trocar a senha de dentro da conta (RF-147 nova), entrar pelo convite (RF-130 reescrita), Adicionar pessoas (RF-128 reescrita, RF-129 ajustada à busca, RF-138 removida, RF-143 nova), convite por e-mail (RF-126, RF-127, RF-129, RF-133 e RF-139 reescritas) e Esqueci minha senha (RF-144); 16/12/2026, equipe da obra (RF-136 reescrita, RF-137 removida) e empresas executoras (RF-301, RF-302, RF-305); 14/12/2026, RF-206, textos de ajuda dos passos 1 e 2, de Adicionar andares e de Tipologias, Disciplinas e Prévia de Montar.
 
 ---
 
@@ -106,6 +106,7 @@ Cinza não pode ser cor de disciplina.
 | RF-142 | Na lista de obras, o admin filtra por gerente (quem é gerente de obra em pelo menos uma obra), e todos ordenam por mais recentes, nome, atividade recente ou mais pendências abertas | S |
 | RF-143 | Quem é adicionado a uma obra pelo Adicionar pessoas vê a **obra nova primeiro** na lista de obras, na ordem padrão, com o selo **Nova** até abrir a obra. Um **aviso só**, acima da lista, junta as obras novas ainda não abertas e diz quem adicionou. Fechar o aviso não tira o selo, e uma obra adicionada depois faz o aviso voltar só com ela | M |
 | RF-144 | **Esqueci minha senha** manda por e-mail um link que vale **1 hora** e serve uma vez, com a **mesma resposta para qualquer e-mail**, exista conta ou não. Salvar a senha nova encerra as sessões da conta em até 5 minutos e não entra na conta: a pessoa entra de novo pela tela Entrar, com a senha nova | M |
+| RF-147 | A pessoa troca a própria senha informando a **senha atual**, e a senha nova segue a regra de senha. Salvar tira da conta **todos os outros aparelhos**, em até 5 minutos, e este aparelho segue dentro | S |
 
 No link do convite (RF-131), o e-mail vem preenchido e travado. Depois de entrar, quem já tem conta pode aceitar ou recusar. Aceitar abre a lista de obras com um aviso de entrada na construtora; recusar volta à lista sem esse aviso.
 

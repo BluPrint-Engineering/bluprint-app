@@ -115,6 +115,7 @@ describe("changing the password", () => {
 			.send({
 				currentPassword: PASSWORD,
 				newPassword: "engenheira-2026",
+				revokeOtherSessions: true,
 			});
 
 		expect(res.status).toBe(400);

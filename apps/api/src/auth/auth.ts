@@ -9,8 +9,12 @@ import { betterAuth } from "better-auth";
 import { createAuthMiddleware } from "better-auth/api";
 import { haveIBeenPwned } from "better-auth/plugins";
 import { Database } from "../db/database.module";
-import { SIGN_UP_PATH } from "./auth-paths";
+import { SIGN_UP_PATH, VERIFY_PASSWORD_PATH } from "./auth-paths";
 import { withProblemDetails } from "./auth-problem-details";
+import {
+	changePasswordRateLimitRules,
+	requireRevokeOtherSessions,
+} from "./change-password/change-password-options";
 import {
 	PasswordResetDelivery,
 	passwordResetOptions,
@@ -38,8 +42,8 @@ export function createAuth(db: Database, options: AuthOptions) {
 		secret: options.secret,
 		baseURL: options.baseURL,
 		trustedOrigins: options.trustedOrigins,
-		// only the HTTP route closes: auth.api.signUpEmail on the server still creates accounts (ADR 0011)
-		disabledPaths: [SIGN_UP_PATH],
+		// only the HTTP routes close: auth.api.signUpEmail (ADR 0011) and auth.api.verifyPassword (account deletion) still work on the server
+		disabledPaths: [SIGN_UP_PATH, VERIFY_PASSWORD_PATH],
 		advanced: {
 			// pinned: Better Auth disables this itself when NODE_ENV is "test"
 			disableOriginCheck: false,
@@ -77,7 +81,10 @@ export function createAuth(db: Database, options: AuthOptions) {
 			},
 		},
 		hooks: {
-			before: createAuthMiddleware(rejectGuessablePassword),
+			before: createAuthMiddleware(async (ctx) => {
+				requireRevokeOtherSessions(ctx);
+				await rejectGuessablePassword(ctx);
+			}),
 		},
 		// enabled explicitly: the default is off outside production
 		rateLimit: {
@@ -87,6 +94,7 @@ export function createAuth(db: Database, options: AuthOptions) {
 			// spelled out: the library's own default for this path is stricter and invisible (3/10s)
 			customRules: {
 				"/sign-in/email": { window: MINUTE, max: 5 },
+				...changePasswordRateLimitRules,
 				...passwordReset.rateLimitRules,
 			},
 		},
