@@ -6,6 +6,7 @@ import { PlanView } from "@/features/plans";
 import { cn } from "@/lib/utils";
 import { LocationTabs } from "./LocationTabs";
 import type { LocationSearch } from "./origin";
+import { PendingByDiscipline } from "./PendingByDiscipline";
 
 export function LocationPanels({
 	projectId,
@@ -63,7 +64,10 @@ export function LocationPanels({
 						onSelect={(plan) => updateSearch({ plan })}
 					/>
 				) : (
-					children
+					<div className="grid gap-(--space-6)">
+						<PendingByDiscipline projectId={projectId} location={location} />
+						{children}
+					</div>
 				)}
 			</div>
 		</PageMain>

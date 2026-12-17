@@ -1,5 +1,6 @@
 import type { Discipline, Plan } from "@bluprint/shared";
 import { Plus } from "lucide-react";
+import { DisciplineDot } from "@/components/DisciplineDot";
 import { PlanUploadLink } from "./PlanUploadLink";
 
 export type PlanChip =
@@ -8,16 +9,6 @@ export type PlanChip =
 
 const CHIP =
 	"inline-flex min-h-(--tap-min) shrink-0 items-center gap-2 rounded-full border border-input bg-background px-4 text-sm font-medium whitespace-nowrap hover:bg-muted focus-visible:shadow-(--shadow-focus) focus-visible:outline-none";
-
-export function DisciplineDot({ color }: { color: string | null }) {
-	return (
-		<span
-			aria-hidden="true"
-			className="size-2.5 shrink-0 rounded-full bg-muted-foreground"
-			style={color ? { backgroundColor: color } : undefined}
-		/>
-	);
-}
 
 export function PlanChips({
 	chips,

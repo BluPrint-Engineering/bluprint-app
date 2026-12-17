@@ -1,14 +1,33 @@
 import type { StructureTower } from "@bluprint/shared";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useFacadeColumns } from "@/components/facadeColumns";
 import { Skeleton } from "@/components/ui/skeleton";
+import { projectPendingPinsQueryOptions } from "@/features/pins";
 import { cn } from "@/lib/utils";
 import { floorLabel, isNumberedFloor } from "@/utils/floorLabel";
+import { plural } from "../plural";
 
 const SKELETON_ROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 const CHIP =
 	"flex min-h-(--tap-min) min-w-0 items-center justify-center rounded-md px-(--space-2) text-sm outline-none focus-visible:shadow-(--shadow-focus)";
+
+function withPending(label: string, count: number | undefined) {
+	return count ? `${label}, ${plural(count, "pendente", "pendentes")}` : label;
+}
+
+function PendingPill({ count }: { count: number | undefined }) {
+	if (!count) return null;
+	return (
+		<span
+			aria-hidden="true"
+			className="min-w-4 shrink-0 rounded-full bg-foreground px-1.5 text-center font-sans text-xs leading-4 font-semibold text-background tabular-nums"
+		>
+			{count}
+		</span>
+	);
+}
 
 export function Facade({
 	projectId,
@@ -29,6 +48,7 @@ export function Facade({
 	);
 	const { ref, columns } = useFacadeColumns(widest, longest);
 	const stacked = Math.ceil(widest / columns) > 1;
+	const { data: pending } = useQuery(projectPendingPinsQueryOptions(projectId));
 
 	return (
 		<ul
@@ -52,7 +72,7 @@ export function Facade({
 						<Link
 							to="/projects/$projectId/locations/$locationId"
 							params={{ projectId, locationId: floor.id }}
-							aria-label={floor.name}
+							aria-label={withPending(floor.name, pending?.get(floor.id))}
 							title={floor.name}
 							className={cn(
 								CHIP,
@@ -60,7 +80,12 @@ export function Facade({
 								isNumberedFloor(short) && "font-mono",
 							)}
 						>
-							<span className="line-clamp-2 min-w-0 break-words">{short}</span>
+							<span className="flex min-w-0 flex-col items-start gap-0.5">
+								<span className="line-clamp-2 min-w-0 break-words">
+									{short}
+								</span>
+								<PendingPill count={pending?.get(floor.id)} />
+							</span>
 						</Link>
 						{floor.units.length > 0 && (
 							<div className="grid min-w-0 grid-cols-[repeat(var(--columns),minmax(0,132px))] gap-(--gap)">
@@ -70,14 +95,20 @@ export function Facade({
 										to="/projects/$projectId/locations/$locationId"
 										params={{ projectId, locationId: unit.id }}
 										search={{ from }}
-										aria-label={`Unidade ${unit.name}`}
+										aria-label={withPending(
+											`Unidade ${unit.name}`,
+											pending?.get(unit.id),
+										)}
 										className={cn(
 											CHIP,
 											"border border-input bg-card px-1 font-mono font-medium hover:bg-muted md:px-(--space-2)",
 										)}
 									>
-										<span className="min-w-0 text-center break-words">
-											{unit.name}
+										<span className="flex min-w-0 flex-col items-center gap-0.5">
+											<span className="min-w-0 text-center break-words">
+												{unit.name}
+											</span>
+											<PendingPill count={pending?.get(unit.id)} />
 										</span>
 									</Link>
 								))}
@@ -96,13 +127,15 @@ export function Facade({
 										to="/projects/$projectId/locations/$locationId"
 										params={{ projectId, locationId: area.id }}
 										search={{ from }}
+										aria-label={withPending(area.name, pending?.get(area.id))}
 										title={area.name}
 										className={cn(
 											CHIP,
-											"justify-start bg-muted text-xs text-muted-foreground hover:bg-secondary hover:text-foreground",
+											"justify-start gap-(--space-2) bg-muted text-xs text-muted-foreground hover:bg-secondary hover:text-foreground",
 										)}
 									>
 										<span className="truncate">{area.name}</span>
+										<PendingPill count={pending?.get(area.id)} />
 									</Link>
 								))}
 							</div>

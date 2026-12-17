@@ -1,9 +1,9 @@
 import type { Plan } from "@bluprint/shared";
 import { useState } from "react";
+import { DisciplineDot } from "@/components/DisciplineDot";
 import { LoadFailure } from "@/components/LoadFailure";
 import type { PlanMarker } from "../PlanCanvas/geometry";
 import { PlanCanvas } from "../PlanCanvas/PlanCanvas";
-import { DisciplineDot } from "./PlanChips";
 
 export function PlanImage({
 	plan,
