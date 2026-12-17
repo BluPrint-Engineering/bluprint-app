@@ -1,4 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Link } from "@tanstack/react-router";
+import { CircleCheck } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -24,7 +26,13 @@ const loginFormSchema = z.object({
 });
 type LoginFormValues = z.infer<typeof loginFormSchema>;
 
-export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
+export function LoginPage({
+	passwordSaved = false,
+	onSuccess,
+}: {
+	passwordSaved?: boolean;
+	onSuccess: () => void;
+}) {
 	const [apiError, setApiError] = useState<string | null>(null);
 	const {
 		register,
@@ -64,6 +72,12 @@ export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
 					noValidate
 					className="grid gap-(--form-gap)"
 				>
+					{passwordSaved && (
+						<Alert className="*:[svg]:text-success">
+							<CircleCheck aria-hidden="true" />
+							<AlertTitle>Senha nova salva</AlertTitle>
+						</Alert>
+					)}
 					{apiError && (
 						<Alert variant="destructive">
 							<AlertTitle>Não foi possível entrar</AlertTitle>
@@ -93,6 +107,14 @@ export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
 							{...register("password")}
 						/>
 						{errors.password && <FieldError errors={[errors.password]} />}
+						<div className="-my-3 flex justify-end">
+							<Link
+								to="/forgot-password"
+								className="flex min-h-(--tap-min) items-center rounded-md text-sm font-medium text-primary underline-offset-3 hover:underline focus-visible:shadow-(--shadow-focus) focus-visible:outline-none"
+							>
+								Esqueci minha senha
+							</Link>
+						</div>
 					</Field>
 					<Button
 						type="submit"

@@ -29,7 +29,8 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 
 ## Features
 
-- [Sign in](./sign-in.md): the login screen, wrong-password and rate-limit errors, the redirect back to a protected page, a session that survives reload, a login layout that stays put when the theme changes, and a save that met an expired session coming back by the entry that sent it.
+- [Sign in](./sign-in.md): the login screen with its `Esqueci minha senha` link and `Senha nova salva` notice, wrong-password and rate-limit errors, the redirect back to a protected page, a session that survives reload, a login layout that stays put when the theme changes, and a save that met an expired session coming back by the entry that sent it.
+- [Forgot password](./forgot-password.md): the `Esqueci minha senha` link on `/login`, the request screen with the same answer for any e-mail and its rate limit, the e-mailed link read in Mailpit, the new password form with its phrases, `Senha nova salva` on `/login`, the sign-out of a browser that had a session, and the expired link page.
 - [Account menu and sign out](./account-menu.md): the header account menu, theme choice, signing out.
 - [Project list](./project-list.md): the Obras screen, phone infinite scroll versus desktop pagination, the admin's free units link to Unidades and `Nova obra` entry.
 - [Project home and not found](./project-home.md): a card opens the project's home (name, status, role, blank state), and the not-found pages for unknown addresses and projects the user cannot see.

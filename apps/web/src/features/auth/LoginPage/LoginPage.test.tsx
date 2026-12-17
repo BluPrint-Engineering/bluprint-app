@@ -1,3 +1,9 @@
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRouter,
+	RouterProvider,
+} from "@tanstack/react-router";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -46,8 +52,15 @@ function problem(overrides: { status: number; code: string }) {
 	};
 }
 
-function renderLoginPage(onSuccess = vi.fn()) {
-	render(<LoginPage onSuccess={onSuccess} />);
+async function renderLoginPage(onSuccess = vi.fn()) {
+	const router = createRouter({
+		routeTree: createRootRoute({
+			component: () => <LoginPage onSuccess={onSuccess} />,
+		}),
+		history: createMemoryHistory({ initialEntries: ["/login"] }),
+	});
+	render(<RouterProvider router={router} />);
+	await screen.findByLabelText("E-mail");
 	return { onSuccess };
 }
 
@@ -68,7 +81,7 @@ describe("LoginPage", () => {
 			status: 401,
 			body: problem({ status: 401, code: "INVALID_EMAIL_OR_PASSWORD" }),
 		});
-		renderLoginPage();
+		await renderLoginPage();
 
 		await fillAndSubmit("ana@horizonte.test", "senha-errada");
 
@@ -94,7 +107,7 @@ describe("LoginPage", () => {
 				sentBody = init?.body ? JSON.parse(init.body as string) : undefined;
 			},
 		);
-		const { onSuccess } = renderLoginPage();
+		const { onSuccess } = await renderLoginPage();
 
 		await fillAndSubmit("ana@horizonte.test", "bluprint123");
 
@@ -113,7 +126,7 @@ describe("LoginPage", () => {
 
 	test("validates the form in pt-BR without calling the API", async () => {
 		const fetchMock = stubSignInFetch({ status: 200, body: {} });
-		renderLoginPage();
+		await renderLoginPage();
 
 		await fillAndSubmit("", "");
 
@@ -126,7 +139,7 @@ describe("LoginPage", () => {
 
 	test("disables the button and shows a loading label while the request is pending", async () => {
 		stubPendingFetch();
-		renderLoginPage();
+		await renderLoginPage();
 
 		await fillAndSubmit("ana@horizonte.test", "bluprint123");
 
@@ -139,7 +152,7 @@ describe("LoginPage", () => {
 			status: 429,
 			body: problem({ status: 429, code: "TOO_MANY_REQUESTS" }),
 		});
-		renderLoginPage();
+		await renderLoginPage();
 
 		await fillAndSubmit("ana@horizonte.test", "bluprint123");
 
@@ -157,7 +170,7 @@ describe("LoginPage", () => {
 			"fetch",
 			vi.fn(() => Promise.reject(new Error("network down"))),
 		);
-		renderLoginPage();
+		await renderLoginPage();
 
 		await fillAndSubmit("ana@horizonte.test", "bluprint123");
 
@@ -172,7 +185,7 @@ describe("LoginPage", () => {
 
 	test("toggles password visibility", async () => {
 		const user = userEvent.setup();
-		renderLoginPage();
+		await renderLoginPage();
 
 		const password = screen.getByLabelText("Senha");
 		expect(password).toHaveAttribute("type", "password");

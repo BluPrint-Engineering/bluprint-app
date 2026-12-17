@@ -10,11 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as ForgotPasswordRouteRouteImport } from './routes/forgot-password/route'
 import { Route as LoginRouteRouteImport } from './routes/login/route'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedSplatRouteRouteImport } from './routes/_authenticated/$/route'
 import { Route as AuthenticatedPeopleRouteRouteImport } from './routes/_authenticated/people/route'
 import { Route as AuthenticatedUnitsRouteRouteImport } from './routes/_authenticated/units/route'
+import { Route as ResetPasswordTokenRouteRouteImport } from './routes/reset-password/$token/route'
 import { Route as AuthenticatedPeopleIndexRouteImport } from './routes/_authenticated/people/index'
 import { Route as AuthenticatedPeoplePersonIdRouteRouteImport } from './routes/_authenticated/people/$personId/route'
 import { Route as AuthenticatedProjectsIndexRouteImport } from './routes/_authenticated/projects/index'
@@ -28,6 +30,11 @@ import { Route as AuthenticatedProjectsProjectIdStructureNewRouteRouteImport } f
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRouteRoute = ForgotPasswordRouteRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRouteRoute = LoginRouteRouteImport.update({
@@ -55,6 +62,11 @@ const AuthenticatedUnitsRouteRoute = AuthenticatedUnitsRouteRouteImport.update({
   id: '/units',
   path: '/units',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ResetPasswordTokenRouteRoute = ResetPasswordTokenRouteRouteImport.update({
+  id: '/reset-password/$token',
+  path: '/reset-password/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedPeopleIndexRoute =
   AuthenticatedPeopleIndexRouteImport.update({
@@ -119,10 +131,12 @@ const AuthenticatedProjectsProjectIdStructureNewRouteRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
+  '/forgot-password': typeof ForgotPasswordRouteRoute
   '/login': typeof LoginRouteRoute
   '/$': typeof AuthenticatedSplatRouteRoute
   '/people': typeof AuthenticatedPeopleRouteRouteWithChildren
   '/units': typeof AuthenticatedUnitsRouteRoute
+  '/reset-password/$token': typeof ResetPasswordTokenRouteRoute
   '/people/$personId': typeof AuthenticatedPeoplePersonIdRouteRoute
   '/projects/new': typeof AuthenticatedProjectsNewRouteRoute
   '/people/': typeof AuthenticatedPeopleIndexRoute
@@ -135,9 +149,11 @@ export interface FileRoutesByFullPath {
   '/projects/$projectId/structure/new': typeof AuthenticatedProjectsProjectIdStructureNewRouteRoute
 }
 export interface FileRoutesByTo {
+  '/forgot-password': typeof ForgotPasswordRouteRoute
   '/login': typeof LoginRouteRoute
   '/$': typeof AuthenticatedSplatRouteRoute
   '/units': typeof AuthenticatedUnitsRouteRoute
+  '/reset-password/$token': typeof ResetPasswordTokenRouteRoute
   '/': typeof AuthenticatedIndexRoute
   '/people/$personId': typeof AuthenticatedPeoplePersonIdRouteRoute
   '/projects/new': typeof AuthenticatedProjectsNewRouteRoute
@@ -153,10 +169,12 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRouteRoute
   '/login': typeof LoginRouteRoute
   '/_authenticated/$': typeof AuthenticatedSplatRouteRoute
   '/_authenticated/people': typeof AuthenticatedPeopleRouteRouteWithChildren
   '/_authenticated/units': typeof AuthenticatedUnitsRouteRoute
+  '/reset-password/$token': typeof ResetPasswordTokenRouteRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/people/$personId': typeof AuthenticatedPeoplePersonIdRouteRoute
   '/_authenticated/projects/new': typeof AuthenticatedProjectsNewRouteRoute
@@ -173,10 +191,12 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/forgot-password'
     | '/login'
     | '/$'
     | '/people'
     | '/units'
+    | '/reset-password/$token'
     | '/people/$personId'
     | '/projects/new'
     | '/people/'
@@ -189,9 +209,11 @@ export interface FileRouteTypes {
     | '/projects/$projectId/structure/new'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/forgot-password'
     | '/login'
     | '/$'
     | '/units'
+    | '/reset-password/$token'
     | '/'
     | '/people/$personId'
     | '/projects/new'
@@ -206,10 +228,12 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_authenticated'
+    | '/forgot-password'
     | '/login'
     | '/_authenticated/$'
     | '/_authenticated/people'
     | '/_authenticated/units'
+    | '/reset-password/$token'
     | '/_authenticated/'
     | '/_authenticated/people/$personId'
     | '/_authenticated/projects/new'
@@ -225,7 +249,9 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  ForgotPasswordRouteRoute: typeof ForgotPasswordRouteRoute
   LoginRouteRoute: typeof LoginRouteRoute
+  ResetPasswordTokenRouteRoute: typeof ResetPasswordTokenRouteRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -235,6 +261,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -271,6 +304,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/units'
       preLoaderRoute: typeof AuthenticatedUnitsRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/reset-password/$token': {
+      id: '/reset-password/$token'
+      path: '/reset-password/$token'
+      fullPath: '/reset-password/$token'
+      preLoaderRoute: typeof ResetPasswordTokenRouteRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/people/': {
       id: '/_authenticated/people/'
@@ -403,7 +443,9 @@ const AuthenticatedRouteRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  ForgotPasswordRouteRoute: ForgotPasswordRouteRoute,
   LoginRouteRoute: LoginRouteRoute,
+  ResetPasswordTokenRouteRoute: ResetPasswordTokenRouteRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
