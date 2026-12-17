@@ -76,7 +76,10 @@ describe("#474: the pin creation rules", () => {
 			});
 
 			expect(post.status).toBe(409);
-			expect(post.body).toMatchObject({ code: "FILE_NOT_READY" });
+			expect(post.body).toMatchObject({
+				code: "FILE_NOT_READY",
+				ids: [kind === "photo" ? wrong.fileId : wrong.thumbnailId],
+			});
 		},
 	);
 

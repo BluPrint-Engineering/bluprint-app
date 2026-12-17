@@ -2,7 +2,10 @@ import type { Pin } from "@bluprint/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useCreatePinMutation } from "../api/createPin";
+import {
+	RestoredPhotosUnavailable,
+	useCreatePinMutation,
+} from "../api/createPin";
 import { useUpdateSavedPinMutation } from "../api/updateSavedPin";
 import {
 	type NewPinSetup,
@@ -28,6 +31,7 @@ export interface SavedEarlier {
 
 export type SaveOutcome =
 	| Extract<SaveFailure, { kind: "field" }>
+	| { kind: "photos-unavailable"; photoIds: readonly string[] }
 	| { kind: "saved-earlier"; pin: Pin; differences: SavedDifferences }
 	| null;
 
@@ -84,6 +88,9 @@ export function useSavePin({
 		try {
 			return await send(values);
 		} catch (error) {
+			if (error instanceof RestoredPhotosUnavailable) {
+				return { kind: "photos-unavailable", photoIds: error.photoIds };
+			}
 			const found = saveFailureOf(error, {
 				onGeneral: setup.onGeneral,
 				online: navigator.onLine,

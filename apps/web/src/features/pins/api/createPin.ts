@@ -2,6 +2,7 @@ import {
 	type CreatePin,
 	DISCIPLINE_NOT_APPLIED,
 	DISCIPLINE_NOT_FOUND,
+	FILE_NOT_READY,
 	PIN_CONTRACTOR_INVALID,
 	PIN_DISCIPLINE_REQUIRED,
 	PIN_ROOM_INVALID,
@@ -22,11 +23,27 @@ import {
 } from "@/features/projects/api";
 import { ApiError, apiFetch } from "@/lib/api";
 import type { PinPhoto } from "../PhotoField/PhotoField";
-import { uploadPhoto } from "./photoUploads";
+import { sendPhotoFiles, uploadPhoto } from "./photoUploads";
 
 export type PinSubmission = Omit<CreatePin, "photos"> & {
 	photos: PinPhoto[];
 };
+
+export class RestoredPhotosUnavailable extends Error {
+	constructor(readonly photoIds: readonly string[]) {
+		super("The restored photos are no longer available");
+	}
+}
+
+export function missingPinFiles(error: unknown): readonly string[] | undefined {
+	if (
+		error instanceof ApiError &&
+		error.status === 409 &&
+		error.problem?.code === FILE_NOT_READY
+	) {
+		return error.problem.ids ?? [];
+	}
+}
 
 async function createPin(
 	projectId: string,
@@ -41,11 +58,37 @@ async function createPin(
 			thumbnailId,
 		})),
 	};
-	return apiFetch(`/projects/${projectId}/pins`, pinSchema, {
+	const request = {
 		method: "POST",
 		headers: { "content-type": "application/json" },
 		body: JSON.stringify(body),
-	});
+	};
+	const resendable = new Set(
+		photos.flatMap(({ image, fileId, thumbnailId }) =>
+			image ? [fileId, thumbnailId] : [],
+		),
+	);
+	while (true) {
+		try {
+			return await apiFetch(`/projects/${projectId}/pins`, pinSchema, request);
+		} catch (error) {
+			const missing = missingPinFiles(error);
+			if (!missing) throw error;
+			const refused = new Set(missing);
+			const affected = photos.filter(
+				({ fileId, thumbnailId }) =>
+					refused.has(fileId) || refused.has(thumbnailId),
+			);
+			const lost = affected.filter(({ image }) => !image).map(({ id }) => id);
+			if (lost.length) throw new RestoredPhotosUnavailable(lost);
+			if (!refused.size || [...refused].some((id) => !resendable.has(id))) {
+				throw error;
+			}
+			for (const photo of affected)
+				await sendPhotoFiles(projectId, photo, refused);
+			for (const id of refused) resendable.delete(id);
+		}
+	}
 }
 
 const LOCATION_REFUSALS: readonly string[] = [

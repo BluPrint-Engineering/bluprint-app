@@ -5,6 +5,7 @@ import { PinMarker } from "@/components/PinMarker";
 import { useIsWide } from "@/lib/useIsDesktop";
 import { cn } from "@/lib/utils";
 import { startUploads } from "../api/photoUploads";
+import { PHOTO_MISSING } from "../PhotoField/PhotoField";
 import { InlineActions, PhoneActions } from "./NewPinActions";
 import {
 	blankPin,
@@ -68,6 +69,15 @@ function useNewPinForm(props: NewPinFormProps) {
 	}
 
 	function show(outcome: SaveOutcome) {
+		if (outcome?.kind === "photos-unavailable") {
+			setValue(
+				"photos",
+				getValues("photos").filter(({ id }) => !outcome.photoIds.includes(id)),
+				{ shouldDirty: true },
+			);
+			setError("photos", { message: PHOTO_MISSING }, { shouldFocus: true });
+			return;
+		}
 		if (outcome?.kind === "saved-earlier") {
 			const { pin, differences } = outcome;
 			setValue("photos", photosOf(pin, getValues("photos")));
