@@ -70,7 +70,7 @@ export function PinSide({
 				filter={filter}
 				onFilterChange={onFilterChange}
 				onOpen={onOpen}
-				className={className}
+				{...(className === undefined ? {} : { className })}
 			/>
 		);
 	}

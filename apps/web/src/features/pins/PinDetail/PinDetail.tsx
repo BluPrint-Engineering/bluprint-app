@@ -77,7 +77,7 @@ export function PinDetail({
 					pin={pin}
 					names={names(pin)}
 					canEdit={canEdit}
-					editRef={editRef}
+					{...(editRef === undefined ? {} : { editRef })}
 					onEdit={onEdit}
 				/>
 			) : (

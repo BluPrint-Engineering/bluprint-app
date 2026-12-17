@@ -41,7 +41,7 @@ export function PlanImage({
 				onImageError={() => setFailed(true)}
 				markers={markers}
 				selectedId={selectedId}
-				onMarkerSelect={onMarkerSelect}
+				{...(onMarkerSelect === undefined ? {} : { onMarkerSelect })}
 				padding={`var(--space-12) ${side} calc(var(--space-12) + var(--space-2))`}
 				className="bg-field-surface"
 			/>
