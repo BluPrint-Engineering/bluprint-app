@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { cn } from "@/lib/utils";
 import { pinQueryOptions } from "../api/pins";
+import { PinComments } from "./Comments/PinComments";
 import { PinMenu } from "./delete/PinMenu";
 import { PinActions } from "./PinActions";
 import { PinFacts } from "./PinFacts";
@@ -196,6 +197,7 @@ function PinBody({
 					onGone={onGone}
 				/>
 			)}
+			<PinComments projectId={projectId} pinId={pin.id} canComment={canEdit} />
 		</>
 	);
 }

@@ -2,6 +2,7 @@ import type { LocationDetail, Plan } from "@bluprint/shared";
 import { useState } from "react";
 import { useSessionDraft } from "@/features/auth";
 import {
+	acceptPinComment,
 	acceptPinEdit,
 	isShown,
 	type PinFilter,
@@ -51,11 +52,12 @@ export function PlanWithPins({
 	canEdit: boolean;
 }) {
 	const read = usePlanPins(projectId, plan.id);
-	const draft = useSessionDraft("update-pin", acceptPinEdit);
+	const editDraft = useSessionDraft("update-pin", acceptPinEdit);
+	const commentDraft = useSessionDraft("comment-pin", acceptPinComment);
 	const [selectedId, setSelectedId] = useState<string | null>(
-		draft?.pinId ?? null,
+		editDraft?.pinId ?? commentDraft?.pinId ?? null,
 	);
-	const [editing, setEditing] = useState(draft !== undefined);
+	const [editing, setEditing] = useState(editDraft !== undefined);
 	const markers = read.data ? markersOf(read.data, filter, selectedId) : [];
 
 	function open(id: string) {

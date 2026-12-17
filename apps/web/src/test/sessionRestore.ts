@@ -344,6 +344,7 @@ export const ROWS: Row[] = [
 	[59, "contractors", "editFromMenu", "update-contractor", "entry"],
 	[60, "pins", "editPin", "update-pin", "full"],
 	[61, "team", "addPeople", "add-people", "full"],
+	[62, "pins", "commentPin", "comment-pin", "full"],
 ];
 
 function rowsReturningFocus(rows: Row[]): Row[] {
