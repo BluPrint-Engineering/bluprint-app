@@ -72,6 +72,7 @@ export function PlanWithPins({
 					color={planColor}
 					markers={markers}
 					selectedId={selectedId}
+					compact={selectedId !== null}
 					onMarkerSelect={open}
 				/>
 			</div>

@@ -7,38 +7,69 @@ export function PinFacts({
 	disciplineColor,
 	company,
 	planName,
-	locked,
 }: {
 	room: string;
 	disciplineName: string;
 	disciplineColor: string;
 	company: string;
 	planName: string;
-	locked?: boolean;
 }) {
 	return (
 		<dl className="rounded-xl bg-card px-(--space-4) shadow-(--ring-hairline)">
 			<Fact label="Cômodo" value={room} />
 			<Fact
 				label="Disciplina"
-				value={
-					<span className="inline-flex items-center gap-2">
-						<span
-							aria-hidden="true"
-							className="size-2.5 shrink-0 rounded-full"
-							style={{ backgroundColor: disciplineColor }}
-						/>
-						{disciplineName}
-						{locked && <Locked />}
-					</span>
-				}
+				value={<DisciplineName name={disciplineName} color={disciplineColor} />}
 			/>
 			<Fact label="Empresa" value={company} />
 			<Fact label="Planta" value={planName} />
-			{locked && (
-				<Fact label="Posição" value={<Locked phrase="Travada na planta" />} />
-			)}
 		</dl>
+	);
+}
+
+export function LockedFacts({
+	disciplineName,
+	disciplineColor,
+}: {
+	disciplineName: string;
+	disciplineColor: string;
+}) {
+	return (
+		<dl className="rounded-xl bg-card px-(--space-4) shadow-(--ring-hairline)">
+			<Fact
+				label="Disciplina"
+				value={
+					<DisciplineName
+						name={disciplineName}
+						color={disciplineColor}
+						locked
+					/>
+				}
+			/>
+			<Fact label="Posição" value={<Locked phrase="Travada na planta" />} />
+		</dl>
+	);
+}
+
+function DisciplineName({
+	name,
+	color,
+	locked,
+}: {
+	name: string;
+	color: string;
+	locked?: boolean;
+}) {
+	return (
+		<span className="inline-flex items-center gap-2">
+			<span
+				aria-hidden="true"
+				className="size-2.5 shrink-0 rounded-full"
+				style={{ backgroundColor: color }}
+			/>
+			{name}
+			{locked && <Locked />}
+		</span>
 	);
 }
 

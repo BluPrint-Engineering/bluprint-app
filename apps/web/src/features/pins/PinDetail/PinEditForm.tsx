@@ -3,13 +3,14 @@ import {
 	PIN_TITLE_MAX_LENGTH,
 	type Room,
 } from "@bluprint/shared";
+import type { KeyboardEvent } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { SELECT } from "@/features/structure/StructureWizard/steps/fieldStyles";
 import type { PinNames } from "./PinDetail";
-import { PinFacts } from "./PinFacts";
+import { LockedFacts } from "./PinFacts";
 
 const TEXTAREA =
 	"min-h-24 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
@@ -76,6 +77,7 @@ export function PinEditForm({
 					event.preventDefault();
 					onSubmit();
 				}}
+				onKeyDown={(event) => cancelOnEscape(event, pending, onCancel)}
 			>
 				{failed && (
 					<Alert variant="destructive">
@@ -128,18 +130,25 @@ export function PinEditForm({
 					onChange={onCompany}
 					options={companyOptions(choices, currentContractorId, names.company)}
 				/>
-				<PinFacts
-					room={names.room}
+				<LockedFacts
 					disciplineName={names.disciplineName}
 					disciplineColor={names.disciplineColor}
-					company={names.company}
-					planName={names.planName}
-					locked
 				/>
 			</form>
 			<EditActions pending={pending} formId={formId} onCancel={onCancel} />
 		</section>
 	);
+}
+
+function cancelOnEscape(
+	event: KeyboardEvent<HTMLFormElement>,
+	pending: boolean,
+	onCancel: () => void,
+) {
+	if (event.key !== "Escape" || pending) return;
+	event.preventDefault();
+	event.stopPropagation();
+	onCancel();
 }
 
 function EditActions({

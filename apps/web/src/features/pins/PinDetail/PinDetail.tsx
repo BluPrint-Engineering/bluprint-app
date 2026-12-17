@@ -87,7 +87,7 @@ export function PinDetail({
 	);
 }
 
-function BackToPins({ onBack }: { onBack: () => void }) {
+export function BackToPins({ onBack }: { onBack: () => void }) {
 	return (
 		<button
 			type="button"

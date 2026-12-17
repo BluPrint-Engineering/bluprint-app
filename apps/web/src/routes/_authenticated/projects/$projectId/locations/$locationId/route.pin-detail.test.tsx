@@ -2,6 +2,10 @@ import type { Pin, Plan, Room } from "@bluprint/shared";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+	forgetFailedSubmission,
+	rememberFailedSubmission,
+} from "@/features/auth";
 import { api, ninth, OBRA, pathOf, several } from "@/test/locationPage";
 import { nth } from "@/test/nth";
 import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
@@ -66,7 +70,7 @@ function pinOf(): Pin {
 	};
 }
 
-function open(pin: Pin) {
+function open(pin: Pin, failPin = false) {
 	const base = `/api/projects/${OBRA.id}`;
 	const stub = stubApi(signedIn, {
 		api: combine(
@@ -107,7 +111,11 @@ function open(pin: Pin) {
 					Object.assign(pin, body, { title: body.title ?? pin.title });
 					return json(pin);
 				}
-				if (url.pathname === `${base}/pins/${pin.id}`) return json(pin);
+				if (url.pathname === `${base}/pins/${pin.id}`) {
+					return failPin
+						? json({ type: "about:blank", title: "Error", status: 500 }, 500)
+						: json(pin);
+				}
 				return undefined;
 			},
 			api(several, OBRA, {
@@ -156,11 +164,15 @@ describe("#491: pin detail and edit", () => {
 		expect(
 			screen.queryByRole("button", { name: /Concluir|Reabrir|Excluir/ }),
 		).toBeNull();
+		const planRegion = screen.getByRole("region", {
+			name: `Planta: ${plan.name}`,
+		});
 		expect(
-			within(
-				screen.getByRole("region", { name: `Planta: ${plan.name}` }),
-			).getByRole("img", { name: `Pin ${pin.number}, selecionado` }),
+			within(planRegion).getByRole("img", {
+				name: `Pin ${pin.number}, selecionado`,
+			}),
 		).toBeVisible();
+		expect(planRegion.className).toContain("max-md:[--plan-pad-x:0px]");
 	});
 
 	it("keeps an empty title on the form and does not save it", async () => {
@@ -195,7 +207,15 @@ describe("#491: pin detail and edit", () => {
 		expect(
 			screen.queryByRole("textbox", { name: /Disciplina|Posição/ }),
 		).toBeNull();
-		expect(screen.getAllByText(/Travada/).length).toBeGreaterThan(1);
+		const edit = screen.getByRole("region", {
+			name: `Editar pin ${pin.number}`,
+		});
+		expect(
+			within(edit)
+				.getAllByRole("term")
+				.map((term) => term.textContent),
+		).toEqual(["Disciplina", "Posição"]);
+		expect(within(edit).getByText("Travada na planta")).toBeVisible();
 		await user.clear(screen.getByRole("textbox", { name: "Título" }));
 		await user.type(
 			screen.getByRole("textbox", { name: "Título" }),
@@ -222,5 +242,52 @@ describe("#491: pin detail and edit", () => {
 		expect(
 			await screen.findByRole("button", { name: /Registro trocado/ }),
 		).toBeVisible();
+	});
+
+	it("cancels the edit with Escape and sends nothing", async () => {
+		const pin = pinOf();
+		const { fetchMock } = open(pin);
+		const user = await openDetail(pin.title);
+		await user.click(screen.getByRole("button", { name: "Editar" }));
+		const title = await screen.findByRole("textbox", { name: "Título" });
+		await user.type(title, " extra");
+		await user.keyboard("{Escape}");
+		expect(
+			await screen.findByRole("heading", { name: `Pin ${pin.number}` }),
+		).toBeVisible();
+		expect(screen.queryByRole("textbox", { name: "Título" })).toBeNull();
+		expect(
+			fetchMock.mock.calls.filter(
+				([, init]) => (init as RequestInit | undefined)?.method === "PATCH",
+			),
+		).toEqual([]);
+	});
+
+	it("offers Pins when a restored edit cannot load", async () => {
+		const pin = pinOf();
+		const path = pathOf(unit.id);
+		rememberFailedSubmission({
+			accountId: signedIn.user.id,
+			path,
+			kind: "update-pin",
+			variables: {
+				pinId: pin.id,
+				title: pin.title,
+				description: pin.description,
+				roomId: pin.roomId,
+				contractorId: pin.contractorId,
+			},
+		});
+		open(pin, true);
+		expect(
+			await screen.findByText("Não foi possível abrir o pin"),
+		).toBeVisible();
+		await userEvent.click(screen.getByRole("button", { name: "Pins" }));
+		expect(await screen.findByRole("heading", { name: "Pins" })).toBeVisible();
+		forgetFailedSubmission({
+			accountId: signedIn.user.id,
+			path,
+			kind: "update-pin",
+		});
 	});
 });

@@ -1,6 +1,6 @@
 import type { Pin, Plan, Room } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { LoadFailure } from "@/components/LoadFailure";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useClearSessionDraft } from "@/features/auth";
@@ -9,7 +9,7 @@ import { pinQueryOptions } from "../api/pins";
 import { PinList } from "../PinList/PinList";
 import type { PinFilter } from "../PinList/pinFilter";
 import type { PlanPins, PlanPinsRead } from "../PinList/usePlanPins";
-import { namesOf, PinDetail } from "./PinDetail";
+import { BackToPins, namesOf, PinDetail } from "./PinDetail";
 import { PinEdit } from "./PinEdit";
 
 export function PinSide({
@@ -83,6 +83,7 @@ export function PinSide({
 			rooms={rooms}
 			pins={pins}
 			onDone={leaveEdit}
+			onBack={onClose}
 			onGone={() => {
 				clearDraft();
 				onClose();
@@ -128,6 +129,7 @@ function EditGate({
 	rooms,
 	pins,
 	onDone,
+	onBack,
 	onGone,
 }: {
 	projectId: string;
@@ -136,24 +138,29 @@ function EditGate({
 	rooms: readonly Room[];
 	pins: PlanPins | undefined;
 	onDone: () => void;
+	onBack: () => void;
 	onGone: () => void;
 }) {
 	const query = useQuery(pinQueryOptions(projectId, pinId));
 	const state = firstLoadState(query);
 	if (state !== "loading") {
 		return (
-			<LoadFailure
-				state={state}
-				title="Não foi possível abrir o pin"
-				onRetry={() => void query.refetch()}
-			/>
+			<EditWait onBack={onBack}>
+				<LoadFailure
+					state={state}
+					title="Não foi possível abrir o pin"
+					onRetry={() => void query.refetch()}
+				/>
+			</EditWait>
 		);
 	}
 	if (!query.data || !pins) {
 		return (
-			<div role="status" aria-busy="true" aria-label="Carregando pin">
-				<Skeleton className="h-40 w-full rounded-xl" />
-			</div>
+			<EditWait onBack={onBack}>
+				<div role="status" aria-busy="true" aria-label="Carregando pin">
+					<Skeleton className="h-40 w-full rounded-xl" />
+				</div>
+			</EditWait>
 		);
 	}
 	return (
@@ -167,5 +174,20 @@ function EditGate({
 			onDone={onDone}
 			onGone={onGone}
 		/>
+	);
+}
+
+function EditWait({
+	onBack,
+	children,
+}: {
+	onBack: () => void;
+	children: ReactNode;
+}) {
+	return (
+		<div className="grid content-start gap-(--space-4)">
+			<BackToPins onBack={onBack} />
+			{children}
+		</div>
 	);
 }
