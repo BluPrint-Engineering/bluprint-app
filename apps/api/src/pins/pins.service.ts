@@ -131,7 +131,7 @@ export class PinsService {
 		return this.readInProject(projectId, pinId);
 	}
 
-	private async readInProject(projectId: string, pinId: string): Promise<Pin> {
+	async readInProject(projectId: string, pinId: string): Promise<Pin> {
 		const row = await this.pins.find(projectId, pinId);
 		if (!row) throw pinProblem(PIN_NOT_FOUND);
 		return toPin(row, await this.pins.photosOf(projectId, pinId));

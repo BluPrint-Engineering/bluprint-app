@@ -35,15 +35,8 @@ export class PinWriteRules {
 		const contractorId = input.contractorId ?? null;
 
 		await this.checkRoom(plan, roomId);
-		if (
-			contractorId !== null &&
-			!(await this.references.contractorServes(
-				projectId,
-				contractorId,
-				disciplineId,
-			))
-		) {
-			throw pinProblem(PIN_CONTRACTOR_INVALID);
+		if (contractorId !== null) {
+			await this.checkContractor(projectId, contractorId, disciplineId);
 		}
 		await this.files.requireReady(
 			projectId,
@@ -86,17 +79,36 @@ export class PinWriteRules {
 		return id;
 	}
 
-	private async checkRoom(plan: PinPlan, roomId: string | null): Promise<void> {
+	async checkContractor(
+		projectId: string,
+		contractorId: string,
+		disciplineId: string,
+	): Promise<void> {
+		if (
+			!(await this.references.contractorServes(
+				projectId,
+				contractorId,
+				disciplineId,
+			))
+		) {
+			throw pinProblem(PIN_CONTRACTOR_INVALID);
+		}
+	}
+
+	async checkRoom(
+		location: Pick<PinPlan, "locationId" | "locationType">,
+		roomId: string | null,
+	): Promise<void> {
 		if (roomId === null) {
 			if (
-				plan.locationType !== "floor" &&
-				(await this.references.roomExists(plan.locationId))
+				location.locationType !== "floor" &&
+				(await this.references.roomExists(location.locationId))
 			) {
 				throw pinProblem(PIN_ROOM_REQUIRED);
 			}
 		} else if (
-			plan.locationType === "floor" ||
-			!(await this.references.roomExists(plan.locationId, roomId))
+			location.locationType === "floor" ||
+			!(await this.references.roomExists(location.locationId, roomId))
 		) {
 			throw pinProblem(PIN_ROOM_INVALID);
 		}

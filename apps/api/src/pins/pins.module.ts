@@ -3,6 +3,9 @@ import { DisciplinesModule } from "../disciplines/disciplines.module";
 import { FilesModule } from "../files/files.module";
 import { ProjectsModule } from "../projects/projects.module";
 import { UnitsModule } from "../units/units.module";
+import { PinChangesController } from "./changes/pin-changes.controller";
+import { PinChangesRepository } from "./changes/pin-changes.repository";
+import { PinChangesService } from "./changes/pin-changes.service";
 import { PinCountsModule } from "./counts/pin-counts.module";
 import { PinReferencesRepository } from "./pin-references.repository";
 import { PinWriteRules } from "./pin-write-rules";
@@ -18,12 +21,14 @@ import { PinsService } from "./pins.service";
 		DisciplinesModule,
 		PinCountsModule,
 	],
-	controllers: [PinsController],
+	controllers: [PinsController, PinChangesController],
 	providers: [
 		PinsService,
 		PinsRepository,
 		PinReferencesRepository,
 		PinWriteRules,
+		PinChangesService,
+		PinChangesRepository,
 	],
 })
 export class PinsModule {}
