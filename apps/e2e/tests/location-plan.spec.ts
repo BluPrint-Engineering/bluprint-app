@@ -1,7 +1,7 @@
-import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { createOrganization, signInAs } from "../accounts";
 import { savePlan } from "../plans/savePlan";
+import { createUnit } from "../structure/createUnit";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -10,54 +10,18 @@ test("opens the saved plan from a unit and zooms the decoded drawing (#482)", as
 }) => {
 	const { admin } = await createOrganization();
 	await signInAs(page, admin);
-	const projectId = randomUUID();
-	const tower = randomUUID();
-	const floor = randomUUID();
-	const unit = randomUUID();
-	const base = `/api/projects/${projectId}`;
-
-	await expect(
-		await page.request.post("/api/projects", {
-			data: { id: projectId, name: "Residencial Aroeira", units: 20 },
-		}),
-	).toBeOK();
-	await expect(
-		await page.request.post(`${base}/structure`, {
-			data: {
-				locations: [
-					{
-						id: tower,
-						parentId: null,
-						type: "tower",
-						name: "Torre A",
-						position: 0,
-					},
-					{
-						id: floor,
-						parentId: tower,
-						type: "floor",
-						name: "9º andar",
-						position: 0,
-					},
-					{ id: unit, parentId: floor, type: "unit", name: "903", position: 0 },
-				],
-			},
-		}),
-	).toBeOK();
-	const response = await page.request.get(`${base}/disciplines`);
-	await expect(response).toBeOK();
-	const disciplines: { items: { id: string; type: string }[] } =
-		await response.json();
-	const general = disciplines.items.find(({ type }) => type === "general");
-	if (!general) throw new Error("The project has no Geral discipline");
+	const { projectId, towerId, unitId, discipline } = await createUnit(
+		page.request,
+		"903",
+	);
 
 	await savePlan(page.request, {
 		projectId,
-		locationIds: [unit],
-		disciplineId: general.id,
+		locationIds: [unitId],
+		disciplineId: discipline("general").id,
 		name: "Planta baixa 903",
 	});
-	await page.goto(`/projects/${projectId}/locations/${tower}`);
+	await page.goto(`/projects/${projectId}/locations/${towerId}`);
 	await page.getByRole("link", { name: "Unidade 903", exact: true }).click();
 	await expect(page.getByRole("radio", { name: "Planta" })).toBeChecked();
 	const drawing = page.getByRole("img", { name: "Planta: Planta baixa 903" });

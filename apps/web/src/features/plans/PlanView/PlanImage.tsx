@@ -1,15 +1,18 @@
 import type { Plan } from "@bluprint/shared";
 import { useState } from "react";
 import { LoadFailure } from "@/components/LoadFailure";
+import type { PlanMarker } from "../PlanCanvas/geometry";
 import { PlanCanvas } from "../PlanCanvas/PlanCanvas";
 import { DisciplineDot } from "./PlanChips";
 
 export function PlanImage({
 	plan,
 	color,
+	markers,
 }: {
 	plan: Plan;
 	color: string | null;
+	markers: readonly PlanMarker[];
 }) {
 	const [failed, setFailed] = useState(false);
 	if (failed) {
@@ -32,7 +35,7 @@ export function PlanImage({
 				imageAlt={`Planta: ${plan.name}`}
 				imageSize={plan}
 				onImageError={() => setFailed(true)}
-				markers={[]}
+				markers={markers}
 				padding={`var(--space-12) ${side} calc(var(--space-12) + var(--space-2))`}
 				className="bg-field-surface"
 			/>

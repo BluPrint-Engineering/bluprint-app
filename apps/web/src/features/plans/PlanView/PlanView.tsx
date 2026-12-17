@@ -1,18 +1,20 @@
 import type { Discipline, LocationDetail, Plan } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
 import { LayoutTemplate, Upload } from "lucide-react";
+import { useState } from "react";
 import { LoadFailure } from "@/components/LoadFailure";
 import { StateBlock } from "@/components/StateBlock";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { PinFilter } from "@/features/pins";
 import { disciplinesQueryOptions } from "@/features/structure/api/reads";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { locationPlansQueryOptions } from "../api/plans";
 import { type PlanChip, PlanChips } from "./PlanChips";
-import { PlanImage } from "./PlanImage";
 import { PlanUploadLink } from "./PlanUploadLink";
+import { PlanWithPins } from "./PlanWithPins";
 
-type PlanLocation = Pick<LocationDetail, "id" | "disciplines">;
+type PlanLocation = Pick<LocationDetail, "id" | "disciplines" | "rooms">;
 
 function buildChips(
 	catalog: Discipline[],
@@ -81,6 +83,7 @@ export function PlanView({
 	const selected = current.find(({ id }) => id === planId) ?? current[0];
 	const catalog = disciplines.data?.items;
 	const state = firstLoadState(plans);
+	const [pinFilter, setPinFilter] = useState<PinFilter>("pending");
 
 	return (
 		<>
@@ -93,47 +96,38 @@ export function PlanView({
 					onSelect={onSelect}
 				/>
 			)}
-			<div
-				className={
-					selected
-						? "min-w-0 lg:col-span-2 lg:row-start-2"
-						: "min-w-0 lg:col-span-3 lg:row-start-2"
-				}
-			>
-				{plans.data ? (
-					selected ? (
-						<PlanImage
-							key={selected.id}
-							plan={selected}
-							color={
-								catalog?.find(({ id }) => id === selected.disciplineId)
-									?.color ?? null
-							}
-						/>
-					) : (
+			{plans.data && selected ? (
+				<PlanWithPins
+					projectId={projectId}
+					plan={selected}
+					rooms={location.rooms}
+					planColor={
+						catalog?.find(({ id }) => id === selected.disciplineId)?.color ??
+						null
+					}
+					filter={pinFilter}
+					onFilterChange={setPinFilter}
+				/>
+			) : (
+				<div className="min-w-0 lg:col-span-3 lg:row-start-2">
+					{plans.data ? (
 						<EmptyPlans
 							projectId={projectId}
 							locationId={location.id}
 							canUpload={canUpload}
 						/>
-					)
-				) : state === "loading" ? (
-					<div role="status" aria-busy="true" aria-label="Carregando plantas">
-						<Skeleton className="h-48 w-full max-w-2xl" />
-					</div>
-				) : (
-					<LoadFailure
-						state={state}
-						title="Não foi possível carregar as plantas"
-						onRetry={() => void plans.refetch()}
-					/>
-				)}
-			</div>
-			{selected && (
-				<div
-					aria-hidden="true"
-					className="hidden lg:col-start-3 lg:row-start-2 lg:block"
-				/>
+					) : state === "loading" ? (
+						<div role="status" aria-busy="true" aria-label="Carregando plantas">
+							<Skeleton className="h-48 w-full max-w-2xl" />
+						</div>
+					) : (
+						<LoadFailure
+							state={state}
+							title="Não foi possível carregar as plantas"
+							onRetry={() => void plans.refetch()}
+						/>
+					)}
+				</div>
 			)}
 		</>
 	);

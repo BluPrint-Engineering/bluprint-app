@@ -1,6 +1,7 @@
 import { Minus, Plus } from "lucide-react";
 import { type CSSProperties, type ReactNode, useRef, useState } from "react";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
+import { PinMarker } from "@/components/PinMarker";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -11,7 +12,6 @@ import {
 	type PlanMarker,
 	tapToFraction,
 } from "./geometry";
-import { PlanMarkerPin } from "./PlanMarkerPin";
 
 export const NO_PAN_CLASS = "plan-no-pan";
 
@@ -101,8 +101,10 @@ export function PlanCanvas({
 												transformOrigin: "50% 100%",
 											}}
 										>
-											<PlanMarkerPin
-												marker={marker}
+											<PinMarker
+												number={marker.number}
+												color={marker.color}
+												done={marker.done}
 												size={size}
 												selected={marker.id === selectedId}
 											/>
