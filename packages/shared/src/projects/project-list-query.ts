@@ -35,7 +35,7 @@ export const projectListQuerySchema = z.object({
 	}),
 	sort: projectSortSchema.default("myUse").meta({
 		description:
-			"`myUse`: the caller's recent use first; projects they never used come after, by the project's last activity. `recent`: newest first. `name`: alphabetical in pt-BR, where accents and case never move a name out of its letter. `activity`: most recent last activity first. Ties break by id, so pages never overlap.",
+			"`myUse`: the caller's new projects first (`isNew`), the most recently added first; then the caller's recent use; projects they never used come after, by the project's last activity. `recent`: newest first. `name`: alphabetical in pt-BR, where accents and case never move a name out of its letter. `activity`: most recent last activity first. Ties break by id, so pages never overlap.",
 		example: "myUse",
 	}),
 	manager: z.string().min(1).optional().meta({

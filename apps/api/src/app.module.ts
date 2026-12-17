@@ -20,6 +20,7 @@ import { PlansModule } from "./plans/plans.module";
 import { ProjectMembersModule } from "./project-members/project-members.module";
 import { ProjectsModule } from "./projects/projects.module";
 import { StructureModule } from "./structure/structure.module";
+import { TeamAdditionsModule } from "./team-additions/team-additions.module";
 import { TutorialModule } from "./tutorial/tutorial.module";
 
 @Module({
@@ -53,6 +54,7 @@ import { TutorialModule } from "./tutorial/tutorial.module";
 		InvitationsModule,
 		ProjectsModule,
 		ProjectMembersModule,
+		TeamAdditionsModule,
 		StructureModule,
 		ContractorsModule,
 		DisciplinesModule,

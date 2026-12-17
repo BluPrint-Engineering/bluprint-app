@@ -19,18 +19,17 @@ import {
 } from "drizzle-orm";
 import { user } from "../auth/auth.entity";
 import { alias } from "drizzle-orm/pg-core";
+import { containsIgnoringAccents } from "../db/contains-ignoring-accents";
 import { DatabaseAdapter } from "../db/database.module";
 import { insertDefaultDisciplines } from "../disciplines/default-disciplines";
 import { member } from "../members/member.entity";
 import { projectMember } from "../project-members/project-member.entity";
+import { newestFirst, newSince } from "./new-projects/new-since";
 import { project } from "./project.entity";
 import { projectUse } from "./project-use.entity";
 
-/** ilike reads `%`, `_` and `\` as wildcards or escapes, so `q` is escaped to match itself. */
 function nameContains(q: string) {
-	if (q === "") return undefined;
-	const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
-	return sql`unaccent(${project.name}) ilike unaccent(${pattern})`;
+	return q === "" ? undefined : containsIgnoringAccents(project.name, q);
 }
 
 export type ProjectRow = typeof project.$inferSelect;
@@ -64,6 +63,7 @@ export class ProjectsRepository {
 						"delivered_by_name",
 					),
 					effectiveRole: projectMember.role,
+					newSince: newSince().as("new_since"),
 				})
 				.from(project)
 				// tenant isolation boundary: without it, a project_member row alone reaches another organization's project
@@ -147,6 +147,7 @@ export class ProjectsRepository {
 		// the id tiebreak keeps pages stable: rows created in one transaction share created_at, and names repeat
 		const order = {
 			myUse: [
+				newestFirst(visible.newSince),
 				sql`${visible.lastUsedAt} desc nulls last`,
 				desc(visible.lastActivityAt),
 				desc(visible.id),
