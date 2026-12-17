@@ -17,12 +17,21 @@ function withPending(label: string, count: number | undefined) {
 	return count ? `${label}, ${plural(count, "pendente", "pendentes")}` : label;
 }
 
-function PendingPill({ count }: { count: number | undefined }) {
+function PendingPill({
+	count,
+	className,
+}: {
+	count: number | undefined;
+	className?: string;
+}) {
 	if (!count) return null;
 	return (
 		<span
 			aria-hidden="true"
-			className="min-w-4 shrink-0 rounded-full bg-foreground px-1.5 text-center font-sans text-xs leading-4 font-semibold text-background tabular-nums"
+			className={cn(
+				"min-w-4 shrink-0 rounded-full bg-foreground px-1.5 text-center font-sans text-xs leading-4 font-semibold text-background tabular-nums",
+				className,
+			)}
 		>
 			{count}
 		</span>
@@ -80,7 +89,7 @@ export function Facade({
 								isNumberedFloor(short) && "font-mono",
 							)}
 						>
-							<span className="flex min-w-0 flex-col items-start gap-0.5">
+							<span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
 								<span className="line-clamp-2 max-w-full min-w-0 break-words">
 									{short}
 								</span>
@@ -101,15 +110,16 @@ export function Facade({
 										)}
 										className={cn(
 											CHIP,
-											"border border-input bg-card px-1 font-mono font-medium hover:bg-muted md:px-(--space-2)",
+											"relative border border-input bg-card px-1 font-mono font-medium hover:bg-muted md:px-(--space-2)",
 										)}
 									>
-										<span className="flex min-w-0 flex-col items-center gap-0.5">
-											<span className="max-w-full min-w-0 text-center break-words">
-												{unit.name}
-											</span>
-											<PendingPill count={pending?.get(unit.id)} />
+										<span className="min-w-0 text-center break-words">
+											{unit.name}
 										</span>
+										<PendingPill
+											count={pending?.get(unit.id)}
+											className="absolute -top-1 -right-1 ring-2 ring-card"
+										/>
 									</Link>
 								))}
 							</div>
