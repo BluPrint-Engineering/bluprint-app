@@ -16,6 +16,7 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedSplatRouteRouteImport } from './routes/_authenticated/$/route'
 import { Route as AuthenticatedPeopleRouteRouteImport } from './routes/_authenticated/people/route'
 import { Route as AuthenticatedUnitsRouteRouteImport } from './routes/_authenticated/units/route'
+import { Route as InviteTokenRouteRouteImport } from './routes/invite/$token/route'
 import { Route as ResetPasswordTokenRouteRouteImport } from './routes/reset-password/$token/route'
 import { Route as AuthenticatedPeopleIndexRouteImport } from './routes/_authenticated/people/index'
 import { Route as AuthenticatedPeoplePersonIdRouteRouteImport } from './routes/_authenticated/people/$personId/route'
@@ -62,6 +63,11 @@ const AuthenticatedUnitsRouteRoute = AuthenticatedUnitsRouteRouteImport.update({
   id: '/units',
   path: '/units',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const InviteTokenRouteRoute = InviteTokenRouteRouteImport.update({
+  id: '/invite/$token',
+  path: '/invite/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordTokenRouteRoute = ResetPasswordTokenRouteRouteImport.update({
   id: '/reset-password/$token',
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/$': typeof AuthenticatedSplatRouteRoute
   '/people': typeof AuthenticatedPeopleRouteRouteWithChildren
   '/units': typeof AuthenticatedUnitsRouteRoute
+  '/invite/$token': typeof InviteTokenRouteRoute
   '/reset-password/$token': typeof ResetPasswordTokenRouteRoute
   '/people/$personId': typeof AuthenticatedPeoplePersonIdRouteRoute
   '/projects/new': typeof AuthenticatedProjectsNewRouteRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRouteRoute
   '/$': typeof AuthenticatedSplatRouteRoute
   '/units': typeof AuthenticatedUnitsRouteRoute
+  '/invite/$token': typeof InviteTokenRouteRoute
   '/reset-password/$token': typeof ResetPasswordTokenRouteRoute
   '/': typeof AuthenticatedIndexRoute
   '/people/$personId': typeof AuthenticatedPeoplePersonIdRouteRoute
@@ -174,6 +182,7 @@ export interface FileRoutesById {
   '/_authenticated/$': typeof AuthenticatedSplatRouteRoute
   '/_authenticated/people': typeof AuthenticatedPeopleRouteRouteWithChildren
   '/_authenticated/units': typeof AuthenticatedUnitsRouteRoute
+  '/invite/$token': typeof InviteTokenRouteRoute
   '/reset-password/$token': typeof ResetPasswordTokenRouteRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/people/$personId': typeof AuthenticatedPeoplePersonIdRouteRoute
@@ -196,6 +205,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/people'
     | '/units'
+    | '/invite/$token'
     | '/reset-password/$token'
     | '/people/$personId'
     | '/projects/new'
@@ -213,6 +223,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/$'
     | '/units'
+    | '/invite/$token'
     | '/reset-password/$token'
     | '/'
     | '/people/$personId'
@@ -233,6 +244,7 @@ export interface FileRouteTypes {
     | '/_authenticated/$'
     | '/_authenticated/people'
     | '/_authenticated/units'
+    | '/invite/$token'
     | '/reset-password/$token'
     | '/_authenticated/'
     | '/_authenticated/people/$personId'
@@ -251,6 +263,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   ForgotPasswordRouteRoute: typeof ForgotPasswordRouteRoute
   LoginRouteRoute: typeof LoginRouteRoute
+  InviteTokenRouteRoute: typeof InviteTokenRouteRoute
   ResetPasswordTokenRouteRoute: typeof ResetPasswordTokenRouteRoute
 }
 
@@ -304,6 +317,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/units'
       preLoaderRoute: typeof AuthenticatedUnitsRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/invite/$token': {
+      id: '/invite/$token'
+      path: '/invite/$token'
+      fullPath: '/invite/$token'
+      preLoaderRoute: typeof InviteTokenRouteRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/reset-password/$token': {
       id: '/reset-password/$token'
@@ -445,6 +465,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   ForgotPasswordRouteRoute: ForgotPasswordRouteRoute,
   LoginRouteRoute: LoginRouteRoute,
+  InviteTokenRouteRoute: InviteTokenRouteRoute,
   ResetPasswordTokenRouteRoute: ResetPasswordTokenRouteRoute,
 }
 export const routeTree = rootRouteImport
