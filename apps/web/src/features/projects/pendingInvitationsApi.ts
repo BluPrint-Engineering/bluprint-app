@@ -32,6 +32,7 @@ export function invitationReplyFailure(error: unknown): InvitationReplyFailure {
 
 export function useReplyToInvitation() {
 	return useMutation({
+		networkMode: "always",
 		mutationFn: ({ id, reply }: { id: string; reply: InvitationReply }) =>
 			apiSend(`/invitations/${id}/${reply}`, { method: "POST" }),
 	});

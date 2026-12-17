@@ -1,4 +1,5 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { onlineManager } from "@tanstack/react-query";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { afterEach, describe, expect, test } from "vitest";
@@ -69,6 +70,7 @@ async function cardOf(name: string) {
 describe("pending invitation", () => {
 	afterEach(() => {
 		toast.dismiss();
+		onlineManager.setOnline(true);
 	});
 
 	test("shows one invitation card and no empty list (C8)", async () => {
@@ -300,6 +302,23 @@ describe("pending invitation", () => {
 
 		const card = await cardOf(INVITER);
 		expect(card).toHaveTextContent(REPLY_FAILED);
+		expect(within(card).getByRole("button", { name: "Aceitar" })).toBeEnabled();
+	});
+
+	test("replying with no connection keeps the card and the phrase", async () => {
+		renderInvitations([ONE], (url, init) => {
+			if (url.pathname.endsWith("/accept") && init?.method === "POST") {
+				return Promise.reject(new TypeError("Failed to fetch"));
+			}
+			return undefined;
+		});
+
+		const accept = await screen.findByRole("button", { name: "Aceitar" });
+		act(() => onlineManager.setOnline(false));
+		await userEvent.click(accept);
+
+		const card = await cardOf(INVITER);
+		expect(await within(card).findByText(REPLY_FAILED)).toBeInTheDocument();
 		expect(within(card).getByRole("button", { name: "Aceitar" })).toBeEnabled();
 	});
 
