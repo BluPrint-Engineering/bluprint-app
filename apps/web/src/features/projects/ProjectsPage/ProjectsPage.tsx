@@ -3,6 +3,7 @@ import { useIsDesktop } from "@/lib/useIsDesktop";
 import { organizationQueryOptions } from "../../account/api";
 import type { ProjectsFilters } from "../filters";
 import { ContinuousProjectList } from "./ContinuousProjectList";
+import { NoOrganization } from "./NoOrganization";
 import { PagedProjectList } from "./PagedProjectList";
 
 interface ProjectsPageProps {
@@ -21,6 +22,8 @@ export function ProjectsPage({
 }: ProjectsPageProps) {
 	const desktop = useIsDesktop();
 	const { data: organization, isPending } = useQuery(organizationQueryOptions);
+	if (!isPending && organization === null) return <NoOrganization />;
+
 	// a failed role lookup leaves the admin's controls out
 	const admin = isPending ? undefined : organization?.role === "admin";
 
