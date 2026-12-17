@@ -1,5 +1,6 @@
 import { SESSION_CACHE_SECONDS } from "@bluprint/shared";
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
+import { dropStructureDrafts } from "@/features/structure";
 import { TUTORIAL_QUERY_KEY } from "@/features/structure/api/tutorial";
 import { authClient } from "@/lib/auth";
 
@@ -31,9 +32,10 @@ export function peekSession(queryClient: QueryClient) {
 }
 
 /** Throws when the server could not end the session, so no one is told they left while still signed in. */
-export async function signOut() {
+export async function signOut(accountId: string | undefined) {
 	const { error } = await authClient.signOut();
 	if (error) throw new Error(error.message ?? "Sign-out failed");
+	if (accountId) dropStructureDrafts(accountId, false);
 }
 
 /** Carries authClient's flat `status` and `code`, not an `ApiError` (ADR 0047). */

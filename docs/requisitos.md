@@ -100,12 +100,14 @@ Cinza não pode ser cor de disciplina.
 | RF-134 | Tela inicial lista as obras do usuário com o papel dele em cada uma; gerente e assistente só enxergam as obras a que foram vinculados | M |
 | RF-135 | Obreiro **não** tem conta nem acesso à plataforma — recebe apenas o relatório em PDF | M |
 | RF-136 | Gestão de pessoas, em seis ações: **reenviar** e **cancelar** convite pendente (admin e gerente); **tirar alguém de uma obra** (o admin tira qualquer pessoa, o gerente tira só assistentes); **trocar o papel numa obra**, entre gerente e assistente (admin); **trocar o papel padrão** e **remover alguém da organização** (admin). Ninguém sai de uma obra por conta própria: quem tira é o admin ou o gerente | S |
-| RF-139 | A pessoa pertence a **uma única organização** e só é vinculada a obras dela. O convite para quem já é de outra organização é criado e fica pendente, e quem convida só vê Pendente, mas essa pessoa não consegue aceitá-lo; para mudar de construtora, a atual remove a pessoa (RF-136) e a nova a convida, com a mesma conta | M |
+| RF-139 | A pessoa pertence a **uma única organização** e só é vinculada a obras dela. O convite para quem já é de outra organização é criado e fica pendente, e quem convida só vê Pendente, mas quem abre esse link com a conta do convite só pode ir às próprias obras. Uma sessão de outro e-mail precisa sair para reabrir o convite. Para mudar de construtora, a atual remove a pessoa (RF-136) e a nova a convida, com a mesma conta | M |
 | RF-140 | Cada obra da lista mostra nome, status, pendências abertas e última atividade, mais o papel da pessoa quando ele varia entre as obras (gerente e assistente; o admin tem o mesmo papel em todas) | M |
 | RF-141 | A lista de obras tem busca pelo nome (sem diferenciar acento nem maiúscula), filtro de status (padrão: em andamento) e paginação; busca, filtros, ordenação e página ficam no endereço, e um link compartilhado reabre a mesma visão | M |
 | RF-142 | Na lista de obras, o admin filtra por gerente (quem é gerente de obra em pelo menos uma obra), e todos ordenam por mais recentes, nome, atividade recente ou mais pendências abertas | S |
 | RF-143 | Quem é adicionado a uma obra pelo Adicionar pessoas vê a **obra nova primeiro** na lista de obras, na ordem padrão, com o selo **Nova** até abrir a obra. Um **aviso só**, acima da lista, junta as obras novas ainda não abertas e diz quem adicionou. Fechar o aviso não tira o selo, e uma obra adicionada depois faz o aviso voltar só com ela | M |
 | RF-144 | **Esqueci minha senha** manda por e-mail um link que vale **1 hora** e serve uma vez, com a **mesma resposta para qualquer e-mail**, exista conta ou não. Salvar a senha nova encerra as sessões da conta em até 5 minutos e não entra na conta: a pessoa entra de novo pela tela Entrar, com a senha nova | M |
+
+No link do convite (RF-131), o e-mail vem preenchido e travado. Depois de entrar, quem já tem conta pode aceitar ou recusar. Aceitar abre a lista de obras com um aviso de entrada na construtora; recusar volta à lista sem esse aviso.
 
 ## 2. Configuração da obra
 

@@ -17,6 +17,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth";
 import { authCardClassName } from "../components/AuthShell";
+import { LockedEmailField } from "../components/LockedEmailField";
 import { PasswordInput } from "../components/PasswordInput";
 import { signInErrorMessage } from "./signInErrorMessage";
 
@@ -28,9 +29,11 @@ type LoginFormValues = z.infer<typeof loginFormSchema>;
 
 export function LoginPage({
 	passwordSaved = false,
+	invitationEmail,
 	onSuccess,
 }: {
 	passwordSaved?: boolean;
+	invitationEmail?: string;
 	onSuccess: () => void;
 }) {
 	const [apiError, setApiError] = useState<string | null>(null);
@@ -40,7 +43,7 @@ export function LoginPage({
 		formState: { errors, isSubmitting },
 	} = useForm<LoginFormValues>({
 		resolver: zodResolver(loginFormSchema),
-		defaultValues: { email: "", password: "" },
+		defaultValues: { email: invitationEmail ?? "", password: "" },
 	});
 
 	async function onSubmit(values: LoginFormValues) {
@@ -48,7 +51,7 @@ export function LoginPage({
 		try {
 			// never rememberMe: false, or the cookie demotes to a browser-session one (ADR 0010)
 			const { error } = await authClient.signIn.email({
-				email: values.email,
+				email: invitationEmail ?? values.email,
 				password: values.password,
 			});
 			if (error) {
@@ -64,7 +67,11 @@ export function LoginPage({
 	return (
 		<Card className={authCardClassName}>
 			<CardHeader>
-				<CardTitle>Entrar</CardTitle>
+				{invitationEmail ? (
+					<h1 className="text-2xl font-semibold tracking-tight">Entrar</h1>
+				) : (
+					<CardTitle>Entrar</CardTitle>
+				)}
 			</CardHeader>
 			<CardContent>
 				<form
@@ -84,19 +91,23 @@ export function LoginPage({
 							<AlertDescription>{apiError}</AlertDescription>
 						</Alert>
 					)}
-					<Field data-invalid={!!errors.email}>
-						<FieldLabel htmlFor="email">E-mail</FieldLabel>
-						<Input
-							id="email"
-							type="email"
-							inputMode="email"
-							autoComplete="email"
-							placeholder="voce@construtora.com.br"
-							aria-invalid={!!errors.email}
-							{...register("email")}
-						/>
-						{errors.email && <FieldError errors={[errors.email]} />}
-					</Field>
+					{invitationEmail ? (
+						<LockedEmailField email={invitationEmail} />
+					) : (
+						<Field data-invalid={!!errors.email}>
+							<FieldLabel htmlFor="email">E-mail</FieldLabel>
+							<Input
+								id="email"
+								type="email"
+								inputMode="email"
+								autoComplete="email"
+								placeholder="voce@construtora.com.br"
+								aria-invalid={!!errors.email}
+								{...register("email")}
+							/>
+							{errors.email && <FieldError errors={[errors.email]} />}
+						</Field>
+					)}
 					<Field data-invalid={!!errors.password}>
 						<FieldLabel htmlFor="password">Senha</FieldLabel>
 						<PasswordInput
@@ -126,9 +137,11 @@ export function LoginPage({
 					</Button>
 				</form>
 			</CardContent>
-			<CardFooter className="justify-center text-center text-sm text-pretty text-muted-foreground">
-				Sem conta? Peça o convite à sua construtora.
-			</CardFooter>
+			{!invitationEmail && (
+				<CardFooter className="justify-center text-center text-sm text-pretty text-muted-foreground">
+					Sem conta? Peça o convite à sua construtora.
+				</CardFooter>
+			)}
 		</Card>
 	);
 }
