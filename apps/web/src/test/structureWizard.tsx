@@ -191,9 +191,20 @@ export const rangeRegion = (number: number, at = 0) =>
 export const createButton = () =>
 	screen.findByRole("button", { name: /Criar estrutura|Criando estrutura…/ });
 
+export const towersStep = () =>
+	within(screen.getByRole("region", { name: "Torres e andares" }));
+export const commonAreasStep = () =>
+	within(nth(screen.getAllByRole("region", { name: "Áreas comuns" }), 0));
+export const floorAreaForm = () =>
+	within(screen.getByRole("form", { name: "Área comum num andar" }));
+const typologiesStep = () =>
+	within(screen.getByRole("region", { name: "Tipologias" }));
+
 export async function addFloorArea(name: string, floor: string) {
 	await user.click(
-		await screen.findByRole("button", { name: "Área comum num andar" }),
+		await commonAreasStep().findByRole("button", {
+			name: "Área comum num andar",
+		}),
 	);
 	await user.type(
 		screen.getByRole("textbox", { name: "Nome da área comum" }),
@@ -203,33 +214,41 @@ export async function addFloorArea(name: string, floor: string) {
 		screen.getByRole("combobox", { name: "Andar" }),
 		`${floor}º andar`,
 	);
-	await user.click(screen.getByRole("button", { name: "Adicionar ao andar" }));
+	await user.click(
+		floorAreaForm().getByRole("button", { name: "Adicionar ao andar" }),
+	);
 	await screen.findByText(`· Torre A, ${floor}º andar`);
 }
 
 export const floorAreaRow = (name: string) =>
-	screen.getByRole("button", { name: `Tirar ${name}` }).closest("li");
+	commonAreasStep()
+		.getByRole("button", { name: `Tirar ${name}` })
+		.closest("li");
 export const ruleGroup = (number: number) =>
 	screen.getByRole("group", { name: `Regra ${number}` });
 
 export async function addTypology(name = "Tipologia B") {
-	await user.click(screen.getByRole("button", { name: "Nova tipologia" }));
-	const field = await screen.findByRole("textbox", { name: "Nome" });
+	await user.click(
+		typologiesStep().getByRole("button", { name: "Nova tipologia" }),
+	);
+	const dialog = within(
+		await screen.findByRole("dialog", { name: "Nova tipologia" }),
+	);
+	const field = dialog.getByRole("textbox", { name: "Nome" });
 	await user.clear(field);
 	await user.type(field, name);
-	await user.click(screen.getByRole("button", { name: "Criar" }));
+	await user.click(dialog.getByRole("button", { name: "Criar" }));
 	await screen.findByDisplayValue(name);
 }
 
 export async function addRule() {
-	await user.click(screen.getByRole("button", { name: "Regra" }));
+	await user.click(typologiesStep().getByRole("button", { name: "Regra" }));
 }
 
 export const finalsButton = (number: number) =>
-	screen.getByRole("button", {
-		name: `Finais da regra ${number}`,
-		hidden: true,
-	});
+	within(
+		screen.getByRole("group", { name: `Regra ${number}`, hidden: true }),
+	).getByRole("button", { name: `Finais da regra ${number}`, hidden: true });
 
 export async function chooseFinals(number: number, ...items: string[]) {
 	await user.click(finalsButton(number));
@@ -341,7 +360,11 @@ export const pathFor = (towerId: string, projectId = OBRA.id) =>
 	`/projects/${projectId}/structure/new?tower=${towerId}`;
 
 export const dropRule = (number: number) =>
-	user.click(screen.getByRole("button", { name: `Tirar a regra ${number}` }));
+	user.click(
+		within(ruleGroup(number)).getByRole("button", {
+			name: `Tirar a regra ${number}`,
+		}),
+	);
 
 export const addButton = () =>
 	screen.findByRole("button", {

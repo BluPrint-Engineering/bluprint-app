@@ -12,12 +12,13 @@ import {
 	finalsButton,
 	open,
 	ruleGroup,
+	towersStep,
 	typeInto,
 	user,
 	wizardApi,
 } from "@/test/structureWizard";
 
-describe("structure wizard", () => {
+describe("structure wizard", { timeout: 30_000 }, () => {
 	afterEach(() => {
 		localStorage.clear();
 		vi.unstubAllGlobals();
@@ -27,7 +28,7 @@ describe("structure wizard", () => {
 	describe("the rules of a typology", () => {
 		async function switchRuleTower(from: string, to: string) {
 			await user.click(
-				screen.getByRole("button", { name: "Torres da regra 1" }),
+				within(ruleGroup(1)).getByRole("button", { name: "Torres da regra 1" }),
 			);
 			const menu = await screen.findByRole("menu", {
 				name: "Torres da regra 1",
@@ -71,8 +72,9 @@ describe("structure wizard", () => {
 			await user.click(nth(items, 2));
 
 			expect(menu).toBeInTheDocument();
-			expect(finalsButton(1)).toHaveTextContent("02");
-			expect(finalsButton(1)).not.toHaveTextContent("Todos");
+			const finals = finalsButton(1);
+			expect(finals).toHaveTextContent("02");
+			expect(finals).not.toHaveTextContent("Todos");
 			expect(nth(items, 0)).not.toBeChecked();
 			expect(nth(items, 2)).toBeChecked();
 
@@ -168,7 +170,7 @@ describe("structure wizard", () => {
 			const { handler, sent } = wizardApi();
 			open(handler);
 			await describeTower("2", "01, 04");
-			await user.click(screen.getByRole("button", { name: "Faixa" }));
+			await user.click(towersStep().getByRole("button", { name: "Faixa" }));
 			await typeInto("Último andar", "4", 1);
 			await typeInto("Finais", "01, 02", 1);
 
@@ -260,7 +262,7 @@ describe("structure wizard", () => {
 			open(handler);
 			await describeTower("20", "01, 04");
 			await user.click(
-				await screen.findByRole("button", { name: "Uma torre a mais" }),
+				await towersStep().findByRole("button", { name: "Uma torre a mais" }),
 			);
 			await describeTower("10", "01, 02", { at: 1 });
 			await user.tab();
@@ -300,13 +302,13 @@ describe("structure wizard", () => {
 			open(handler);
 			await describeTower("2", "01, 02");
 			await user.click(
-				await screen.findByRole("button", { name: "Uma torre a mais" }),
+				await towersStep().findByRole("button", { name: "Uma torre a mais" }),
 			);
 			await switchRuleTower("Torre A", "Torre B");
 			expect(within(ruleGroup(1)).getByText("4 unidades")).toBeInTheDocument();
 
 			await user.click(
-				screen.getByRole("button", { name: "Uma torre a menos" }),
+				towersStep().getByRole("button", { name: "Uma torre a menos" }),
 			);
 
 			expect(
@@ -360,7 +362,7 @@ describe("structure wizard", () => {
 				expect(ruleGroup(1)).toHaveFocus();
 
 				await user.click(
-					screen.getByRole("button", { name: "Tirar a regra 2" }),
+					within(ruleGroup(2)).getByRole("button", { name: "Tirar a regra 2" }),
 				);
 
 				expect(

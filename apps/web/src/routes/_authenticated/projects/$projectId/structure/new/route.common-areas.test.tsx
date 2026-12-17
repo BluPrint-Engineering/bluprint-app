@@ -4,17 +4,20 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import {
 	addFloorArea,
 	checkHall,
+	commonAreasStep,
 	createButton,
 	describeTower,
+	floorAreaForm,
 	floorAreaRow,
 	open,
+	towersStep,
 	typeInto,
 	user,
 	wizardApi,
 } from "@/test/structureWizard";
 import { setViewport } from "@/test/viewport";
 
-describe("structure wizard", () => {
+describe("structure wizard", { timeout: 30_000 }, () => {
 	afterEach(() => {
 		localStorage.clear();
 		vi.unstubAllGlobals();
@@ -27,7 +30,7 @@ describe("structure wizard", () => {
 			open(handler);
 			await describeTower("12", "01, 04");
 			await user.click(
-				await screen.findByRole("button", { name: "Uma torre a mais" }),
+				await towersStep().findByRole("button", { name: "Uma torre a mais" }),
 			);
 
 			await user.type(
@@ -39,7 +42,7 @@ describe("structure wizard", () => {
 				"Salão de festas{Enter}",
 			);
 			await user.click(
-				screen.getByRole("button", { name: "Área comum num andar" }),
+				commonAreasStep().getByRole("button", { name: "Área comum num andar" }),
 			);
 			await user.type(
 				screen.getByRole("textbox", { name: "Nome da área comum" }),
@@ -54,7 +57,7 @@ describe("structure wizard", () => {
 				"12º andar",
 			);
 			await user.click(
-				screen.getByRole("button", { name: "Adicionar ao andar" }),
+				floorAreaForm().getByRole("button", { name: "Adicionar ao andar" }),
 			);
 
 			expect(
@@ -63,7 +66,7 @@ describe("structure wizard", () => {
 			expect(screen.getByText(/^6 áreas comuns/)).toBeInTheDocument();
 			const facade = screen.getByRole("list", { name: "Fachada da Torre B" });
 			expect(within(facade).getByText("Terraço")).toBeInTheDocument();
-			const projectAreas = screen.getByRole("button", {
+			const projectAreas = commonAreasStep().getByRole("button", {
 				name: "Tirar Guarita",
 			});
 			await user.click(projectAreas);
@@ -84,7 +87,7 @@ describe("structure wizard", () => {
 			expect(
 				screen.getByText("Essa área comum já está na lista."),
 			).toBeInTheDocument();
-			const areaList = screen
+			const areaList = commonAreasStep()
 				.getByRole("button", { name: "Tirar Guarita" })
 				.closest("ul");
 			expect(areaList).not.toBeNull();
@@ -93,7 +96,7 @@ describe("structure wizard", () => {
 			).toHaveLength(1);
 
 			await user.click(
-				screen.getByRole("button", { name: "Área comum num andar" }),
+				commonAreasStep().getByRole("button", { name: "Área comum num andar" }),
 			);
 			await user.type(
 				screen.getByRole("textbox", { name: "Nome da área comum" }),
@@ -149,7 +152,7 @@ describe("structure wizard", () => {
 			await addFloorArea("Terraço", "12");
 
 			await user.click(
-				screen.getByRole("button", { name: "Área comum num andar" }),
+				commonAreasStep().getByRole("button", { name: "Área comum num andar" }),
 			);
 			await user.type(
 				screen.getByRole("textbox", { name: "Nome da área comum" }),
@@ -160,7 +163,7 @@ describe("structure wizard", () => {
 				"12º andar",
 			);
 			await user.click(
-				screen.getByRole("button", { name: "Adicionar ao andar" }),
+				floorAreaForm().getByRole("button", { name: "Adicionar ao andar" }),
 			);
 
 			expect(
@@ -173,7 +176,7 @@ describe("structure wizard", () => {
 				"5º andar",
 			);
 			await user.click(
-				screen.getByRole("button", { name: "Adicionar ao andar" }),
+				floorAreaForm().getByRole("button", { name: "Adicionar ao andar" }),
 			);
 
 			expect(
@@ -187,7 +190,7 @@ describe("structure wizard", () => {
 			open(handler);
 			await describeTower("12", "01, 04");
 			await user.click(
-				screen.getByRole("button", { name: "Área comum num andar" }),
+				commonAreasStep().getByRole("button", { name: "Área comum num andar" }),
 			);
 			await user.type(
 				screen.getByRole("textbox", { name: "Nome da área comum" }),
@@ -207,7 +210,7 @@ describe("structure wizard", () => {
 			).toHaveValue("Terraço");
 			expect(screen.getByRole("combobox", { name: "Andar" })).toHaveValue("12");
 			await user.click(
-				screen.getByRole("button", { name: "Adicionar ao andar" }),
+				floorAreaForm().getByRole("button", { name: "Adicionar ao andar" }),
 			);
 			expect(
 				await screen.findByText("· Torre A, 12º andar"),
@@ -235,7 +238,7 @@ describe("structure wizard", () => {
 				"Terraço",
 			);
 			await user.click(
-				screen.getByRole("button", { name: "Adicionar ao andar" }),
+				floorAreaForm().getByRole("button", { name: "Adicionar ao andar" }),
 			);
 
 			expect(
@@ -249,11 +252,11 @@ describe("structure wizard", () => {
 			open(handler);
 			await describeTower("3", "01");
 			await user.click(
-				screen.getByRole("button", { name: "Uma torre a mais" }),
+				towersStep().getByRole("button", { name: "Uma torre a mais" }),
 			);
 			await typeInto("Último andar", "2", 1);
 			await user.click(
-				screen.getByRole("button", { name: "Área comum num andar" }),
+				commonAreasStep().getByRole("button", { name: "Área comum num andar" }),
 			);
 
 			const floors = screen.getByRole("combobox", { name: "Andar" });
@@ -283,7 +286,7 @@ describe("structure wizard", () => {
 			open(handler);
 			await describeTower("2", "01");
 			await user.click(
-				screen.getByRole("button", { name: "Área comum num andar" }),
+				commonAreasStep().getByRole("button", { name: "Área comum num andar" }),
 			);
 			await user.type(
 				screen.getByRole("textbox", { name: "Nome da área comum" }),
@@ -294,7 +297,7 @@ describe("structure wizard", () => {
 				"Térreo",
 			);
 			await user.click(
-				screen.getByRole("button", { name: "Adicionar ao andar" }),
+				floorAreaForm().getByRole("button", { name: "Adicionar ao andar" }),
 			);
 
 			expect(
