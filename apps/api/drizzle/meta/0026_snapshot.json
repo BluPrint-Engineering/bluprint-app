@@ -1,5 +1,5 @@
 {
-  "id": "df0c155a-ba4b-46e5-b6c3-0ec1732c8d47",
+  "id": "b0d0884a-3fa1-4599-9a09-852fab5c449f",
   "prevId": "f860abad-90ba-46a6-9b9a-d95260fc888d",
   "version": "7",
   "dialect": "postgresql",
@@ -1587,7 +1587,38 @@
           "notNull": true
         }
       },
-      "indexes": {},
+      "indexes": {
+        "pin_photo_file_id_idx": {
+          "name": "pin_photo_file_id_idx",
+          "columns": [
+            {
+              "expression": "file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "pin_photo_thumbnail_id_idx": {
+          "name": "pin_photo_thumbnail_id_idx",
+          "columns": [
+            {
+              "expression": "thumbnail_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "pin_photo_project_id_project_id_fk": {
           "name": "pin_photo_project_id_project_id_fk",

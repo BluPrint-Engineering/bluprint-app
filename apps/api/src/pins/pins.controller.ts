@@ -1,11 +1,20 @@
 import type { Pin, PinList } from "@bluprint/shared";
-import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
+import {
+	Body,
+	Controller,
+	Get,
+	Param,
+	Post,
+	Query,
+	UseInterceptors,
+} from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { ZodResponse } from "nestjs-zod";
 import { ApiErrorResponses } from "../common/problems/api-error-responses.decorator";
 import { PlanParamsDto } from "../plans/dto/plan-params.dto";
 import { ProjectParamsDto } from "../projects/dto/project-params.dto";
+import { ProjectUseInterceptor } from "../projects/project-use.interceptor";
 import {
 	CreatePinDto,
 	PinDto,
@@ -17,6 +26,7 @@ import { PinsService } from "./pins.service";
 
 @ApiTags("Pins")
 @Controller("projects/:id")
+@UseInterceptors(ProjectUseInterceptor)
 export class PinsController {
 	constructor(private readonly pins: PinsService) {}
 

@@ -1,5 +1,5 @@
 import type { OpenAPIObject } from "@nestjs/swagger";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import request from "supertest";
 import { deliver, useFilesWorld } from "../../test/files-support";
 import {
@@ -11,7 +11,7 @@ import {
 	planPinsPath,
 	savePinPlan,
 } from "../../test/pins-support";
-import { pin } from "../db/schema";
+import { pin, projectUse } from "../db/schema";
 
 const world = useFilesWorld();
 
@@ -171,6 +171,29 @@ describe("#474: pin visibility and list filters", () => {
 		expect([previousList.status, currentList.status]).toEqual([200, 200]);
 		expect(previousList.body).toMatchObject({ items: [{ id: input.id }] });
 		expect(currentList.body).toEqual({ items: [] });
+	});
+
+	test("creating, listing and reading a pin each record my recent use of the project (ADR 0078)", async () => {
+		const { site, plan, input } = await pinSite(world);
+		const person = world.assistant;
+		const mine = and(
+			eq(projectUse.projectId, site.projectId),
+			eq(projectUse.userId, person.userId),
+		);
+		const calls = [
+			() => createPin(person, site.projectId, input),
+			() => person.agent.get(planPinsPath(site.projectId, plan.id)),
+			() => person.agent.get(pinPath(site.projectId, input.id)),
+		];
+
+		const recorded: number[] = [];
+		for (const call of calls) {
+			await world.db.delete(projectUse).where(mine);
+			expect((await call()).status).toBeLessThan(300);
+			recorded.push(await world.db.$count(projectUse, mine));
+		}
+
+		expect(recorded).toEqual([1, 1, 1]);
 	});
 
 	test("all three routes require a session", async () => {

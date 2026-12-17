@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import {
 	check,
 	foreignKey,
+	index,
 	integer,
 	pgTable,
 	unique,
@@ -41,6 +42,8 @@ export const pinPhoto = pgTable(
 			columns: [table.thumbnailId, table.projectId],
 			foreignColumns: [storedFile.id, storedFile.projectId],
 		}),
+		index("pin_photo_file_id_idx").on(table.fileId),
+		index("pin_photo_thumbnail_id_idx").on(table.thumbnailId),
 		check(
 			"pin_photo_position_range",
 			sql`${table.position} >= 0 and ${table.position} < ${sql.raw(String(PIN_PHOTO_LIMIT))}`,

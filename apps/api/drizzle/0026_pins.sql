@@ -57,5 +57,7 @@ ALTER TABLE "pin" ADD CONSTRAINT "pin_plan_location_fk" FOREIGN KEY ("plan_id","
 ALTER TABLE "pin" ADD CONSTRAINT "pin_location_project_fk" FOREIGN KEY ("location_id","project_id") REFERENCES "public"."location"("id","project_id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "pin" ADD CONSTRAINT "pin_discipline_project_fk" FOREIGN KEY ("discipline_id","project_id") REFERENCES "public"."discipline"("id","project_id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "pin" ADD CONSTRAINT "pin_contractor_project_fk" FOREIGN KEY ("contractor_id","project_id") REFERENCES "public"."contractor"("id","project_id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "pin_photo_file_id_idx" ON "pin_photo" USING btree ("file_id");--> statement-breakpoint
+CREATE INDEX "pin_photo_thumbnail_id_idx" ON "pin_photo" USING btree ("thumbnail_id");--> statement-breakpoint
 CREATE INDEX "pin_project_plan_idx" ON "pin" USING btree ("project_id","plan_id");--> statement-breakpoint
 CREATE INDEX "pin_room_id_idx" ON "pin" USING btree ("room_id");
