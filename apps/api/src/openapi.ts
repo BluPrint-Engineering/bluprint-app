@@ -48,10 +48,10 @@ docs/adr/0047-errors-are-rfc-9457-problem-details.md.
 
 ## What is not here
 
-Better Auth generates dozens of routes beyond sign-up, sign-in and session —
-password reset, email verification, and more. They are inert until a
-transactional email provider exists (#11), and documenting them here would be
-maintenance with no reader.
+Better Auth generates dozens of routes beyond the ones documented here —
+email verification, the reset link's \`GET /api/auth/reset-password/{token}\`
+redirect, and more. The web app calls none of them, and documenting them here
+would be maintenance with no reader.
 `.trim();
 
 export function apiDocsEnabled(config: ConfigService<Env, true>): boolean {
@@ -67,7 +67,7 @@ export function setupApiDocs(app: INestApplication): void {
 		.addTag("Health", "Whether the API and the database are reachable.")
 		.addTag(
 			"Auth",
-			"Better Auth routes, mounted outside Nest's router. Only the happy path is documented — sign-up, sign-in and session.",
+			"Better Auth routes, mounted outside Nest's router. Only the routes the web app calls are documented — sign-up, sign-in, session and password reset.",
 		)
 		.addTag("Projects", "Projects visible to the signed-in caller.")
 		.addCookieAuth(

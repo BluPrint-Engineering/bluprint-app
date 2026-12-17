@@ -3,6 +3,12 @@ import type {
 	PathsObject,
 	SchemaObject,
 } from "@nestjs/swagger";
+import {
+	REQUEST_PASSWORD_RESET,
+	RESET_PASSWORD,
+	requestPasswordResetPath,
+	resetPasswordPath,
+} from "./auth-password-reset.openapi";
 import { SIGN_IN, signInPath } from "./auth-sign-in.openapi";
 import { SESSION_PATH, sessionPath } from "./auth-session.openapi";
 import { SIGN_UP, signUpPath } from "./auth-sign-up.openapi";
@@ -18,7 +24,7 @@ const userSchema: SchemaObject = {
 		emailVerified: {
 			type: "boolean",
 			description:
-				"Always false. Verification is out until a transactional email provider exists (docs/adr/0010-self-hosted-better-auth.md).",
+				"Always false: email verification is out (docs/adr/0010-self-hosted-better-auth.md).",
 		},
 		image: { type: "string", nullable: true },
 		createdAt: { type: "string", format: "date-time" },
@@ -48,4 +54,6 @@ export const authPaths: PathsObject = {
 	[SIGN_UP]: signUpPath,
 	[SIGN_IN]: signInPath,
 	[SESSION_PATH]: sessionPath,
+	[REQUEST_PASSWORD_RESET]: requestPasswordResetPath,
+	[RESET_PASSWORD]: resetPasswordPath,
 };
