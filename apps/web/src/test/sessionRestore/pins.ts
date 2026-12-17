@@ -9,15 +9,7 @@ import { combine } from "@/test/structureApi/combine";
 import { baseCatalog } from "@/test/structureApi/disciplines";
 import { nextId } from "@/test/structureApi/ids";
 import { CANCEL, SAVE } from "./entries";
-import {
-	byRole,
-	click,
-	type Entry,
-	type Page,
-	pressEscape,
-	textField,
-	user,
-} from "./entry";
+import { byRole, click, type Entry, type Page, textField, user } from "./entry";
 
 const TITLE = "Registro pingando";
 const TYPED = "Registro trocado";
@@ -169,11 +161,11 @@ export function pinsPage(): Page {
 		},
 		...comment,
 		submit: click("button", "Enviar comentário"),
-		cancel: async () => {
-			(await screen.findByRole("textbox", { name: "Comentário" })).focus();
-			await pressEscape();
+		cancel: click("button", "Pins"),
+		exit: async () => {
+			const back = screen.queryByRole("button", { name: "Pins" });
+			if (back) await user.click(back);
 		},
-		exit: click("button", "Pins"),
 		shows: ["Comentário"],
 		request: `POST ${base}/pins/${pinId}/comments`,
 	};

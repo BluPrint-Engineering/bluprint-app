@@ -197,7 +197,13 @@ function PinBody({
 					onGone={onGone}
 				/>
 			)}
-			<PinComments projectId={projectId} pinId={pin.id} canComment={canEdit} />
+			<PinComments
+				key={pin.id}
+				projectId={projectId}
+				pinId={pin.id}
+				canComment={canEdit}
+				onGone={onGone}
+			/>
 		</>
 	);
 }

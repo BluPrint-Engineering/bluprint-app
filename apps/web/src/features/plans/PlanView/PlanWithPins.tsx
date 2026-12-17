@@ -1,6 +1,6 @@
 import type { LocationDetail, Plan } from "@bluprint/shared";
 import { useState } from "react";
-import { useSessionDraft } from "@/features/auth";
+import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
 import {
 	acceptPinComment,
 	acceptPinEdit,
@@ -54,6 +54,7 @@ export function PlanWithPins({
 	const read = usePlanPins(projectId, plan.id);
 	const editDraft = useSessionDraft("update-pin", acceptPinEdit);
 	const commentDraft = useSessionDraft("comment-pin", acceptPinComment);
+	const clearComment = useClearSessionDraft("comment-pin");
 	const [selectedId, setSelectedId] = useState<string | null>(
 		editDraft?.pinId ?? commentDraft?.pinId ?? null,
 	);
@@ -61,7 +62,14 @@ export function PlanWithPins({
 	const markers = read.data ? markersOf(read.data, filter, selectedId) : [];
 
 	function open(id: string) {
+		if (id !== selectedId) clearComment();
 		setSelectedId(id);
+		setEditing(false);
+	}
+
+	function close() {
+		clearComment();
+		setSelectedId(null);
 		setEditing(false);
 	}
 
@@ -90,10 +98,7 @@ export function PlanWithPins({
 				editing={editing}
 				canEdit={canEdit}
 				onOpen={open}
-				onClose={() => {
-					setSelectedId(null);
-					setEditing(false);
-				}}
+				onClose={close}
 				onEdit={() => setEditing(true)}
 				onLeaveEdit={() => setEditing(false)}
 				className="lg:col-start-3 lg:row-span-2 lg:row-start-1"

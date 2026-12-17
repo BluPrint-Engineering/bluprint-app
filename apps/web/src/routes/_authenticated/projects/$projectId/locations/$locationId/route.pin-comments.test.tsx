@@ -1,4 +1,5 @@
 import {
+	PIN_NOT_FOUND,
 	type Pin,
 	type PinEvent,
 	type Plan,
@@ -93,7 +94,7 @@ function open(
 	pin: Pin,
 	events: PinEvent[],
 	summary: ProjectSummary = OBRA,
-	refuse?: "delivered",
+	refuse?: "delivered" | "gone",
 ) {
 	const base = `/api/projects/${summary.id}`;
 	const posted: string[] = [];
@@ -138,6 +139,7 @@ function open(
 					const body = JSON.parse(String(init.body)) as { text: string };
 					posted.push(body.text);
 					if (refuse === "delivered") return problem(409, PROJECT_DELIVERED);
+					if (refuse === "gone") return problem(404, PIN_NOT_FOUND);
 					const created = line(
 						"comment",
 						"2026-01-03T12:00:00.000Z",
@@ -288,5 +290,23 @@ describe("#495: comments on the pin detail", () => {
 		).toBeVisible();
 		expect(within(detail).queryByText("Chegou tarde.")).toBeNull();
 		expect(posted).toEqual(["Chegou tarde."]);
+	});
+
+	it("closes the detail when the pin is gone", async () => {
+		const pin = pinOf();
+		open(pin, [], OBRA, "gone");
+		const user = await openDetail(pin.title);
+		const detail = detailOf(pin.number);
+		await user.type(
+			within(detail).getByRole("textbox", { name: "Comentário" }),
+			"Sumiu.",
+		);
+		await user.click(
+			within(detail).getByRole("button", { name: "Enviar comentário" }),
+		);
+		expect(
+			await screen.findByText("Este pin não está mais na planta."),
+		).toBeVisible();
+		expect(screen.queryByRole("region", { name: "Pin 1" })).toBeNull();
 	});
 });

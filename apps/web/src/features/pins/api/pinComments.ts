@@ -1,6 +1,5 @@
 import {
 	PIN_COMMENT_MAX_LENGTH,
-	PIN_NOT_FOUND,
 	type PinEvent,
 	type PinEventList,
 	pinEventListSchema,
@@ -15,7 +14,7 @@ import {
 	isProjectDelivered,
 	projectQueryOptions,
 } from "@/features/projects/api";
-import { ApiError, apiFetch } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 
 export interface PinCommentFields {
 	pinId: string;
@@ -51,15 +50,6 @@ export function pinEventsQueryOptions(projectId: string, pinId: string) {
 	});
 }
 
-export type CommentWriteError = "delivered" | "gone" | "other";
-
-export function commentWriteError(error: unknown): CommentWriteError {
-	if (!(error instanceof ApiError)) return "other";
-	if (isProjectDelivered(error)) return "delivered";
-	if (error.problem?.code === PIN_NOT_FOUND) return "gone";
-	return "other";
-}
-
 function postComment(
 	projectId: string,
 	fields: PinCommentFields,
@@ -82,9 +72,13 @@ export function useCommentMutation(projectId: string) {
 		mutationFn: (fields: PinCommentFields) => postComment(projectId, fields),
 		onSuccess: (event, fields) => {
 			const key = pinEventsQueryOptions(projectId, fields.pinId).queryKey;
-			queryClient.setQueryData<PinEventList>(key, (current) => ({
-				items: [...(current?.items ?? []), event],
-			}));
+			const loaded = queryClient.getQueryData<PinEventList>(key);
+			if (loaded) {
+				queryClient.setQueryData<PinEventList>(key, {
+					items: [...loaded.items, event],
+				});
+			}
+			return queryClient.invalidateQueries({ queryKey: key });
 		},
 		onError: (error) => {
 			if (!isProjectDelivered(error)) return;

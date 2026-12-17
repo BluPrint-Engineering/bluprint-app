@@ -1,7 +1,7 @@
 import type { PinEvent } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Send } from "lucide-react";
-import { type KeyboardEvent, useId, useState } from "react";
+import { type KeyboardEvent, useState } from "react";
 import { toast } from "sonner";
 import { LoadFailure } from "@/components/LoadFailure";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -14,10 +14,10 @@ import { firstLoadState } from "@/lib/firstLoadState";
 import {
 	acceptPinComment,
 	commentTooLong,
-	commentWriteError,
 	pinEventsQueryOptions,
 	useCommentMutation,
 } from "../../api/pinComments";
+import { pinWriteError } from "../../api/updatePin";
 import { actionOf, authorOf } from "./pinLine";
 
 const TOO_LONG = "O comentário cabe em 500 caracteres.";
@@ -26,10 +26,12 @@ export function PinComments({
 	projectId,
 	pinId,
 	canComment,
+	onGone,
 }: {
 	projectId: string;
 	pinId: string;
 	canComment: boolean;
+	onGone: () => void;
 }) {
 	const query = useQuery(pinEventsQueryOptions(projectId, pinId));
 	const items = query.data?.items;
@@ -43,7 +45,9 @@ export function PinComments({
 				Comentários
 			</h3>
 			{items ? <History items={items} /> : <HistoryRead query={query} />}
-			{canComment && <CommentForm projectId={projectId} pinId={pinId} />}
+			{canComment && (
+				<CommentForm projectId={projectId} pinId={pinId} onGone={onGone} />
+			)}
 		</section>
 	);
 }
@@ -118,11 +122,12 @@ function HistoryRead({
 function CommentForm({
 	projectId,
 	pinId,
+	onGone,
 }: {
 	projectId: string;
 	pinId: string;
+	onGone: () => void;
 }) {
-	const fieldId = useId();
 	const send = useCommentMutation(projectId);
 	const clearDraft = useClearSessionDraft("comment-pin");
 	const restored = useSessionDraft("comment-pin", (variables) => {
@@ -132,7 +137,7 @@ function CommentForm({
 	});
 	const [text, setText] = useState(restored ?? "");
 	const [error, setError] = useState<string>();
-	const failed = send.isError && commentWriteError(send.error) === "other";
+	const failed = send.isError && pinWriteError(send.error) === "other";
 
 	function discard(event: KeyboardEvent<HTMLFormElement>) {
 		if (event.key !== "Escape" || send.isPending) return;
@@ -153,7 +158,7 @@ function CommentForm({
 					setText("");
 					setError(undefined);
 				},
-				onError: (failure) => meetCommentError(failure),
+				onError: (failure) => meetCommentError(failure, onGone),
 			},
 		);
 	}
@@ -177,7 +182,6 @@ function CommentForm({
 			<Field>
 				<div className="flex items-center gap-2">
 					<Input
-						id={fieldId}
 						aria-label="Comentário"
 						placeholder="Escrever comentário"
 						value={text}
@@ -203,11 +207,14 @@ function CommentForm({
 	);
 }
 
-function meetCommentError(failure: unknown) {
-	const kind = commentWriteError(failure);
+function meetCommentError(failure: unknown, onGone: () => void) {
+	const kind = pinWriteError(failure);
 	if (kind === "delivered") {
 		toast("A obra foi entregue: os pins não podem mais ser alterados.");
 		return;
 	}
-	if (kind === "gone") toast("Este pin não está mais na planta.");
+	if (kind === "gone") {
+		toast("Este pin não está mais na planta.");
+		onGone();
+	}
 }
