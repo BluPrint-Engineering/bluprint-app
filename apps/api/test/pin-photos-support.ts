@@ -27,16 +27,6 @@ export const addPhoto = (
 	pinId: string,
 	body: AddPinPhoto,
 ) => person.agent.post(photosPath(projectId, pinId)).send(body);
-export const rotatePhoto = (
-	person: Person,
-	projectId: string,
-	pinId: string,
-	photoId: string,
-	quarterTurns: number,
-) =>
-	person.agent
-		.post(`${photoPath(projectId, pinId, photoId)}/rotate`)
-		.send({ quarterTurns });
 export const replacePhoto = (
 	person: Person,
 	projectId: string,
@@ -54,17 +44,15 @@ export const deletePhoto = (
 	photoId: string,
 ) => person.agent.delete(photoPath(projectId, pinId, photoId));
 
-export async function turnablePhoto(
+export async function uploadedPhoto(
 	world: FilesWorld,
 	projectId: string,
-	fixture: string = FIXTURES.turnableJpeg.name,
-	thumbnailFixture: string = fixture,
 ): Promise<AddPinPhoto> {
 	const file = await uploadConfirmed(
 		world,
 		world.manager,
 		projectId,
-		fixture,
+		FIXTURES.pinPhotoJpeg.name,
 		"pin_photo",
 		"image/jpeg",
 	);
@@ -72,7 +60,7 @@ export async function turnablePhoto(
 		world,
 		world.manager,
 		projectId,
-		thumbnailFixture,
+		FIXTURES.pinPhotoJpeg.name,
 		"thumbnail",
 		"image/jpeg",
 	);
@@ -83,20 +71,9 @@ export async function turnablePhoto(
 	};
 }
 
-export async function turnablePin(
-	world: FilesWorld,
-	author = world.manager,
-	thumbnailFixture?: string,
-) {
+export async function pinWithPhoto(world: FilesWorld, author = world.manager) {
 	const setup = await pinSite(world);
-	setup.input.photos = [
-		await turnablePhoto(
-			world,
-			setup.site.projectId,
-			FIXTURES.turnableJpeg.name,
-			thumbnailFixture,
-		),
-	];
+	setup.input.photos = [await uploadedPhoto(world, setup.site.projectId)];
 	const post = await createPin(author, setup.site.projectId, setup.input);
 	expect(post.status).toBe(201);
 	return { ...setup, created: pinSchema.parse(post.body) };
@@ -134,7 +111,7 @@ export async function filesOf(world: FilesWorld, pin: Pin) {
 
 export async function siblingPin(
 	world: FilesWorld,
-	setup: Awaited<ReturnType<typeof turnablePin>>,
+	setup: Awaited<ReturnType<typeof pinWithPhoto>>,
 ) {
 	const input = await pinInput(
 		world,
@@ -142,7 +119,7 @@ export async function siblingPin(
 		setup.plan.id,
 		setup.site.eletrica,
 	);
-	input.photos = [await turnablePhoto(world, setup.site.projectId)];
+	input.photos = [await uploadedPhoto(world, setup.site.projectId)];
 	const post = await createPin(world.manager, setup.site.projectId, input);
 	expect(post.status).toBe(201);
 	return pinSchema.parse(post.body);

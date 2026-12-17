@@ -6,16 +6,11 @@ import {
 	PIN_PHOTO_LIMIT,
 	PIN_PHOTO_LIMIT_REACHED,
 	PIN_PHOTO_NOT_FOUND,
-	PIN_PHOTO_NOT_ROTATABLE,
 	type ReplacePinPhoto,
-	type RotatePinPhoto,
 } from "@bluprint/shared";
 import { Transactional } from "@nestjs-cls/transactional";
 import { ForbiddenException, Injectable } from "@nestjs/common";
-import {
-	type DerivedFile,
-	StoredFilesService,
-} from "../../files/stored-files.service";
+import { StoredFilesService } from "../../files/stored-files.service";
 import { ProjectsService } from "../../projects/projects.service";
 import { PinChangesRepository } from "../changes/pin-changes.repository";
 import { PinChangesService } from "../changes/pin-changes.service";
@@ -23,8 +18,6 @@ import { PinEventsRepository } from "../events/pin-events.repository";
 import { pinProblem } from "../pin-problems";
 import { PinsRepository } from "../pins.repository";
 import { PinsService } from "../pins.service";
-import { rotateJpeg } from "./jpeg/rotate-jpeg";
-import { UnrotatableImage } from "./jpeg/unrotatable";
 import { PinPhotosRepository } from "./pin-photos.repository";
 
 type PhotoRow = Awaited<ReturnType<PinsRepository["photosOf"]>>[number];
@@ -72,25 +65,6 @@ export class PinPhotosService {
 		return this.pins.readInProject(projectId, pinId);
 	}
 
-	async rotate(
-		userId: string,
-		projectId: string,
-		pinId: string,
-		photoId: string,
-		{ quarterTurns }: RotatePinPhoto,
-	): Promise<Pin> {
-		const retired = await this.rotateRows(
-			userId,
-			projectId,
-			pinId,
-			photoId,
-			quarterTurns,
-		);
-		await this.files.remove(projectId, retired);
-
-		return this.pins.readInProject(projectId, pinId);
-	}
-
 	async replace(
 		userId: string,
 		projectId: string,
@@ -120,44 +94,6 @@ export class PinPhotosService {
 		await this.files.remove(projectId, retired);
 
 		return this.pins.readInProject(projectId, pinId);
-	}
-
-	@Transactional()
-	private async rotateRows(
-		userId: string,
-		projectId: string,
-		pinId: string,
-		photoId: string,
-		quarterTurns: RotatePinPhoto["quarterTurns"],
-	): Promise<string[]> {
-		await this.changes.beginWrite(userId, projectId, pinId);
-		const photo = await this.requirePhoto(projectId, pinId, photoId);
-
-		const derived: DerivedFile[] = [];
-		try {
-			for (const fileId of [photo.fileId, photo.thumbnailId]) {
-				derived.push(
-					await this.files.derive(userId, projectId, fileId, (bytes) =>
-						rotateJpeg(bytes, quarterTurns),
-					),
-				);
-			}
-			await this.photoRows.setFiles(
-				projectId,
-				photo.id,
-				derived[0]!.id,
-				derived[1]!.id,
-			);
-			await this.record(userId, projectId, pinId);
-		} catch (error) {
-			await this.files.discard(derived.map(({ storageKey }) => storageKey));
-			if (error instanceof UnrotatableImage) {
-				throw pinProblem(PIN_PHOTO_NOT_ROTATABLE);
-			}
-			throw error;
-		}
-
-		return this.unreferenced(projectId, [photo.fileId, photo.thumbnailId]);
 	}
 
 	@Transactional()

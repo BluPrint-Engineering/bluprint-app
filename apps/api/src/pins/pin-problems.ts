@@ -11,7 +11,6 @@ import {
 	PIN_PHOTO_LAST,
 	PIN_PHOTO_LIMIT_REACHED,
 	PIN_PHOTO_NOT_FOUND,
-	PIN_PHOTO_NOT_ROTATABLE,
 	PIN_PLAN_SUPERSEDED,
 	PIN_ROOM_INVALID,
 	PIN_ROOM_REQUIRED,
@@ -31,10 +30,6 @@ const problems = {
 	[PIN_PHOTO_NOT_FOUND]: [404, "The photo does not exist on this pin."],
 	[PIN_PHOTO_LIMIT_REACHED]: [409, "A pin has at most three photos."],
 	[PIN_PHOTO_LAST]: [409, "The last photo of a pin cannot be deleted."],
-	[PIN_PHOTO_NOT_ROTATABLE]: [
-		409,
-		"Only a baseline JPEG with no EXIF orientation can be turned without re-encoding it.",
-	],
 	[PIN_PLAN_SUPERSEDED]: [409, "A previous revision cannot receive new pins."],
 	[PIN_DISCIPLINE_REQUIRED]: [
 		400,

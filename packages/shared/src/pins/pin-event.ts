@@ -35,7 +35,7 @@ export const pinEventSchema = z.object({
 	id: z.uuid().meta({ description: "The event id." }),
 	type: pinEventTypeSchema.meta({
 		description:
-			"comment is a person's text. completed, reopened, edited, moved, contractor_changed and photos_changed are written with that change. edited covers title, description or room. contractor_changed covers setting, replacing or clearing the contractor. photos_changed covers adding, rotating, replacing or deleting a photo.",
+			"comment is a person's text. completed, reopened, edited, moved, contractor_changed and photos_changed are written with that change. edited covers title, description or room. contractor_changed covers setting, replacing or clearing the contractor. photos_changed covers adding, replacing or deleting a photo.",
 	}),
 	authorId: z.string().nullable().meta({
 		description: "Who did it, or null if that account was deleted.",

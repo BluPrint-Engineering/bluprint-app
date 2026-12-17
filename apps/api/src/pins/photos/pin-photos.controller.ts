@@ -18,7 +18,6 @@ import {
 	AddPinPhotoDto,
 	PinPhotoParamsDto,
 	ReplacePinPhotoDto,
-	RotatePinPhotoDto,
 } from "./dto/pin-photos.dto";
 import { PinPhotosService } from "./pin-photos.service";
 
@@ -48,32 +47,6 @@ export class PinPhotosController {
 		@Body() body: AddPinPhotoDto,
 	): Promise<Pin> {
 		return this.photos.add(session.user.id, params.id, params.pinId, body);
-	}
-
-	@Post(":photoId/rotate")
-	@HttpCode(200)
-	@ApiOperation({
-		summary: "Rotate a saved photo and its thumbnail",
-		description: `A manager, assistant or organization admin turns the photo and its thumbnail by 1, 2 or 3 clockwise quarter turns. The JPEG is not re-encoded: its blocks are transposed, so four quarter turns of a photo whose sides are whole blocks give back the same image, and the same bytes when the photo's Huffman table covers every turn; when it does not, the tables are rebuilt. A side that is not a whole block loses the partial edge block on the first turn. The turned files replace the old ones, which the existing cleanup removes. A photo that is not a baseline JPEG, or carries an EXIF orientation, answers \`409 PIN_PHOTO_NOT_ROTATABLE\`. A photo not on this pin answers \`404 PIN_PHOTO_NOT_FOUND\`. A change writes a photos_changed line. ${WRITE_CHECKS}`,
-	})
-	@ZodResponse({
-		status: 200,
-		description: "The pin, with the turned photo in the same position.",
-		type: PinDto,
-	})
-	@ApiErrorResponses(400, 401, 404, 409)
-	rotate(
-		@Session() session: UserSession,
-		@Param() params: PinPhotoParamsDto,
-		@Body() body: RotatePinPhotoDto,
-	): Promise<Pin> {
-		return this.photos.rotate(
-			session.user.id,
-			params.id,
-			params.pinId,
-			params.photoId,
-			body,
-		);
 	}
 
 	@Post(":photoId/replace")

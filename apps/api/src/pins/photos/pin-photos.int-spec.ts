@@ -12,10 +12,9 @@ import {
 	objectExists,
 	photosChangedLines,
 	replacePhoto,
-	rotatePhoto,
 	siblingPin,
-	turnablePhoto,
-	turnablePin,
+	uploadedPhoto,
+	pinWithPhoto,
 } from "../../../test/pin-photos-support";
 import { pinPath } from "../../../test/pins-support";
 import { pinPhoto } from "../../db/schema";
@@ -35,10 +34,10 @@ const positions = (pin: Pin) => pin.photos.map(({ position }) => position);
 
 describe("#455: photos of a saved pin", () => {
 	test("adds photos up to three in total, counting the saved ones, and refuses the fourth", async () => {
-		const { site, created } = await turnablePin(world);
-		const second = await turnablePhoto(world, site.projectId);
-		const third = await turnablePhoto(world, site.projectId);
-		const fourth = await turnablePhoto(world, site.projectId);
+		const { site, created } = await pinWithPhoto(world);
+		const second = await uploadedPhoto(world, site.projectId);
+		const third = await uploadedPhoto(world, site.projectId);
+		const fourth = await uploadedPhoto(world, site.projectId);
 
 		const addedSecond = await addPhoto(
 			world.manager,
@@ -75,14 +74,14 @@ describe("#455: photos of a saved pin", () => {
 	});
 
 	test("repeating an add with a photo id already on the pin writes no row and no line, even at the limit", async () => {
-		const { site, created } = await turnablePin(world);
-		const second = await turnablePhoto(world, site.projectId);
+		const { site, created } = await pinWithPhoto(world);
+		const second = await uploadedPhoto(world, site.projectId);
 		await addPhoto(world.manager, site.projectId, created.id, second);
 		await addPhoto(
 			world.manager,
 			site.projectId,
 			created.id,
-			await turnablePhoto(world, site.projectId),
+			await uploadedPhoto(world, site.projectId),
 		);
 
 		const repeat = await addPhoto(
@@ -98,10 +97,10 @@ describe("#455: photos of a saved pin", () => {
 	});
 
 	test("a photo id used by another pin answers 409 PIN_PHOTO_ID_TAKEN", async () => {
-		const { site, created } = await turnablePin(world);
-		const other = await turnablePin(world);
+		const { site, created } = await pinWithPhoto(world);
+		const other = await pinWithPhoto(world);
 		const taken = {
-			...(await turnablePhoto(world, site.projectId)),
+			...(await uploadedPhoto(world, site.projectId)),
 			id: other.created.photos[0]!.id,
 		};
 
@@ -117,8 +116,8 @@ describe("#455: photos of a saved pin", () => {
 	});
 
 	test("a file that is not confirmed in the project is refused with its id", async () => {
-		const { site, created } = await turnablePin(world);
-		const photo = await turnablePhoto(world, site.projectId);
+		const { site, created } = await pinWithPhoto(world);
+		const photo = await uploadedPhoto(world, site.projectId);
 		const missing = await newFileId(world);
 
 		const res = await addPhoto(world.manager, site.projectId, created.id, {
@@ -134,11 +133,11 @@ describe("#455: photos of a saved pin", () => {
 	});
 
 	test("replacing keeps the photo id and position, swaps the files and removes the old ones", async () => {
-		const { site, created } = await turnablePin(world);
-		const second = await turnablePhoto(world, site.projectId);
+		const { site, created } = await pinWithPhoto(world);
+		const second = await uploadedPhoto(world, site.projectId);
 		await addPhoto(world.manager, site.projectId, created.id, second);
 		const [first] = created.photos;
-		const next = await turnablePhoto(world, site.projectId);
+		const next = await uploadedPhoto(world, site.projectId);
 		const keys = await oldKeys(first!);
 
 		const res = await replacePhoto(
@@ -173,7 +172,7 @@ describe("#455: photos of a saved pin", () => {
 	});
 
 	test("replacing with the files the photo already has writes nothing", async () => {
-		const { site, created } = await turnablePin(world);
+		const { site, created } = await pinWithPhoto(world);
 		const [first] = created.photos;
 
 		const res = await replacePhoto(
@@ -193,9 +192,9 @@ describe("#455: photos of a saved pin", () => {
 	});
 
 	test("deleting a photo compacts the positions to 0 and 1 and removes its files from storage", async () => {
-		const { site, created } = await turnablePin(world);
-		const second = await turnablePhoto(world, site.projectId);
-		const third = await turnablePhoto(world, site.projectId);
+		const { site, created } = await pinWithPhoto(world);
+		const second = await uploadedPhoto(world, site.projectId);
+		const third = await uploadedPhoto(world, site.projectId);
 		await addPhoto(world.manager, site.projectId, created.id, second);
 		await addPhoto(world.manager, site.projectId, created.id, third);
 		const [first] = created.photos;
@@ -226,7 +225,7 @@ describe("#455: photos of a saved pin", () => {
 	});
 
 	test("the last photo cannot be deleted", async () => {
-		const { site, created } = await turnablePin(world);
+		const { site, created } = await pinWithPhoto(world);
 
 		const res = await deletePhoto(
 			world.manager,
@@ -244,14 +243,13 @@ describe("#455: photos of a saved pin", () => {
 	});
 
 	test("a photo that is not on this pin answers 404 PIN_PHOTO_NOT_FOUND on every route that names one", async () => {
-		const setup = await turnablePin(world);
+		const setup = await pinWithPhoto(world);
 		const { site, created } = setup;
 		const sibling = await siblingPin(world, setup);
 		const foreign = sibling.photos[0]!.id;
-		const next = await turnablePhoto(world, site.projectId);
+		const next = await uploadedPhoto(world, site.projectId);
 
 		const replies = await Promise.all([
-			rotatePhoto(world.manager, site.projectId, created.id, foreign, 1),
 			replacePhoto(world.manager, site.projectId, created.id, foreign, next),
 			deletePhoto(world.manager, site.projectId, created.id, foreign),
 		]);
