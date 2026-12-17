@@ -17,6 +17,7 @@ import { OrganizationsModule } from "./organizations/organizations.module";
 import { PeopleModule } from "./people/people.module";
 import { PinsModule } from "./pins/pins.module";
 import { PlansModule } from "./plans/plans.module";
+import { ProfileModule } from "./profile/profile.module";
 import { ProjectMembersModule } from "./project-members/project-members.module";
 import { ProjectsModule } from "./projects/projects.module";
 import { StructureModule } from "./structure/structure.module";
@@ -53,6 +54,7 @@ import { TutorialModule } from "./tutorial/tutorial.module";
 		PeopleModule,
 		InvitationsModule,
 		ProjectsModule,
+		ProfileModule,
 		ProjectMembersModule,
 		TeamAdditionsModule,
 		StructureModule,
