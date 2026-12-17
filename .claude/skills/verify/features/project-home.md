@@ -1,11 +1,12 @@
 # Project home and not found
 
-A project card on `/projects` opens the project's home at `/projects/<id>`: a header with the back link `Obras`, the project name in full, the status badge (`Em andamento` or `Entregue`) and, for a manager or assistant, their role. A project with no structure shows `A obra ainda não tem estrutura` and, while in progress, the link `Montar estrutura`; one with structure shows it (see [Project structure](./structure.md)). An address that does not exist, a project that does not exist or one the user does not belong to shows a not-found page with `Voltar para obras`.
+A project card on `/projects` opens the project's home at `/projects/<id>`: a header with the back link `Obras`, the project name in full, the status badge (`Em andamento` or `Entregue`), for a manager or assistant their role, and the team's faces (see [Project team](./team.md)). A project with no structure shows `A obra ainda não tem estrutura` and, while in progress, the link `Montar estrutura`; one with structure shows it (see [Project structure](./structure.md)). An address that does not exist, a project that does not exist or one the user does not belong to shows a not-found page with `Voltar para obras`.
 
 ## Sub-features
 
 - `home-card-link` opens the home from a project card on the list.
 - `home-header` shows the name, the status badge and, for a manager, `Gerente de obra`; an admin sees no role.
+- `home-team-faces` shows the link `Equipe: N pessoas` beside the status (see [team.md](./team.md)).
 - `home-config-entry` shows `Configuração da obra` in the header, to every role (see [project-configuration.md](./project-configuration.md)).
 - `home-blank` shows `A obra ainda não tem estrutura` with `Monte torres, andares e unidades de uma vez.` and the link `Montar estrutura`; a delivered project without structure (`Condomínio Bela Vista`) shows `A estrutura aparece aqui quando alguém da equipe montar a obra.` under the `Entregue` badge and the lock line, with no link. Use `Galpão Logístico Sul` for the in-progress one: `Residencial Jardins` has structure.
 - `home-load-states` shows the header skeleton while loading, `Não foi possível carregar a obra` with `Tentar de novo` on a failure and `Sem conexão.` offline. Not reachable on a healthy instance; the web route-tree tests cover them.

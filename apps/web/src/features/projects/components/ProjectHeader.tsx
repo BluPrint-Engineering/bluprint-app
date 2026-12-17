@@ -8,8 +8,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { ProjectStatusBadge } from "./ProjectStatusBadge";
 import { ROLE_LABELS } from "./roleLabels";
+import { TeamFaces } from "./TeamFaces";
 
-export type ProjectSection = "home" | "configuration";
+export type ProjectSection = "home" | "configuration" | "team";
 
 interface Scope {
 	projectId: string;
@@ -96,16 +97,23 @@ export function ProjectHeader({
 			<div className="flex flex-wrap items-end justify-between gap-(--space-3)">
 				<div className="grid min-w-0 gap-(--space-2)">
 					<h1 className="text-[1.75rem] leading-[1.15] font-semibold tracking-tight text-balance [overflow-wrap:anywhere] md:text-4xl">
-						{project.name}
+						{section === "team" ? "Equipe" : project.name}
 					</h1>
-					<div className="flex flex-wrap items-center gap-(--space-3)">
-						<ProjectStatusBadge status={project.status} />
-						{project.role !== "admin" && (
-							<span className="text-sm text-muted-foreground">
-								{ROLE_LABELS[project.role]}
-							</span>
-						)}
-					</div>
+					{section === "team" ? (
+						<p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
+							{project.name}
+						</p>
+					) : (
+						<div className="flex flex-wrap items-center gap-(--space-3)">
+							<ProjectStatusBadge status={project.status} />
+							{project.role !== "admin" && (
+								<span className="text-sm text-muted-foreground">
+									{ROLE_LABELS[project.role]}
+								</span>
+							)}
+							{section === "home" && <TeamFaces projectId={project.id} />}
+						</div>
+					)}
 					{lockLine && <LockLine>{lockLine}</LockLine>}
 				</div>
 				{desktop ? entry : null}
