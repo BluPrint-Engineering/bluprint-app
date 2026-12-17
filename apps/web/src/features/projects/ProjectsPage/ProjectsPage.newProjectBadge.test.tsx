@@ -193,19 +193,21 @@ describe("new project badge", () => {
 		);
 	});
 
-	test("new project notice closes at once when motion is reduced and calls dismiss", async () => {
+	test("new project notice starts leaving before dismiss answers when motion is reduced", async () => {
 		withReducedMotion(true);
+		let release: (response: Response) => void = () => {};
 		const dismissals: string[] = [];
-		const items = [obra(1, true, "Residencial Aurora")];
-		const added = [
-			{ id: AURORA, name: "Residencial Aurora", addedBy: "Rafael Souza" },
-		];
 		stubProjects((url, init) => {
 			if (url.pathname === "/api/me/new-projects/dismiss") {
 				dismissals.push(init?.method ?? "");
-				return new Response(null, { status: 204 });
+				return new Promise((resolve) => {
+					release = resolve;
+				});
 			}
-			return listOf(items, added)(url, init);
+			return listOf(
+				[obra(1, true, "Residencial Aurora")],
+				[{ id: AURORA, name: "Residencial Aurora", addedBy: "Rafael Souza" }],
+			)(url, init);
 		});
 
 		renderAt("/projects");
@@ -214,13 +216,15 @@ describe("new project badge", () => {
 			within(notice).getByRole("button", { name: "Fechar aviso" }),
 		);
 
-		await waitFor(() => {
-			expect(screen.queryByText(/adicionou você/)).toBeNull();
-		});
+		expect(document.querySelector("[data-leaving='true']")).not.toBeNull();
 		expect(dismissals).toEqual(["POST"]);
 		expect(
 			within(cardOf("Residencial Aurora")).getByText("Nova"),
 		).toBeInTheDocument();
+		release(new Response(null, { status: 204 }));
+		await waitFor(() => {
+			expect(screen.queryByText(/adicionou você/)).toBeNull();
+		});
 	});
 
 	test("new project notice collapses before it leaves when motion is allowed", async () => {
@@ -276,7 +280,8 @@ describe("new project badge", () => {
 		await waitFor(() => {
 			expect(document.querySelector("[data-leaving='true']")).toBeNull();
 		});
-		expect(notice).toHaveTextContent(
+		expect(notice).toBeInTheDocument();
+		expect(screen.getByText(/adicionou você/)).toHaveTextContent(
 			"Rafael Souza adicionou você à Residencial Aurora",
 		);
 		expect(

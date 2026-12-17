@@ -14,10 +14,6 @@ import { joinedNames, uniqueAdders } from "./newProjectsNoticeCopy";
 
 const COLLAPSE_MS = 280;
 
-function prefersReducedMotion(): boolean {
-	return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 function NoticeText({ projects }: { projects: readonly NewProject[] }) {
 	const adders = uniqueAdders(projects);
 	const who = joinedNames(adders);
@@ -67,11 +63,9 @@ function NoticeMark({ projects }: { projects: readonly NewProject[] }) {
 export function NewProjectsNotice() {
 	const query = useQuery(newProjectsQueryOptions());
 	const dismiss = useDismissNewProjects();
-	const [leaving, setLeaving] = useState(false);
-	const held = useRef<NewProject[]>([]);
+	const [leaving, setLeaving] = useState<readonly NewProject[] | null>(null);
 	const hideTimer = useRef<number | undefined>(undefined);
 	const projects = query.data?.projects ?? [];
-	if (projects.length > 0) held.current = projects;
 
 	useEffect(
 		() => () => {
@@ -84,23 +78,19 @@ export function NewProjectsNotice() {
 
 	function close() {
 		if (dismiss.isPending || leaving) return;
-		if (prefersReducedMotion()) {
-			dismiss.mutate();
-			return;
-		}
 		const started = performance.now();
-		setLeaving(true);
+		setLeaving(projects);
 		dismiss.mutate(undefined, {
-			onError: () => setLeaving(false),
+			onError: () => setLeaving(null),
 			onSuccess: () => {
 				const wait = Math.max(0, COLLAPSE_MS - (performance.now() - started));
-				hideTimer.current = window.setTimeout(() => setLeaving(false), wait);
+				hideTimer.current = window.setTimeout(() => setLeaving(null), wait);
 			},
 		});
 	}
 
-	const shown = projects.length > 0 ? projects : held.current;
-	if (shown.length === 0 || (projects.length === 0 && !leaving)) return null;
+	const shown = leaving ?? projects;
+	if (shown.length === 0) return null;
 
 	return (
 		<div

@@ -21,6 +21,7 @@ import {
 import { ApiError, apiFetch } from "@/lib/api";
 import { organizationUnitsQueryOptions } from "../account/api";
 import type { ProjectsFilters } from "./filters";
+import { newProjectsQueryKey } from "./newProjectsApi";
 
 function fetchProjectsPage(
 	page: number,
@@ -110,6 +111,10 @@ export function projectQueryOptions(id: string) {
 				queryKey: ["projects"],
 				type: "inactive",
 				predicate: isListQuery,
+			});
+			client.removeQueries({
+				queryKey: newProjectsQueryKey,
+				type: "inactive",
 			});
 			void client.invalidateQueries({
 				queryKey: ["projects"],
