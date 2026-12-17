@@ -24,7 +24,8 @@ function LocationBackLink({
 			className={cn(location.data?.type === "unit" && "font-mono")}
 		>
 			{location.isPending ? (
-				<Skeleton className="h-4 w-12" />
+				// Browsers drop a click whose pressed node is removed before release, which the name replacing this skeleton mid-press does.
+				<Skeleton className="pointer-events-none h-4 w-12" />
 			) : (
 				(location.data?.name ?? "Local")
 			)}

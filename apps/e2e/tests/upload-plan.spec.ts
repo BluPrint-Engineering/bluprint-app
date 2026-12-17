@@ -211,6 +211,18 @@ async function holdThumbnails(page: Page) {
 		page.evaluate('window.dispatchEvent(new Event("release-thumbnails"))');
 }
 
+async function holdRequest(page: Page, url: string) {
+	let release = () => {};
+	const released = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	await page.route(url, async (route) => {
+		await released;
+		await route.continue();
+	});
+	return release;
+}
+
 function sentRequests(page: Page) {
 	const sent: string[] = [];
 	page.on("request", (request) => {
@@ -291,6 +303,32 @@ test("picks the page pressed while its thumbnail is still drawing (#479)", async
 	await page.mouse.up();
 
 	await expect(second).toHaveAttribute("aria-pressed", "true");
+});
+
+test("goes back to the unit pressed while its name is still loading (#479)", async ({
+	page,
+}) => {
+	const { projectId, unit } = await createUnit(page);
+	const releaseLocation = await holdRequest(
+		page,
+		`**/api/projects/${projectId}/locations/${unit}`,
+	);
+
+	await page.goto(`/projects/${projectId}/plans/new?location=${unit}`);
+
+	const loading = await boxOf(
+		page.getByRole("link").locator("[data-slot=skeleton]"),
+	);
+	await page.mouse.move(
+		loading.x + loading.width / 2,
+		loading.y + loading.height / 2,
+	);
+	await page.mouse.down();
+	releaseLocation();
+	await expect(page.getByRole("link", { name: "101" })).toBeVisible();
+	await page.mouse.up();
+
+	await expect(page).toHaveURL(`/projects/${projectId}/locations/${unit}`);
 });
 
 test("draws a black-and-white scan and a JPEG 2000 scan, whose images need pdf.js's decoders (#479)", async ({
