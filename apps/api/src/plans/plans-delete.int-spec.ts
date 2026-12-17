@@ -142,27 +142,36 @@ describe("DELETE /api/projects/:id/plans/:planId", () => {
 		expect(before.map(({ id }) => id)).toEqual([r02!.id, r01!.id, r00!.id]);
 	});
 
-	test("keeps the location marked as used, moves the last activity and never gives a pin number again", async () => {
+	test("keeps the location marked as used and moves the last activity", async () => {
 		const site = await createSite(world);
 		const plan = await savePinPlan(world, site, site.unit901, site.geral);
 		await pinned(site, plan);
 		await setActivityLongAgo(world, site.projectId);
 
 		const res = await removePlan(world.manager, site.projectId, plan.id);
-		const next = await savePinPlan(world, site, site.unit901, site.geral);
-		const input = await pinInput(
-			world,
-			site.projectId,
-			next.id,
-			site.hidraulica,
-		);
-		const created = await createPin(world.manager, site.projectId, input);
 
 		expect(res.status).toBe(204);
 		expect(await contentMarks(world, [site.unit901])).toEqual({
 			[site.unit901]: true,
 		});
 		expect((await lastActivity(world, site.projectId)) > LONG_AGO).toBe(true);
+	});
+
+	test("the next pin at the location takes a number the deleted pins never had", async () => {
+		const site = await createSite(world);
+		const plan = await savePinPlan(world, site, site.unit901, site.geral);
+		await pinned(site, plan);
+
+		const res = await removePlan(world.manager, site.projectId, plan.id);
+		const next = await savePinPlan(world, site, site.unit901, site.geral);
+		const created = await createPin(
+			world.manager,
+			site.projectId,
+			await pinInput(world, site.projectId, next.id, site.hidraulica),
+		);
+
+		expect(res.status).toBe(204);
+		expect(created.status).toBe(201);
 		expect((created.body as Pin).number).toBe(2);
 	});
 
