@@ -204,6 +204,13 @@
       "when": 1797534740388,
       "tag": "0028_stored_file_used_by_pin",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797547892219,
+      "tag": "0029_pin_event_photos_changed",
+      "breakpoints": true
     }
   ]
 }

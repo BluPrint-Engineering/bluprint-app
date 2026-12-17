@@ -46,6 +46,10 @@ export class FilesRepository {
 		return claimed;
 	}
 
+	async insertReady(values: NewStoredFile): Promise<void> {
+		await this.txHost.tx.insert(storedFile).values(values);
+	}
+
 	async find(fileId: string): Promise<StoredFileRow | undefined> {
 		const [found] = await this.txHost.tx
 			.select()

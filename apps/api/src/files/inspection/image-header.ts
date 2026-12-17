@@ -45,7 +45,7 @@ function readPng(bytes: Uint8Array): ImageHeader | null {
 	return { contentType: "image/png", width, height };
 }
 
-function readExifOrientation(segment: Uint8Array): number | null {
+export function readExifOrientation(segment: Uint8Array): number | null {
 	if (segment.length < 14 || ascii(segment, 0, 6) !== "Exif\0\0") return null;
 	const tiff = segment.subarray(6);
 	const view = viewOf(tiff);

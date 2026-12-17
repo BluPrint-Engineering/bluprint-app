@@ -3,12 +3,20 @@ import {
 	type FilePurpose,
 	type StoredFile,
 } from "@bluprint/shared";
+import { randomUUID } from "node:crypto";
 import { Propagation, Transactional } from "@nestjs-cls/transactional";
 import { Injectable, Logger } from "@nestjs/common";
 import { ProblemException } from "../common/problems/problem.exception";
+import { confirmedKey } from "./file-keys";
 import { FilesRepository } from "./files.repository";
+import { readImageHeader } from "./inspection/image-header";
 import { ObjectStorage } from "./storage/object-storage";
 import { toStoredFile } from "./stored-file";
+
+export interface DerivedFile {
+	id: string;
+	storageKey: string;
+}
 
 @Injectable()
 export class StoredFilesService {
@@ -43,6 +51,52 @@ export class StoredFilesService {
 		}
 
 		return distinct.map((id) => found.get(id)!);
+	}
+
+	@Transactional(Propagation.Mandatory)
+	async derive(
+		userId: string,
+		projectId: string,
+		fileId: string,
+		transform: (bytes: Uint8Array) => Uint8Array,
+	): Promise<DerivedFile> {
+		const source = await this.files.findInProject(projectId, fileId);
+		const bytes = source && (await this.storage.get(source.storageKey));
+		if (!source || !bytes)
+			throw new Error(`File ${fileId} has no bytes to derive from.`);
+
+		const derived = transform(bytes);
+		const header = readImageHeader(derived);
+		if (header?.contentType !== source.contentType) {
+			throw new Error(
+				`The file derived from ${fileId} is not a ${source.contentType}.`,
+			);
+		}
+		const id = randomUUID();
+		const storageKey = confirmedKey({ projectId, id });
+		await this.storage.put(storageKey, derived, source.contentType);
+		await this.files.insertReady({
+			id,
+			projectId,
+			purpose: source.purpose,
+			storageKey,
+			contentType: source.contentType,
+			size: derived.length,
+			width: header.width,
+			height: header.height,
+			state: "ready",
+			uploadedBy: userId,
+			uploadedAt: new Date(),
+			usedByPin: true,
+		});
+
+		return { id, storageKey };
+	}
+
+	async discard(storageKeys: readonly string[]): Promise<void> {
+		await Promise.allSettled(
+			storageKeys.map((key) => this.storage.remove(key)),
+		);
 	}
 
 	@Transactional(Propagation.Mandatory)

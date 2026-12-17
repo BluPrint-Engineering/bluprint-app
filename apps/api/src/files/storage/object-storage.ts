@@ -118,6 +118,31 @@ export class ObjectStorage {
 		}
 	}
 
+	async get(key: string): Promise<Uint8Array | null> {
+		const { config, server } = await this.ready();
+		try {
+			const object = await server.send(
+				new GetObjectCommand({ Bucket: config.bucket, Key: key }),
+			);
+			return (await object.Body?.transformToByteArray()) ?? null;
+		} catch (error) {
+			if (isMissing(error)) return null;
+			throw error;
+		}
+	}
+
+	async put(key: string, body: Uint8Array, contentType: string): Promise<void> {
+		const { config, server } = await this.ready();
+		await server.send(
+			new PutObjectCommand({
+				Bucket: config.bucket,
+				Key: key,
+				Body: body,
+				ContentType: contentType,
+			}),
+		);
+	}
+
 	async copy(from: string, to: string): Promise<boolean> {
 		const { config, server } = await this.ready();
 		try {

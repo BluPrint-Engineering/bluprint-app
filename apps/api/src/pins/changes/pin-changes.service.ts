@@ -120,7 +120,7 @@ export class PinChangesService {
 		return fileIds.filter((id) => !kept.has(id));
 	}
 
-	private async beginWrite(userId: string, projectId: string, pinId: string) {
+	async beginWrite(userId: string, projectId: string, pinId: string) {
 		const { role } = await this.projects.findVisible(userId, projectId);
 		await this.units.lockEditable(projectId);
 
