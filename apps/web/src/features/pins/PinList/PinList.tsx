@@ -47,12 +47,14 @@ function PinCards({
 	rooms,
 	pins,
 	headingId,
+	onOpen,
 }: {
 	shown: PlanPins["items"];
 	plan: Plan;
 	rooms: readonly Room[];
 	pins: PlanPins;
 	headingId: string;
+	onOpen: (pinId: string) => void;
 }) {
 	const lookup = names(rooms, plan, pins);
 	const colorOf = pinColorOf(pins.catalog);
@@ -64,6 +66,7 @@ function PinCards({
 					pin={pin}
 					color={colorOf(pin.disciplineId)}
 					details={pinDetails(pin, lookup)}
+					onOpen={onOpen}
 				/>
 			))}
 		</ul>
@@ -76,6 +79,7 @@ export function PinList({
 	rooms,
 	filter,
 	onFilterChange,
+	onOpen,
 	className,
 }: {
 	read: PlanPinsRead;
@@ -83,6 +87,7 @@ export function PinList({
 	rooms: readonly Room[];
 	filter: PinFilter;
 	onFilterChange: (filter: PinFilter) => void;
+	onOpen: (pinId: string) => void;
 	className?: string;
 }) {
 	const headingId = useId();
@@ -120,6 +125,7 @@ export function PinList({
 				rooms={rooms}
 				pins={read.data}
 				headingId={headingId}
+				onOpen={onOpen}
 			/>
 		);
 	}

@@ -1,8 +1,11 @@
 import type { LocationDetail, Plan } from "@bluprint/shared";
+import { useState } from "react";
+import { useSessionDraft } from "@/features/auth";
 import {
+	acceptPinEdit,
 	isShown,
 	type PinFilter,
-	PinList,
+	PinSide,
 	type PlanPins,
 	pinColorOf,
 	usePlanPins,
@@ -10,10 +13,14 @@ import {
 import type { PlanMarker } from "../PlanCanvas/geometry";
 import { PlanImage } from "./PlanImage";
 
-function markersOf({ items, catalog }: PlanPins, filter: PinFilter) {
+function markersOf(
+	{ items, catalog }: PlanPins,
+	filter: PinFilter,
+	selectedId: string | null,
+) {
 	const colorOf = pinColorOf(catalog);
 	return items
-		.filter((pin) => isShown(pin, filter))
+		.filter((pin) => isShown(pin, filter) || pin.id === selectedId)
 		.map(
 			(pin): PlanMarker => ({
 				id: pin.id,
@@ -33,6 +40,7 @@ export function PlanWithPins({
 	planColor,
 	filter,
 	onFilterChange,
+	canEdit,
 }: {
 	projectId: string;
 	plan: Plan;
@@ -40,9 +48,20 @@ export function PlanWithPins({
 	planColor: string | null;
 	filter: PinFilter;
 	onFilterChange: (filter: PinFilter) => void;
+	canEdit: boolean;
 }) {
 	const read = usePlanPins(projectId, plan.id);
-	const markers = read.data ? markersOf(read.data, filter) : [];
+	const draft = useSessionDraft("update-pin", acceptPinEdit);
+	const [selectedId, setSelectedId] = useState<string | null>(
+		draft?.pinId ?? null,
+	);
+	const [editing, setEditing] = useState(draft !== undefined);
+	const markers = read.data ? markersOf(read.data, filter, selectedId) : [];
+
+	function open(id: string) {
+		setSelectedId(id);
+		setEditing(false);
+	}
 
 	return (
 		<>
@@ -52,14 +71,28 @@ export function PlanWithPins({
 					plan={plan}
 					color={planColor}
 					markers={markers}
+					selectedId={selectedId}
+					onMarkerSelect={open}
 				/>
 			</div>
-			<PinList
-				read={read}
+			<PinSide
+				projectId={projectId}
 				plan={plan}
 				rooms={rooms}
+				pins={read.data}
+				read={read}
 				filter={filter}
 				onFilterChange={onFilterChange}
+				selectedId={selectedId}
+				editing={editing}
+				canEdit={canEdit}
+				onOpen={open}
+				onClose={() => {
+					setSelectedId(null);
+					setEditing(false);
+				}}
+				onEdit={() => setEditing(true)}
+				onLeaveEdit={() => setEditing(false)}
 				className="lg:col-start-3 lg:row-span-2 lg:row-start-1"
 			/>
 		</>

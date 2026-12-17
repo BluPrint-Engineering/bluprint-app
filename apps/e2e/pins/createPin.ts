@@ -9,6 +9,7 @@ export async function createPin(
 		planId,
 		disciplineId,
 		title,
+		description,
 		x,
 		y,
 	}: {
@@ -16,6 +17,7 @@ export async function createPin(
 		planId: string;
 		disciplineId?: string;
 		title: string;
+		description?: string;
 		x: number;
 		y: number;
 	},
@@ -26,7 +28,16 @@ export async function createPin(
 		thumbnailId: await uploadImage(request, projectId, "thumbnail"),
 	};
 	const response = await request.post(`/api/projects/${projectId}/pins`, {
-		data: { id: uuidV7(), planId, disciplineId, title, x, y, photos: [photo] },
+		data: {
+			id: uuidV7(),
+			planId,
+			disciplineId,
+			title,
+			description,
+			x,
+			y,
+			photos: [photo],
+		},
 	});
 	await expect(response).toBeOK();
 	return response.json();

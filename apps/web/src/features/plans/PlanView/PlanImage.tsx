@@ -9,10 +9,14 @@ export function PlanImage({
 	plan,
 	color,
 	markers,
+	selectedId = null,
+	onMarkerSelect,
 }: {
 	plan: Plan;
 	color: string | null;
 	markers: readonly PlanMarker[];
+	selectedId?: string | null;
+	onMarkerSelect?: (id: string) => void;
 }) {
 	const [failed, setFailed] = useState(false);
 	if (failed) {
@@ -36,6 +40,8 @@ export function PlanImage({
 				imageSize={plan}
 				onImageError={() => setFailed(true)}
 				markers={markers}
+				selectedId={selectedId}
+				onMarkerSelect={onMarkerSelect}
 				padding={`var(--space-12) ${side} calc(var(--space-12) + var(--space-2))`}
 				className="bg-field-surface"
 			/>
