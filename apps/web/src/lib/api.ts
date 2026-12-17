@@ -16,11 +16,7 @@ export class ApiError extends Error {
 	}
 }
 
-export async function apiFetch<T>(
-	path: string,
-	schema: { parse: (data: unknown) => T },
-	init?: RequestInit,
-): Promise<T> {
+async function request(path: string, init?: RequestInit): Promise<Response> {
 	const res = await fetch(`${API_PREFIX}${path}`, init);
 
 	if (!res.ok) {
@@ -28,5 +24,18 @@ export async function apiFetch<T>(
 		throw new ApiError(res.status, problemDetailsSchema.safeParse(body).data);
 	}
 
+	return res;
+}
+
+export async function apiFetch<T>(
+	path: string,
+	schema: { parse: (data: unknown) => T },
+	init?: RequestInit,
+): Promise<T> {
+	const res = await request(path, init);
 	return schema.parse(await res.json());
+}
+
+export async function apiSend(path: string, init: RequestInit): Promise<void> {
+	await request(path, init);
 }

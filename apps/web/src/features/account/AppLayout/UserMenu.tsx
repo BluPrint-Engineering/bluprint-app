@@ -18,8 +18,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { discardSession, sessionQueryOptions, signOut } from "@/features/auth";
 import { dropStructureDrafts, requestDraftSignOut } from "@/features/structure";
 import { useTheme } from "@/lib/useTheme";
+import { initialsOf } from "@/utils/initialsOf";
 import { organizationQueryOptions } from "../api";
-import { initialsOf } from "./initialsOf";
 
 export interface AccountUser {
 	name: string;
