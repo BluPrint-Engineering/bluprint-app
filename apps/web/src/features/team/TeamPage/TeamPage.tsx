@@ -4,6 +4,10 @@ import { useState } from "react";
 import { LoadFailure } from "@/components/LoadFailure";
 import { NotFound } from "@/components/NotFound";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+	projectInvitationsQueryOptions,
+	useInvitationActions,
+} from "@/features/invitations";
 import { isProjectId, isProjectNotFound } from "@/features/projects/api";
 import { ProjectScreen } from "@/features/projects/components/ProjectScreen";
 import { firstLoadState } from "@/lib/firstLoadState";
@@ -17,8 +21,15 @@ import {
 import { AddPeopleDialog } from "../AddPeople/AddPeopleDialog";
 import { teamQueryOptions } from "../api";
 import { TeamFilters } from "./TeamFilters";
+import { TeamInvitations } from "./TeamInvitations";
 import { TeamList } from "./TeamList";
-import { countsOf, peopleOf, type RoleFilter, shownPeople } from "./teamPeople";
+import {
+	countsOf,
+	peopleOf,
+	type RoleFilter,
+	shownInvitations,
+	shownPeople,
+} from "./teamPeople";
 import { LOAD_FAILED, NO_NAME_MATCH, NO_ROLE_MATCH } from "./teamText";
 import { useTeamActions } from "./useTeamActions";
 
@@ -34,6 +45,11 @@ function TeamView({
 	const [search, setSearch] = useState("");
 	const [filter, setFilter] = useState<RoleFilter>("all");
 	const actionsOf = useTeamActions(project);
+	const invitationActionsOf = useInvitationActions(project.id);
+	const invitations = useQuery({
+		...projectInvitationsQueryOptions(project.id),
+		enabled: project.role !== "assistant",
+	});
 	const people = peopleOf(team);
 	const nameMatchesNobody =
 		search.trim() !== "" && shownPeople(people, search, "all").length === 0;
@@ -46,6 +62,14 @@ function TeamView({
 				filter={filter}
 				onFilter={setFilter}
 				counts={countsOf(people)}
+			/>
+			<TeamInvitations
+				invitations={shownInvitations(
+					invitations.data?.invitations ?? [],
+					search,
+					filter,
+				)}
+				actionsOf={invitationActionsOf}
 			/>
 			<TeamList
 				people={shownPeople(people, search, filter)}

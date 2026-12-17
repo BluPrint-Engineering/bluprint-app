@@ -1,4 +1,9 @@
-import type { ProjectTeam, TeamAdmin, TeamMember } from "@bluprint/shared";
+import type {
+	Invitation,
+	ProjectTeam,
+	TeamAdmin,
+	TeamMember,
+} from "@bluprint/shared";
 import { matchesSearch } from "@/utils/matchesSearch";
 
 export type TeamPerson = TeamMember | (TeamAdmin & { role: "admin" });
@@ -35,5 +40,20 @@ export function shownPeople(
 		(person) =>
 			(filter === "all" || person.role === filter) &&
 			matchesSearch(person.name, search),
+	);
+}
+
+export const roleOnProject = (invitation: Invitation) =>
+	invitation.projects[0]?.role ?? invitation.role;
+
+export function shownInvitations(
+	invitations: readonly Invitation[],
+	search: string,
+	filter: RoleFilter,
+): Invitation[] {
+	return invitations.filter(
+		(invitation) =>
+			(filter === "all" || roleOnProject(invitation) === filter) &&
+			matchesSearch(invitation.email, search),
 	);
 }

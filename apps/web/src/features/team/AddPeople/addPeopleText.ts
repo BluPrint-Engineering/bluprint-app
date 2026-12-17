@@ -5,7 +5,7 @@ import type { TeamAdditionRefusal } from "../api";
 export const ADD_PEOPLE = "Adicionar pessoas";
 export const PEOPLE = "Pessoas";
 export const PROJECTS = "Obras";
-export const SEARCH_PLACEHOLDER = "Buscar por nome";
+export const SEARCH_PLACEHOLDER = "Nome ou e-mail";
 export const RESULTS_LABEL = "Pessoas da construtora";
 export const CHOSEN_LABEL = "Pessoas escolhidas";
 export const ON_PROJECT_ALREADY = "Já na obra";
@@ -17,6 +17,10 @@ export const NOBODY = "Ninguém com esse nome";
 export const NOBODY_DETAIL = "A busca só mostra quem é da construtora.";
 export const TOO_MANY = `Envie até ${MAX_TEAM_ADDITION_PEOPLE} pessoas por vez.`;
 export const NO_PROJECT = "Marque ao menos uma obra.";
+export const PROJECTS_OPTIONAL = "opcional para convite";
+export const PARTIAL_EMAIL =
+	"Termine o e-mail para convidar, como nome@empresa.com.br.";
+export const ALREADY_MEMBER = "Já é da construtora. Busque pelo nome.";
 export const PROJECTS_LOADING = "Carregando obras";
 export const PROJECTS_FAILED =
 	"Não foi possível carregar as obras. Confira sua conexão e tente de novo.";
@@ -25,13 +29,16 @@ export const RETRY = "Tentar de novo";
 export const ADD_FAILED = "Não foi possível adicionar";
 export const ADD_FAILED_DETAIL = "Confira sua conexão e tente de novo.";
 
+const INVITE_HELP =
+	"Quem é de fora recebe um convite por e-mail, que vale 7 dias.";
+
 export const PEOPLE_HELP = {
-	admin: "Quem já está na construtora aparece pelo nome e entra direto.",
-	manager:
-		"Quem já está na construtora aparece pelo nome e entra direto, como assistente.",
+	admin: `Quem já está na construtora aparece pelo nome e entra direto. ${INVITE_HELP}`,
+	manager: `Quem já está na construtora aparece pelo nome e entra direto, como assistente. ${INVITE_HELP}`,
 };
 export const PROJECTS_HELP = {
-	admin: "Cada pessoa entra em todas as obras marcadas.",
+	admin:
+		"Cada pessoa entra em todas as obras marcadas. Sem obra, quem é convidado entra só na construtora.",
 	manager: "Aparecem as obras em que você é gerente.",
 };
 
@@ -47,8 +54,33 @@ export const REFUSAL_TEXT: Record<TeamAdditionRefusal, string> = {
 export const submitText = (count: number) =>
 	count === 0 ? ADD_PEOPLE : `Adicionar ${peopleCountText(count)}`;
 
-export const addedText = (count: number) =>
-	count === 1 ? "1 pessoa adicionada" : `${count} pessoas adicionadas`;
+const plural = (count: number, one: string, many: string) =>
+	`${count} ${count === 1 ? one : many}`;
+
+export function sentText({
+	added,
+	sent = 0,
+	notSent = 0,
+}: {
+	added: number;
+	sent?: number;
+	notSent?: number;
+}) {
+	const done = [
+		added > 0 && plural(added, "pessoa adicionada", "pessoas adicionadas"),
+		sent > 0 && plural(sent, "convite enviado", "convites enviados"),
+	].filter(Boolean);
+	const failed =
+		notSent > 0 &&
+		`${plural(notSent, "convite não enviado", "convites não enviados")}. ${
+			notSent === 1
+				? "Reenvie pelo menu do convite."
+				: "Reenvie pelo menu dos convites."
+		}`;
+	return [done.join(" e "), failed].filter(Boolean).join(". ");
+}
+
+export const inviteOptionText = (email: string) => `Convidar ${email}`;
 
 export const roleOfLabel = (name: string) => `Papel de ${name}`;
 export const removeLabel = (name: string) => `Tirar ${name}`;

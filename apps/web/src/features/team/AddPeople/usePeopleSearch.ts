@@ -1,5 +1,6 @@
 import {
 	type EffectiveRole,
+	invitationEmailSchema,
 	MIN_PEOPLE_SEARCH_LENGTH,
 	type TeamAdditionPerson,
 } from "@bluprint/shared";
@@ -23,13 +24,18 @@ export type SearchList =
 	| { kind: "searching" }
 	| { kind: "failed" }
 	| { kind: "nobody" }
+	| { kind: "partial" }
+	| { kind: "invite"; email: string }
 	| { kind: "found"; options: PersonOption[] };
+
+export type SearchError = "too-many" | "partial";
 
 export interface PeopleSearchRules {
 	viewerId: string;
 	chosen: ReadonlySet<string>;
 	onEveryProject: ReadonlySet<string>;
 	onPick: (person: PersonOption & { role: EffectiveRole }) => boolean;
+	onInvite: (email: string) => boolean;
 }
 
 function useDebounced(value: string) {
@@ -59,7 +65,21 @@ function isPickable(
 	return option.off === undefined && option.role !== undefined;
 }
 
-function useSearchList(text: string, open: boolean, rules: PeopleSearchRules) {
+function nobodyFor(typed: string, chosen: ReadonlySet<string>): SearchList {
+	const email = invitationEmailSchema.safeParse(typed);
+	if (email.success) {
+		return chosen.has(email.data)
+			? { kind: "nobody" }
+			: { kind: "invite", email: email.data };
+	}
+	return typed.includes("@") ? { kind: "partial" } : { kind: "nobody" };
+}
+
+function useSearchList(
+	text: string,
+	open: boolean,
+	rules: PeopleSearchRules,
+): SearchList {
 	const typed = text.trim();
 	const term = useDebounced(typed);
 	const enabled = term.length >= MIN_PEOPLE_SEARCH_LENGTH;
@@ -69,31 +89,42 @@ function useSearchList(text: string, open: boolean, rules: PeopleSearchRules) {
 		placeholderData: keepPreviousData,
 	});
 	if (!open || typed.length < MIN_PEOPLE_SEARCH_LENGTH) {
-		return { kind: "closed" } satisfies SearchList;
+		return { kind: "closed" };
 	}
-	if (query.isError && !query.data) return { kind: "failed" } as const;
-	if (!enabled || !query.data) return { kind: "searching" } as const;
+	if (query.isError && !query.data) return { kind: "failed" };
+	if (!enabled || !query.data) return { kind: "searching" };
+	const settled = !query.isPlaceholderData && term === typed;
+	if (query.data.people.length === 0) {
+		return settled ? nobodyFor(typed, rules.chosen) : { kind: "searching" };
+	}
 	const options = query.data.people
 		.filter(
 			({ userId }) => userId !== rules.viewerId && !rules.chosen.has(userId),
 		)
 		.map((person) => optionOf(person, rules.onEveryProject));
-	return options.length === 0
-		? ({ kind: "nobody" } as const)
-		: ({ kind: "found", options } as const);
+	return options.length === 0 ? { kind: "nobody" } : { kind: "found", options };
+}
+
+function nextActive(key: string, active: number, count: number) {
+	if (key === "ArrowDown") return Math.min(active + 1, count - 1);
+	return Math.max(active - 1, NO_ACTIVE);
 }
 
 export function usePeopleSearch(listId: string, rules: PeopleSearchRules) {
 	const [text, setText] = useState("");
 	const [open, setOpen] = useState(false);
 	const [active, setActive] = useState(NO_ACTIVE);
-	const [refused, setRefused] = useState(false);
-	const list: SearchList = useSearchList(text, open, rules);
+	const [error, setError] = useState<SearchError>();
+	const list = useSearchList(text, open, rules);
 	const pickable = list.kind === "found" ? list.options.filter(isPickable) : [];
 	const activeOption = pickable[active];
-	const activeId = activeOption
-		? `${listId}-${activeOption.userId}`
-		: undefined;
+	const inviteId = `${listId}-invite`;
+	const activeId =
+		list.kind === "invite"
+			? active === 0
+				? inviteId
+				: undefined
+			: activeOption && `${listId}-${activeOption.userId}`;
 
 	useEffect(() => {
 		if (activeId)
@@ -105,42 +136,48 @@ export function usePeopleSearch(listId: string, rules: PeopleSearchRules) {
 		setActive(NO_ACTIVE);
 	}
 
-	function pick(option: PersonOption) {
-		if (!isPickable(option)) return;
-		if (!rules.onPick(option)) {
-			setRefused(true);
-			return;
-		}
-		setRefused(false);
+	function done(taken: boolean) {
+		if (!taken) return setError("too-many");
+		setError(undefined);
 		setText("");
 		setActive(NO_ACTIVE);
 	}
 
+	function pick(option: PersonOption) {
+		if (isPickable(option)) done(rules.onPick(option));
+	}
+
 	function change(next: string) {
-		setRefused(false);
+		setError(undefined);
 		setActive(NO_ACTIVE);
 		setOpen(true);
 		setText(next);
 	}
 
+	function enter() {
+		if (list.kind === "invite") return done(rules.onInvite(list.email));
+		if (list.kind === "partial") {
+			close();
+			return setError("partial");
+		}
+		const chosen = activeOption ?? (pickable.length === 1 && pickable[0]);
+		if (chosen) pick(chosen);
+	}
+
 	function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
 		if (event.nativeEvent.isComposing) return;
-		if (event.key === "ArrowDown") {
+		const count = list.kind === "invite" ? 1 : pickable.length;
+		if (event.key === "ArrowDown" || event.key === "ArrowUp") {
 			event.preventDefault();
-			setOpen(true);
-			setActive(Math.min(active + 1, pickable.length - 1));
-		} else if (event.key === "ArrowUp") {
-			event.preventDefault();
-			setActive(Math.max(active - 1, NO_ACTIVE));
+			if (event.key === "ArrowDown") setOpen(true);
+			setActive(nextActive(event.key, active, count));
 		} else if (event.key === "Escape" && list.kind !== "closed") {
 			event.preventDefault();
 			event.stopPropagation();
 			close();
 		} else if (event.key === "Enter") {
 			event.preventDefault();
-			const only = pickable.length === 1 ? pickable[0] : undefined;
-			const chosen = activeOption ?? only;
-			if (chosen) pick(chosen);
+			enter();
 		}
 	}
 
@@ -148,12 +185,14 @@ export function usePeopleSearch(listId: string, rules: PeopleSearchRules) {
 		text,
 		list,
 		activeId,
-		refused,
-		expanded: list.kind === "found",
+		error,
+		expanded: list.kind === "found" || list.kind === "invite",
 		change,
 		close,
 		pick,
+		invite: (email: string) => done(rules.onInvite(email)),
 		onKeyDown,
+		inviteId,
 		optionId: (option: PersonOption) => `${listId}-${option.userId}`,
 	};
 }

@@ -11,6 +11,7 @@ import {
 	PROJECTS_FAILED,
 	PROJECTS_HELP,
 	PROJECTS_LOADING,
+	PROJECTS_OPTIONAL,
 	RETRY,
 } from "./addPeopleText";
 import { FormFieldError } from "./FormFieldError";
@@ -74,7 +75,19 @@ export function ProjectChecks({
 		<div className="grid gap-(--space-3)">
 			<HelpTip
 				section={PROJECTS}
-				title={<h3 className="text-sm font-medium">{PROJECTS}</h3>}
+				title={
+					<h3 className="text-sm font-medium">
+						{PROJECTS}
+						{!fixedRole && (
+							<>
+								{" "}
+								<span className="ml-1 font-normal text-muted-foreground">
+									{PROJECTS_OPTIONAL}
+								</span>
+							</>
+						)}
+					</h3>
+				}
 			>
 				{fixedRole ? PROJECTS_HELP.manager : PROJECTS_HELP.admin}
 			</HelpTip>
