@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef } from "react";
 import { LoadFailure } from "@/components/LoadFailure";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useClearSessionDraft } from "@/features/auth";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { pinQueryOptions } from "../api/pins";
 import { PinList } from "../PinList/PinList";
@@ -47,7 +46,6 @@ export function PinSide({
 }) {
 	const editRef = useRef<HTMLButtonElement>(null);
 	const returnFocus = useRef(false);
-	const clearDraft = useClearSessionDraft("update-pin");
 
 	useEffect(() => {
 		if (editing || !returnFocus.current) return;
@@ -56,7 +54,6 @@ export function PinSide({
 	}, [editing]);
 
 	function leaveEdit() {
-		clearDraft();
 		returnFocus.current = true;
 		onLeaveEdit();
 	}
@@ -86,10 +83,7 @@ export function PinSide({
 			pins={pins}
 			onDone={leaveEdit}
 			onBack={onClose}
-			onGone={() => {
-				clearDraft();
-				onClose();
-			}}
+			onGone={onClose}
 		/>
 	) : (
 		<PinDetail
