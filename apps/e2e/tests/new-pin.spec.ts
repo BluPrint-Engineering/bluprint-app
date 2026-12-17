@@ -178,9 +178,7 @@ test("keeps a photo taken before the session ended when the sign-in page reloads
 	await expect(form.getByRole("radio", { name: "Hidráulica" })).toBeChecked();
 	const restored = form.getByRole("img", { name: "Foto 1" });
 	await expect(restored).toHaveJSProperty("complete", true);
-	expect(
-		await restored.evaluate((image: HTMLImageElement) => image.naturalWidth),
-	).toBeGreaterThan(0);
+	await expect(restored).not.toHaveJSProperty("naturalWidth", 0);
 	await form.getByRole("button", { name: "Salvar pin" }).click();
 
 	await expect(page.getByText("Pin 1 salvo.")).toBeVisible();
