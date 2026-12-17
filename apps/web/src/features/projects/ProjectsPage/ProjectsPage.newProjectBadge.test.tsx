@@ -260,6 +260,52 @@ describe("new project badge", () => {
 		});
 	});
 
+	test("new project notice drops the project opened when the person went back before it finished loading (RF-143)", async () => {
+		const aurora = obra(1, true, "Residencial Aurora");
+		const lago = obra(2, true, "Casa do Lago");
+		let opened = false;
+		let noticeReads = 0;
+		let release: () => void = () => {};
+		const detailHeld = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		stubProjects((url, init) => {
+			if (url.pathname === `/api/projects/${aurora.id}`) {
+				return detailHeld.then(() => {
+					opened = true;
+					return new Response(JSON.stringify(aurora), { status: 200 });
+				});
+			}
+			if (url.pathname === "/api/me/new-projects") noticeReads += 1;
+			const unopened = [
+				...(opened ? [] : [{ ...aurora, addedBy: "Rafael Souza" }]),
+				{ ...lago, addedBy: "Rafael Souza" },
+			];
+			return listOf(
+				[{ ...aurora, isNew: !opened }, lago],
+				unopened.map(({ id, name, addedBy }) => ({ id, name, addedBy })),
+			)(url, init);
+		});
+
+		renderAt("/projects");
+		await findNotice(/Você entrou em 2 obras novas/);
+		await userEvent.click(cardOf("Residencial Aurora"));
+		await userEvent.click(await screen.findByRole("link", { name: "Obras" }));
+		await waitFor(() => {
+			expect(noticeReads).toBe(2);
+		});
+		expect(await findNotice(/Você entrou em 2 obras novas/)).toBeVisible();
+
+		release();
+
+		await waitFor(() => {
+			expect(screen.queryByText(/Você entrou em 2 obras novas/)).toBeNull();
+		});
+		expect(await findNotice()).toHaveTextContent(
+			"Rafael Souza adicionou você à Casa do Lago",
+		);
+	});
+
 	test("new project notice comes back when dismiss fails and the badge stays", async () => {
 		stubProjects((url, init) => {
 			if (url.pathname === "/api/me/new-projects/dismiss") {
