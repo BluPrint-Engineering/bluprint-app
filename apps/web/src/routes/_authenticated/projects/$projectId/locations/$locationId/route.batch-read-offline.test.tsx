@@ -50,7 +50,7 @@ describe("what the batch shows when a read stops for the connection after it sta
 				return reply;
 			};
 			stubApi(signedIn, { api: dropping });
-			renderAt(`/projects/${OBRA.id}/locations/${locationId}`);
+			renderAt(`/projects/${OBRA.id}/locations/${locationId}?tab=local`);
 			await screen.findByRole("heading", { level: 1, name: title });
 			await waitFor(() => expect(cardButton()).toBeEnabled());
 			await openFromCard();

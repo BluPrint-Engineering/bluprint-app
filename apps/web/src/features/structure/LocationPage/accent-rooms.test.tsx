@@ -25,7 +25,7 @@ test("refuses accent variants when adding or renaming rooms before sending", asy
 			}),
 		),
 	});
-	renderAt(`/projects/${obra.id}/locations/${unit.id}`);
+	renderAt(`/projects/${obra.id}/locations/${unit.id}?tab=local`);
 	await screen.findByRole("heading", { name: "903" });
 	await userEvent.click(
 		screen.getByRole("button", { name: "Adicionar cômodo" }),

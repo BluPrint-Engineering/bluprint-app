@@ -36,7 +36,7 @@ describe("what the batch waits for after creating a discipline (ADR 0099)", () =
 					? Promise.reject(new TypeError("Failed to fetch"))
 					: server.handler(url, init);
 			stubApi(signedIn, { api: flaky });
-			renderAt(`/projects/${OBRA.id}/locations/${server.unit201.id}`);
+			renderAt(`/projects/${OBRA.id}/locations/${server.unit201.id}?tab=local`);
 			await screen.findByRole("heading", { level: 1, name: "201" });
 			await waitFor(() => expect(cardButton()).toBeEnabled());
 			await openFromCard();
@@ -88,7 +88,7 @@ describe("what the batch waits for after creating a discipline (ADR 0099)", () =
 				: reply;
 		};
 		stubApi(signedIn, { api: slow });
-		renderAt(`/projects/${OBRA.id}/locations/${server.unit201.id}`);
+		renderAt(`/projects/${OBRA.id}/locations/${server.unit201.id}?tab=local`);
 		await screen.findByRole("heading", { level: 1, name: "201" });
 		await waitFor(() => expect(cardButton()).toBeEnabled());
 		await openFromCard();

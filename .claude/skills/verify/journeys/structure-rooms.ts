@@ -16,7 +16,7 @@ export default async function rooms({ page, shot: rawShot, expect, query }) {
 
 	const jardins = await projectId("Residencial Jardins");
 	const unit903 = await unitId("Residencial Jardins", "Torre A", "903");
-	await page.goto(`/projects/${jardins}/locations/${unit903}`);
+	await page.goto(`/projects/${jardins}/locations/${unit903}?tab=local`);
 	await expect(page.getByRole("heading", { level: 1, name: "903" })).toBeVisible();
 	await expect(page.getByText("3 alterações")).toBeVisible();
 	await expect(page.getByRole("button", { name: "Trocar tipologia" })).toBeVisible();
@@ -118,7 +118,7 @@ export default async function rooms({ page, shot: rawShot, expect, query }) {
 	const typologyOf = async (id) =>
 		(await query("SELECT t.name FROM location l LEFT JOIN typology t ON t.id = l.typology_id WHERE l.id = $1", [id]))[0].name;
 	const changeButton = page.getByRole("button", { name: "Trocar tipologia" });
-	await page.goto(`/projects/${jardins}/locations/${hall}`);
+	await page.goto(`/projects/${jardins}/locations/${hall}?tab=local`);
 	await expect(page.getByRole("heading", { level: 1, name: "Hall" })).toBeVisible();
 	await expect(page.getByText("Os cômodos seguem esta tipologia.")).toBeVisible();
 	await expect(page.getByText("3 alterações")).toBeVisible();
@@ -182,7 +182,7 @@ export default async function rooms({ page, shot: rawShot, expect, query }) {
 	await expect(page.getByText("3 alterações")).toBeVisible();
 
 	const area = (await query("SELECT l.id FROM location l JOIN project p ON p.id = l.project_id JOIN organization o ON o.id = p.organization_id WHERE p.name = 'Residencial Jardins' AND o.name = 'Construtora Horizonte' AND l.type = 'common_area' AND l.name = 'Salão de festas'"))[0].id;
-	await page.goto(`/projects/${jardins}/locations/${area}`);
+	await page.goto(`/projects/${jardins}/locations/${area}?tab=local`);
 	await expect(page.getByRole("heading", { level: 1, name: "Salão de festas" })).toBeVisible();
 	await expect(page.getByText("Os cômodos seguem esta tipologia.")).toBeVisible();
 	await expect(page.getByRole("button", { name: "Voltar à tipologia" })).toHaveCount(0);
@@ -195,7 +195,7 @@ export default async function rooms({ page, shot: rawShot, expect, query }) {
 
 	const vilaNova = await projectId("Residencial Vila Nova");
 	const vilaUnit = (await query("SELECT u.id FROM location u JOIN project p ON p.id = u.project_id WHERE p.name = 'Residencial Vila Nova' AND u.type = 'unit' ORDER BY u.name LIMIT 1"))[0].id;
-	await page.goto(`/projects/${vilaNova}/locations/${vilaUnit}`);
+	await page.goto(`/projects/${vilaNova}/locations/${vilaUnit}?tab=local`);
 	await expect(page.getByText("A obra foi entregue: a estrutura não pode mais ser alterada.")).toBeVisible();
 	await expect(page.getByRole("main").getByRole("button", { name: /^(?!Ajuda:)/ })).toHaveCount(0);
 	await shot("delivered-unit");

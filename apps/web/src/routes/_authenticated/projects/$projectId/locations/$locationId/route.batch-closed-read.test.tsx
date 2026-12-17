@@ -62,7 +62,7 @@ describe("what the batch shows after it closes with a tower read on its way (ADR
 					: reply;
 			};
 			stubApi(signedIn, { api: slow });
-			renderAt(`/projects/${OBRA.id}/locations/${server.unit201.id}`);
+			renderAt(`/projects/${OBRA.id}/locations/${server.unit201.id}?tab=local`);
 			await screen.findByRole("heading", { level: 1, name: "201" });
 			await waitFor(() => expect(cardButton()).toBeEnabled());
 			await openFromCard();

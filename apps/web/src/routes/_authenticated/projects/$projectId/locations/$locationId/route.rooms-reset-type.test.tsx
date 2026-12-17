@@ -79,7 +79,7 @@ describe("voltar à tipologia", () => {
 	test("is not offered to a unit without a typology", async () => {
 		const { handler } = locationApi();
 		stubApi(signedIn, { api: handler });
-		renderAt(`/projects/${OBRA.id}/locations/${unit904.id}`);
+		renderAt(`/projects/${OBRA.id}/locations/${unit904.id}?tab=local`);
 		await screen.findByRole("heading", { level: 1, name: "904" });
 
 		expect(

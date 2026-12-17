@@ -89,7 +89,7 @@ describe("what the batch refuses", () => {
 			return server.handler(url, init);
 		};
 		stubApi(signedIn, { api: lossy });
-		renderAt(`/projects/${OBRA.id}/locations/${server.unit201.id}`);
+		renderAt(`/projects/${OBRA.id}/locations/${server.unit201.id}?tab=local`);
 		await screen.findByRole("heading", { level: 1, name: "201" });
 		await waitFor(() => expect(cardButton()).toBeEnabled());
 		await openFromCard();

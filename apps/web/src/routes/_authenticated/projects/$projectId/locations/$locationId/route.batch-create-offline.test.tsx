@@ -43,7 +43,7 @@ describe("what the batch waits for when the connection drops after creating a di
 				return held.then(() => reply);
 			};
 			stubApi(signedIn, { api: dropping });
-			renderAt(`/projects/${OBRA.id}/locations/${server.unit201.id}`);
+			renderAt(`/projects/${OBRA.id}/locations/${server.unit201.id}?tab=local`);
 			await screen.findByRole("heading", { level: 1, name: "201" });
 			await waitFor(() => expect(cardButton()).toBeEnabled());
 			await openFromCard();

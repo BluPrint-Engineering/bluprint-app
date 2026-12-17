@@ -118,7 +118,7 @@ function locationApi({
 
 async function open(handler: ApiHandler, location = hall) {
 	stubApi(signedIn, { api: handler });
-	renderAt(`/projects/${OBRA.id}/locations/${location.id}`);
+	renderAt(`/projects/${OBRA.id}/locations/${location.id}?tab=local`);
 	await screen.findByRole("heading", { level: 1, name: location.name });
 }
 

@@ -444,6 +444,7 @@ test("a new account builds the team's two towers with the wizard and the server 
 			).toBeVisible();
 	}
 	await facade.getByRole("link", { name: "Unidade 501" }).click();
+	await page.getByRole("radio", { name: "Local", exact: true }).click();
 	await expect(
 		page.getByRole("heading", { level: 1, name: "501" }),
 	).toBeVisible();
@@ -478,6 +479,7 @@ test("a new account builds the team's two towers with the wizard and the server 
 		page.getByRole("button", { name: "Ações da unidade 501" }),
 	).toBeVisible();
 	await page.getByRole("link", { name: /^501/ }).click();
+	await page.getByRole("radio", { name: "Local", exact: true }).click();
 	await expect(
 		page.getByRole("list", { name: "Cômodos" }).getByText("Lavanderia"),
 	).toBeVisible();

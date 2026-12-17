@@ -1,9 +1,10 @@
 import type { ProjectSummary, StructureTower } from "@bluprint/shared";
-import { ListPlus } from "lucide-react";
+import { ListPlus, Upload } from "lucide-react";
 import type { ReactNode } from "react";
 import { LockLine } from "@/components/LockLine";
 import { BackLink, PageBand } from "@/components/PageBand";
 import { Button } from "@/components/ui/button";
+import { PlanUploadLink } from "@/features/plans";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { cn } from "@/lib/utils";
 import { AddFloorsLink } from "../locations/AddFloorsLink";
@@ -16,12 +17,14 @@ export function LocationHeader({
 	tower,
 	canEdit,
 	menu,
+	uploadLocationId,
 }: {
 	project: ProjectSummary;
 	band: LocationBand;
 	tower: StructureTower | undefined;
 	canEdit: boolean;
 	menu: ReactNode;
+	uploadLocationId: string | undefined;
 }) {
 	const desktop = useIsDesktop();
 	const projectId = project.id;
@@ -50,6 +53,17 @@ export function LocationHeader({
 								<ListPlus className="size-4.5" aria-hidden="true" />
 								Adicionar andares
 							</AddFloorsLink>
+						</Button>
+					)}
+					{desktop && uploadLocationId && (
+						<Button asChild variant="outline">
+							<PlanUploadLink
+								projectId={projectId}
+								locationId={uploadLocationId}
+							>
+								<Upload aria-hidden="true" />
+								Subir planta
+							</PlanUploadLink>
 						</Button>
 					)}
 					{menu}

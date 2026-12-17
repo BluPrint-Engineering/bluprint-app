@@ -72,7 +72,7 @@ async function createSite(page: Page): Promise<Site> {
 }
 
 const location = (site: Site, locationId: string) =>
-	`/projects/${site.projectId}/locations/${locationId}`;
+	`/projects/${site.projectId}/locations/${locationId}?tab=local`;
 
 const box = (page: Page, name: string) =>
 	page.getByRole("checkbox", { name, exact: true });

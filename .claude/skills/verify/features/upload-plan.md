@@ -1,6 +1,6 @@
 # Upload plan
 
-`/projects/:projectId/plans/new` (Subir planta) takes one plan file from the device, a PNG, JPEG or PDF of up to 50 MB, and shows it as the plan will be: a PDF lists its pages with the title its bookmarks give each one or `Sem título`, and the chosen page becomes a PNG of up to 4096 px on the long side, drawn in the browser; an image goes straight to the preview. The preview spans the width, no taller than the screen leaves it, and zooms with the plan's `Aproximar` and `Afastar`. The file never leaves the device on this screen: saving it is a later step, so nothing is sent. The phone walks the steps as blocks (`Página`, `Prévia`, `Detalhes`) with the action in a bottom bar; the desktop shows the pages and the preview on one page. No screen links here yet; the `location` and `discipline` search parameters carry where the person came from.
+`/projects/:projectId/plans/new` (Subir planta) takes one plan file from the device, a PNG, JPEG or PDF of up to 50 MB, and shows it as the plan will be: a PDF lists its pages with the title its bookmarks give each one or `Sem título`, and the chosen page becomes a PNG of up to 4096 px on the long side, drawn in the browser; an image goes straight to the preview. The preview spans the width, no taller than the screen leaves it, and zooms with the plan's `Aproximar` and `Afastar`. The file never leaves the device on this screen: saving it is a later step, so nothing is sent. The phone walks the steps as blocks (`Página`, `Prévia`, `Detalhes`) with the action in a bottom bar; the desktop shows the pages and the preview on one page. The location page links here; the `location` and `discipline` search parameters carry the origin.
 
 ## Sub-features
 
@@ -16,7 +16,7 @@
 
 ## How to get to it (user POV)
 
-- No screen links to it yet. Open `/projects/<project id>/plans/new?location=<location id>` for a project the person can see.
+- On a unit, floor or common area in an active project, open `Subir planta` from the page actions or the empty state. A dashed discipline chip opens the same page with `discipline` in the URL.
 
 ## Driving it with drive.ts
 

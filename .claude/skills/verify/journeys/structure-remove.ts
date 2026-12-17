@@ -1,4 +1,4 @@
-export default async function structureRemove({ page, shot, expect, query }) {
+export default async function structureRemove({ page, shot, expect, query, device }) {
 	const jardins = (await query("SELECT p.id FROM project p JOIN organization o ON o.id = p.organization_id WHERE p.name = 'Residencial Jardins' AND o.name = 'Construtora Horizonte'"))[0].id;
 	const floorOf = async (tower, name) =>
 		(await query("SELECT f.id FROM location f JOIN location t ON t.id = f.parent_id WHERE f.project_id = $1 AND t.name = $2 AND f.type = 'floor' AND f.name = $3", [jardins, tower, name]))[0].id;
@@ -18,7 +18,7 @@ export default async function structureRemove({ page, shot, expect, query }) {
 	const exceptions = async (id) =>
 		(await query("SELECT d.name, ld.applies FROM location_discipline ld JOIN discipline d ON d.id = ld.discipline_id WHERE ld.location_id = $1 ORDER BY d.name", [id])).map((r) => `${r.name}:${r.applies}`);
 	const turnAt = async (id, title, name, on) => {
-		await page.goto(`/projects/${jardins}/locations/${id}`);
+		await page.goto(`/projects/${jardins}/locations/${id}?tab=local`);
 		await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 		await box(name).click();
 		await expect(box(name)).toBeChecked({ checked: on });
@@ -92,7 +92,7 @@ export default async function structureRemove({ page, shot, expect, query }) {
 	expect(await query("SELECT t.name AS typology, (SELECT count(*)::int FROM room r WHERE r.location_id = l.id AND r.typology_room_id IS NOT NULL) AS rooms FROM location l JOIN typology t ON t.id = l.typology_id WHERE l.id = $1", [hall])).toEqual([{ typology: "Hall padrão", rooms: 3 }]);
 
 	await menu("Ações do andar").click();
-	await items(["Renomear andar", "Disciplinas em lote", "Mover para cima", "Mover para baixo", "Duplicar andar", "Remover andar"]);
+	await items(["Renomear andar", ...(device === "phone" ? ["Subir planta"] : []), "Disciplinas em lote", "Mover para cima", "Mover para baixo", "Duplicar andar", "Remover andar"]);
 	await page.getByRole("menuitem", { name: "Mover para cima" }).click();
 	await expect.poll(async () => { const names = await floorsOf("Torre A"); return names.indexOf("9º andar") > names.indexOf("10º andar"); }).toBe(true);
 	await menu("Ações do andar").click();

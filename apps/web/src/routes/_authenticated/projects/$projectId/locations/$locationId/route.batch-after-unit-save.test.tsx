@@ -37,7 +37,7 @@ describe("what the batch reads after a unit's own discipline is saved (ADR 0099)
 			return held.then(() => server.handler(url, init) ?? json({}));
 		};
 		stubApi(signedIn, { api: slow });
-		renderAt(`/projects/${OBRA.id}/locations/${server.unit201.id}`);
+		renderAt(`/projects/${OBRA.id}/locations/${server.unit201.id}?tab=local`);
 		await screen.findByRole("heading", { level: 1, name: "201" });
 		await waitFor(() => expect(cardButton()).toBeEnabled());
 

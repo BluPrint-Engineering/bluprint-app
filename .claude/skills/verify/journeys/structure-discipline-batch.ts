@@ -13,7 +13,7 @@ export default async function disciplineBatch({ page, shot: rawShot, expect, que
 	const exceptionsOf = async (id) =>
 		await query("SELECT d.name AS discipline, ld.applies FROM location_discipline ld JOIN discipline d ON d.id = ld.discipline_id WHERE ld.location_id = $1 ORDER BY d.name", [id]);
 	const open = async (id, title) => {
-		await page.goto(`/projects/${jardins}/locations/${id}`);
+		await page.goto(`/projects/${jardins}/locations/${id}?tab=local`);
 		await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 	};
 	const dialog = page.getByRole("dialog", { name: "Disciplinas em lote" });

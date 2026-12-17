@@ -3,9 +3,11 @@ import type {
 	StructureFloor,
 	StructureTower,
 } from "@bluprint/shared";
-import { ListPlus, Plus } from "lucide-react";
+import { ListPlus, Plus, Upload } from "lucide-react";
 import type { RefObject } from "react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { PlanUploadLink } from "@/features/plans";
+import { useIsDesktop } from "@/lib/useIsDesktop";
 import { AddFloorsLink } from "../locations/AddFloorsLink";
 import { LocationMenu } from "../locations/LocationMenu";
 import type { Scope } from "../locations/naming";
@@ -42,6 +44,7 @@ export function LocationPageMenu({
 	adding,
 	triggerRef,
 	afterRemoval,
+	showUpload,
 }: {
 	projectId: string;
 	location: LocationDetail;
@@ -51,7 +54,9 @@ export function LocationPageMenu({
 	adding: Adding;
 	triggerRef: RefObject<HTMLButtonElement | null>;
 	afterRemoval: () => void;
+	showUpload: boolean;
 }) {
+	const desktop = useIsDesktop();
 	return (
 		<LocationMenu
 			projectId={projectId}
@@ -83,6 +88,14 @@ export function LocationPageMenu({
 				towerName,
 			}}
 		>
+			{showUpload && !desktop && (
+				<DropdownMenuItem asChild>
+					<PlanUploadLink projectId={projectId} locationId={location.id}>
+						<Upload aria-hidden="true" />
+						Subir planta
+					</PlanUploadLink>
+				</DropdownMenuItem>
+			)}
 			{tower && (
 				<>
 					<DropdownMenuItem asChild>

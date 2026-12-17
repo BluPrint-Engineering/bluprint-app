@@ -114,7 +114,7 @@ export function roomNames() {
 
 export async function openUnit(handler: ApiHandler) {
 	const stubbed = stubApi(signedIn, { api: handler });
-	renderAt(`/projects/${OBRA.id}/locations/${unit903.id}`);
+	renderAt(`/projects/${OBRA.id}/locations/${unit903.id}?tab=local`);
 	await screen.findByRole("heading", { level: 1, name: "903" });
 	return stubbed;
 }
