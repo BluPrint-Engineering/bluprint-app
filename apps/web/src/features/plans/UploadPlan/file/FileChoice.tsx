@@ -1,4 +1,5 @@
 import { FileUp, Info, Upload } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { UploadProblem } from "./openedFile";
@@ -15,13 +16,19 @@ export function FileChoice({
 	opening,
 	problem,
 	onPick,
+	focusChoose = false,
 }: {
 	outdatedForPdf: OutdatedForPdf | null;
 	opening: PlanFileKind | null;
 	problem: UploadProblem | null;
 	onPick: () => void;
+	focusChoose?: boolean;
 }) {
 	const pdfAllowed = outdatedForPdf === null;
+	const choose = useRef<HTMLButtonElement>(null);
+	useEffect(() => {
+		if (focusChoose) choose.current?.focus();
+	}, [focusChoose]);
 	return (
 		<section
 			aria-label="Arquivo da planta"
@@ -33,6 +40,7 @@ export function FileChoice({
 				{PLAN_FILE_MAX_MB} MB
 			</p>
 			<Button
+				ref={choose}
 				type="button"
 				size="lg"
 				className="w-full"

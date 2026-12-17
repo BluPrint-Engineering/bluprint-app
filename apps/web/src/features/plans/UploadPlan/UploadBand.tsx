@@ -37,7 +37,15 @@ function LocationBackLink({
 
 export type BandFile = { name: string; kind: "pdf" | "image"; pages?: number };
 
-function FileLine({ file, onSwap }: { file: BandFile; onSwap: () => void }) {
+function FileLine({
+	file,
+	onSwap,
+	disabled,
+}: {
+	file: BandFile;
+	onSwap: () => void;
+	disabled: boolean;
+}) {
 	const Icon = file.kind === "pdf" ? FileText : Image;
 	return (
 		<div className="flex min-w-0 items-center gap-(--space-2) text-sm text-muted-foreground">
@@ -54,6 +62,7 @@ function FileLine({ file, onSwap }: { file: BandFile; onSwap: () => void }) {
 				type="button"
 				variant="link"
 				className="h-(--tap-min) shrink-0 px-(--space-2)"
+				disabled={disabled}
 				onClick={onSwap}
 			>
 				Trocar
@@ -68,12 +77,14 @@ export function UploadBand({
 	file,
 	problem,
 	onSwap,
+	swapDisabled = false,
 }: {
 	projectId: string;
 	locationId: string | undefined;
 	file: BandFile | null;
 	problem: UploadProblem | null;
 	onSwap: () => void;
+	swapDisabled?: boolean;
 }): ReactNode {
 	return (
 		<PageBand>
@@ -87,7 +98,7 @@ export function UploadBand({
 			<h1 className="text-[1.75rem] leading-[1.15] font-semibold tracking-tight md:text-4xl">
 				Subir planta
 			</h1>
-			{file && <FileLine file={file} onSwap={onSwap} />}
+			{file && <FileLine file={file} onSwap={onSwap} disabled={swapDisabled} />}
 			{file && problem && <ProblemLine problem={problem} />}
 		</PageBand>
 	);

@@ -18,6 +18,7 @@ import { newProjectPage, unitsPage } from "./sessionRestore/projects";
 import { roomsPage } from "./sessionRestore/rooms";
 import { teamPage } from "./sessionRestore/team";
 import { towerPage } from "./sessionRestore/tower";
+import { uploadPlanPage } from "./sessionRestore/uploadPlan";
 import { wizardPage } from "./sessionRestore/wizard";
 
 export { click, pick } from "./sessionRestore/entry";
@@ -235,6 +236,8 @@ export const PAGES = {
 	person: personPage,
 	plan: () => newPinPage(),
 	planPhone: () => newPinPage(true),
+	uploadPlan: uploadPlanPage,
+	uploadPlanPhone: () => uploadPlanPage(true),
 };
 
 type PageKey = keyof typeof PAGES;
@@ -266,6 +269,8 @@ const GROUP_OF_PAGE = {
 	person: "people",
 	plan: "pins",
 	planPhone: "pins",
+	uploadPlan: "plans",
+	uploadPlanPhone: "plans",
 } as const satisfies Record<PageKey, string>;
 
 type PageGroup = (typeof GROUP_OF_PAGE)[PageKey];
@@ -373,6 +378,8 @@ export const ROWS: Row[] = [
 	[65, "people", "addPeople", "add-people", "entry"],
 	[66, "peopleAlone", "addPeople", "add-people", "entry"],
 	[67, "person", "addToProject", "add-people", "entry"],
+	[68, "uploadPlan", "createPlan", "create-plan", "full"],
+	[69, "uploadPlanPhone", "createPlan", "create-plan", "entry"],
 ];
 
 function rowsReturningFocus(rows: Row[]): Row[] {
@@ -441,19 +448,21 @@ export function describeRestorationRows(fileUrl: string) {
 		);
 	});
 
-	describe("a form opened and closed without any session loss", () => {
-		afterEach(() => {
-			localStorage.clear();
-			vi.unstubAllGlobals();
-			toast.dismiss();
-		});
+	if (focusRows.length > 0) {
+		describe("a form opened and closed without any session loss", () => {
+			afterEach(() => {
+				localStorage.clear();
+				vi.unstubAllGlobals();
+				toast.dismiss();
+			});
 
-		test.each(focusRows)(
-			"row %i: on %s, returns focus from %s after cancel and after save",
-			async (_row, page, entry) => {
-				await runPlainFocus(PAGES[page](), entry);
-			},
-			30_000,
-		);
-	});
+			test.each(focusRows)(
+				"row %i: on %s, returns focus from %s after cancel and after save",
+				async (_row, page, entry) => {
+					await runPlainFocus(PAGES[page](), entry);
+				},
+				30_000,
+			);
+		});
+	}
 }
