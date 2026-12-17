@@ -1,6 +1,17 @@
 const SAVE_FAILED = "Não foi possível salvar. Confira sua conexão e tente de novo.";
 const ALONE_EMAIL = "karina@alfa.test";
 
+async function settled(page) {
+	await page.evaluate(() =>
+		Promise.all(
+			document
+				.getAnimations()
+				.filter((animation) => animation.effect?.getComputedTiming().endTime !== Number.POSITIVE_INFINITY)
+				.map((animation) => animation.finished.catch(() => undefined)),
+		),
+	);
+}
+
 async function alone({ page, shot, expect, accounts }) {
 	await page.goto("/login");
 	await page.getByLabel("E-mail").fill(ALONE_EMAIL);
@@ -25,8 +36,13 @@ async function notAdmin({ page, shot, expect }) {
 	expect((await page.request.get("/api/organization/people")).status()).toBe(403);
 }
 
-export default async function people(args) {
-	const { page, shot, note, expect, query, accounts } = args;
+export default async function people(input) {
+	const shot = async (name, options) => {
+		await settled(input.page);
+		await input.shot(name, options);
+	};
+	const args = { ...input, shot };
+	const { page, note, expect, query, accounts } = args;
 	const session = await (await page.request.get("/api/auth/get-session")).json();
 	if (!session) return alone(args);
 	if (session.user.email !== accounts.ADMIN_EMAIL) return notAdmin(args);
