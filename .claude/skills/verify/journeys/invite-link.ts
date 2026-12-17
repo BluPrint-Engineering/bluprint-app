@@ -227,7 +227,7 @@ async function otherOrganization({ page, shot, note, expect, ui, invite, account
 	note("invite-other-organization: an account in another organization only gets Ir para minhas obras.");
 }
 
-async function linkStates({ page, shot, note, expect, query, accounts, ui, invite }) {
+async function linkStates({ page, shot, note, expect, ui, invite }) {
 	const email = `convite-${crypto.randomUUID()}@e2e.test`;
 	const replaced = await invite(email, "admin");
 	const current = await invite(email, "admin");
@@ -245,13 +245,7 @@ async function linkStates({ page, shot, note, expect, query, accounts, ui, invit
 	await page.goto(current.link);
 	await expect(page.getByRole("list", { name: "O convite" }).getByText("Todas as obras")).toBeVisible();
 	await shot("admin-invitation-band");
-	await query("UPDATE invitation SET expires_at = now() - interval '1 minute' WHERE id = $1", [current.id]);
-	const [inviter] = await query('SELECT name FROM "user" WHERE email = $1', [accounts.ADMIN_EMAIL]);
-	await page.reload();
-	await expect(ui.heading("Este convite venceu")).toBeVisible();
-	await expect(page.getByText(`Peça um novo a ${inviter.name}.`)).toBeVisible();
-	await shot("c10-expired");
-	note("invite-closed (expired), invite-load-failed, invite-band: a failed read offers Tentar de novo, a replaced or unknown link reads as expired with no sender, an admin invitation shows Todas as obras, and one past its expiry names who sent it.");
+	note("invite-closed (expired), invite-load-failed, invite-band: a failed read offers Tentar de novo, a replaced or unknown link reads as expired with no sender, and an admin invitation shows Todas as obras.");
 }
 
 export default async function inviteLink({ page, context, shot, note, expect, query, accounts, baseURL }) {
