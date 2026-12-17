@@ -10,6 +10,9 @@ import { PinCountsModule } from "./counts/pin-counts.module";
 import { PinEventsController } from "./events/pin-events.controller";
 import { PinEventsRepository } from "./events/pin-events.repository";
 import { PinEventsService } from "./events/pin-events.service";
+import { PinPhotosController } from "./photos/pin-photos.controller";
+import { PinPhotosRepository } from "./photos/pin-photos.repository";
+import { PinPhotosService } from "./photos/pin-photos.service";
 import { PinReferencesRepository } from "./pin-references.repository";
 import { PinWriteRules } from "./pin-write-rules";
 import { PinsController } from "./pins.controller";
@@ -24,7 +27,12 @@ import { PinsService } from "./pins.service";
 		DisciplinesModule,
 		PinCountsModule,
 	],
-	controllers: [PinsController, PinChangesController, PinEventsController],
+	controllers: [
+		PinsController,
+		PinChangesController,
+		PinPhotosController,
+		PinEventsController,
+	],
 	providers: [
 		PinsService,
 		PinsRepository,
@@ -32,6 +40,8 @@ import { PinsService } from "./pins.service";
 		PinWriteRules,
 		PinChangesService,
 		PinChangesRepository,
+		PinPhotosService,
+		PinPhotosRepository,
 		PinEventsService,
 		PinEventsRepository,
 	],

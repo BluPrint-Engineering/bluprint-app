@@ -1,6 +1,7 @@
 import type { PinEvent, PinEventType } from "@bluprint/shared";
 import {
 	Building2,
+	Camera,
 	Check,
 	Layers,
 	type LucideIcon,
@@ -16,6 +17,7 @@ const ACTIONS = {
 	edited: { label: "Editou", icon: Pencil },
 	moved: { label: "Moveu", icon: Layers },
 	contractor_changed: { label: "Trocou a empresa", icon: Building2 },
+	photos_changed: { label: "Alterou as fotos", icon: Camera },
 } as const satisfies Record<
 	Exclude<PinEventType, "comment">,
 	{ label: string; icon: LucideIcon }

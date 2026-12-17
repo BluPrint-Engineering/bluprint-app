@@ -1,0 +1,2 @@
+ALTER TABLE "pin_event" DROP CONSTRAINT "pin_event_type";--> statement-breakpoint
+ALTER TABLE "pin_event" ADD CONSTRAINT "pin_event_type" CHECK ("pin_event"."type" in ('comment', 'completed', 'reopened', 'edited', 'moved', 'contractor_changed', 'photos_changed'));
