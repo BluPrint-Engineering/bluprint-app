@@ -1,9 +1,9 @@
 import type { ProjectSummary } from "@bluprint/shared";
 import { Plus } from "lucide-react";
 import { type Ref, useRef, useState } from "react";
+import { BottomBar } from "@/components/BottomBar";
 import { Button } from "@/components/ui/button";
 import { useSessionDraft } from "@/features/auth";
-import { useBottomBarHeight } from "@/lib/useBottomBarHeight";
 import { teamAdditionDraftSchema } from "../api";
 import { ADD_PEOPLE } from "./addPeopleText";
 
@@ -65,19 +65,14 @@ export function AddPeopleBar({
 	opener: Ref<HTMLButtonElement>;
 	onClick: () => void;
 }) {
-	const bar = useRef<HTMLDivElement>(null);
-	useBottomBarHeight(bar);
 	return (
-		<div
-			ref={bar}
-			className="fixed inset-x-0 bottom-0 z-20 border-t bg-background px-(--page-pad) pt-(--space-3) pb-[calc(var(--space-3)+env(safe-area-inset-bottom))]"
-		>
+		<BottomBar>
 			<AddPeopleButton
 				ref={opener}
 				size="lg"
-				className="w-full"
+				className="flex-1"
 				onClick={onClick}
 			/>
-		</div>
+		</BottomBar>
 	);
 }
