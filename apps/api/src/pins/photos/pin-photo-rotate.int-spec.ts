@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { storedRow, useFilesWorld } from "../../../test/files-support";
 import { FIXTURES, fixtureBytes } from "../../../test/fixtures/files-fixtures";
 import {
+	objectExists,
 	photosChangedLines,
 	rotatePhoto,
 	turnablePin,
@@ -49,6 +50,11 @@ describe("#455: rotating a saved photo", () => {
 	test("a quarter turn swaps the stored sides, keeps the position and removes the old files", async () => {
 		const { site, created } = await turnablePin(world);
 		const [photo] = created.photos;
+		const keys = await Promise.all(
+			[photo!.fileId, photo!.thumbnailId].map(
+				async (id) => (await storedRow(world, id))!.storageKey,
+			),
+		);
 
 		const res = await rotatePhoto(
 			world.manager,
@@ -74,6 +80,33 @@ describe("#455: rotating a saved photo", () => {
 		for (const id of [photo!.fileId, photo!.thumbnailId]) {
 			expect(await storedRow(world, id)).toBeUndefined();
 		}
+		expect(
+			await Promise.all(keys.map((key) => objectExists(world, key))),
+		).toEqual([false, false]);
+	});
+
+	test("a thumbnail that cannot be turned removes the photo's turned file again", async () => {
+		const { site, created } = await turnablePin(
+			world,
+			world.manager,
+			FIXTURES.cameraJpegTurned.name,
+		);
+		const put = jest.spyOn(world.storage, "put");
+
+		const res = await rotatePhoto(
+			world.manager,
+			site.projectId,
+			created.id,
+			created.photos[0]!.id,
+			1,
+		);
+
+		expect(res.status).toBe(409);
+		expect(res.body).toMatchObject({ code: "PIN_PHOTO_NOT_ROTATABLE" });
+		const written = put.mock.calls.map(([key]) => key);
+		put.mockRestore();
+		expect(written).toHaveLength(1);
+		expect(await objectExists(world, written[0]!)).toBe(false);
 	});
 
 	test("three quarter turns equal the golden counter-clockwise file", async () => {

@@ -14,7 +14,7 @@ import {
 	uploadConfirmed,
 } from "./files-support";
 import { FIXTURES } from "./fixtures/files-fixtures";
-import { createPin, pinPath, pinSite } from "./pins-support";
+import { createPin, pinInput, pinPath, pinSite } from "./pins-support";
 
 export const photosPath = (projectId: string, pinId: string) =>
 	`${pinPath(projectId, pinId)}/photos`;
@@ -58,6 +58,7 @@ export async function turnablePhoto(
 	world: FilesWorld,
 	projectId: string,
 	fixture: string = FIXTURES.turnableJpeg.name,
+	thumbnailFixture: string = fixture,
 ): Promise<AddPinPhoto> {
 	const file = await uploadConfirmed(
 		world,
@@ -71,7 +72,7 @@ export async function turnablePhoto(
 		world,
 		world.manager,
 		projectId,
-		fixture,
+		thumbnailFixture,
 		"thumbnail",
 		"image/jpeg",
 	);
@@ -82,9 +83,20 @@ export async function turnablePhoto(
 	};
 }
 
-export async function turnablePin(world: FilesWorld, author = world.manager) {
+export async function turnablePin(
+	world: FilesWorld,
+	author = world.manager,
+	thumbnailFixture?: string,
+) {
 	const setup = await pinSite(world);
-	setup.input.photos = [await turnablePhoto(world, setup.site.projectId)];
+	setup.input.photos = [
+		await turnablePhoto(
+			world,
+			setup.site.projectId,
+			FIXTURES.turnableJpeg.name,
+			thumbnailFixture,
+		),
+	];
 	const post = await createPin(author, setup.site.projectId, setup.input);
 	expect(post.status).toBe(201);
 	return { ...setup, created: pinSchema.parse(post.body) };
@@ -118,4 +130,27 @@ export async function filesOf(world: FilesWorld, pin: Pin) {
 				};
 			}),
 	);
+}
+
+export async function siblingPin(
+	world: FilesWorld,
+	setup: Awaited<ReturnType<typeof turnablePin>>,
+) {
+	const input = await pinInput(
+		world,
+		setup.site.projectId,
+		setup.plan.id,
+		setup.site.eletrica,
+	);
+	input.photos = [await turnablePhoto(world, setup.site.projectId)];
+	const post = await createPin(world.manager, setup.site.projectId, input);
+	expect(post.status).toBe(201);
+	return pinSchema.parse(post.body);
+}
+
+export async function objectExists(
+	world: FilesWorld,
+	storageKey: string,
+): Promise<boolean> {
+	return (await world.storage.getSize(storageKey)) !== null;
 }

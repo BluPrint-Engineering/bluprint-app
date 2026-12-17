@@ -157,11 +157,11 @@ There is no default per unit and discipline ([0101](adr/0101-a-contractor-serves
 
 ## 7. Files
 
-`stored_file` is migrated: one row per image in object storage, a plan, a pin photo or a photo's thumbnail, before anything points at it. The API never carries the bytes ([0100](adr/0100-object-storage-r2-direct-upload-and-seaweedfs-emulator.md)): it records the file and hands the browser an upload link, then reads the stored file back to check it.
+`stored_file` is migrated: one row per image in object storage, a plan, a pin photo or a photo's thumbnail, before anything points at it. The API does not carry an upload's bytes ([0100](adr/0100-object-storage-r2-direct-upload-and-seaweedfs-emulator.md)): it records the file and hands the browser an upload link, then reads the stored file back to check it. The one exception is turning a saved photo: the API reads the photo and its thumbnail, writes the turned files as new `ready` rows with a server UUID v4 and the person who turned them as `uploaded_by`, and removes the old pair after commit, each bucket call limited to 5 seconds under the project lock. It turns the JPEG blocks itself rather than calling `jpegtran`, because no native binary or image library runs on the API machine and a re-encode would lose quality on every turn.
 
 | Column | Role |
 | --- | --- |
-| `id` | UUID v7 generated on the device, so a retried upload names the same file. An id already used in another project is refused. |
+| `id` | UUID v7 generated on the device, so a retried upload names the same file; a turned photo's new files get a server UUID v4. An id already used in another project is refused. |
 | `project_id` | The tenancy filter. `UQ (id, project_id)` lets a plan or a photo require a file of its own project. Removing the project removes the rows; the objects stay. |
 | `purpose` | `plan`, `pin_photo` or `thumbnail`. |
 | `storage_key` | The confirmed object's key, the only one the read link serves; unique, so deleting one row's object never deletes another's. The upload link writes to `uploads/<project_id>/<id>` instead, and the confirm copies that object here and deletes it, so a later upload through the same link never changes what opens. |

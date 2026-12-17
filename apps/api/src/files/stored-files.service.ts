@@ -10,7 +10,7 @@ import { ProblemException } from "../common/problems/problem.exception";
 import { confirmedKey } from "./file-keys";
 import { FilesRepository } from "./files.repository";
 import { readImageHeader } from "./inspection/image-header";
-import { ObjectStorage } from "./storage/object-storage";
+import { ObjectStorage, UNDER_LOCK_TIMEOUT_MS } from "./storage/object-storage";
 import { toStoredFile } from "./stored-file";
 
 export interface DerivedFile {
@@ -60,8 +60,9 @@ export class StoredFilesService {
 		fileId: string,
 		transform: (bytes: Uint8Array) => Uint8Array,
 	): Promise<DerivedFile> {
+		const signal = AbortSignal.timeout(UNDER_LOCK_TIMEOUT_MS);
 		const source = await this.files.findInProject(projectId, fileId);
-		const bytes = source && (await this.storage.get(source.storageKey));
+		const bytes = source && (await this.storage.get(source.storageKey, signal));
 		if (!source || !bytes)
 			throw new Error(`File ${fileId} has no bytes to derive from.`);
 
@@ -74,7 +75,7 @@ export class StoredFilesService {
 		}
 		const id = randomUUID();
 		const storageKey = confirmedKey({ projectId, id });
-		await this.storage.put(storageKey, derived, source.contentType);
+		await this.storage.put(storageKey, derived, source.contentType, signal);
 		await this.files.insertReady({
 			id,
 			projectId,
@@ -95,7 +96,9 @@ export class StoredFilesService {
 
 	async discard(storageKeys: readonly string[]): Promise<void> {
 		await Promise.allSettled(
-			storageKeys.map((key) => this.storage.remove(key)),
+			storageKeys.map((key) =>
+				this.storage.remove(key, AbortSignal.timeout(UNDER_LOCK_TIMEOUT_MS)),
+			),
 		);
 	}
 

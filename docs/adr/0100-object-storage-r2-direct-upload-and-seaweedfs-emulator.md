@@ -2,6 +2,8 @@
 
 Closes the open object storage point of [0015](0015-hosting-and-providers-deferred.md) and [0059](0059-first-deploy-neon-fly-pages.md).
 
+Its claim that the API never carries the bytes is superseded for turning a saved pin photo, which reads and writes the files itself (see `docs/data-model.md`, section 7); direct upload stands.
+
 Plans and pin photos live in **Cloudflare R2, EU jurisdiction**. The API never carries the bytes: it hands the browser a **signed upload link** that lasts 5 minutes and signs the content type, and later a **signed read link** that keeps one address until the hour turns, so the browser reuses the image it downloaded, and lasts until 5 minutes past that turn. The upload link writes under `uploads/`, which nothing reads; at confirm the API copies the object inside the store to the key the read link serves, deletes the upload, reads the copy back (size, first bytes) to check it and deletes what is invalid.
 
 Development, the integration tests and CI use **SeaweedFS** (`chrislusf/seaweedfs`, a fixed version, started with `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`) as a container beside Postgres, with a Docker volume. Code reaches both through one piece, `apps/api/src/files/storage/`, built on the AWS SDK with region `auto` and path-style addressing, which is what R2 and the emulator both accept. Configuration is `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` and the optional `S3_PUBLIC_ENDPOINT`, for when the address a browser reaches is not the one the API reaches. A worktree gets its own bucket name in `.env.local` ([0049](0049-per-worktree-isolation.md)); outside production the piece creates a missing bucket.

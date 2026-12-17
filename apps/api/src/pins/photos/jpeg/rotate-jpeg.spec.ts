@@ -8,8 +8,51 @@ import { UnrotatableImage } from "./unrotatable";
 
 const TURNABLE = fixtureBytes(FIXTURES.turnableJpeg.name);
 
-// The goldens were checked once against Pillow: the luma plane of each equals the original's
-// rotated by Pillow, to within 1 level of IDCT rounding.
+function withExifOrientation(
+	jpeg: Uint8Array,
+	orientation: number,
+): Uint8Array {
+	const tiff = Buffer.from([
+		0x4d,
+		0x4d,
+		0x00,
+		0x2a,
+		0x00,
+		0x00,
+		0x00,
+		0x08,
+		0x00,
+		0x01,
+		0x01,
+		0x12,
+		0x00,
+		0x03,
+		0x00,
+		0x00,
+		0x00,
+		0x01,
+		0x00,
+		orientation,
+		0x00,
+		0x00,
+		0x00,
+		0x00,
+		0x00,
+		0x00,
+	]);
+	const payload = Buffer.concat([Buffer.from("Exif\0\0"), tiff]);
+	const segment = Buffer.alloc(4);
+	segment.writeUInt16BE(0xffe1, 0);
+	segment.writeUInt16BE(payload.length + 2, 2);
+
+	return Buffer.concat([
+		jpeg.subarray(0, 2),
+		segment,
+		payload,
+		jpeg.subarray(2),
+	]);
+}
+
 const GOLDEN: Array<[QuarterTurns, string]> = [
 	[1, "turnable-90.jpg"],
 	[2, "turnable-180.jpg"],
@@ -36,7 +79,7 @@ describe("turning a JPEG without re-encoding it", () => {
 		});
 	});
 
-	test("four quarter turns of a photo whose sides are whole blocks give back the original bytes", () => {
+	test("four quarter turns of a photo whose sides are whole blocks and whose Huffman table covers every turn give back the original bytes", () => {
 		let turned: Uint8Array = TURNABLE;
 		for (let turn = 0; turn < 4; turn++) turned = rotateJpeg(turned, 1);
 
@@ -51,12 +94,28 @@ describe("turning a JPEG without re-encoding it", () => {
 		expect(decodeJpeg(back)).toEqual(decodeJpeg(optimized));
 	});
 
-	test("a side that is not a whole block loses its partial edge block, never the pixels in the whole ones", () => {
-		const header = readImageHeader(
-			rotateJpeg(fixtureBytes(FIXTURES.pinPhotoJpeg.name), 1),
-		);
+	test("a side that is not a whole block loses its partial edge block and keeps the blocks inside it exactly", () => {
+		const turned = rotateJpeg(fixtureBytes(FIXTURES.pinPhotoJpeg.name), 1);
 
-		expect(header).toMatchObject({ width: 32, height: 48 });
+		expect(readImageHeader(turned)).toMatchObject({ width: 32, height: 48 });
+		expect(Buffer.from(turned).equals(fixtureBytes("pin-photo-90.jpg"))).toBe(
+			true,
+		);
+	});
+
+	test("refuses a baseline JPEG whose EXIF orientation is not 1, which a viewer would apply a second time", () => {
+		expect(() => rotateJpeg(withExifOrientation(TURNABLE, 6), 1)).toThrow(
+			/EXIF orientation/,
+		);
+		expect(() => rotateJpeg(withExifOrientation(TURNABLE, 1), 1)).not.toThrow();
+	});
+
+	test("refuses a photo larger than the 2048 px side the app produces", () => {
+		const wide = Buffer.from(TURNABLE);
+		const sof = wide.indexOf(Buffer.from([0xff, 0xc0]));
+		wide.writeUInt16BE(2049, sof + 7);
+
+		expect(() => rotateJpeg(wide, 1)).toThrow(/larger than a photo/);
 	});
 
 	test.each([

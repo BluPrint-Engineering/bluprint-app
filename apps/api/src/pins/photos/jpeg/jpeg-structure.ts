@@ -2,7 +2,7 @@ import { readExifOrientation } from "../../../files/inspection/image-header";
 import { type HuffmanSpec, parseHuffmanSegments } from "./huffman";
 import { UnrotatableImage } from "./unrotatable";
 
-export const MAX_PIXELS = 40_000_000;
+export const MAX_SIDE = 2048;
 
 const STANDALONE = new Set([
 	0x01, 0xd0, 0xd1, 0xd2, 0xd3, 0xd4, 0xd5, 0xd6, 0xd7,
@@ -193,8 +193,9 @@ function frameOf(sof: Uint8Array) {
 	const height = view.getUint16(5);
 	const width = view.getUint16(7);
 	if (width < 1 || height < 1) unsupported("The JPEG has no size.");
-	if (width * height > MAX_PIXELS)
-		unsupported("The JPEG is too large to turn.");
+	if (Math.max(width, height) > MAX_SIDE) {
+		unsupported("The JPEG is larger than a photo of the app.");
+	}
 	if (count !== 1 && count !== 3) {
 		unsupported("Only gray and YCbCr JPEG can be turned.");
 	}

@@ -9,8 +9,11 @@ import {
 	addPhoto,
 	deletePhoto,
 	filesOf,
+	objectExists,
 	photosChangedLines,
 	replacePhoto,
+	rotatePhoto,
+	siblingPin,
 	turnablePhoto,
 	turnablePin,
 } from "../../../test/pin-photos-support";
@@ -18,6 +21,14 @@ import { pinPath } from "../../../test/pins-support";
 import { pinPhoto } from "../../db/schema";
 
 const world = useFilesWorld();
+
+async function oldKeys(photo: Pin["photos"][number]) {
+	return Promise.all(
+		[photo.fileId, photo.thumbnailId].map(
+			async (id) => (await storedRow(world, id))!.storageKey,
+		),
+	);
+}
 
 const ids = (pin: Pin) => pin.photos.map(({ id }) => id);
 const positions = (pin: Pin) => pin.photos.map(({ position }) => position);
@@ -128,6 +139,7 @@ describe("#455: photos of a saved pin", () => {
 		await addPhoto(world.manager, site.projectId, created.id, second);
 		const [first] = created.photos;
 		const next = await turnablePhoto(world, site.projectId);
+		const keys = await oldKeys(first!);
 
 		const res = await replacePhoto(
 			world.manager,
@@ -149,9 +161,14 @@ describe("#455: photos of a saved pin", () => {
 			position: 0,
 		});
 		expect(ids(pin)).toEqual([first!.id, second.id]);
+		expect((await storedRow(world, next.fileId))?.usedByPin).toBe(true);
+		expect((await storedRow(world, next.thumbnailId))?.usedByPin).toBe(true);
 		for (const id of [first!.fileId, first!.thumbnailId]) {
 			expect(await storedRow(world, id)).toBeUndefined();
 		}
+		expect(
+			await Promise.all(keys.map((key) => objectExists(world, key))),
+		).toEqual([false, false]);
 		expect(await photosChangedLines(world, site.projectId, created.id)).toBe(2);
 	});
 
@@ -182,6 +199,7 @@ describe("#455: photos of a saved pin", () => {
 		await addPhoto(world.manager, site.projectId, created.id, second);
 		await addPhoto(world.manager, site.projectId, created.id, third);
 		const [first] = created.photos;
+		const keys = await oldKeys(first!);
 
 		const res = await deletePhoto(
 			world.manager,
@@ -199,6 +217,9 @@ describe("#455: photos of a saved pin", () => {
 				[first!.fileId, first!.thumbnailId].map((id) => storedRow(world, id)),
 			),
 		).toEqual([undefined, undefined]);
+		expect(
+			await Promise.all(keys.map((key) => objectExists(world, key))),
+		).toEqual([false, false]);
 		expect(
 			(await filesOf(world, pin)).map(({ object }) => object !== null),
 		).toEqual([true, true, true, true]);
@@ -223,12 +244,14 @@ describe("#455: photos of a saved pin", () => {
 	});
 
 	test("a photo that is not on this pin answers 404 PIN_PHOTO_NOT_FOUND on every route that names one", async () => {
-		const { site, created } = await turnablePin(world);
-		const other = await turnablePin(world);
-		const foreign = other.created.photos[0]!.id;
+		const setup = await turnablePin(world);
+		const { site, created } = setup;
+		const sibling = await siblingPin(world, setup);
+		const foreign = sibling.photos[0]!.id;
 		const next = await turnablePhoto(world, site.projectId);
 
 		const replies = await Promise.all([
+			rotatePhoto(world.manager, site.projectId, created.id, foreign, 1),
 			replacePhoto(world.manager, site.projectId, created.id, foreign, next),
 			deletePhoto(world.manager, site.projectId, created.id, foreign),
 		]);

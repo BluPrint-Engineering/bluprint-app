@@ -67,7 +67,7 @@ function transpose({ width, height, planes }: Picture): Picture {
 }
 
 // A partial MCU at the flipped edge would land at the opposite edge with its padding in front of
-// real pixels, so it is cut, as jpegtran does by default.
+// real pixels, so it is cut, as jpegtran's -trim does.
 function flipHorizontally(picture: Picture): Picture {
 	const mcu = mcuSize(picture.planes).x;
 	const kept = Math.floor(picture.width / mcu);

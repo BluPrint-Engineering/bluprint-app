@@ -20,11 +20,10 @@ import {
 	type StoredFileRow,
 } from "./files.repository";
 import { checkImage, checkSize, HEADER_BYTES } from "./inspection/check-upload";
-import { ObjectStorage } from "./storage/object-storage";
+import { ObjectStorage, UNDER_LOCK_TIMEOUT_MS } from "./storage/object-storage";
 import { toStoredFile } from "./stored-file";
 
 const LEFTOVER_CLEANUP_BATCH = 50;
-const REMOVAL_UNDER_LOCK_TIMEOUT_MS = 5_000;
 
 function fileNotFound(): ProblemException {
 	return new ProblemException({
@@ -205,7 +204,7 @@ export class FilesService {
 			await this.removeObjects(
 				projectId,
 				unused,
-				AbortSignal.timeout(REMOVAL_UNDER_LOCK_TIMEOUT_MS),
+				AbortSignal.timeout(UNDER_LOCK_TIMEOUT_MS),
 			),
 		);
 	}

@@ -16,6 +16,7 @@ import {
 	type StorageEnv,
 } from "./storage-config";
 
+export const UNDER_LOCK_TIMEOUT_MS = 5_000;
 export const UPLOAD_URL_TTL_SECONDS = 5 * 60;
 export const READ_URL_WINDOW_SECONDS = 60 * 60;
 export const READ_URL_GRACE_SECONDS = 5 * 60;
@@ -118,11 +119,12 @@ export class ObjectStorage {
 		}
 	}
 
-	async get(key: string): Promise<Uint8Array | null> {
+	async get(key: string, signal?: AbortSignal): Promise<Uint8Array | null> {
 		const { config, server } = await this.ready();
 		try {
 			const object = await server.send(
 				new GetObjectCommand({ Bucket: config.bucket, Key: key }),
+				signal && { abortSignal: signal },
 			);
 			return (await object.Body?.transformToByteArray()) ?? null;
 		} catch (error) {
@@ -131,7 +133,12 @@ export class ObjectStorage {
 		}
 	}
 
-	async put(key: string, body: Uint8Array, contentType: string): Promise<void> {
+	async put(
+		key: string,
+		body: Uint8Array,
+		contentType: string,
+		signal?: AbortSignal,
+	): Promise<void> {
 		const { config, server } = await this.ready();
 		await server.send(
 			new PutObjectCommand({
@@ -140,6 +147,7 @@ export class ObjectStorage {
 				Body: body,
 				ContentType: contentType,
 			}),
+			signal && { abortSignal: signal },
 		);
 	}
 
