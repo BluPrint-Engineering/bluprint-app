@@ -138,8 +138,11 @@ describe("POST /api/invitations/sign-up creates the account and accepts", () => 
 		).toHaveLength(1);
 	});
 
-	test("an admin invitation joins as admin and links no project", async () => {
+	test("an admin invitation joins as admin and links no project, even one merged over a manager's invitation with a project", async () => {
 		const email = newEmail();
+		await sendInvitation(world, world.people.carla, email, "assistant", [
+			aurora,
+		]);
 		const { token } = await sendInvitation(
 			world,
 			world.people.ana,

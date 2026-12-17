@@ -15,11 +15,7 @@ import {
 	type JoiningProject,
 } from "./invitation-acceptance.repository";
 import { InvitationAcceptanceWriter } from "./invitation-acceptance-writer";
-import {
-	alreadyInOrganization,
-	linkState,
-	requireOpen,
-} from "./invitation-link";
+import { linkState, requireOpen } from "./invitation-link";
 
 export interface SessionPerson {
 	id: string;
@@ -112,9 +108,6 @@ export class InvitationAcceptanceService {
 
 	async accept(person: SessionPerson, id: string): Promise<void> {
 		requireOpen(await this.mine(person, id));
-		if (await this.members.findByUser(person.id)) {
-			throw alreadyInOrganization();
-		}
 		await this.writer.accept(id, person.id, { kind: "session" });
 	}
 

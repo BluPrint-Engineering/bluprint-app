@@ -24,12 +24,10 @@ export class InvitationAcceptanceWriter {
 		if (!(await this.invitations.insertMember({ ...accepted, userId }))) {
 			throw alreadyInOrganization();
 		}
-		if (accepted.role !== "admin") {
-			await this.invitations.insertProjectMembers(
-				userId,
-				await this.invitations.lockJoiningProjects(invitationId),
-			);
-		}
+		await this.invitations.insertProjectMembers(
+			userId,
+			await this.invitations.lockJoiningProjects(invitationId),
+		);
 		if (through.kind === "link") {
 			await this.invitations.markEmailVerified(userId);
 		}

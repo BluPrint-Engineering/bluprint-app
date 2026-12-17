@@ -81,11 +81,15 @@ describe("POST /api/invitations/lookup reads the link's state", () => {
 		expect((await invitationRow(world.db, id)).status).toBe("pending");
 	});
 
-	test("an admin invitation lists no project", async () => {
+	test("an admin invitation lists no project, even one merged over a manager's invitation with a project", async () => {
+		const email = newEmail();
+		await sendInvitation(world, world.people.carla, email, "assistant", [
+			aurora,
+		]);
 		const { token } = await sendInvitation(
 			world,
 			world.people.ana,
-			newEmail(),
+			email,
 			"admin",
 		);
 
