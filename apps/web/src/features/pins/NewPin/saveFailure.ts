@@ -10,6 +10,7 @@ import {
 	PROJECT_DELIVERED,
 } from "@bluprint/shared";
 import { ApiError } from "@/lib/api";
+import { missingPinFiles } from "../api/createPin";
 import type { NewPinValues } from "./newPinValues";
 
 export type SaveFailure =
@@ -72,6 +73,14 @@ export function saveFailureOf(
 	error: unknown,
 	{ onGeneral, online }: { onGeneral: boolean; online: boolean },
 ): SaveFailure {
+	if (missingPinFiles(error)) {
+		return {
+			kind: "alert",
+			message:
+				"Uma foto não pôde ser recuperada. Remova a foto e tire de novo.",
+			retry: false,
+		};
+	}
 	const code = error instanceof ApiError ? error.problem?.code : undefined;
 	if (code === PROJECT_DELIVERED) {
 		return { kind: "alert", message: DELIVERED, retry: false };

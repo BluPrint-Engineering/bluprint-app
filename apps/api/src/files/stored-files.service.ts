@@ -38,6 +38,7 @@ export class StoredFilesService {
 				status: 409,
 				code: FILE_NOT_READY,
 				detail: `Not a confirmed ${purpose} of this project: ${notReady.join(", ")}.`,
+				ids: notReady,
 			});
 		}
 

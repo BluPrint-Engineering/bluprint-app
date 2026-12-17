@@ -67,11 +67,11 @@ export function PhotosField({
 	onAdd: (photos: PinPhoto[]) => void;
 }) {
 	return (
-		<Field data-invalid={!!errors.photos}>
-			<Controller
-				control={control}
-				name="photos"
-				render={({ field }) => (
+		<Controller
+			control={control}
+			name="photos"
+			render={({ field }) => (
+				<Field data-invalid={!!errors.photos} ref={field.ref} tabIndex={-1}>
 					<PhotoField
 						value={field.value}
 						onChange={field.onChange}
@@ -79,10 +79,10 @@ export function PhotosField({
 						onBusyChange={onBusyChange}
 						onAdd={onAdd}
 					/>
-				)}
-			/>
-			<FieldError errors={[errors.photos]} />
-		</Field>
+					<FieldError errors={[errors.photos]} />
+				</Field>
+			)}
+		/>
 	);
 }
 

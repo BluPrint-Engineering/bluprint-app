@@ -11,6 +11,7 @@ import {
 import { uuidV7 } from "@/lib/uuidV7";
 
 export const MAX_PHOTOS = 3;
+export const PHOTO_MISSING = "Uma foto não chegou ao servidor. Tire de novo.";
 
 export type PinPhoto = {
 	id: string;
@@ -93,7 +94,7 @@ export function PhotoField({
 	}
 
 	function lose(photoId: string) {
-		setError("Uma foto não chegou ao servidor. Tire de novo.");
+		setError(PHOTO_MISSING);
 		onChange(latest.current.filter(({ id }) => id !== photoId));
 	}
 

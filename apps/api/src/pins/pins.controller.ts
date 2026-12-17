@@ -36,7 +36,7 @@ export class PinsController {
 	@ApiOperation({
 		summary: "Create a pin with photos",
 		description:
-			"A manager, assistant or organization admin can create a pin on a current plan of an active project. A repeat with the same valid pin id in the project returns the existing pin without writes; an id used in a different project returns `409 PIN_ID_TAKEN`. The General plan requires a specific discipline, and a discipline plan inherits its discipline. The plan's location determines the pin's location and number. Every photo and thumbnail must be confirmed in the project. A delivered project rejects the request with `409 PROJECT_DELIVERED`.",
+			"A manager, assistant or organization admin can create a pin on a current plan of an active project. A repeat with the same valid pin id in the project returns the existing pin without writes; an id used in a different project returns `409 PIN_ID_TAKEN`. The General plan requires a specific discipline, and a discipline plan inherits its discipline. The plan's location determines the pin's location and number. Every photo and thumbnail must be confirmed in the project. `409 FILE_NOT_READY` gives the refused file ids in `ids`, checking photos before thumbnails. A delivered project rejects the request with `409 PROJECT_DELIVERED`.",
 	})
 	@ZodResponse({
 		status: 201,
