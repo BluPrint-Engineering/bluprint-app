@@ -8,7 +8,7 @@ import {
 	Trash2,
 	Users,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ConfirmDialog, type ConfirmPoint } from "./ConfirmDialog";
@@ -39,6 +39,8 @@ export function AccessSection({ person }: { person: Person }) {
 	const close = () => setDialog(null);
 	const { makeAdmin, removeFromOrganization } = usePersonAccess(person, close);
 	const admin = person.role === "admin";
+	const promoteButton = useRef<HTMLButtonElement>(null);
+	const removeButton = useRef<HTMLButtonElement>(null);
 
 	return (
 		<section
@@ -47,6 +49,7 @@ export function AccessSection({ person }: { person: Person }) {
 		>
 			{!admin && (
 				<Button
+					ref={promoteButton}
 					type="button"
 					variant="outline"
 					onClick={() => setDialog("admin")}
@@ -55,6 +58,7 @@ export function AccessSection({ person }: { person: Person }) {
 				</Button>
 			)}
 			<Button
+				ref={removeButton}
 				type="button"
 				variant="destructive"
 				onClick={() => setDialog("remove")}
@@ -68,6 +72,7 @@ export function AccessSection({ person }: { person: Person }) {
 				title={`Tornar ${person.name} admin?`}
 				points={ADMIN_POINTS}
 				pending={makeAdmin.isPending}
+				returnFocus={promoteButton}
 				action={(size, className) => (
 					<Button
 						type="button"
@@ -87,6 +92,7 @@ export function AccessSection({ person }: { person: Person }) {
 				title={`Remover ${person.name} da construtora?`}
 				points={removalPoints(person.projects.length)}
 				pending={removeFromOrganization.isPending}
+				returnFocus={removeButton}
 				action={(size, className) => (
 					<Button
 						type="button"

@@ -50,6 +50,7 @@ export function PersonPage({ personId }: { personId: string }) {
 	const person = useQuery(personQueryOptions(personId));
 	const refused = useLeaveWhenRefused(personId, person.error);
 	const state = firstLoadState(person);
+	const missing = state === "loading" ? undefined : null;
 
 	return (
 		<>
@@ -59,8 +60,8 @@ export function PersonPage({ personId }: { personId: string }) {
 						Pessoas
 					</BackLink>
 				}
-				title={person.data?.name}
-				meta={person.data?.email}
+				title={person.data?.name ?? missing}
+				meta={person.data?.email ?? missing}
 			/>
 			<PageMain>
 				{person.data && <PersonBody person={person.data} />}

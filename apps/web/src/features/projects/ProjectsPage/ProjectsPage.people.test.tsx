@@ -1,16 +1,29 @@
+import type { OrganizationUnits } from "@bluprint/shared";
 import { screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vitest";
 import { openPeople, user } from "@/test/peopleApi";
 import { projectsApi } from "@/test/projectsApi";
+import { type ApiHandler, json } from "@/test/renderApp";
 import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
 
 const projects = projectsApi(3);
+const units: OrganizationUnits = {
+	contracted: 400,
+	reserved: 100,
+	free: 300,
+	reclaimable: 100,
+};
+
+const titleApi: ApiHandler = (url, init) =>
+	url.pathname === "/api/organization/units"
+		? json(units)
+		: projects(url, init);
 
 function openProjects(
 	role: "admin" | "manager",
 	viewport: "phone" | "desktop",
 ) {
-	return openPeople("/projects", { role, viewport, api: projects });
+	return openPeople("/projects", { role, viewport, api: titleApi });
 }
 
 const titleRow = () =>
@@ -34,12 +47,19 @@ describe("Pessoas entry on the project list (O1)", () => {
 		openProjects("admin", "desktop");
 
 		const people = await screen.findByRole("link", { name: "Pessoas" });
+		const freeUnits = await screen.findByRole("link", {
+			name: "300 unidades livres",
+		});
 		const newProject = screen.getByRole("link", { name: "Nova obra" });
+		const follows = (first: Node, second: Node) =>
+			Boolean(
+				first.compareDocumentPosition(second) &
+					Node.DOCUMENT_POSITION_FOLLOWING,
+			);
+		expect(titleRow()).toContainElement(freeUnits);
 		expect(titleRow()).toContainElement(newProject);
-		expect(
-			people.compareDocumentPosition(newProject) &
-				Node.DOCUMENT_POSITION_FOLLOWING,
-		).toBeTruthy();
+		expect(follows(people, freeUnits)).toBe(true);
+		expect(follows(freeUnits, newProject)).toBe(true);
 	});
 
 	test("opens Pessoas from the button", async () => {

@@ -84,6 +84,26 @@ describe("person page access", () => {
 		).toBeVisible();
 	});
 
+	test.each([
+		["desktop", "Tornar admin"],
+		["phone", "Remover da construtora"],
+	] as const)(
+		"gives the focus back to the button that opened the question on the %s",
+		async (viewport, opener) => {
+			await openPerson(GUILHERME, { viewport });
+
+			await user.click(screen.getByRole("button", { name: opener }));
+			const dialog = await screen.findByRole("alertdialog");
+			await user.click(
+				within(dialog).getByRole("button", { name: "Cancelar" }),
+			);
+
+			await waitFor(() => {
+				expect(screen.getByRole("button", { name: opener })).toHaveFocus();
+			});
+		},
+	);
+
 	test("asks before removing, counting the projects the person leaves (D5)", async () => {
 		await openPerson(GUILHERME);
 

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import {
 	AlertDialog,
 	AlertDialogCancel,
@@ -47,6 +47,7 @@ export function ConfirmDialog({
 	points,
 	pending,
 	action,
+	returnFocus,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -54,16 +55,24 @@ export function ConfirmDialog({
 	points: readonly ConfirmPoint[];
 	pending: boolean;
 	action: (size: "default" | "lg", className?: string) => ReactNode;
+	returnFocus: RefObject<HTMLElement | null>;
 }) {
 	const desktop = useIsDesktop();
 	const handleOpenChange = (next: boolean) => {
 		if (!pending) onOpenChange(next);
 	};
+	const focusOpener = (event: Event) => {
+		event.preventDefault();
+		returnFocus.current?.focus();
+	};
 
 	if (desktop) {
 		return (
 			<AlertDialog open={open} onOpenChange={handleOpenChange}>
-				<AlertDialogContent onOverlayClick={() => handleOpenChange(false)}>
+				<AlertDialogContent
+					onOverlayClick={() => handleOpenChange(false)}
+					onCloseAutoFocus={focusOpener}
+				>
 					<AlertDialogTitle className="[overflow-wrap:anywhere]">
 						{title}
 					</AlertDialogTitle>
@@ -87,7 +96,7 @@ export function ConfirmDialog({
 
 	return (
 		<Drawer open={open} onOpenChange={handleOpenChange} dismissible={!pending}>
-			<DrawerContent role="alertdialog">
+			<DrawerContent role="alertdialog" onCloseAutoFocus={focusOpener}>
 				<DrawerHeader>
 					<DrawerTitle className="[overflow-wrap:anywhere]">
 						{title}

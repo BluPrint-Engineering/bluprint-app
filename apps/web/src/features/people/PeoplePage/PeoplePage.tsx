@@ -65,7 +65,10 @@ export function PeoplePage({ viewerId }: { viewerId: string }) {
 					</BackLink>
 				}
 				title="Pessoas"
-				meta={organization.isPending ? undefined : organization.data?.name}
+				meta={
+					organization.data?.name ??
+					(firstLoadState(organization) === "loading" ? undefined : null)
+				}
 			/>
 			<PageMain>{!forbidden && <PeopleBody viewerId={viewerId} />}</PageMain>
 		</>

@@ -29,7 +29,7 @@ describe("who may open Pessoas", () => {
 
 	test("sends an admin who lost the role while on the list back to the project list (403)", async () => {
 		let role: DefaultRole = "admin";
-		const { router } = openPeople("/people", {
+		const { router, calls } = openPeople("/people", {
 			answer: ({ path }) => {
 				if (path !== "/api/organization/people") return undefined;
 				role = "manager";
@@ -48,5 +48,8 @@ describe("who may open Pessoas", () => {
 		expect(
 			screen.queryByRole("link", { name: "Pessoas" }),
 		).not.toBeInTheDocument();
+		expect(
+			calls.filter(({ path }) => path === "/api/organization/people"),
+		).toHaveLength(1);
 	});
 });

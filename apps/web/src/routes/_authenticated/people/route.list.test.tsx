@@ -125,6 +125,7 @@ describe("people list", () => {
 		await user.click(screen.getByRole("button", { name: "Limpar busca" }));
 
 		expect(screen.getByRole("textbox", { name: SEARCH })).toHaveValue("");
+		expect(screen.getByRole("textbox", { name: SEARCH })).toHaveFocus();
 		expect(within(section()).getAllByRole("listitem")).toHaveLength(5);
 	});
 

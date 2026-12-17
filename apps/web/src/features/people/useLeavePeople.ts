@@ -7,7 +7,10 @@ export function useLeavePeople() {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 	return useCallback(async () => {
-		await queryClient.invalidateQueries(organizationQueryOptions);
+		await queryClient.invalidateQueries({
+			queryKey: organizationQueryOptions.queryKey,
+			exact: true,
+		});
 		await navigate({ to: "/projects", replace: true });
 	}, [queryClient, navigate]);
 }

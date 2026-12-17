@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vitest";
 import {
 	ANA,
+	failure,
 	GUILHERME,
 	JULIA,
 	openPeople,
@@ -110,6 +111,17 @@ describe("person page", () => {
 		expect(
 			await screen.findByRole("region", { name: "Na construtora" }),
 		).toBeVisible();
+	});
+
+	test("tells the person could not be read without a name placeholder", async () => {
+		openPeople(personPath(GUILHERME), {
+			answer: ({ method }) => (method === "GET" ? failure() : undefined),
+		});
+
+		expect(
+			await screen.findByText("Não foi possível carregar esta pessoa"),
+		).toBeVisible();
+		expect(document.querySelectorAll("[data-slot=skeleton]")).toHaveLength(0);
 	});
 
 	test("sends the viewer's own address to the list", async () => {
