@@ -449,3 +449,55 @@ test("crops one unit out of the floor page, and the final image holds only that 
 		SAME_AREA_INK_OVERLAP_FLOOR,
 	);
 });
+
+test("saves a PDF page as a plan and offers another page (#480)", async ({
+	page,
+	isMobile,
+}) => {
+	test.setTimeout(90_000);
+	const { projectId, unit } = await createUnit(page);
+	await page.goto(`/projects/${projectId}/plans/new?location=${unit}`);
+	await pickPlan(page, TWO_PAGE_PLAN);
+	await page.getByRole("button", { name: "Pavimento tipo Página 1" }).click();
+	if (isMobile) {
+		await page.getByRole("button", { name: "Continuar" }).click();
+		await page.getByRole("button", { name: "Continuar" }).click();
+	}
+
+	await expect(
+		page.getByRole("textbox", { name: "Nome da planta" }),
+	).toHaveValue("Pavimento tipo");
+	await expect(
+		page.getByText("Veio do título da página no PDF."),
+	).toBeVisible();
+	await page.getByRole("button", { name: "Salvar na 101" }).click();
+	await expect(page.getByText("Planta salva na 101.")).toBeVisible({
+		timeout: 60_000,
+	});
+	const another = page.getByRole("button", { name: "Outra página" });
+	await expect(another).toBeVisible();
+
+	const listed = await page.request.get(
+		`/api/projects/${projectId}/locations/${unit}/plans`,
+	);
+	expect(listed.ok()).toBe(true);
+	const body = (await listed.json()) as {
+		items: {
+			name: string;
+			locationId: string;
+			supersededAt: string | null;
+		}[];
+	};
+	expect(body.items).toEqual([
+		expect.objectContaining({
+			name: "Pavimento tipo",
+			locationId: unit,
+			supersededAt: null,
+		}),
+	]);
+
+	await another.click();
+	await expect(
+		page.getByRole("button", { name: "Pavimento tipo Página 1" }),
+	).toBeVisible();
+});

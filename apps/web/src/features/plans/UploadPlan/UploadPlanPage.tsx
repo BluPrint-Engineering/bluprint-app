@@ -1,8 +1,11 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PageMain } from "@/components/PageBand";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { usePlanCrop } from "./Crop/usePlanCrop";
 import { DesktopFlow } from "./DesktopFlow";
+import { keepPlanFile } from "./Details/keptPlanFile";
+import { PlanDetails } from "./Details/PlanDetails";
+import { usePlanDetails, useReopenKeptPlan } from "./Details/usePlanDetails";
 import { FileChoice } from "./file/FileChoice";
 import { outdatedForPdf, planFileAccept } from "./file/planFile";
 import { MobileFlow } from "./MobileFlow";
@@ -34,27 +37,87 @@ function previewSource(
 	return { ...pagePreview, alt: `Prévia da página ${page}` };
 }
 
+function cancelToFile(
+	reset: () => void,
+	setReturnFocus: (next: boolean) => void,
+) {
+	return () => {
+		setReturnFocus(true);
+		reset();
+	};
+}
+
+function PlanForm({
+	details,
+	origin,
+	buttons,
+}: {
+	details: ReturnType<typeof usePlanDetails>;
+	origin: string | undefined;
+	buttons: boolean;
+}) {
+	return (
+		<PlanDetails
+			name={details.name}
+			hint={details.hint}
+			onName={details.onName}
+			disciplines={details.disciplines}
+			disciplineId={details.disciplineId}
+			onDiscipline={details.onDiscipline}
+			replaced={details.replaced}
+			structure={details.structure}
+			origin={origin}
+			locationIds={details.locationIds}
+			onLocations={details.onLocations}
+			locationCount={details.locationCount}
+			save={details.save}
+			buttons={buttons}
+		/>
+	);
+}
+
 export function UploadPlanPage({
 	projectId,
 	locationId,
+	disciplineId,
 }: {
 	projectId: string;
 	locationId: string | undefined;
+	disciplineId: string | undefined;
 }) {
 	const outdated = useMemo(() => outdatedForPdf(navigator.userAgent), []);
 	const pdfAllowed = outdated === null;
 	const desktop = useIsDesktop();
 	const input = useRef<HTMLInputElement>(null);
+	const [returnFocus, setReturnFocus] = useState(false);
 	const upload = useUploadPlan(pdfAllowed);
 	const { state, page } = upload;
 	const pagePreview = usePagePreview(
 		state.kind === "pdf" ? state.pdf : null,
 		page,
 	);
-	const pick = () => input.current?.click();
 	const opened = state.kind === "pdf" || state.kind === "image" ? state : null;
 	const preview = previewSource(state, page, pagePreview);
 	const crop = usePlanCrop(opened, page, upload.crop, upload.setCrop);
+	const details = usePlanDetails({
+		projectId,
+		origin: locationId,
+		disciplineFromSearch: disciplineId,
+		opened,
+		page,
+		crop: upload.crop,
+		cropFailed: crop?.failed === true,
+		onAnotherPage: upload.clearPage,
+		onCancel: cancelToFile(upload.reset, setReturnFocus),
+	});
+	useReopenKeptPlan(projectId, details.draft, upload.choose);
+	useEffect(() => {
+		if (opened) keepPlanFile(projectId, opened.file);
+	}, [opened, projectId]);
+	const pick = () => input.current?.click();
+	const form = (
+		<PlanForm details={details} origin={locationId} buttons={desktop} />
+	);
 
 	return (
 		<>
@@ -71,6 +134,7 @@ export function UploadPlanPage({
 						outdatedForPdf={outdated}
 						opening={state.kind === "opening" ? state.opening : null}
 						problem={upload.problem}
+						focusChoose={returnFocus}
 						onPick={pick}
 					/>
 				) : desktop ? (
@@ -80,6 +144,7 @@ export function UploadPlanPage({
 						onPage={upload.selectPage}
 						preview={preview}
 						crop={crop}
+						details={form}
 					/>
 				) : (
 					<MobileFlow
@@ -90,6 +155,8 @@ export function UploadPlanPage({
 						onPage={upload.selectPage}
 						preview={preview}
 						crop={crop}
+						details={form}
+						save={details.save}
 					/>
 				)}
 			</PageMain>

@@ -1,0 +1,30 @@
+import {
+	DISCIPLINE_NOT_APPLIED,
+	DISCIPLINE_WITHOUT_PLAN,
+	PLAN_LOCATION_INVALID,
+	PROJECT_DELIVERED,
+} from "@bluprint/shared";
+import { ApiError } from "@/lib/api";
+
+export type PlanSaveFailure = { message: string; retry: boolean };
+
+const REFUSED: Record<string, string> = {
+	[PROJECT_DELIVERED]: "A obra foi entregue e não recebe plantas.",
+	[DISCIPLINE_NOT_APPLIED]:
+		"Esta disciplina não vale em todos os locais escolhidos.",
+	[DISCIPLINE_WITHOUT_PLAN]: "Esta disciplina não tem planta própria.",
+	[PLAN_LOCATION_INVALID]: "Um local escolhido não recebe planta.",
+};
+
+const RETRY =
+	"Não foi possível salvar a planta. Confira sua conexão e tente de novo.";
+
+export function planSaveFailure(error: unknown): PlanSaveFailure {
+	if (typeof navigator !== "undefined" && navigator.onLine === false) {
+		return { message: "Sem conexão. A planta não foi salva.", retry: true };
+	}
+	const code = error instanceof ApiError ? error.problem?.code : undefined;
+	const refused = code ? REFUSED[code] : undefined;
+	if (refused) return { message: refused, retry: false };
+	return { message: RETRY, retry: true };
+}

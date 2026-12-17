@@ -77,15 +77,33 @@ export function useUploadPlan(pdfAllowed: boolean) {
 		[page],
 	);
 
+	const clearPage = useCallback(() => {
+		setPage(null);
+		setCrop(null);
+		setStep("page");
+	}, []);
+
+	const reset = useCallback(() => {
+		attempt.current += 1;
+		replaceOpened(null);
+		setState({ kind: "empty" });
+		setProblem(null);
+		setPage(null);
+		setCrop(null);
+		setStep("page");
+	}, [replaceOpened]);
+
 	return {
 		state,
 		problem,
 		page,
 		selectPage,
+		clearPage,
 		crop,
 		setCrop,
 		step,
 		setStep,
 		choose,
+		reset,
 	};
 }
