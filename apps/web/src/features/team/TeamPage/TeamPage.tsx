@@ -157,7 +157,7 @@ export function TeamPage({
 						)}
 						{addPeople.open && (
 							<AddPeopleDialog
-								project={project}
+								source={{ kind: "team", project }}
 								viewerId={viewerId}
 								restored={addPeople.restored}
 								onClose={addPeople.hide}

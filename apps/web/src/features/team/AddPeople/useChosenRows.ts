@@ -4,15 +4,18 @@ import {
 	MAX_TEAM_ADDITION_PEOPLE,
 } from "@bluprint/shared";
 import { useState } from "react";
-import type { ChosenInvitation, TeamAdditionDraft } from "../api";
+import type { ChosenInvitation, ChosenPerson, TeamAdditionDraft } from "../api";
 import { type ChosenRow, rowKey, rowsOf, withRole } from "./chosenRows";
 
 export function useChosenRows(
 	restored: TeamAdditionDraft | undefined,
 	fixedRole: boolean,
+	initialPerson: ChosenPerson | undefined,
 ) {
 	const [rows, setRows] = useState<ChosenRow[]>(() =>
-		rowsOf(restored, fixedRole),
+		restored === undefined && initialPerson
+			? [{ kind: "member", ...initialPerson }]
+			: rowsOf(restored, fixedRole),
 	);
 	const [alreadyMember, setAlreadyMember] = useState<ReadonlySet<string>>(
 		new Set(),

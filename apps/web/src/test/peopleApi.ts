@@ -205,7 +205,12 @@ export function openPeople(
 	const api = peopleApi(options);
 	const stub = stubApi(signedIn, {
 		organization: { ...organization, role: options.role ?? "admin" },
-		api: (url, init) => options.api?.(url, init) ?? api.handler(url, init),
+		api: (url, init) =>
+			options.api?.(url, init) ??
+			api.handler(url, init) ??
+			(url.pathname === "/api/organization/invitations"
+				? json({ invitations: [] })
+				: undefined),
 	});
 	return { ...renderAt(path), ...stub, ...api };
 }

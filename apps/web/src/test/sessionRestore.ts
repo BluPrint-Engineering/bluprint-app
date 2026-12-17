@@ -12,6 +12,7 @@ import { type Entry, openForms, type Page } from "./sessionRestore/entry";
 import { facadePage } from "./sessionRestore/facade";
 import { floorPage } from "./sessionRestore/floor";
 import { newPinPage } from "./sessionRestore/newPin";
+import { peoplePage, personPage } from "./sessionRestore/people";
 import { pinsPage } from "./sessionRestore/pins";
 import { newProjectPage, unitsPage } from "./sessionRestore/projects";
 import { roomsPage } from "./sessionRestore/rooms";
@@ -229,6 +230,9 @@ export const PAGES = {
 	contractorsPhone: () => contractorsPage(true),
 	pins: pinsPage,
 	team: teamPage,
+	people: () => peoplePage(false),
+	peopleAlone: () => peoplePage(true),
+	person: personPage,
 	plan: () => newPinPage(),
 	planPhone: () => newPinPage(true),
 };
@@ -257,6 +261,9 @@ const GROUP_OF_PAGE = {
 	contractorsPhone: "contractors",
 	pins: "pins",
 	team: "team",
+	people: "people",
+	peopleAlone: "people",
+	person: "people",
 	plan: "pins",
 	planPhone: "pins",
 } as const satisfies Record<PageKey, string>;
@@ -363,6 +370,9 @@ export const ROWS: Row[] = [
 	[62, "pins", "commentPin", "comment-pin", "full"],
 	[63, "plan", "createPin", "create-pin", "full"],
 	[64, "planPhone", "createPin", "create-pin", "entry"],
+	[65, "people", "addPeople", "add-people", "entry"],
+	[66, "peopleAlone", "addPeople", "add-people", "entry"],
+	[67, "person", "addToProject", "add-people", "entry"],
 ];
 
 function rowsReturningFocus(rows: Row[]): Row[] {

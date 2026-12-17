@@ -129,7 +129,7 @@ describe("people list", () => {
 		expect(within(section()).getAllByRole("listitem")).toHaveLength(5);
 	});
 
-	test("tells an admin alone in the organization to add people, offering no add button (P6)", async () => {
+	test("opens Adicionar pessoas for an admin alone without pending invitations (P6, #522)", async () => {
 		openPeople("/people", { people: viewerOnly() });
 
 		expect(await screen.findByText("Só você por aqui")).toBeVisible();
@@ -137,7 +137,13 @@ describe("people list", () => {
 		expect(
 			screen.queryByRole("region", { name: "Na construtora" }),
 		).not.toBeInTheDocument();
-		expect(screen.queryByRole("button", { name: /Adicionar/ })).toBeNull();
-		expect(screen.queryByRole("link", { name: /Adicionar/ })).toBeNull();
+		const empty = screen.getByRole("status");
+		const opener = within(empty).getByRole("button", {
+			name: "Adicionar pessoas",
+		});
+		await user.click(opener);
+		expect(
+			await screen.findByRole("dialog", { name: "Adicionar pessoas" }),
+		).toBeVisible();
 	});
 });

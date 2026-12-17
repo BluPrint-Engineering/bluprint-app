@@ -1,7 +1,7 @@
 import {
 	type CreateInvitations,
 	createInvitationsSchema,
-	type EffectiveRole,
+	type DefaultRole,
 	INVITATION_NOT_CANCELLED,
 	INVITATION_NOT_FOUND,
 	type Invitation,
@@ -14,6 +14,7 @@ import { CASA_MOINHOS, RESIDENCIAL_AURORA } from "@/test/teamAdditionsApi";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const INVITATIONS = "/api/invitations";
+const ORGANIZATION_LIST = "/api/organization/invitations";
 const PROJECT_LIST = /^\/api\/projects\/([^/]+)\/invitations$/;
 const ACTION = /^\/api\/invitations\/([^/]+)\/(resend|cancel|undo-cancel)$/;
 
@@ -30,8 +31,8 @@ export function pendingInvitation({
 	canManage = true,
 }: {
 	email: string;
-	role?: EffectiveRole;
-	project?: TeamAdditionProject;
+	role?: DefaultRole;
+	project?: TeamAdditionProject | null;
 	daysLeft?: number;
 	sent?: boolean;
 	canManage?: boolean;
@@ -41,7 +42,10 @@ export function pendingInvitation({
 		email,
 		role,
 		status: "pending",
-		projects: [{ projectId: project.id, name: project.name, role }],
+		projects:
+			project && role !== "admin"
+				? [{ projectId: project.id, name: project.name, role }]
+				: [],
 		expiresAt: new Date(Date.now() + daysLeft * DAY_MS).toISOString(),
 		sent,
 		canManage,
@@ -150,6 +154,11 @@ export function invitationsServer({
 
 	const handler = (url: URL, init?: RequestInit): Reply | undefined => {
 		const method = init?.method ?? "GET";
+		if (url.pathname === ORGANIZATION_LIST && method === "GET") {
+			reads.push("organization");
+			if (offline) return Promise.reject(new TypeError("Failed to fetch"));
+			return json({ invitations: pending() });
+		}
 		const listed = PROJECT_LIST.exec(url.pathname);
 		if (listed?.[1] && method === "GET") return list(listed[1]);
 		if (url.pathname === INVITATIONS && method === "POST") {

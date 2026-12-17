@@ -9,6 +9,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 import {
 	CANCEL_INVITATION,
 	EXPIRED,
@@ -79,10 +80,12 @@ function InvitationMenu({
 export function InvitationRow({
 	invitation,
 	detail,
+	projects,
 	actions,
 }: {
 	invitation: Invitation;
 	detail: string;
+	projects?: string | undefined;
 	actions: InvitationActions | undefined;
 }) {
 	return (
@@ -92,13 +95,23 @@ export function InvitationRow({
 				<span className="truncate text-base font-medium">
 					{invitation.email}
 				</span>
-				<span className="flex min-w-0 items-center gap-(--space-2)">
+				<span
+					className={cn(
+						"flex min-w-0 items-center gap-(--space-2)",
+						projects && "flex-wrap gap-y-1",
+					)}
+				>
 					<Marker invitation={invitation} />
 					<span className="truncate text-sm text-muted-foreground">
 						{detail}
 					</span>
 				</span>
 			</div>
+			{projects && (
+				<span className="hidden min-w-0 basis-1/3 text-sm text-muted-foreground [overflow-wrap:anywhere] md:block">
+					{projects}
+				</span>
+			)}
 			{actions && <InvitationMenu email={invitation.email} actions={actions} />}
 		</li>
 	);

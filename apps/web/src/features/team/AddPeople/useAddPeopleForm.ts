@@ -1,4 +1,4 @@
-import type { ProjectSummary, TeamAdditionProject } from "@bluprint/shared";
+import type { TeamAdditionProject } from "@bluprint/shared";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -15,12 +15,13 @@ import {
 	teamQueryOptions,
 	useAddPeopleMutation,
 } from "../api";
+import type { AddPeopleSource } from "./AddPeopleDialog";
 import { sentText } from "./addPeopleText";
 import { batchOf, rowKey } from "./chosenRows";
 import type { ProjectsReading } from "./ProjectChecks";
 import { useChosenRows } from "./useChosenRows";
 
-function useProjectsReading(currentId: string): ProjectsReading {
+function useProjectsReading(currentId: string | undefined): ProjectsReading {
 	const projects = useQuery(teamAdditionProjectsQueryOptions);
 	if (projects.data) {
 		const list = projects.data.projects;
@@ -81,22 +82,25 @@ function announce(
 }
 
 export function useAddPeopleForm({
-	project,
+	source,
 	fixedRole,
 	restored,
 	onClose,
 }: {
-	project: ProjectSummary;
+	source: AddPeopleSource;
 	fixedRole: boolean;
 	restored: TeamAdditionDraft | undefined;
 	onClose: () => void;
 }) {
-	const chosen = useChosenRows(restored, fixedRole);
+	const project = source.kind === "team" ? source.project : undefined;
+	const initialPerson = source.kind === "person" ? source.person : undefined;
+	const chosen = useChosenRows(restored, fixedRole, initialPerson);
 	const [chosenProjects, setChosenProjects] = useState<MarkedProject[]>(
-		restored?.projects ?? [{ id: project.id, name: project.name }],
+		restored?.projects ??
+			(project ? [{ id: project.id, name: project.name }] : []),
 	);
 	const [missingProject, setMissingProject] = useState(false);
-	const reading = useProjectsReading(project.id);
+	const reading = useProjectsReading(project?.id);
 	const marked = markedOn(reading, chosenProjects);
 	const onEveryProject = useOnEveryProject(marked);
 	const add = useAddPeopleMutation();
@@ -120,7 +124,7 @@ export function useAddPeopleForm({
 		if (needsProject && marked.length === 0) return setMissingProject(true);
 		const batch = batchOf(chosen.rows);
 		add.mutate(
-			{ ...batch, projects: marked },
+			{ ...batch, entry: source.kind, projects: marked },
 			{
 				onSuccess: (outcome) => {
 					const kept = announce(outcome, batch.invitations);

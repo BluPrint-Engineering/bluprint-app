@@ -4,6 +4,7 @@ import { useId } from "react";
 import { LIST_CARD } from "../../components/listCard";
 import { SectionHeading } from "../../components/SectionHeading";
 import { ALL_PROJECTS, projectCountText, ROLE_LABELS } from "../../peopleText";
+import { PersonAddProject } from "./PersonAddProject";
 import { ProjectRow } from "./ProjectRow";
 import { useTeamActions } from "./useTeamActions";
 
@@ -59,6 +60,14 @@ export function PersonProjects({ person }: { person: Person }) {
 						/>
 					))}
 				</ul>
+			)}
+			{person.role !== "admin" && (
+				<PersonAddProject
+					key={person.userId}
+					userId={person.userId}
+					name={person.name}
+					role={person.role}
+				/>
 			)}
 		</section>
 	);

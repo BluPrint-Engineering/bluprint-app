@@ -21,7 +21,7 @@ async function alone({ page, shot, expect, accounts }) {
 	await page.getByRole("link", { name: "Pessoas" }).click();
 	await expect(page.getByText("Só você por aqui")).toBeVisible();
 	await expect(page.getByText("Adicione quem trabalha nas obras.")).toBeVisible();
-	await expect(page.getByRole("button", { name: /Adicionar/ })).toHaveCount(0);
+	await expect(page.getByRole("status").filter({ hasText: "Só você por aqui" }).getByRole("button", { name: "Adicionar pessoas" })).toBeVisible();
 	await shot("alone");
 }
 

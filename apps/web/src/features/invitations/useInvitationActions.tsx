@@ -1,9 +1,10 @@
-import type { Invitation } from "@bluprint/shared";
-import { useQueryClient } from "@tanstack/react-query";
+import type { Invitation, InvitationList } from "@bluprint/shared";
+import { type QueryKey, useQueryClient } from "@tanstack/react-query";
 import { Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import {
 	invitationFailureOf,
+	organizationInvitationsQueryOptions,
 	projectInvitationsQueryOptions,
 	useCancelInvitationMutation,
 	useResendInvitationMutation,
@@ -20,14 +21,23 @@ import {
 import type { InvitationActions } from "./row/InvitationRow";
 
 export function useInvitationActions(projectId: string) {
+	return useInvitationListActions(
+		projectInvitationsQueryOptions(projectId).queryKey,
+	);
+}
+
+export function useOrganizationInvitationActions() {
+	return useInvitationListActions(organizationInvitationsQueryOptions.queryKey);
+}
+
+function useInvitationListActions(queryKey: QueryKey) {
 	const queryClient = useQueryClient();
-	const { queryKey } = projectInvitationsQueryOptions(projectId);
-	const resend = useResendInvitationMutation(projectId);
-	const cancel = useCancelInvitationMutation(projectId);
-	const undo = useUndoCancelInvitationMutation(projectId);
+	const resend = useResendInvitationMutation(queryKey);
+	const cancel = useCancelInvitationMutation(queryKey);
+	const undo = useUndoCancelInvitationMutation(queryKey);
 
 	function change(id: string, apply: (row: Invitation) => Invitation | null) {
-		queryClient.setQueryData(queryKey, (data) =>
+		queryClient.setQueryData<InvitationList>(queryKey, (data) =>
 			data
 				? {
 						invitations: data.invitations.flatMap((row) => {
@@ -65,7 +75,7 @@ export function useInvitationActions(projectId: string) {
 	async function cancelInvitation(invitation: Invitation) {
 		const index =
 			queryClient
-				.getQueryData(queryKey)
+				.getQueryData<InvitationList>(queryKey)
 				?.invitations.findIndex(({ id }) => id === invitation.id) ?? 0;
 		try {
 			await cancel.mutateAsync({ invitation });
