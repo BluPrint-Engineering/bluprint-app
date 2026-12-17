@@ -1,7 +1,6 @@
-import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { createOrganization, signInAs } from "../accounts";
+import { boxOf, createUnit } from "../upload-plan";
 
 const TWO_PAGE_PLAN = fileURLToPath(
 	new URL("../fixtures/two-page-plan.pdf", import.meta.url),
@@ -27,57 +26,10 @@ test.use({
 	},
 });
 
-async function createUnit(page: Page) {
-	const { admin } = await createOrganization();
-	await signInAs(page, admin);
-
-	const projectId = randomUUID();
-	const created = await page.request.post("/api/projects", {
-		data: { id: projectId, name: "Residencial Aroeira", units: 20 },
-	});
-	expect(created.ok()).toBe(true);
-
-	const tower = randomUUID();
-	const floor = randomUUID();
-	const unit = randomUUID();
-	const structure = await page.request.post(
-		`/api/projects/${projectId}/structure`,
-		{
-			data: {
-				locations: [
-					{
-						id: tower,
-						parentId: null,
-						type: "tower",
-						name: "Torre A",
-						position: 0,
-					},
-					{
-						id: floor,
-						parentId: tower,
-						type: "floor",
-						name: "1º andar",
-						position: 0,
-					},
-					{ id: unit, parentId: floor, type: "unit", name: "101", position: 0 },
-				],
-			},
-		},
-	);
-	expect(structure.ok()).toBe(true);
-	return { projectId, unit };
-}
-
 async function pickPlan(page: Page, file: string) {
 	const chooser = page.waitForEvent("filechooser");
 	await page.getByRole("button", { name: "Escolher arquivo" }).click();
 	await (await chooser).setFiles(file);
-}
-
-async function boxOf(locator: Locator) {
-	const box = await locator.boundingBox();
-	if (!box) throw new Error(`${locator} has no box`);
-	return box;
 }
 
 function naturalSize(image: Locator) {
@@ -211,18 +163,6 @@ async function holdThumbnails(page: Page) {
 		page.evaluate('window.dispatchEvent(new Event("release-thumbnails"))');
 }
 
-async function holdRequest(page: Page, url: string) {
-	let release = () => {};
-	const released = new Promise<void>((resolve) => {
-		release = resolve;
-	});
-	await page.route(url, async (route) => {
-		await released;
-		await route.continue();
-	});
-	return release;
-}
-
 function sentRequests(page: Page) {
 	const sent: string[] = [];
 	page.on("request", (request) => {
@@ -303,32 +243,6 @@ test("picks the page pressed while its thumbnail is still drawing (#479)", async
 	await page.mouse.up();
 
 	await expect(second).toHaveAttribute("aria-pressed", "true");
-});
-
-test("goes back to the unit pressed while its name is still loading (#479)", async ({
-	page,
-}) => {
-	const { projectId, unit } = await createUnit(page);
-	const releaseLocation = await holdRequest(
-		page,
-		`**/api/projects/${projectId}/locations/${unit}`,
-	);
-
-	await page.goto(`/projects/${projectId}/plans/new?location=${unit}`);
-
-	const loading = await boxOf(
-		page.getByRole("link").locator("[data-slot=skeleton]"),
-	);
-	await page.mouse.move(
-		loading.x + loading.width / 2,
-		loading.y + loading.height / 2,
-	);
-	await page.mouse.down();
-	releaseLocation();
-	await expect(page.getByRole("link", { name: "101" })).toBeVisible();
-	await page.mouse.up();
-
-	await expect(page).toHaveURL(`/projects/${projectId}/locations/${unit}`);
 });
 
 test("draws a black-and-white scan and a JPEG 2000 scan, whose images need pdf.js's decoders (#479)", async ({
