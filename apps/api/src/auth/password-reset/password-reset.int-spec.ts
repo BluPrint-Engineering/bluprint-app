@@ -41,6 +41,7 @@ let memory: MemoryMailTransport;
 let appUrl: string;
 let signUps: SignUps | undefined;
 let forwardedFor = 1;
+let releaseHeldSend: () => void = () => undefined;
 
 beforeAll(async () => {
 	const moduleRef = await Test.createTestingModule({
@@ -63,6 +64,7 @@ afterAll(async () => {
 });
 
 afterEach(() => {
+	releaseHeldSend();
 	jest.restoreAllMocks();
 });
 
@@ -179,9 +181,8 @@ describe("requesting a link", () => {
 
 	test("answers before the email goes out", async () => {
 		const { email } = await account("Carla Dias");
-		let release: (receipt: MailReceipt) => void = () => undefined;
 		const held = new Promise<MailReceipt>((resolve) => {
-			release = resolve;
+			releaseHeldSend = () => resolve({ messageId: "memory-held" });
 		});
 		const send = jest.spyOn(memory, "send").mockReturnValueOnce(held);
 
@@ -190,7 +191,6 @@ describe("requesting a link", () => {
 		expect(res.status).toBe(200);
 		expect(res.body).toEqual(SAME_ANSWER);
 		expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: email }));
-		release({ messageId: "memory-held" });
 	});
 
 	test("a failed send answers the same and logs the idempotency key, never the link or the email", async () => {
