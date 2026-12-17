@@ -92,6 +92,29 @@ export class PinsRepository {
 		return next!.number;
 	}
 
+	async coordinateScale(
+		x: number,
+		y: number,
+	): Promise<{ x: number; y: number }> {
+		const { rows } = await this.txHost.tx.execute<{ x: string; y: string }>(
+			sql`select ${x}::numeric(8, 6) as x, ${y}::numeric(8, 6) as y`,
+		);
+		return { x: Number(rows[0]!.x), y: Number(rows[0]!.y) };
+	}
+
+	async place(
+		projectId: string,
+		id: string,
+		place: { planId: string; x: number; y: number; updatedAt: Date },
+	): Promise<PinRow | undefined> {
+		const [saved] = await this.txHost.tx
+			.update(pin)
+			.set(place)
+			.where(and(eq(pin.id, id), eq(pin.projectId, projectId)))
+			.returning();
+		return saved;
+	}
+
 	async insert(row: NewPinRow): Promise<PinRow | undefined> {
 		const [saved] = await this.txHost.tx
 			.insert(pin)
