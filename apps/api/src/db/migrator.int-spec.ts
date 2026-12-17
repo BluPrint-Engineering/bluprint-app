@@ -132,12 +132,16 @@ describe("applyMigrations retrying the first connection (issue #176)", () => {
 		standIn = undefined;
 	});
 
-	test.each<{ fault: ConnectionFault; logged: string }>([
-		{ fault: "drop", logged: ": Connection terminated unexpectedly;" },
-		{ fault: "reset", logged: " (ECONNRESET): " },
+	test.each<{ fault: ConnectionFault; logged: RegExp }>([
+		{
+			fault: "drop",
+			logged:
+				/(: Connection terminated unexpectedly| \(ECONNRESET\): \S+ ECONNRESET)/,
+		},
+		{ fault: "reset", logged: / \(ECONNRESET\): \S+ ECONNRESET/ },
 		{
 			fault: "hold",
-			logged: ": Connection terminated due to connection timeout;",
+			logged: /: Connection terminated due to connection timeout;/,
 		},
 	])(
 		"applies every migration when the first two connections $fault",
@@ -159,7 +163,7 @@ describe("applyMigrations retrying the first connection (issue #176)", () => {
 				expect(line).toMatch(
 					new RegExp(`attempt ${index + 1} of 5 failed after \\d+\\.\\d s`),
 				);
-				expect(line).toContain(logged);
+				expect(line).toMatch(logged);
 			});
 		},
 	);
@@ -193,6 +197,22 @@ describe("applyMigrations retrying the first connection (issue #176)", () => {
 		}
 	});
 
+	test("rejects with the last connection error when the failures differ", async () => {
+		standIn = await startTcpStandIn({
+			faults: ["reset", "reset", "reset", "reset", "hold"],
+		});
+
+		await expect(
+			applyMigrations(
+				urlThroughPort(urlFor("bluprint"), standIn.port),
+				options(),
+			),
+		).rejects.toThrow("Connection terminated due to connection timeout");
+
+		expect(standIn.accepted()).toBe(attempts);
+		expect(lines[0]).toContain("(ECONNRESET)");
+	});
+
 	test("gives up after five attempts against a localhost port that refuses connections", async () => {
 		const localhost = new URL(urlFor("bluprint"));
 		localhost.hostname = "localhost";
@@ -220,24 +240,34 @@ describe("applyMigrations retrying the first connection (issue #176)", () => {
 	test.each([
 		{ problem: "a wrong password", code: "28P01" },
 		{ problem: "a database that does not exist", code: "3D000" },
-	])("fails on the first attempt with $problem", async ({ problem, code }) => {
-		standIn = await startTcpStandIn({ forwardTo: urlFor("postgres") });
-		const throughStandIn = urlThroughPort(urlFor("postgres"), standIn.port);
-		const url =
-			problem === "a wrong password"
-				? urlWithPassword(throughStandIn, password)
-				: urlThroughPort(
-						urlFor(`bluprint_missing_${randomUUID().slice(0, 8)}`),
-						standIn.port,
-					);
+	])(
+		"fails on the first attempt with $problem, logging it without a retry",
+		async ({ problem, code }) => {
+			standIn = await startTcpStandIn({ forwardTo: urlFor("postgres") });
+			const throughStandIn = urlThroughPort(urlFor("postgres"), standIn.port);
+			const url =
+				problem === "a wrong password"
+					? urlWithPassword(throughStandIn, password)
+					: urlThroughPort(
+							urlFor(`bluprint_missing_${randomUUID().slice(0, 8)}`),
+							standIn.port,
+						);
 
-		await expect(applyMigrations(url, options())).rejects.toMatchObject({
-			code,
-		});
+			await expect(applyMigrations(url, options())).rejects.toMatchObject({
+				code,
+			});
 
-		expect(standIn.accepted()).toBe(1);
-		expect(lines).toEqual([]);
-	});
+			expect(standIn.accepted()).toBe(1);
+			expect(lines).toHaveLength(1);
+			expect(lines[0]).toMatch(
+				new RegExp(
+					`attempt 1 of 5 failed after \\d+\\.\\d s \\(${code}\\): .+; giving up$`,
+				),
+			);
+			expect(lines[0]).not.toContain(url);
+			expect(lines[0]).not.toContain(password);
+		},
+	);
 
 	test("does not retry a migration that fails with a SQL error", async () => {
 		const database = await createRetryScratchDatabase();
@@ -254,6 +284,9 @@ describe("applyMigrations retrying the first connection (issue #176)", () => {
 		).rejects.toMatchObject({ cause: { code: "42P07" } });
 
 		expect(lines).toEqual([]);
+		expect(standIn.sentToServer().split('CREATE TABLE "user"').length - 1).toBe(
+			1,
+		);
 		expect(await appliedMigrations(database)).toBe(0);
 	});
 });

@@ -40,10 +40,7 @@ function isConnectionFailure(error: unknown): error is ConnectionFailure {
 	);
 }
 
-function isTransientConnectionError(
-	error: unknown,
-): error is ConnectionFailure {
-	if (!isConnectionFailure(error)) return false;
+function isTransientConnectionError(error: ConnectionFailure): boolean {
 	return typeof error.code === "string"
 		? transientErrorCodes.has(error.code)
 		: transientCodelessMessages.has(error.message);
@@ -85,8 +82,10 @@ export async function connectWithRetry(
 		try {
 			return await pool.connect();
 		} catch (error) {
-			if (!isTransientConnectionError(error)) throw error;
-			const nextDelayMs = retryDelaysMs[attempt - 1];
+			if (!isConnectionFailure(error)) throw error;
+			const nextDelayMs = isTransientConnectionError(error)
+				? retryDelaysMs[attempt - 1]
+				: undefined;
 			log(
 				describeFailure(
 					attempt,

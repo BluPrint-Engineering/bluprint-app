@@ -7,6 +7,7 @@ export type ConnectionFault = "drop" | "reset" | "hold";
 export interface TcpStandIn {
 	port: number;
 	accepted(): number;
+	sentToServer(): string;
 	close(): Promise<void>;
 }
 
@@ -34,6 +35,7 @@ export async function startTcpStandIn(
 	const faults = options.faults ?? [];
 	const upstreamUrl = options.forwardTo ? new URL(options.forwardTo) : null;
 	const open = new Set<Socket>();
+	const forwarded: Buffer[] = [];
 	let accepted = 0;
 
 	const server = createServer((socket) => {
@@ -47,6 +49,7 @@ export async function startTcpStandIn(
 		if (fault === "drop") socket.once("data", () => socket.end());
 		else if (fault === "reset") socket.resetAndDestroy();
 		else if (fault === "forward" && upstreamUrl) {
+			socket.on("data", (chunk: Buffer) => forwarded.push(chunk));
 			const upstream = forward(socket, upstreamUrl);
 			open.add(upstream);
 			upstream.on("close", () => open.delete(upstream));
@@ -58,6 +61,7 @@ export async function startTcpStandIn(
 	return {
 		port: (server.address() as AddressInfo).port,
 		accepted: () => accepted,
+		sentToServer: () => Buffer.concat(forwarded).toString("utf8"),
 		close: () =>
 			new Promise<void>((resolve) => {
 				for (const socket of open) socket.destroy();
