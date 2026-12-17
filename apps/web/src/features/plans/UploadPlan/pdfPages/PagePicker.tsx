@@ -50,7 +50,8 @@ export function PagePicker({
 								chosen && "border-primary ring-1 ring-primary",
 							)}
 						>
-							<span className="mb-(--space-2) grid aspect-[10/7] w-full place-items-center overflow-hidden rounded-md bg-field-surface">
+							{/* Browsers drop a click whose pressed node is removed before release, which the thumbnail replacing its skeleton mid-press does. */}
+							<span className="pointer-events-none mb-(--space-2) grid aspect-[10/7] w-full place-items-center overflow-hidden rounded-md bg-field-surface">
 								<PageThumbnail thumbnail={thumbnails[index]} />
 							</span>
 							<span className="line-clamp-2 px-(--space-1) text-sm font-medium break-words">
