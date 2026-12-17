@@ -226,6 +226,33 @@ describe("invite link response and states (#87)", () => {
 		["accept", clickAccept],
 		["decline", clickDecline],
 	] as const)(
+		"%s after the session ended reads the link again and offers Entrar with the e-mail locked (ADR 0077)",
+		async (_action, click) => {
+			let checked = false;
+			setup({
+				answer: () => {
+					const state = checked
+						? openInvite({ hasAccount: true })
+						: openInvite({ viewer: "invitee", hasAccount: true });
+					checked = true;
+					return json(state);
+				},
+				respond: () => problem(401, "UNAUTHORIZED"),
+			});
+			await click();
+			expect(await screen.findByLabelText("E-mail")).toHaveValue(EMAIL);
+			expect(screen.getByLabelText("E-mail")).toHaveAttribute("readonly");
+			expect(screen.getByRole("button", { name: "Entrar" })).toBeVisible();
+			expect(
+				screen.queryByRole("button", { name: "Aceitar e entrar" }),
+			).not.toBeInTheDocument();
+		},
+	);
+
+	test.each([
+		["accept", clickAccept],
+		["decline", clickDecline],
+	] as const)(
 		"%s keeps the response controls on a network failure",
 		async (_action, click) => {
 			setup({

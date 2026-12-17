@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { authCardClassName } from "@/features/auth/components/AuthShell";
+import { ApiError } from "@/lib/api";
 import { invitationProblem, respondToInvitation } from "../api";
 
 type Answer = Parameters<typeof respondToInvitation>[1];
@@ -33,11 +34,13 @@ export function RespondToInvitePage({
 		} catch (error) {
 			setPending(null);
 			const conflict = invitationProblem(error, 409);
+			const sessionEnded = error instanceof ApiError && error.status === 401;
 			if (conflict === "ALREADY_IN_ORGANIZATION" && answer === "accept")
 				onOrganizationConflict();
 			else if (
 				conflict === "INVITATION_NOT_OPEN" ||
-				invitationProblem(error, 404) === "INVITATION_NOT_FOUND"
+				invitationProblem(error, 404) === "INVITATION_NOT_FOUND" ||
+				sessionEnded
 			)
 				onLinkChanged();
 			else setFailed(true);
