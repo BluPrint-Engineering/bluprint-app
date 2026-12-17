@@ -1,4 +1,5 @@
 import { type FilePurpose, fileContentTypeSchema } from "@bluprint/shared";
+import { ApiError } from "@/lib/api";
 import { uuidV7 } from "@/lib/uuidV7";
 import { confirmFile, requestFileUpload, sendToStorage } from "./api/files";
 
@@ -19,14 +20,34 @@ export class ImageUploadError extends Error {
 	}
 }
 
+export class ImageUploadApiError extends ApiError {
+	constructor(
+		readonly fileId: string,
+		error: ApiError,
+	) {
+		super(error.status, error.problem);
+		this.name = "ImageUploadApiError";
+	}
+}
+
+export type ImageUploadFailure = ImageUploadError | ImageUploadApiError;
+
+export function isImageUploadFailure(
+	error: unknown,
+): error is ImageUploadFailure {
+	return (
+		error instanceof ImageUploadError || error instanceof ImageUploadApiError
+	);
+}
+
 export async function uploadImage({
 	projectId,
 	purpose,
 	image,
 	fileId = uuidV7(),
 }: ImageUpload): Promise<string> {
-	const contentType = fileContentTypeSchema.parse(image.type);
 	try {
+		const contentType = fileContentTypeSchema.parse(image.type);
 		const { uploadUrl } = await requestFileUpload({
 			projectId,
 			upload: { id: fileId, purpose, contentType, size: image.size },
@@ -37,6 +58,8 @@ export async function uploadImage({
 		await confirmFile({ projectId, fileId });
 		return fileId;
 	} catch (cause) {
-		throw new ImageUploadError(fileId, { cause });
+		throw cause instanceof ApiError
+			? new ImageUploadApiError(fileId, cause)
+			: new ImageUploadError(fileId, { cause });
 	}
 }
