@@ -88,7 +88,7 @@ A unit **always** hangs on a floor, never directly on a tower. Common areas appe
 
 1:1 with `location`, PK = `location_id`: `status`, `planned_start_date`, `is_sold`, `notes` ([0040](adr/0040-unit-detail-is-a-separate-table.md)).
 
-Status history is **out of the MVP**. When it comes, it is a generic `activity_log` serving units and pins, not two history tables.
+Unit status history is **out of the MVP**. Pin comments and change lines are `pin_event` (§5), not a generic activity log.
 
 ### `room`
 
@@ -131,18 +131,20 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 | `contractor_id?` | A contractor from this project that is active and serves the pin's discipline when it is set, on creation or edit ([0101](adr/0101-a-contractor-serves-disciplines-and-has-no-default-per-unit.md)). |
 | `x`, `y` | `decimal(8,6)`, **normalized 0–1** over the image ([0043](adr/0043-client-generated-pin-ids.md)). |
 | `title`, `description?` | Title of 1–60 characters and optional description. |
-| `status` | `pending` on creation, `completed` when resolved. Completing records `completed_by` and `completed_at`; reopening clears both. Completing a completed pin, or reopening a pending one, writes nothing. |
+| `status` | `pending` on creation, `completed` when resolved. Completing records `completed_by` and `completed_at` and a `completed` line; reopening clears both and writes a `reopened` line. Completing a completed pin, or reopening a pending one, writes nothing. |
 | `created_by?`, `created_at`, `updated_at`, `completed_by?`, `completed_at?` | Authorship and timestamps. User ids go null if the account is deleted. Completion is unset on creation. |
 
-A new pin, its photos, the location's content mark and the project's activity timestamp are written in one transaction. A retry does not advance activity or the sequence. Moving a pin updates its plan, point and `updated_at`, and the project's activity timestamp, in one transaction; number, photos, text, author, discipline and the created and completed dates stay. The point is stored to 6 decimal places. Sending the current plan and a point that rounds to the stored one writes nothing. The per-plan list defaults to pending pins and can include all statuses, including on a previous revision.
+A new pin, its photos, the location's content mark and the project's activity timestamp are written in one transaction. A retry does not advance activity or the sequence. Moving a pin updates its plan, point and `updated_at`, the project's activity timestamp and a `moved` line, in one transaction; number, photos, text, author, discipline and the created and completed dates stay. The point is stored to 6 decimal places. Sending the current plan and a point that rounds to the stored one writes nothing. The per-plan list defaults to pending pins and can include all statuses, including on a previous revision.
 
 Pending counts are not stored. A read groups rows with `status = pending`: by location for the facade, by the discipline recorded on the pin for one location (its own plan, General and previous revisions), by plan on each plan row, and by contractor on each contractor. A completed pin is excluded, and a location or discipline with none is omitted from the grouped reads.
 
-An edit changes only the title, description, room and contractor it sends; the discipline and the position stay. A room or contractor equal to the current one is kept without checking it again. Edits carry no version, so the last write wins. Deleting a pin removes its photo rows and the pin in one transaction, then its photo and thumbnail files after commit (§7), except a file another pin still shows. The location keeps its content mark, so it still counts as used.
+An edit changes only the title, description, room and contractor it sends; the discipline and the position stay. A room or contractor equal to the current one is kept without checking it again. A title, description or room that changes writes one `edited` line, and a contractor that is set, replaced or cleared writes one `contractor_changed` line, in the same transaction. Edits carry no version, so the last write wins. Deleting a pin removes its photo rows, its events and the pin in one transaction, then its photo and thumbnail files after commit (§7), except a file another pin still shows. The location keeps its content mark, so it still counts as used.
 
 `pin_photo` stores a client-generated UUID v7 and a zero-based position unique within its pin. On creation a pin has one to three photos. Each row has two `stored_file` references in the same project: a ready photo (`pin_photo`) and a ready `thumbnail` (§7). The project cascades directly to its photo rows and files, so removing a project can remove both without allowing a referenced file to be removed on its own.
 
 `pin_number` keeps the last number per `(project_id, location_id)`. It outlives pin deletion and location removal so an undone removal can never reuse a number. The owning project's deletion removes its counters.
+
+`pin_event` is one row per comment or automatic change line: `pin_id`, `project_id`, `type` (`comment`, `completed`, `reopened`, `edited`, `moved`, `contractor_changed`), `author_id` (set null if the account is deleted), `occurred_at` and `text`. The id is a server UUID v7. `text` is the comment, 1 to 500 characters, and null on every other type. A comment does not change the pin row; it does move the project's activity timestamp. The list is the whole history, oldest first, with the author's name while the account exists. Deleting the pin or the project deletes the rows. Creating a pin writes no line.
 
 ## 6. Contractors
 
@@ -180,5 +182,5 @@ There is no scheduler, because the API machine sleeps when nobody uses it: each 
 ## What deliberately does not exist
 
 - **A report table.** Reports are generated on demand and nothing persists ([0033](adr/0033-reports-close-the-loop-on-the-device.md)).
-- **Change history.** When it comes, it is a generic `activity_log`.
+- **Unit status history.** It stays out. Pin history is `pin_event` (§5).
 - **A role on `user`.** By definition: roles live on memberships ([0022](adr/0022-roles-live-on-project-membership.md)).

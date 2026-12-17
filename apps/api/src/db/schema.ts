@@ -10,6 +10,7 @@ export * from "../invitations/invitation-project.entity";
 export * from "../licenses/license.entity";
 export * from "../members/member.entity";
 export * from "../organizations/organization.entity";
+export * from "../pins/events/pin-event.entity";
 export * from "../pins/pin-number.entity";
 export * from "../pins/pin-photo.entity";
 export * from "../pins/pin.entity";

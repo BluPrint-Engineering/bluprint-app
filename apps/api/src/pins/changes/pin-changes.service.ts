@@ -9,6 +9,8 @@ import { ForbiddenException, Injectable } from "@nestjs/common";
 import { StoredFilesService } from "../../files/stored-files.service";
 import { ProjectsService } from "../../projects/projects.service";
 import { UnitsService } from "../../units/units.service";
+import { lineForStatus, linesForEdit } from "../events/pin-change-lines";
+import { PinEventsRepository } from "../events/pin-events.repository";
 import { pinProblem } from "../pin-problems";
 import { PinWriteRules } from "../pin-write-rules";
 import { PinsRepository } from "../pins.repository";
@@ -24,6 +26,7 @@ export class PinChangesService {
 		private readonly pins: PinsService,
 		private readonly pinRows: PinsRepository,
 		private readonly changes: PinChangesRepository,
+		private readonly events: PinEventsRepository,
 		private readonly files: StoredFilesService,
 	) {}
 
@@ -48,16 +51,18 @@ export class PinChangesService {
 		}
 
 		const at = await this.pinRows.writeTime();
-		await this.changes.update(
+		const patch = {
+			title,
+			description: description === undefined ? undefined : description || null,
+			roomId,
+			contractorId,
+		};
+		await this.changes.update(projectId, pinId, patch, at);
+		await this.events.insertLines(
 			projectId,
 			pinId,
-			{
-				title,
-				description:
-					description === undefined ? undefined : description || null,
-				roomId,
-				contractorId,
-			},
+			linesForEdit(found, patch),
+			userId,
 			at,
 		);
 		await this.projects.touchActivity(projectId, at);
@@ -74,9 +79,11 @@ export class PinChangesService {
 	): Promise<Pin> {
 		const { found } = await this.beginWrite(userId, projectId, pinId);
 
-		if (found.status !== status) {
+		const line = lineForStatus(found.status, status);
+		if (line) {
 			const at = await this.pinRows.writeTime();
 			await this.changes.setStatus(projectId, pinId, status, userId, at);
+			await this.events.insertLines(projectId, pinId, [line], userId, at);
 			await this.projects.touchActivity(projectId, at);
 		}
 
