@@ -19,6 +19,7 @@ import {
 import { useIsWide } from "@/lib/useIsDesktop";
 import type { Fraction, PlanMarker } from "../PlanCanvas/geometry";
 import { PlanImage } from "./PlanImage";
+import { PlanMenu } from "./PlanMenu/PlanMenu";
 
 const NEW_PIN = "new-pin";
 const SIDE_COLUMN = "lg:col-start-3 lg:row-span-2 lg:row-start-1";
@@ -41,6 +42,18 @@ function markersOf(
 				done: pin.status === "completed",
 			}),
 		);
+}
+
+function draftMarker(
+	draft: { x: number; y: number; disciplineId: string },
+	setup: { colorOf: (disciplineId: string) => string },
+): PlanMarker {
+	return {
+		id: NEW_PIN,
+		x: draft.x,
+		y: draft.y,
+		color: setup.colorOf(draft.disciplineId),
+	};
 }
 
 function usePinSelection() {
@@ -129,18 +142,18 @@ export function PlanWithPins({
 					color={planColor}
 					markers={markers}
 					selectedId={selectedId}
-					draft={
-						draft && setup
-							? {
-									id: NEW_PIN,
-									x: draft.x,
-									y: draft.y,
-									color: setup.colorOf(draft.disciplineId),
-								}
-							: undefined
-					}
+					draft={draft && setup ? draftMarker(draft, setup) : undefined}
 					compact={formOpen || selectedId !== null}
 					short={formOpen && !wide}
+					menu={
+						canEdit && (
+							<PlanMenu
+								projectId={projectId}
+								plan={plan}
+								pinCount={read.data?.items.length}
+							/>
+						)
+					}
 					onMarkerSelect={formOpen ? undefined : selection.open}
 					onPlanTap={
 						setup && !blocked && !saving && !selection.editing

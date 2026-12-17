@@ -1,5 +1,5 @@
 import type { Plan } from "@bluprint/shared";
-import { type CSSProperties, type Ref, useState } from "react";
+import { type CSSProperties, type ReactNode, type Ref, useState } from "react";
 import { DisciplineDot } from "@/components/DisciplineDot";
 import { LoadFailure } from "@/components/LoadFailure";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,7 @@ export function PlanImage({
 	compact = false,
 	short = false,
 	onPlanTap,
+	menu,
 	ref,
 }: {
 	plan: Plan;
@@ -27,6 +28,7 @@ export function PlanImage({
 	compact?: boolean;
 	short?: boolean;
 	onPlanTap?: ((fraction: Fraction) => void) | undefined;
+	menu?: ReactNode;
 	ref?: Ref<HTMLElement>;
 }) {
 	const [failed, setFailed] = useState(false);
@@ -70,9 +72,15 @@ export function PlanImage({
 				className="bg-field-surface"
 			/>
 			{!short && (
-				<div className="pointer-events-none absolute top-3 left-3 flex min-h-9 max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full bg-card px-3 text-sm font-medium shadow-[var(--ring-hairline),var(--shadow-sm)]">
+				<div
+					className={cn(
+						"pointer-events-none absolute top-3 left-3 flex min-h-9 max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full bg-card pl-3 text-sm font-medium shadow-[var(--ring-hairline),var(--shadow-sm)]",
+						menu ? "pr-1" : "pr-3",
+					)}
+				>
 					<DisciplineDot color={color} />
 					<span className="truncate">{plan.name}</span>
+					{menu}
 				</div>
 			)}
 		</section>
