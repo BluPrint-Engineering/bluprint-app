@@ -183,6 +183,11 @@ export class ProjectsService {
 	}
 
 	@Transactional(Propagation.Mandatory)
+	async touchActivity(projectId: string, at: Date): Promise<void> {
+		await this.projects.touchAt(projectId, at);
+	}
+
+	@Transactional(Propagation.Mandatory)
 	async beginStructureWrite(userId: string, projectId: string): Promise<void> {
 		await this.readVisible(userId, projectId);
 		await this.projects.touch(projectId);

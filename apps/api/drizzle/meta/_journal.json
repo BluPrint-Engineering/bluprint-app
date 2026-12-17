@@ -176,6 +176,13 @@
       "when": 1797449945272,
       "tag": "0024_invitation",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797470654512,
+      "tag": "0025_plan",
+      "breakpoints": true
     }
   ]
 }

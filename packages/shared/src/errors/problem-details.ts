@@ -73,7 +73,7 @@ export const problemDetailsSchema = z.object({
 		}),
 	ids: z.array(z.uuid()).optional().meta({
 		description:
-			"The ids of the locations that do not exist in the project, present on `LOCATION_NOT_FOUND` from `POST .../discipline-batches`.",
+			"The ids of the locations a request was refused for: those that do not exist in the project, on `LOCATION_NOT_FOUND` from `POST .../discipline-batches`; those that cannot hold a plan, on `PLAN_LOCATION_INVALID`; those where the discipline is turned off, on `DISCIPLINE_NOT_APPLIED`.",
 	}),
 	name: z.string().optional().meta({
 		description:

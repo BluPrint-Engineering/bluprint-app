@@ -133,8 +133,11 @@ export class UnitsService {
 	}
 
 	@Transactional(Propagation.Mandatory)
-	async markContent(projectId: string, locationId: string): Promise<void> {
-		await this.units.markContent(projectId, locationId);
+	async markContent(
+		projectId: string,
+		locationIds: readonly string[],
+	): Promise<void> {
+		await this.units.markContent(projectId, locationIds);
 	}
 
 	@Transactional(Propagation.Mandatory)

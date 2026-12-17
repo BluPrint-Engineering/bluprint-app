@@ -147,6 +147,41 @@ describe("GET /api/docs/openapi.json", () => {
 		expect(floor.required).toContain("position");
 	});
 
+	test("documents a plan's uploader as a nullable string on every plan route", () => {
+		const successSchema = (
+			path: string,
+			method: (typeof HTTP_METHODS)[number],
+			status: string,
+		) =>
+			resolved(
+				resolved(document.paths[path]?.[method]?.responses[status]).content?.[
+					"application/json"
+				]?.schema,
+			);
+		const firstItem = (list: SchemaNode) =>
+			resolved(resolved(list.properties?.items).items);
+
+		const plans = [
+			firstItem(successSchema("/api/projects/{id}/plans", "post", "201")),
+			firstItem(
+				successSchema(
+					"/api/projects/{id}/locations/{locationId}/plans",
+					"get",
+					"200",
+				),
+			),
+			successSchema("/api/projects/{id}/plans/{planId}", "patch", "200"),
+		];
+
+		for (const plan of plans) {
+			expect(plan.properties?.uploadedBy).toMatchObject({
+				type: "string",
+				nullable: true,
+			});
+			expect(plan.properties?.uploadedBy?.items).toBeUndefined();
+		}
+	});
+
 	test("documents the organization's people routes with every status they answer below 500", () => {
 		const statusesOf = (path: string, method: (typeof HTTP_METHODS)[number]) =>
 			Object.keys(document.paths[path]?.[method]?.responses ?? {})

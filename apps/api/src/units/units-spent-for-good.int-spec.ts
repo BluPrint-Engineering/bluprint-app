@@ -22,7 +22,7 @@ describe("a unit or common area that received content stays used for good", () =
 		app
 			.get<TransactionHost<DatabaseAdapter>>(TransactionHost)
 			.withTransaction(() =>
-				app.get(UnitsService).markContent(projectId, locationId),
+				app.get(UnitsService).markContent(projectId, [locationId]),
 			);
 
 	it("keeps the place of a marked unit when it is removed, and gives back an unmarked one", async () => {

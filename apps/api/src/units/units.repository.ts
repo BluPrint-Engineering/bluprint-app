@@ -112,12 +112,17 @@ export class UnitsRepository {
 		return delivered!;
 	}
 
-	async markContent(projectId: string, rootId: string): Promise<void> {
+	async markContent(
+		projectId: string,
+		rootIds: readonly string[],
+	): Promise<void> {
+		if (rootIds.length === 0) return;
+
 		await this.txHost.tx.execute(sql`
 			with recursive subtree as (
 				select ${location.id} as id
 				from ${location}
-				where ${location.id} = ${rootId} and ${location.projectId} = ${projectId}
+				where ${inArray(location.id, [...rootIds])} and ${location.projectId} = ${projectId}
 				union all
 				select l.id
 				from ${location} l

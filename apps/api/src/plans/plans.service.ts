@@ -1,0 +1,194 @@
+import type {
+	CreatePlan,
+	Plan,
+	PlanList,
+	RenamePlan,
+	SavedPlans,
+} from "@bluprint/shared";
+import { Transactional } from "@nestjs-cls/transactional";
+import { Injectable } from "@nestjs/common";
+import { LocationDisciplinesService } from "../disciplines/location-disciplines/location-disciplines.service";
+import { StoredFilesService } from "../files/stored-files.service";
+import { ProjectsService } from "../projects/projects.service";
+import { UnitsService } from "../units/units.service";
+import {
+	disciplineNotApplied,
+	disciplineNotFound,
+	disciplineWithoutPlan,
+	locationNotFound,
+	planLocationInvalid,
+	planNotFound,
+} from "./plan-problems";
+import {
+	type PlanDiscipline,
+	type PlanLocation,
+	type PlanRow,
+	PlansRepository,
+} from "./plans.repository";
+
+function toPlan(row: PlanRow): Plan {
+	return {
+		id: row.id,
+		locationId: row.locationId,
+		disciplineId: row.disciplineId,
+		fileId: row.fileId,
+		width: row.width,
+		height: row.height,
+		name: row.name,
+		uploadedBy: row.uploadedBy,
+		uploadedAt: row.uploadedAt.toISOString(),
+		supersededAt: row.supersededAt?.toISOString() ?? null,
+		// TODO(#487): count the plan's open pins
+		pendingPins: 0,
+	};
+}
+
+@Injectable()
+export class PlansService {
+	constructor(
+		private readonly projects: ProjectsService,
+		private readonly units: UnitsService,
+		private readonly files: StoredFilesService,
+		private readonly locationDisciplines: LocationDisciplinesService,
+		private readonly plans: PlansRepository,
+	) {}
+
+	@Transactional()
+	async create(
+		userId: string,
+		projectId: string,
+		{ fileId, name, disciplineId, locationIds }: CreatePlan,
+	): Promise<SavedPlans> {
+		await this.projects.findVisible(userId, projectId);
+		await this.units.lockEditable(projectId);
+
+		const { width, height } = (
+			await this.files.requireReady(projectId, [fileId], "plan")
+		)[0]!;
+		const target = await this.requireDisciplineWithPlan(
+			projectId,
+			disciplineId,
+		);
+		const locations = await this.requirePlanLocations(projectId, locationIds);
+		await this.assertApplies(projectId, target, locations);
+
+		const current = await this.plans.listCurrent(
+			projectId,
+			disciplineId,
+			locationIds,
+		);
+		const kept = current.filter((row) => row.fileId === fileId);
+		const keptAt = new Set(kept.map(({ locationId }) => locationId));
+		const fresh = locationIds.filter((id) => !keptAt.has(id));
+
+		const writtenAt = await this.plans.writeTime();
+		await this.plans.supersede(projectId, disciplineId, fresh, writtenAt);
+		const saved = await this.plans.insert(
+			fresh.map((locationId) => ({
+				projectId,
+				locationId,
+				disciplineId,
+				fileId,
+				width,
+				height,
+				name,
+				uploadedBy: userId,
+				uploadedAt: writtenAt,
+			})),
+		);
+		if (fresh.length > 0) {
+			await this.units.markContent(projectId, fresh);
+			await this.projects.touchActivity(projectId, writtenAt);
+		}
+
+		const byLocation = new Map(
+			[...kept, ...saved].map((row) => [row.locationId, row]),
+		);
+		return {
+			items: locationIds.map((id) => toPlan(byLocation.get(id)!)),
+		};
+	}
+
+	async list(
+		userId: string,
+		projectId: string,
+		locationId: string,
+	): Promise<PlanList> {
+		await this.projects.findVisible(userId, projectId);
+		const [found] = await this.plans.findLocations(projectId, [locationId]);
+		if (!found) throw locationNotFound();
+
+		return {
+			items: (await this.plans.listAt(projectId, locationId)).map(toPlan),
+		};
+	}
+
+	@Transactional()
+	async rename(
+		userId: string,
+		projectId: string,
+		planId: string,
+		{ name }: RenamePlan,
+	): Promise<Plan> {
+		await this.projects.findVisible(userId, projectId);
+		await this.units.lockEditable(projectId);
+
+		const renamed = await this.plans.rename(projectId, planId, name);
+		if (!renamed) throw planNotFound();
+
+		return toPlan(renamed);
+	}
+
+	private async requireDisciplineWithPlan(
+		projectId: string,
+		disciplineId: string,
+	): Promise<PlanDiscipline> {
+		const found = await this.plans.findDiscipline(projectId, disciplineId);
+		if (!found) throw disciplineNotFound();
+		if (!found.hasOwnPlan) throw disciplineWithoutPlan();
+
+		return found;
+	}
+
+	private async requirePlanLocations(
+		projectId: string,
+		locationIds: readonly string[],
+	): Promise<PlanLocation[]> {
+		const found = new Map(
+			(await this.plans.findLocations(projectId, locationIds)).map((row) => [
+				row.id,
+				row,
+			]),
+		);
+		const valid: PlanLocation[] = [];
+		const invalid: string[] = [];
+		for (const id of locationIds) {
+			const row = found.get(id);
+			if (row && row.type !== "tower") valid.push(row);
+			else invalid.push(id);
+		}
+		if (invalid.length > 0) throw planLocationInvalid(invalid);
+
+		return valid;
+	}
+
+	private async assertApplies(
+		projectId: string,
+		target: PlanDiscipline,
+		locations: PlanLocation[],
+	): Promise<void> {
+		if (target.type === "general") return;
+
+		const applies = await this.locationDisciplines.whereEachApplies(
+			projectId,
+			locations,
+		);
+		const appliesAt = new Set(
+			applies.find(({ id }) => id === target.id)?.locationIds,
+		);
+		const off = locations
+			.filter(({ id }) => !appliesAt.has(id))
+			.map(({ id }) => id);
+		if (off.length > 0) throw disciplineNotApplied(off);
+	}
+}
