@@ -1,5 +1,6 @@
 import type { ProjectSummary } from "@bluprint/shared";
 import { Link } from "@tanstack/react-router";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -31,7 +32,14 @@ export function ProjectCard({ project }: { project: ProjectSummary }) {
 								</p>
 							)}
 						</div>
-						<ProjectStatusBadge status={project.status} />
+						<div className="grid shrink-0 justify-items-end gap-1">
+							<ProjectStatusBadge status={project.status} />
+							{project.isNew ? (
+								<Badge variant="count" className="h-6 px-2.5">
+									Nova
+								</Badge>
+							) : null}
+						</div>
 					</div>
 					{/* TODO(#7): the open-pin count takes the left side once pins exist */}
 					<div className="flex justify-end border-t pt-(--space-3) text-sm text-muted-foreground">

@@ -73,6 +73,7 @@ export function stubApi(
 				total: 0,
 				counts: { active: 0, delivered: 0 },
 			});
+		if (url.pathname === "/api/me/new-projects") return json({ projects: [] });
 		return json({});
 	});
 	vi.stubGlobal("fetch", fetchMock);

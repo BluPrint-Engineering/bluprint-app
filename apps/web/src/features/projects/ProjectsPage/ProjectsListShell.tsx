@@ -10,6 +10,7 @@ import { type FirstLoad, firstLoadState } from "@/lib/firstLoadState";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { clearAllFilters, isNarrowed, type ProjectsFilters } from "../filters";
 import { NewProjectAction } from "./NewProjectAction";
+import { NewProjectsNotice } from "./NewProjectsNotice";
 import { ListSkeleton } from "./ProjectList";
 import { ProjectsTitleRow } from "./ProjectsTitleRow";
 import type { ProjectsToolbarProps } from "./ProjectsToolbar";
@@ -40,6 +41,7 @@ function ProjectsMain({
 				newProject={newProject}
 				people={people}
 			/>
+			<NewProjectsNotice />
 			{toolbar}
 			{children}
 			{newProject && !desktop && <NewProjectAction placement="bar" />}
