@@ -29,7 +29,7 @@ export function expiringServer(
 ) {
 	let session: Account | null = signedIn;
 	let nextAccount = signedIn;
-	let expireNext = false;
+	let expireNext: string | boolean = false;
 	const writes: string[] = [];
 	const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
 		const url = new URL(String(input), "http://localhost");
@@ -45,7 +45,7 @@ export function expiringServer(
 		const method = init?.method ?? "GET";
 		if (method !== "GET") {
 			writes.push(`${method} ${url.pathname}`);
-			if (expireNext) {
+			if (expireNext === true || expireNext === url.pathname) {
 				expireNext = false;
 				session = null;
 				return json({}, 401);
@@ -68,8 +68,8 @@ export function expiringServer(
 	vi.stubGlobal("fetch", fetchMock);
 	return {
 		writes,
-		expireNextWrite() {
-			expireNext = true;
+		expireNextWrite(path?: string) {
+			expireNext = path ?? true;
 		},
 		signInNext(account: Account) {
 			nextAccount = account;

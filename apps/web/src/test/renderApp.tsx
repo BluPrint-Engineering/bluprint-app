@@ -20,6 +20,7 @@ const SESSION = { session: { id: "s1" }, user: USER };
 type Session = typeof SESSION | null;
 
 const TEAM_PATH = /^\/api\/projects\/[^/]+\/team$/;
+const INVITATIONS_PATH = /^\/api\/projects\/[^/]+\/invitations$/;
 
 export const organization: Organization = {
 	id: "0199a1f4-3c2e-7d5a-9b1e-2f4c6a8e0d13",
@@ -78,6 +79,12 @@ export function stubApi(
 		if (url.pathname === "/api/me/new-projects") return json({ projects: [] });
 		if (TEAM_PATH.test(url.pathname) && (init?.method ?? "GET") === "GET") {
 			return json({ members: [], admins: [] });
+		}
+		if (
+			INVITATIONS_PATH.test(url.pathname) &&
+			(init?.method ?? "GET") === "GET"
+		) {
+			return json({ invitations: [] });
 		}
 		return json({});
 	});

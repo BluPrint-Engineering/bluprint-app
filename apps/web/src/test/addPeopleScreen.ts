@@ -6,6 +6,7 @@ import type {
 } from "@bluprint/shared";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { invitationsServer } from "@/test/invitationsApi";
 import { combine } from "@/test/structureApi/combine";
 import type { Reply } from "@/test/structureApi/tree";
 import {
@@ -28,25 +29,38 @@ export const auroraTeam = (): ProjectTeam =>
 export async function openTeamWithAdditions({
 	role = "admin",
 	people,
+	emails,
 	projects,
 	answer,
+	invitations: invited = {},
 }: {
 	role?: ProjectAccessRole;
 	people?: readonly TeamAdditionPerson[];
+	emails?: Readonly<Record<string, string>>;
 	projects?: readonly TeamAdditionProject[];
 	answer?: (write: TeamAdditionWrite, attempt: number) => Reply | undefined;
+	invitations?: Parameters<typeof invitationsServer>[0];
 } = {}) {
 	const team = casaMoinhosTeam(role === "admin" ? "admin" : role);
 	const additions = teamAdditionsServer({
 		...(people && { people }),
+		...(emails && { emails }),
 		...(projects && { projects }),
 		teams: { [CASA_MOINHOS.id]: team, [RESIDENCIAL_AURORA.id]: auroraTeam() },
 		...(answer && { answer }),
 	});
+	const invitations = invitationsServer({
+		...(projects && { projects }),
+		...invited,
+	});
 	const opened = await openTeam(
-		combine(additions.handler, teamScreenApi({ role, team }).handler),
+		combine(
+			additions.handler,
+			invitations.handler,
+			teamScreenApi({ role, team }).handler,
+		),
 	);
-	return { ...opened, additions };
+	return { ...opened, additions, invitations };
 }
 
 export const addButton = () =>
@@ -110,3 +124,16 @@ export const projectNames = () =>
 
 export const submitButton = (name: string | RegExp) =>
 	dialog().getByRole("button", { name });
+
+export async function invite(email: string) {
+	await search(email);
+	await user.click(await option(`Convidar ${email}`));
+}
+
+export const chosenRow = (name: string) => {
+	const row = dialog()
+		.getByRole("button", { name: `Tirar ${name}` })
+		.closest("li");
+	if (!row) throw new Error(`No chosen row for ${name}`);
+	return within(row);
+};

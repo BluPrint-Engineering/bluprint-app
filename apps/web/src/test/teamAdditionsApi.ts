@@ -53,11 +53,13 @@ export interface TeamAdditionWrite {
 
 export function teamAdditionsServer({
 	people = ORGANIZATION_PEOPLE,
+	emails = {},
 	projects = [CASA_MOINHOS, RESIDENCIAL_AURORA],
 	teams,
 	answer,
 }: {
 	people?: readonly TeamAdditionPerson[];
+	emails?: Readonly<Record<string, string>>;
 	projects?: readonly TeamAdditionProject[];
 	teams: Record<string, ProjectTeam>;
 	answer?: (write: TeamAdditionWrite, attempt: number) => Reply | undefined;
@@ -93,7 +95,11 @@ export function teamAdditionsServer({
 			const q = url.searchParams.get("q") ?? "";
 			searches.push(q);
 			const found = people
-				.filter(({ name }) => comparable(name).includes(comparable(q)))
+				.filter(
+					({ name }) =>
+						comparable(name).includes(comparable(q)) ||
+						emails[comparable(q)] === name,
+				)
 				.slice(0, PEOPLE_SEARCH_LIMIT);
 			return json({ people: found });
 		}

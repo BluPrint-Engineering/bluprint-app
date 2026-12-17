@@ -3,6 +3,7 @@ import { useId } from "react";
 import { HelpTip } from "@/components/HelpTip";
 import { Input } from "@/components/ui/input";
 import {
+	PARTIAL_EMAIL,
 	PEOPLE,
 	PEOPLE_HELP,
 	SEARCH_PLACEHOLDER,
@@ -10,7 +11,16 @@ import {
 } from "./addPeopleText";
 import { FormFieldError } from "./FormFieldError";
 import { PeopleResults } from "./PeopleResults";
-import { type PeopleSearchRules, usePeopleSearch } from "./usePeopleSearch";
+import {
+	type PeopleSearchRules,
+	type SearchError,
+	usePeopleSearch,
+} from "./usePeopleSearch";
+
+const ERROR_TEXT: Record<SearchError, string> = {
+	"too-many": TOO_MANY,
+	partial: PARTIAL_EMAIL,
+};
 
 export function PeopleField({
 	fixedRole,
@@ -48,8 +58,8 @@ export function PeopleField({
 				aria-controls={listId}
 				aria-autocomplete="list"
 				aria-activedescendant={search.activeId}
-				aria-invalid={search.refused || undefined}
-				aria-describedby={search.refused ? errorId : undefined}
+				aria-invalid={search.error !== undefined || undefined}
+				aria-describedby={search.error ? errorId : undefined}
 				placeholder={SEARCH_PLACEHOLDER}
 				autoComplete="off"
 				enterKeyHint="search"
@@ -65,13 +75,15 @@ export function PeopleField({
 					listId={listId}
 					list={search.list}
 					activeId={search.activeId}
+					inviteId={search.inviteId}
 					optionId={search.optionId}
 					fixedRole={fixedRole}
 					onPick={search.pick}
+					onInvite={search.invite}
 				/>
 			)}
-			{search.refused && (
-				<FormFieldError id={errorId}>{TOO_MANY}</FormFieldError>
+			{search.error && (
+				<FormFieldError id={errorId}>{ERROR_TEXT[search.error]}</FormFieldError>
 			)}
 			{children}
 		</div>

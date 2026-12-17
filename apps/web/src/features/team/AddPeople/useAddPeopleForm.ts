@@ -1,16 +1,13 @@
-import {
-	type EffectiveRole,
-	MAX_TEAM_ADDITION_PEOPLE,
-	type ProjectSummary,
-	type TeamAdditionProject,
-} from "@bluprint/shared";
+import type { ProjectSummary, TeamAdditionProject } from "@bluprint/shared";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useClearSessionDraft } from "@/features/auth";
 import { firstLoadState } from "@/lib/firstLoadState";
 import {
-	type ChosenPerson,
+	type AddPeopleOutcome,
+	type ChosenInvitation,
+	InvitationsFailed,
 	type MarkedProject,
 	type TeamAdditionDraft,
 	teamAdditionProjectsQueryOptions,
@@ -18,8 +15,10 @@ import {
 	teamQueryOptions,
 	useAddPeopleMutation,
 } from "../api";
-import { addedText } from "./addPeopleText";
+import { sentText } from "./addPeopleText";
+import { batchOf, rowKey } from "./chosenRows";
 import type { ProjectsReading } from "./ProjectChecks";
+import { useChosenRows } from "./useChosenRows";
 
 function useProjectsReading(currentId: string): ProjectsReading {
 	const projects = useQuery(teamAdditionProjectsQueryOptions);
@@ -65,6 +64,22 @@ function markedOn(
 	);
 }
 
+function announce(
+	{ added, invitations }: AddPeopleOutcome,
+	sent: readonly ChosenInvitation[],
+) {
+	const delivered = invitations.filter(
+		(each) => each.outcome !== "already_member",
+	);
+	const notSent = delivered.filter((each) => !each.sent).length;
+	const text = sentText({ added, sent: delivered.length - notSent, notSent });
+	if (notSent > 0) toast.error(text);
+	else if (text) toast.success(text);
+	return sent.filter(
+		(_, index) => invitations[index]?.outcome === "already_member",
+	);
+}
+
 export function useAddPeopleForm({
 	project,
 	fixedRole,
@@ -76,11 +91,7 @@ export function useAddPeopleForm({
 	restored: TeamAdditionDraft | undefined;
 	onClose: () => void;
 }) {
-	const [people, setPeople] = useState<ChosenPerson[]>(() =>
-		(restored?.people ?? []).map((person) =>
-			fixedRole ? { ...person, role: "assistant" } : person,
-		),
-	);
+	const chosen = useChosenRows(restored, fixedRole);
 	const [chosenProjects, setChosenProjects] = useState<MarkedProject[]>(
 		restored?.projects ?? [{ id: project.id, name: project.name }],
 	);
@@ -90,18 +101,8 @@ export function useAddPeopleForm({
 	const onEveryProject = useOnEveryProject(marked);
 	const add = useAddPeopleMutation();
 	const clearDraft = useClearSessionDraft("add-people");
-	const refusal = teamAdditionRefusalOf(add.error);
-
-	function pickPerson(person: {
-		userId: string;
-		name: string;
-		role: EffectiveRole;
-	}) {
-		if (people.length >= MAX_TEAM_ADDITION_PEOPLE) return false;
-		const role = fixedRole ? "assistant" : person.role;
-		setPeople([...people, { userId: person.userId, name: person.name, role }]);
-		return true;
-	}
+	const needsProject =
+		fixedRole || chosen.rows.some((row) => row.kind === "member");
 
 	function toggleProject(next: TeamAdditionProject, checked: boolean) {
 		setMissingProject(false);
@@ -115,33 +116,41 @@ export function useAddPeopleForm({
 	}
 
 	function submit() {
-		if (people.length === 0 || add.isPending) return;
-		if (marked.length === 0) return setMissingProject(true);
+		if (chosen.rows.length === 0 || add.isPending) return;
+		if (needsProject && marked.length === 0) return setMissingProject(true);
+		const batch = batchOf(chosen.rows);
 		add.mutate(
-			{ people, projects: marked },
+			{ ...batch, projects: marked },
 			{
-				onSuccess: () => {
-					toast.success(addedText(people.length));
-					close();
+				onSuccess: (outcome) => {
+					const kept = announce(outcome, batch.invitations);
+					if (kept.length === 0) close();
+					else chosen.keepAlreadyMembers(kept);
+				},
+				onError: (error) => {
+					if (!(error instanceof InvitationsFailed)) return;
+					chosen.keepInvitations();
+					if (error.added > 0) toast.success(sentText({ added: error.added }));
 				},
 			},
 		);
 	}
 
 	return {
-		people,
+		rows: chosen.rows,
+		alreadyMember: chosen.alreadyMember,
+		chosenKeys: new Set(chosen.rows.map(rowKey)),
 		reading,
 		marked: new Set(marked.map(({ id }) => id)),
-		missingProject,
+		missingProject: missingProject && needsProject,
 		onEveryProject,
 		pending: add.isPending,
 		failed: add.isError,
-		refusal,
-		pickPerson,
-		setRole: (userId: string, role: EffectiveRole) =>
-			setPeople(people.map((p) => (p.userId === userId ? { ...p, role } : p))),
-		removePerson: (userId: string) =>
-			setPeople(people.filter((p) => p.userId !== userId)),
+		refusal: teamAdditionRefusalOf(add.error),
+		pickPerson: chosen.pickPerson,
+		pickInvite: chosen.pickInvite,
+		setRole: chosen.setRole,
+		remove: chosen.remove,
 		toggleProject,
 		close,
 		submit,

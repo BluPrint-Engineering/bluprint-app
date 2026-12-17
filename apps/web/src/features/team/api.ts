@@ -1,6 +1,9 @@
 import {
+	defaultRoleSchema,
 	type EffectiveRole,
 	effectiveRoleSchema,
+	type InvitationResult,
+	invitationEmailSchema,
 	MAX_TEAM_ADDITION_PEOPLE,
 	PERSON_IS_ADMIN,
 	PERSON_NOT_FOUND,
@@ -20,6 +23,10 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import { z } from "zod";
+import {
+	createInvitations,
+	projectInvitationsQueryOptions,
+} from "@/features/invitations";
 import { ApiError, apiFetch } from "@/lib/api";
 import { removeFromTeam, setTeamRole } from "../people/api";
 import { isProjectNotFound } from "../projects/api";
@@ -130,22 +137,45 @@ export const teamAdditionProjectsQueryOptions = queryOptions({
 	queryFn: () => apiFetch(`${ADDITIONS}/projects`, teamAdditionProjectsSchema),
 });
 
-export const teamAdditionDraftSchema = z.object({
-	people: z
-		.array(
+export const teamAdditionDraftSchema = z
+	.object({
+		people: z.array(
 			z.object({
 				userId: z.string(),
 				name: z.string(),
 				role: effectiveRoleSchema,
 			}),
-		)
-		.max(MAX_TEAM_ADDITION_PEOPLE),
-	projects: z.array(z.object({ id: z.string(), name: z.string() })),
-});
+		),
+		invitations: z
+			.array(
+				z.object({ email: invitationEmailSchema, role: defaultRoleSchema }),
+			)
+			.default([]),
+		projects: z.array(z.object({ id: z.string(), name: z.string() })),
+	})
+	.refine(
+		({ people, invitations }) =>
+			people.length + invitations.length <= MAX_TEAM_ADDITION_PEOPLE,
+	);
 
 export type TeamAdditionDraft = z.infer<typeof teamAdditionDraftSchema>;
 export type ChosenPerson = TeamAdditionDraft["people"][number];
+export type ChosenInvitation = TeamAdditionDraft["invitations"][number];
 export type MarkedProject = TeamAdditionDraft["projects"][number];
+
+export class InvitationsFailed extends Error {
+	constructor(
+		readonly reason: unknown,
+		readonly added: number,
+	) {
+		super("The people were added but the invitations were not sent");
+	}
+}
+
+export interface AddPeopleOutcome {
+	added: number;
+	invitations: InvitationResult[];
+}
 
 const REFUSALS = {
 	[PROJECT_DELIVERED]: "project-delivered",
@@ -164,8 +194,9 @@ function isRefusalCode(code: string): code is keyof typeof REFUSALS {
 export function teamAdditionRefusalOf(
 	error: unknown,
 ): TeamAdditionRefusal | undefined {
-	if (!(error instanceof ApiError)) return undefined;
-	const code = error.problem?.code ?? "";
+	const reason = error instanceof InvitationsFailed ? error.reason : error;
+	if (!(reason instanceof ApiError)) return undefined;
+	const code = reason.problem?.code ?? "";
 	return isRefusalCode(code) ? REFUSALS[code] : undefined;
 }
 
@@ -175,27 +206,57 @@ const REREADS_PROJECTS: readonly TeamAdditionRefusal[] = [
 	"forbidden",
 ];
 
+async function sendBatch({
+	people,
+	invitations,
+	projects,
+}: TeamAdditionDraft): Promise<AddPeopleOutcome> {
+	const projectIds = projects.map(({ id }) => id);
+	if (people.length > 0) {
+		await apiFetch(ADDITIONS, teamAdditionResultsSchema, {
+			method: "POST",
+			headers: { "content-type": "application/json" },
+			body: JSON.stringify({
+				people: people.map(({ userId, role }) => ({ userId, role })),
+				projectIds,
+			}),
+		});
+	}
+	if (invitations.length === 0)
+		return { added: people.length, invitations: [] };
+	try {
+		const { results } = await createInvitations({
+			invitations: invitations.map(({ email, role }) => ({ email, role })),
+			projectIds,
+		});
+		return { added: people.length, invitations: results };
+	} catch (error) {
+		// a 401 stays bare: the session draft keeps only an ApiError 401, and it keeps the whole batch
+		if (error instanceof ApiError && error.status === 401) throw error;
+		throw new InvitationsFailed(error, people.length);
+	}
+}
+
 export function useAddPeopleMutation() {
 	const queryClient = useQueryClient();
+
+	function reread(projects: readonly MarkedProject[]) {
+		for (const { id } of projects) {
+			void queryClient.invalidateQueries({
+				queryKey: teamQueryOptions(id).queryKey,
+			});
+			void queryClient.invalidateQueries({
+				queryKey: projectInvitationsQueryOptions(id).queryKey,
+			});
+		}
+	}
+
 	return useMutation({
 		meta: { sessionDraft: "add-people" },
-		mutationFn: ({ people, projects }: TeamAdditionDraft) =>
-			apiFetch(ADDITIONS, teamAdditionResultsSchema, {
-				method: "POST",
-				headers: { "content-type": "application/json" },
-				body: JSON.stringify({
-					people: people.map(({ userId, role }) => ({ userId, role })),
-					projectIds: projects.map(({ id }) => id),
-				}),
-			}),
-		onSuccess: (_results, { projects }) => {
-			for (const { id } of projects) {
-				void queryClient.invalidateQueries({
-					queryKey: teamQueryOptions(id).queryKey,
-				});
-			}
-		},
-		onError: (error) => {
+		mutationFn: sendBatch,
+		onSuccess: (_outcome, { projects }) => reread(projects),
+		onError: (error, { projects }) => {
+			if (error instanceof InvitationsFailed) reread(projects);
 			const refusal = teamAdditionRefusalOf(error);
 			if (refusal && REREADS_PROJECTS.includes(refusal)) {
 				void queryClient.invalidateQueries({

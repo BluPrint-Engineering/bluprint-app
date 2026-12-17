@@ -33,7 +33,7 @@ export function AddPeopleDialog({
 	const formId = useId();
 	const fixedRole = project.role !== "admin";
 	const form = useAddPeopleForm({ project, fixedRole, restored, onClose });
-	const count = form.people.length;
+	const count = form.rows.length;
 	const retry = form.failed && form.refusal === undefined;
 
 	return (
@@ -53,17 +53,19 @@ export function AddPeopleDialog({
 				disabled={form.pending}
 				rules={{
 					viewerId,
-					chosen: new Set(form.people.map(({ userId }) => userId)),
+					chosen: form.chosenKeys,
 					onEveryProject: form.onEveryProject,
 					onPick: form.pickPerson,
+					onInvite: form.pickInvite,
 				}}
 			>
 				<ChosenPeople
-					people={form.people}
+					rows={form.rows}
 					fixedRole={fixedRole}
+					alreadyMember={form.alreadyMember}
 					disabled={form.pending}
 					onRole={form.setRole}
-					onRemove={form.removePerson}
+					onRemove={form.remove}
 				/>
 			</PeopleField>
 			<ProjectChecks

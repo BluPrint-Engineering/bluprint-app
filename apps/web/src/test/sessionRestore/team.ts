@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { expect } from "vitest";
 import { auroraTeam } from "@/test/addPeopleScreen";
+import { invitationsServer } from "@/test/invitationsApi";
 import { expiringServer } from "@/test/sessionExpiry";
 import { combine } from "@/test/structureApi/combine";
 import {
@@ -74,7 +75,11 @@ export function teamPage(): Page {
 		teams: { [CASA_MOINHOS.id]: team, [RESIDENCIAL_AURORA.id]: auroraTeam() },
 	});
 	const server = expiringServer(
-		combine(additions.handler, teamScreenApi({ role: "admin", team }).handler),
+		combine(
+			additions.handler,
+			invitationsServer().handler,
+			teamScreenApi({ role: "admin", team }).handler,
+		),
 	);
 	return {
 		path: TEAM_PATH,
