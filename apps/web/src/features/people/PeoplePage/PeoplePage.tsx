@@ -1,61 +1,47 @@
 import { useQuery } from "@tanstack/react-query";
-import { Users } from "lucide-react";
 import { useEffect } from "react";
 import { LoadFailure } from "@/components/LoadFailure";
 import { BackLink, PageMain } from "@/components/PageBand";
-import { StateBlock } from "@/components/StateBlock";
+import { organizationInvitationsQueryOptions } from "@/features/invitations";
 import { firstLoadState } from "@/lib/firstLoadState";
-import { useIsDesktop } from "@/lib/useIsDesktop";
 import { organizationQueryOptions } from "../../account/api";
 import { failureOf, peopleQueryOptions } from "../api";
 import { PeopleBand } from "../components/PeopleBand";
 import { useLeavePeople } from "../useLeavePeople";
-import { PeopleList } from "./PeopleList";
 import { PeopleSkeleton } from "./PeopleSkeleton";
-
-function PeopleBody({ viewerId }: { viewerId: string }) {
-	const desktop = useIsDesktop();
-	const people = useQuery(peopleQueryOptions);
-
-	if (!people.data) {
-		const state = firstLoadState(people);
-		if (state === "loading") return <PeopleSkeleton />;
-		return (
-			<LoadFailure
-				state={state}
-				title="Não foi possível carregar as pessoas"
-				onRetry={() => people.refetch()}
-			/>
-		);
-	}
-	if (people.data.people.every(({ userId }) => userId === viewerId)) {
-		return (
-			<StateBlock
-				icon={Users}
-				title="Só você por aqui"
-				description="Adicione quem trabalha nas obras."
-			/>
-		);
-	}
-	return (
-		<PeopleList
-			people={people.data.people}
-			viewerId={viewerId}
-			desktop={desktop}
-		/>
-	);
-}
+import { PeopleView } from "./PeopleView";
 
 export function PeoplePage({ viewerId }: { viewerId: string }) {
 	const organization = useQuery(organizationQueryOptions);
 	const people = useQuery(peopleQueryOptions);
+	const invitations = useQuery({
+		...organizationInvitationsQueryOptions,
+		retry: (failures, error) => failureOf(error) === "failed" && failures < 3,
+	});
 	const leave = useLeavePeople();
-	const forbidden = people.isError && failureOf(people.error) === "forbidden";
-
+	const forbidden = [people.error, invitations.error].some(
+		(error) => failureOf(error) === "forbidden",
+	);
 	useEffect(() => {
 		if (forbidden) void leave();
 	}, [forbidden, leave]);
 
+	const name =
+		organization.data?.name ??
+		(firstLoadState(organization) === "loading" ? undefined : null);
+	if (!forbidden && people.data && invitations.data) {
+		return (
+			<PeopleView
+				name={name}
+				people={people.data.people}
+				invitations={invitations.data.invitations}
+				viewerId={viewerId}
+			/>
+		);
+	}
+
+	const missing = !people.data ? people : invitations;
+	const state = firstLoadState(missing);
 	return (
 		<>
 			<PeopleBand
@@ -65,12 +51,24 @@ export function PeoplePage({ viewerId }: { viewerId: string }) {
 					</BackLink>
 				}
 				title="Pessoas"
-				meta={
-					organization.data?.name ??
-					(firstLoadState(organization) === "loading" ? undefined : null)
-				}
+				meta={name}
 			/>
-			<PageMain>{!forbidden && <PeopleBody viewerId={viewerId} />}</PageMain>
+			<PageMain>
+				{!forbidden &&
+					(state === "loading" ? (
+						<PeopleSkeleton />
+					) : (
+						<LoadFailure
+							state={state}
+							title={
+								!people.data
+									? "Não foi possível carregar as pessoas"
+									: "Não foi possível carregar os convites"
+							}
+							onRetry={() => missing.refetch()}
+						/>
+					))}
+			</PageMain>
 		</>
 	);
 }

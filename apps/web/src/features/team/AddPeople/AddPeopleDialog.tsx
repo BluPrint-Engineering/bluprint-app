@@ -2,7 +2,7 @@ import type { ProjectSummary } from "@bluprint/shared";
 import { useId } from "react";
 import { FormDialog } from "@/components/FormDialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import type { TeamAdditionDraft } from "../api";
+import type { ChosenPerson, TeamAdditionDraft } from "../api";
 import {
 	ADD_FAILED,
 	ADD_FAILED_DETAIL,
@@ -17,22 +17,27 @@ import { PeopleField } from "./PeopleField";
 import { ProjectChecks } from "./ProjectChecks";
 import { useAddPeopleForm } from "./useAddPeopleForm";
 
+export type AddPeopleSource =
+	| { kind: "team"; project: ProjectSummary }
+	| { kind: "people-list" | "people-empty" }
+	| { kind: "person"; person: ChosenPerson };
+
 export function AddPeopleDialog({
-	project,
+	source,
 	viewerId,
 	restored,
 	onClose,
 	returnFocus,
 }: {
-	project: ProjectSummary;
+	source: AddPeopleSource;
 	viewerId: string;
 	restored: TeamAdditionDraft | undefined;
 	onClose: () => void;
 	returnFocus: () => HTMLElement | null | undefined;
 }) {
 	const formId = useId();
-	const fixedRole = project.role !== "admin";
-	const form = useAddPeopleForm({ project, fixedRole, restored, onClose });
+	const fixedRole = source.kind === "team" && source.project.role !== "admin";
+	const form = useAddPeopleForm({ source, fixedRole, restored, onClose });
 	const count = form.rows.length;
 	const retry = form.failed && form.refusal === undefined;
 

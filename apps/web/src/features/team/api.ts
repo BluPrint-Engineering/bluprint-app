@@ -137,8 +137,18 @@ export const teamAdditionProjectsQueryOptions = queryOptions({
 	queryFn: () => apiFetch(`${ADDITIONS}/projects`, teamAdditionProjectsSchema),
 });
 
+const addPeopleEntrySchema = z.enum([
+	"team",
+	"people-list",
+	"people-empty",
+	"person",
+]);
+
+export type AddPeopleEntry = z.infer<typeof addPeopleEntrySchema>;
+
 export const teamAdditionDraftSchema = z
 	.object({
+		entry: addPeopleEntrySchema.default("team"),
 		people: z.array(
 			z.object({
 				userId: z.string(),

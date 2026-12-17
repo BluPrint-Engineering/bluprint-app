@@ -1,5 +1,6 @@
 export {
 	createInvitations,
+	organizationInvitationsQueryOptions,
 	projectInvitationsQueryOptions,
 } from "./api";
 export {
@@ -11,4 +12,7 @@ export {
 } from "./invitationText";
 export { MailAvatar } from "./MailAvatar";
 export { type InvitationActions, InvitationRow } from "./row/InvitationRow";
-export { useInvitationActions } from "./useInvitationActions";
+export {
+	useInvitationActions,
+	useOrganizationInvitationActions,
+} from "./useInvitationActions";

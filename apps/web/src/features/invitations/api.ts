@@ -8,10 +8,12 @@ import {
 	INVITATION_NOT_PENDING,
 	INVITATION_RESEND_TOO_SOON,
 	type Invitation,
+	type InvitationList,
 	invitationListSchema,
 	invitationSchema,
 } from "@bluprint/shared";
 import {
+	type QueryKey,
 	queryOptions,
 	useMutation,
 	useQueryClient,
@@ -49,6 +51,11 @@ export function projectInvitationsQueryOptions(projectId: string) {
 	});
 }
 
+export const organizationInvitationsQueryOptions = queryOptions({
+	queryKey: ["invitations", "organization"],
+	queryFn: () => apiFetch("/organization/invitations", invitationListSchema),
+});
+
 export function createInvitations(body: CreateInvitations) {
 	return apiFetch("/invitations", createInvitationsResultSchema, {
 		method: "POST",
@@ -65,19 +72,18 @@ const send = (action: "resend" | "cancel" | "undo-cancel", id: string) =>
 function useInvitationListMutation<
 	Variables extends { invitation: Invitation },
 >(
-	projectId: string,
+	queryKey: QueryKey,
 	action: "resend" | "cancel" | "undo-cancel",
 	apply?: (list: Invitation[], variables: Variables) => Invitation[],
 ) {
 	const queryClient = useQueryClient();
-	const { queryKey } = projectInvitationsQueryOptions(projectId);
 	const mutationKey = queryKey;
 	return useMutation({
 		mutationKey,
 		mutationFn: ({ invitation }: Variables) => send(action, invitation.id),
 		onMutate: async (variables) => {
 			await queryClient.cancelQueries({ queryKey });
-			const before = queryClient.getQueryData(queryKey);
+			const before = queryClient.getQueryData<InvitationList>(queryKey);
 			if (before && apply) {
 				queryClient.setQueryData(queryKey, {
 					invitations: apply(before.invitations, variables),
@@ -96,24 +102,24 @@ function useInvitationListMutation<
 	});
 }
 
-export function useResendInvitationMutation(projectId: string) {
+export function useResendInvitationMutation(queryKey: QueryKey) {
 	return useInvitationListMutation<{ invitation: Invitation }>(
-		projectId,
+		queryKey,
 		"resend",
 	);
 }
 
-export function useCancelInvitationMutation(projectId: string) {
+export function useCancelInvitationMutation(queryKey: QueryKey) {
 	return useInvitationListMutation<{ invitation: Invitation }>(
-		projectId,
+		queryKey,
 		"cancel",
 		(list, { invitation }) => list.filter(({ id }) => id !== invitation.id),
 	);
 }
 
-export function useUndoCancelInvitationMutation(projectId: string) {
+export function useUndoCancelInvitationMutation(queryKey: QueryKey) {
 	return useInvitationListMutation<{ invitation: Invitation; index: number }>(
-		projectId,
+		queryKey,
 		"undo-cancel",
 		(list, { invitation, index }) => {
 			const others = list.filter(({ id }) => id !== invitation.id);
