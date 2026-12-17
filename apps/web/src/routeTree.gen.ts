@@ -14,7 +14,10 @@ import { Route as LoginRouteRouteImport } from './routes/login/route'
 import { Route as SignupRouteRouteImport } from './routes/signup/route'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedSplatRouteRouteImport } from './routes/_authenticated/$/route'
+import { Route as AuthenticatedPeopleRouteRouteImport } from './routes/_authenticated/people/route'
 import { Route as AuthenticatedUnitsRouteRouteImport } from './routes/_authenticated/units/route'
+import { Route as AuthenticatedPeopleIndexRouteImport } from './routes/_authenticated/people/index'
+import { Route as AuthenticatedPeoplePersonIdRouteRouteImport } from './routes/_authenticated/people/$personId/route'
 import { Route as AuthenticatedProjectsIndexRouteImport } from './routes/_authenticated/projects/index'
 import { Route as AuthenticatedProjectsNewRouteRouteImport } from './routes/_authenticated/projects/new/route'
 import { Route as AuthenticatedProjectsProjectIdIndexRouteImport } from './routes/_authenticated/projects/$projectId/index'
@@ -48,11 +51,29 @@ const AuthenticatedSplatRouteRoute = AuthenticatedSplatRouteRouteImport.update({
   path: '/$',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPeopleRouteRoute =
+  AuthenticatedPeopleRouteRouteImport.update({
+    id: '/people',
+    path: '/people',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedUnitsRouteRoute = AuthenticatedUnitsRouteRouteImport.update({
   id: '/units',
   path: '/units',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPeopleIndexRoute =
+  AuthenticatedPeopleIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedPeopleRouteRoute,
+  } as any)
+const AuthenticatedPeoplePersonIdRouteRoute =
+  AuthenticatedPeoplePersonIdRouteRouteImport.update({
+    id: '/$personId',
+    path: '/$personId',
+    getParentRoute: () => AuthenticatedPeopleRouteRoute,
+  } as any)
 const AuthenticatedProjectsIndexRoute =
   AuthenticatedProjectsIndexRouteImport.update({
     id: '/projects/',
@@ -107,8 +128,11 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRouteRoute
   '/signup': typeof SignupRouteRoute
   '/$': typeof AuthenticatedSplatRouteRoute
+  '/people': typeof AuthenticatedPeopleRouteRouteWithChildren
   '/units': typeof AuthenticatedUnitsRouteRoute
+  '/people/$personId': typeof AuthenticatedPeoplePersonIdRouteRoute
   '/projects/new': typeof AuthenticatedProjectsNewRouteRoute
+  '/people/': typeof AuthenticatedPeopleIndexRoute
   '/projects/': typeof AuthenticatedProjectsIndexRoute
   '/projects/$projectId/configuration': typeof AuthenticatedProjectsProjectIdConfigurationRouteRoute
   '/projects/$projectId/contractors': typeof AuthenticatedProjectsProjectIdContractorsRouteRoute
@@ -123,7 +147,9 @@ export interface FileRoutesByTo {
   '/$': typeof AuthenticatedSplatRouteRoute
   '/units': typeof AuthenticatedUnitsRouteRoute
   '/': typeof AuthenticatedIndexRoute
+  '/people/$personId': typeof AuthenticatedPeoplePersonIdRouteRoute
   '/projects/new': typeof AuthenticatedProjectsNewRouteRoute
+  '/people': typeof AuthenticatedPeopleIndexRoute
   '/projects': typeof AuthenticatedProjectsIndexRoute
   '/projects/$projectId/configuration': typeof AuthenticatedProjectsProjectIdConfigurationRouteRoute
   '/projects/$projectId/contractors': typeof AuthenticatedProjectsProjectIdContractorsRouteRoute
@@ -138,9 +164,12 @@ export interface FileRoutesById {
   '/login': typeof LoginRouteRoute
   '/signup': typeof SignupRouteRoute
   '/_authenticated/$': typeof AuthenticatedSplatRouteRoute
+  '/_authenticated/people': typeof AuthenticatedPeopleRouteRouteWithChildren
   '/_authenticated/units': typeof AuthenticatedUnitsRouteRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/people/$personId': typeof AuthenticatedPeoplePersonIdRouteRoute
   '/_authenticated/projects/new': typeof AuthenticatedProjectsNewRouteRoute
+  '/_authenticated/people/': typeof AuthenticatedPeopleIndexRoute
   '/_authenticated/projects/': typeof AuthenticatedProjectsIndexRoute
   '/_authenticated/projects/$projectId/configuration': typeof AuthenticatedProjectsProjectIdConfigurationRouteRoute
   '/_authenticated/projects/$projectId/contractors': typeof AuthenticatedProjectsProjectIdContractorsRouteRoute
@@ -156,8 +185,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/$'
+    | '/people'
     | '/units'
+    | '/people/$personId'
     | '/projects/new'
+    | '/people/'
     | '/projects/'
     | '/projects/$projectId/configuration'
     | '/projects/$projectId/contractors'
@@ -172,7 +204,9 @@ export interface FileRouteTypes {
     | '/$'
     | '/units'
     | '/'
+    | '/people/$personId'
     | '/projects/new'
+    | '/people'
     | '/projects'
     | '/projects/$projectId/configuration'
     | '/projects/$projectId/contractors'
@@ -186,9 +220,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/_authenticated/$'
+    | '/_authenticated/people'
     | '/_authenticated/units'
     | '/_authenticated/'
+    | '/_authenticated/people/$personId'
     | '/_authenticated/projects/new'
+    | '/_authenticated/people/'
     | '/_authenticated/projects/'
     | '/_authenticated/projects/$projectId/configuration'
     | '/_authenticated/projects/$projectId/contractors'
@@ -241,12 +278,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSplatRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/people': {
+      id: '/_authenticated/people'
+      path: '/people'
+      fullPath: '/people'
+      preLoaderRoute: typeof AuthenticatedPeopleRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/units': {
       id: '/_authenticated/units'
       path: '/units'
       fullPath: '/units'
       preLoaderRoute: typeof AuthenticatedUnitsRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/people/': {
+      id: '/_authenticated/people/'
+      path: '/'
+      fullPath: '/people/'
+      preLoaderRoute: typeof AuthenticatedPeopleIndexRouteImport
+      parentRoute: typeof AuthenticatedPeopleRouteRoute
+    }
+    '/_authenticated/people/$personId': {
+      id: '/_authenticated/people/$personId'
+      path: '/$personId'
+      fullPath: '/people/$personId'
+      preLoaderRoute: typeof AuthenticatedPeoplePersonIdRouteRouteImport
+      parentRoute: typeof AuthenticatedPeopleRouteRoute
     }
     '/_authenticated/projects/': {
       id: '/_authenticated/projects/'
@@ -307,8 +365,26 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedPeopleRouteRouteChildren {
+  AuthenticatedPeoplePersonIdRouteRoute: typeof AuthenticatedPeoplePersonIdRouteRoute
+  AuthenticatedPeopleIndexRoute: typeof AuthenticatedPeopleIndexRoute
+}
+
+const AuthenticatedPeopleRouteRouteChildren: AuthenticatedPeopleRouteRouteChildren =
+  {
+    AuthenticatedPeoplePersonIdRouteRoute:
+      AuthenticatedPeoplePersonIdRouteRoute,
+    AuthenticatedPeopleIndexRoute: AuthenticatedPeopleIndexRoute,
+  }
+
+const AuthenticatedPeopleRouteRouteWithChildren =
+  AuthenticatedPeopleRouteRoute._addFileChildren(
+    AuthenticatedPeopleRouteRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedSplatRouteRoute: typeof AuthenticatedSplatRouteRoute
+  AuthenticatedPeopleRouteRoute: typeof AuthenticatedPeopleRouteRouteWithChildren
   AuthenticatedUnitsRouteRoute: typeof AuthenticatedUnitsRouteRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedProjectsNewRouteRoute: typeof AuthenticatedProjectsNewRouteRoute
@@ -323,6 +399,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSplatRouteRoute: AuthenticatedSplatRouteRoute,
+  AuthenticatedPeopleRouteRoute: AuthenticatedPeopleRouteRouteWithChildren,
   AuthenticatedUnitsRouteRoute: AuthenticatedUnitsRouteRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedProjectsNewRouteRoute: AuthenticatedProjectsNewRouteRoute,

@@ -6,18 +6,19 @@ import { Building, CircleAlert, Search, WifiOff } from "lucide-react";
 import type * as React from "react";
 import { StateBlock } from "@/components/StateBlock";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { type FirstLoad, firstLoadState } from "@/lib/firstLoadState";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { clearAllFilters, isNarrowed, type ProjectsFilters } from "../filters";
 import { NewProjectAction } from "./NewProjectAction";
 import { ListSkeleton } from "./ProjectList";
+import { ProjectsTitleRow } from "./ProjectsTitleRow";
 import type { ProjectsToolbarProps } from "./ProjectsToolbar";
 
 interface ProjectsMainProps {
 	total: number | undefined;
 	counting: boolean;
 	newProject: boolean;
+	people: boolean;
 	toolbar?: React.ReactNode;
 	children: React.ReactNode;
 }
@@ -26,26 +27,19 @@ function ProjectsMain({
 	total,
 	counting,
 	newProject,
+	people,
 	toolbar,
 	children,
 }: ProjectsMainProps) {
 	const desktop = useIsDesktop();
 	return (
 		<main className="mx-auto flex w-full flex-1 max-w-(--content-max-wide) flex-col gap-(--space-4) px-(--page-pad) pt-(--space-5) pb-[calc(var(--space-8)+var(--bottom-bar-height))] md:gap-(--space-5) md:px-(--page-pad-desktop) md:pt-(--space-8) md:pb-(--space-12)">
-			<div className="flex min-h-(--tap-min) min-w-0 items-baseline gap-(--space-3)">
-				<h1 className="text-2xl leading-tight font-semibold tracking-tight md:text-3xl">
-					Obras
-				</h1>
-				{total !== undefined && total > 0 ? (
-					<span className="text-base text-muted-foreground tabular-nums">
-						{total === 1 ? "1 obra" : `${total} obras`}
-					</span>
-				) : (
-					total === undefined &&
-					counting && <Skeleton className="h-4.5 w-16 self-center" />
-				)}
-				{newProject && desktop && <NewProjectAction placement="title" />}
-			</div>
+			<ProjectsTitleRow
+				total={total}
+				counting={counting}
+				newProject={newProject}
+				people={people}
+			/>
 			{toolbar}
 			{children}
 			{newProject && !desktop && <NewProjectAction placement="bar" />}
@@ -266,6 +260,7 @@ export function ProjectsListShell({
 			total={loaded?.total}
 			counting={query.isFetching}
 			newProject={newProject}
+			people={admin === true}
 			toolbar={
 				showToolbar && (
 					<Toolbar
