@@ -20,6 +20,7 @@ import { project } from "@/test/projectsApi";
 import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
 import { CASA_MOINHOS, RESIDENCIAL_AURORA } from "@/test/teamAdditionsApi";
 import { memberOf } from "@/test/teamApi";
+import { setViewport } from "@/test/viewport";
 
 afterEach(resetStubsAndToasts);
 
@@ -160,6 +161,31 @@ describe("add people: the form opened from the Equipe (issue #462)", () => {
 		expect(chosenNames()).toEqual(["Marina Costa"]);
 		expect(submitButton("Adicionar 1 pessoa")).toBeEnabled();
 	});
+
+	test.each(["desktop", "phone"] as const)(
+		"Esc closes only the open search list on the %s, then a second Esc closes the form",
+		async (viewport) => {
+			setViewport(viewport);
+			await openAddPeople();
+			await choose("gui", "Guilherme Moura");
+			await search("mar");
+			await option("Marina Costa");
+
+			await user.keyboard("{Escape}");
+
+			expect(dialog().queryByRole("listbox")).toBeNull();
+			expect(chosenNames()).toEqual(["Guilherme Moura"]);
+			expect(peopleField()).toHaveFocus();
+
+			await user.keyboard("{Escape}");
+
+			await waitFor(() =>
+				expect(
+					screen.queryByRole("dialog", { name: "Adicionar pessoas" }),
+				).toBeNull(),
+			);
+		},
+	);
 
 	test("A8: switches a role with one touch in the row and sends the switched role", async () => {
 		const { additions } = await openAddPeople();

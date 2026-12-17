@@ -79,6 +79,17 @@ function focusAfterSlide(
 	timer = window.setTimeout(focus, 600);
 }
 
+// Radix closes the dialog on Escape in the capture phase, before an open
+// combobox's own Escape can close just its list.
+function keepDialogWhileListOpen(event: KeyboardEvent) {
+	if (
+		event.target instanceof HTMLElement &&
+		event.target.matches('[role="combobox"][aria-expanded="true"]')
+	) {
+		event.preventDefault();
+	}
+}
+
 export function FormDialog({
 	title,
 	description,
@@ -161,6 +172,7 @@ export function FormDialog({
 				<DialogContent
 					onOpenAutoFocus={focusFirstField}
 					onCloseAutoFocus={focusOpener}
+					onEscapeKeyDown={keepDialogWhileListOpen}
 					{...(description === undefined && { "aria-describedby": undefined })}
 				>
 					<DialogHeader>
@@ -198,6 +210,7 @@ export function FormDialog({
 				style={keyboardBox}
 				onOpenAutoFocus={focusFirstFieldAfterSlide}
 				onCloseAutoFocus={focusOpener}
+				onEscapeKeyDown={keepDialogWhileListOpen}
 				{...(description === undefined && { "aria-describedby": undefined })}
 			>
 				<DrawerHeader>
