@@ -31,8 +31,7 @@ export const contractorSchema = z.object({
 			"The disciplines the contractor serves, in the order the disciplines are listed. Never includes General.",
 	}),
 	pendingPins: z.number().int().min(0).meta({
-		description:
-			"How many open pins the contractor has. Always 0 until pins can name a contractor.",
+		description: "Reserved for the count of pending pins. Currently 0.",
 	}),
 });
 

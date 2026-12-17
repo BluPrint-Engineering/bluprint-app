@@ -38,7 +38,7 @@ export class ContractorsController {
 	@ApiOperation({
 		summary: "A project's contractors",
 		description:
-			"Every contractor (*empresa executora*) of the project, deactivated ones included: active first, each group by name, with the disciplines it serves and its open pins (always 0 until pins can name a contractor). The visibility is the project's: a project that does not exist, that the caller has no membership on, or that belongs to another organization answers the same `404 PROJECT_NOT_FOUND`.",
+			"Every contractor (*empresa executora*) of the project, deactivated ones included: active first, each group by name, with the disciplines it serves and its open pins (currently 0; contractor counts are not implemented). The visibility is the project's: a project that does not exist, that the caller has no membership on, or that belongs to another organization answers the same `404 PROJECT_NOT_FOUND`.",
 	})
 	@ZodResponse({
 		status: 200,

@@ -75,7 +75,7 @@ Cinza não pode ser cor de disciplina.
 | RF-113 | Pessoas da organização, só para o admin: a **lista** traz todos, por nome e sem paginar, com o papel padrão e as obras de cada um, entregues incluídas; a **página da pessoa** traz as obras dela por nome, com o papel em cada uma e o status da obra | M |
 | RF-114 | Admin acessa o dashboard geral e o dashboard por unidade de qualquer obra da organização | M |
 | RF-115 | Admin exporta qualquer relatório, em qualquer escopo, de qualquer obra da organização | M |
-| RF-116 | Admin **não cria, edita ou exclui pins** e não altera status de pin nem de unidade — o acesso dele ao conteúdo operacional é de leitura e exportação | M |
+| RF-116 | Admin **cria e lê pins** em qualquer obra ativa da construtora, sem precisar de vínculo com a obra. Também lê pins de obras entregues e exporta relatórios. Não altera o status de unidade | M |
 | RF-117 | O admin **torna admin** quem já está na construtora; a organização pode ter mais de um admin. Os vínculos da pessoa com obras se encerram, porque o admin enxerga todas | S |
 | RF-118 | O admin vê as unidades livres na lista de obras e a reserva de cada obra lado a lado, onde pode ajustá-las | M |
 
@@ -139,7 +139,7 @@ Cinza não pode ser cor de disciplina.
 | --- | --- | --- |
 | RF-301 | Cadastro das **empresas executoras** que atuam na obra, na configuração do projeto (vira dropdown reutilizável). O nome é único na obra, ignorando acento, maiúscula e espaços repetidos. Gerente, assistente e admin cadastram, renomeiam, desativam e reativam | M |
 | RF-302 | Cada empresa informa as **disciplinas que atende**. Nasce sem nenhuma, e a Geral não é disciplina de empresa | M |
-| RF-303 | O pin nasce com a empresa executora do par **unidade + disciplina**, e quem cria pode **trocar no próprio pin** sem alterar o padrão da unidade | M |
+| RF-303 | A **empresa executora do pin é opcional**. Se escolhida, precisa estar ativa na obra e atender à disciplina do pin, sem cadastro de empresa padrão por unidade | M |
 | RF-305 | A empresa **desativada** sai da escolha de novos pins, e os pins dela ficam com ela; reativar a devolve à escolha. O app guarda quem desativou e quando, e nunca exclui a empresa | M |
 | RF-307 | Unidade sem empresa definida aparece como "sem empresa" no dashboard, nunca em branco silencioso | S |
 
@@ -160,7 +160,7 @@ Cinza não pode ser cor de disciplina.
 | RF-409 | Uma disciplina pode existir **sem planta própria**; nesse caso os pins dela são criados na planta Geral | M |
 | RF-410 | Na planta Geral cada pin aparece com a **cor da sua própria disciplina** — é a única planta que mistura disciplinas | M |
 | RF-411 | Pin criado na Geral com disciplina X **continua válido, contado e reportado como X** mesmo depois que a planta de X for cadastrada. Nunca é perdido, apagado nem reclassificado | M |
-| RF-412 | Cada local tem **uma planta atual por disciplina**. Subir uma planta nova para um local e disciplina que já têm planta **não apaga** a anterior: a atual vira **revisão anterior**, guardada com todos os seus pins, e a nova passa a ser a atual. Subir de novo, para o mesmo local e disciplina, o arquivo que a planta atual já usa não cria revisão e não conta como atividade da obra; um arquivo já usado antes por uma revisão anterior, ou por outro local, cria a planta nova normalmente. Quem pode apagar uma planta é definido junto com a exclusão de plantas (#476) | M |
+| RF-412 | Cada local tem **uma planta atual por disciplina**. Subir uma planta nova para um local e disciplina que já têm planta **não apaga** a anterior: a atual vira **revisão anterior**, guardada com todos os seus pins, mas não aceita pins novos; a nova passa a ser a atual. Subir de novo, para o mesmo local e disciplina, o arquivo que a planta atual já usa não cria revisão e não conta como atividade da obra; um arquivo já usado antes por uma revisão anterior, ou por outro local, cria a planta nova normalmente. Quem pode apagar uma planta é definido junto com a exclusão de plantas (#476) | M |
 | RF-413 | Reposicionar manualmente um pin da Geral para a planta da sua disciplina, quando ela for cadastrada depois | S |
 | RF-414 | **Andares e áreas comuns têm plantas e pins exatamente como as unidades**: upload de planta por disciplina, criação de pin sobre ela, status, relatório e contagem no dashboard | M |
 
@@ -168,15 +168,15 @@ Cinza não pode ser cor de disciplina.
 
 | ID | Requisito | Prio |
 | --- | --- | --- |
-| RF-501 | Criar pin tocando na planta; a posição (x, y) fica salva sobre a imagem | M |
-| RF-502 | Pin carrega: **foto**, **descrição** do problema, **local/cômodo**, **disciplina** e **empresa executora** | M |
+| RF-501 | Criar pin tocando na planta atual. A posição (x, y) fica salva como fração de 0 a 1 da imagem. O servidor atribui um número sequencial por local e não o reutiliza | M |
+| RF-502 | Pin tem **título obrigatório de 1 a 60 caracteres**, **descrição opcional**, **local da planta**, **disciplina** e **uma a três fotos**. O cômodo é obrigatório quando o local tem cômodos e não se aplica a andares. A empresa é opcional (RF-303) | M |
 | RF-503 | A **disciplina** é herdada e travada quando a planta é de disciplina específica (RF-408), e **escolhida pelo usuário** quando o pin é criado na planta Geral (RF-407) | M |
-| RF-504 | A **empresa executora** vem do padrão unidade + disciplina e pode ser trocada no pin (RF-303) | M |
+| RF-504 | A pessoa pode associar uma **empresa executora** ativa que atenda à disciplina do pin, sem empresa padrão por unidade (RF-303) | M |
 | RF-505 | Pin fica vinculado à **conta de quem o criou** (rastreio de autoria) | M |
 | RF-506 | Status do pin: pendente / concluído, com distinção visual (concluído fica branco, com visto e contorno na cor da disciplina) | M |
 | RF-507 | Alterar o status do pin pela planta ou pela tela da unidade | M |
 | RF-508 | **Editar** um pin: qualquer usuário vinculado à obra pode, independentemente de quem o criou. **Excluir** um pin: só o usuário que o criou e o gerente da obra | M |
-| RF-509 | Múltiplas fotos por pin | S |
+| RF-509 | Criar pin exige **uma a três fotos**. Cada foto inclui uma miniatura; os dois arquivos precisam estar confirmados na mesma obra antes de gravar o pin | M |
 | RF-510 | Registro de data/hora de criação e de conclusão do pin | S |
 | RF-511 | **Fila offline**: criar pin e tirar foto sem rede, guardados localmente e enviados **ao reabrir o app com sinal**, com indicador visível de quantos itens estão pendentes | S |
 | RF-512 | Comentários e histórico de alterações dentro do pin | C |

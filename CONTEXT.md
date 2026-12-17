@@ -69,7 +69,7 @@ BluPrint staff. Sees organization and license metadata only, never project conte
 _Avoid_: super admin, superuser
 
 **Admin** (pt-BR: *admin da construtora*, *gerente geral*):
-The top role of an organization. Sees every project in it and edits any project's configuration, but never records pins or changes pin and unit statuses: on that work it reads and exports only.
+The top role of an organization. Sees every project in it, edits its configuration and records pins in its active projects without needing a project membership.
 _Avoid_: general manager, owner
 
 **Manager** (pt-BR: *gerente de obra*):
