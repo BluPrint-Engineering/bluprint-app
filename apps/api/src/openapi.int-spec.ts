@@ -216,6 +216,38 @@ describe("GET /api/docs/openapi.json", () => {
 		]);
 	});
 
+	test("documents the invitation routes with every status they answer besides 500", () => {
+		const statusesOf = (path: string, method: (typeof HTTP_METHODS)[number]) =>
+			Object.keys(document.paths[path]?.[method]?.responses ?? {})
+				.filter((status) => status !== "500")
+				.sort();
+		const action = ["200", "400", "401", "403", "404", "409"];
+
+		expect(statusesOf("/api/invitations", "post")).toEqual(action);
+		expect(statusesOf("/api/invitations/{id}/resend", "post")).toEqual([
+			...action,
+			"429",
+			"503",
+		]);
+		expect(statusesOf("/api/invitations/{id}/cancel", "post")).toEqual(action);
+		expect(statusesOf("/api/invitations/{id}/undo-cancel", "post")).toEqual(
+			action,
+		);
+		expect(statusesOf("/api/projects/{id}/invitations", "get")).toEqual([
+			"200",
+			"400",
+			"401",
+			"403",
+			"404",
+		]);
+		expect(statusesOf("/api/organization/invitations", "get")).toEqual([
+			"200",
+			"401",
+			"403",
+			"404",
+		]);
+	});
+
 	test("projects inherits the global session requirement", () => {
 		expect(document.paths["/api/projects"]?.get?.security).toBeUndefined();
 		expect(document.paths["/api/projects"]?.post?.security).toBeUndefined();

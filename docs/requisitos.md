@@ -7,7 +7,7 @@ App de gestão de obra. Engenheiros e assistentes de engenharia mapeiam pendênc
 
 **Numeração:** o primeiro dígito do ID indica o módulo (RF-1xx = módulo 1, RF-2xx = módulo 2…). Novos requisitos entram no bloco do seu módulo, sem renumerar os existentes.
 
-Base: meetings de definição do projeto (Luca Mandelli + João Pedro Proença Nicola) e app de referência do Gui. Última atualização: 17/12/2026, Esqueci minha senha (RF-144); 16/12/2026, equipe da obra (RF-136 reescrita, RF-137 removida) e empresas executoras (RF-301, RF-302, RF-305); 14/12/2026, RF-206, textos de ajuda dos passos 1 e 2, de Adicionar andares e de Tipologias, Disciplinas e Prévia de Montar.
+Base: meetings de definição do projeto (Luca Mandelli + João Pedro Proença Nicola) e app de referência do Gui. Última atualização: 17/12/2026, convite por e-mail (RF-126, RF-127, RF-129, RF-133 e RF-139 reescritas) e Esqueci minha senha (RF-144); 16/12/2026, equipe da obra (RF-136 reescrita, RF-137 removida) e empresas executoras (RF-301, RF-302, RF-305); 14/12/2026, RF-206, textos de ajuda dos passos 1 e 2, de Adicionar andares e de Tipologias, Disciplinas e Prévia de Montar.
 
 ---
 
@@ -89,19 +89,19 @@ Cinza não pode ser cor de disciplina.
 | RF-123 | O **papel padrão** tem duas funções, ambas de interface: gravar o papel de quem é convidado pelo painel geral (onde ainda não há obra) e pré-preencher a seleção ao adicionar a pessoa numa obra | M |
 | RF-124 | A mesma pessoa pode ter papéis diferentes em obras diferentes. Alterar o papel padrão **não altera** os vínculos já existentes com obras | M |
 | RF-125 | Login por e-mail, sem exigência de domínio corporativo | M |
-| RF-126 | Só o **admin da construtora** convida gerentes de obra; ele também convida assistentes. Gerente convida apenas assistentes. Assistente não convida ninguém | M |
-| RF-127 | Convite geral pelo painel da organização, **em lote** (colar vários e-mails de uma vez), sem vincular a nenhuma obra | M |
+| RF-126 | O **admin da construtora** convida admins, gerentes de obra e assistentes. Gerente convida apenas assistentes, para as obras que gerencia. Assistente não convida ninguém | M |
+| RF-127 | Convite **em lote**: até 30 e-mails por envio (colar vários de uma vez). Só o admin envia convite sem obra, o convite geral pelo painel da organização; o gerente sempre convida para pelo menos uma obra que gerencia | M |
 | RF-128 | Ao adicionar pessoas a uma obra, **dropdown** com quem já está cadastrado na organização, agrupado pelo papel padrão | M |
-| RF-129 | Se a pessoa não está no dropdown, o convite é feito por e-mail ali mesmo — ela sai vinculada à organização **e** já vinculada àquela obra | M |
+| RF-129 | Se a pessoa não está no dropdown, o convite é feito por e-mail ali mesmo — ela sai vinculada à organização **e** já vinculada àquela obra. Um convite leva várias obras, cada uma com o seu papel: um novo convite para um e-mail com convite pendente junta as obras nele, e a pessoa recebe um e-mail só, com todas | M |
 | RF-130 | Convidado **sem conta** é levado à tela de cadastro; ao concluir, um **modal** pergunta se aceita o convite | M |
 | RF-131 | Convidado **com conta** vê o convite pendente e aceita ou recusa dentro da plataforma | M |
 | RF-132 | Ao aceitar, o vínculo é criado com o papel definido no convite | M |
-| RF-133 | Convite **expira em 7 dias** e usa **token de uso único**, invalidado após aceite, recusa ou expiração | M |
+| RF-133 | Convite **expira em 7 dias** e usa **token de uso único**, invalidado após aceite, recusa ou expiração. O convite cujo e-mail não saiu fica **Não enviado**, com Reenviar. Reenviar troca o link, o anterior para de funcionar, e o prazo volta a 7 dias | M |
 | RF-134 | Tela inicial lista as obras do usuário com o papel dele em cada uma; gerente e assistente só enxergam as obras a que foram vinculados | M |
 | RF-135 | Obreiro **não** tem conta nem acesso à plataforma — recebe apenas o relatório em PDF | M |
 | RF-136 | Gestão de pessoas, em seis ações: **reenviar** e **cancelar** convite pendente (admin e gerente); **tirar alguém de uma obra** (o admin tira qualquer pessoa, o gerente tira só assistentes); **trocar o papel numa obra**, entre gerente e assistente (admin); **trocar o papel padrão** e **remover alguém da organização** (admin). Ninguém sai de uma obra por conta própria: quem tira é o admin ou o gerente | S |
 | RF-138 | Aviso ao vincular alguém a uma obra com papel diferente do padrão ("o Gui está cadastrado como assistente — confirmar como gerente nesta obra?") | S |
-| RF-139 | A pessoa pertence a **uma única organização** e só é vinculada a obras dela. Convite de outra organização para quem já tem vínculo é recusado; para mudar de construtora, a atual remove a pessoa (RF-136) e a nova a convida, com a mesma conta | M |
+| RF-139 | A pessoa pertence a **uma única organização** e só é vinculada a obras dela. O convite para quem já é de outra organização é criado e fica pendente, e quem convida só vê Pendente, mas essa pessoa não consegue aceitá-lo; para mudar de construtora, a atual remove a pessoa (RF-136) e a nova a convida, com a mesma conta | M |
 | RF-140 | Cada obra da lista mostra nome, status, pendências abertas e última atividade, mais o papel da pessoa quando ele varia entre as obras (gerente e assistente; o admin tem o mesmo papel em todas) | M |
 | RF-141 | A lista de obras tem busca pelo nome (sem diferenciar acento nem maiúscula), filtro de status (padrão: em andamento) e paginação; busca, filtros, ordenação e página ficam no endereço, e um link compartilhado reabre a mesma visão | M |
 | RF-142 | Na lista de obras, o admin filtra por gerente (quem é gerente de obra em pelo menos uma obra), e todos ordenam por mais recentes, nome, atividade recente ou mais pendências abertas | S |
