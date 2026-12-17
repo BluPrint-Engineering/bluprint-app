@@ -7,7 +7,6 @@ import {
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import { LoginPage } from "../LoginPage/LoginPage";
-import { SignupPage } from "../SignupPage/SignupPage";
 import { AuthShell } from "./AuthShell";
 
 function cardClassNames(container: HTMLElement) {
@@ -19,27 +18,25 @@ function cardClassNames(container: HTMLElement) {
 }
 
 describe("auth card focus ring", () => {
-	test("lets the login and signup focus ring leave the card below 900px, issue 400", async () => {
-		const login = render(<LoginPage onSuccess={() => {}} />);
-		const loginClasses = cardClassNames(login.container);
-		login.unmount();
-
+	test("lets the login focus ring leave the card below 900px, issue 400", async () => {
 		const rootRoute = createRootRoute({
-			component: () => <SignupPage onSuccess={() => {}} />,
+			component: () => (
+				<AuthShell>
+					<LoginPage onSuccess={() => {}} />
+				</AuthShell>
+			),
 		});
 		const router = createRouter({
 			routeTree: rootRoute,
-			history: createMemoryHistory({ initialEntries: ["/signup"] }),
+			history: createMemoryHistory({ initialEntries: ["/login"] }),
 		});
-		const signup = render(<RouterProvider router={router} />);
-		await screen.findByLabelText("Nome completo");
-		const signupClasses = cardClassNames(signup.container);
+		const login = render(<RouterProvider router={router} />);
+		await screen.findByLabelText("E-mail");
+		const classes = cardClassNames(login.container);
 
-		for (const classes of [loginClasses, signupClasses]) {
-			expect(classes).toContain("overflow-visible");
-			expect(classes).toContain("min-[900px]:overflow-hidden");
-			expect(classes).not.toContain("overflow-hidden");
-		}
+		expect(classes).toContain("overflow-visible");
+		expect(classes).toContain("min-[900px]:overflow-hidden");
+		expect(classes).not.toContain("overflow-hidden");
 	});
 });
 

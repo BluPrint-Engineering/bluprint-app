@@ -6,7 +6,7 @@ import {
 } from "@bluprint/shared";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { createAuthMiddleware } from "better-auth/api";
 import { haveIBeenPwned } from "better-auth/plugins";
 import { Database } from "../db/database.module";
 import { SIGN_UP_PATH } from "./auth-paths";
@@ -23,12 +23,10 @@ export interface AuthOptions {
 	secret: string;
 	baseURL: string;
 	trustedOrigins: string[];
-	allowSelfSignup: boolean;
 	checkBreachedPasswords: boolean;
 	rateLimitEnabled?: boolean;
 	/** Set only when the proxy gate guarantees the header (ADR 0066); otherwise a client could forge its IP. */
 	clientIpHeader?: string | undefined;
-	onUserCreated: (user: { id: string; name: string }) => Promise<void>;
 	passwordReset: PasswordResetDelivery;
 }
 
@@ -40,6 +38,8 @@ export function createAuth(db: Database, options: AuthOptions) {
 		secret: options.secret,
 		baseURL: options.baseURL,
 		trustedOrigins: options.trustedOrigins,
+		// only the HTTP route closes: auth.api.signUpEmail on the server still creates accounts (ADR 0011)
+		disabledPaths: [SIGN_UP_PATH],
 		advanced: {
 			// pinned: Better Auth disables this itself when NODE_ENV is "test"
 			disableOriginCheck: false,
@@ -77,34 +77,16 @@ export function createAuth(db: Database, options: AuthOptions) {
 			},
 		},
 		hooks: {
-			before: createAuthMiddleware(async (ctx) => {
-				// TODO(#11): remove with self-signup (ADR 0011)
-				if (!options.allowSelfSignup && ctx.path === SIGN_UP_PATH) {
-					throw new APIError("FORBIDDEN", {
-						message: "Self-service sign-up is disabled",
-						code: "SELF_SIGNUP_DISABLED",
-					});
-				}
-				await rejectGuessablePassword(ctx);
-			}),
-		},
-		databaseHooks: {
-			user: {
-				create: {
-					// TODO(#11): seeds every new user, invited too (ADR 0012)
-					after: (created) => options.onUserCreated(created),
-				},
-			},
+			before: createAuthMiddleware(rejectGuessablePassword),
 		},
 		// enabled explicitly: the default is off outside production
 		rateLimit: {
 			enabled: options.rateLimitEnabled ?? true,
 			window: MINUTE,
 			max: 100,
-			// spelled out: the library's own default for these paths is stricter and invisible (3/10s)
+			// spelled out: the library's own default for this path is stricter and invisible (3/10s)
 			customRules: {
 				"/sign-in/email": { window: MINUTE, max: 5 },
-				"/sign-up/email": { window: MINUTE, max: 5 },
 				...passwordReset.rateLimitRules,
 			},
 		},

@@ -7,7 +7,6 @@ primary_region = "gru"
 
 [env]
   NODE_ENV = "production"
-  ALLOW_SELF_SIGNUP = "false"
   PORT = "3000"
 
 [http_service]

@@ -4,37 +4,66 @@ import { AuthService } from "@thallesp/nestjs-better-auth";
 import { eq, inArray } from "drizzle-orm";
 import request from "supertest";
 import { createAuth } from "../src/auth/auth";
-import { Database } from "../src/db/database.module";
-import { member, organization, user } from "../src/db/schema";
+import { DATABASE, Database } from "../src/db/database.module";
+import { license, member, organization, user } from "../src/db/schema";
 import { appOf, SUPERTEST_CONNECTS_TO } from "./boot-app";
 
 type Auth = ReturnType<typeof createAuth>;
 
 export const PASSWORD = "senha-de-obra-123";
 
+const SIGN_UP_LICENSE_UNITS = 500;
+
 export type Person = {
 	userId: string;
+	email: string;
 	agent: ReturnType<typeof request.agent>;
 };
 
-export async function signUp(server: Server, name: string): Promise<Person> {
+export async function createAccount(
+	server: Server,
+	name: string,
+	email = `${randomUUID()}@example.com`,
+): Promise<Person> {
 	const auth = appOf(server).get<AuthService<Auth>>(AuthService).instance;
 	const { headers, response } = await auth.api.signUpEmail({
-		body: { email: `${randomUUID()}@example.com`, password: PASSWORD, name },
+		body: { email, password: PASSWORD, name },
 		returnHeaders: true,
 	});
 	const agent = request.agent(server);
 	agent.jar.setCookies(headers.getSetCookie(), SUPERTEST_CONNECTS_TO, "/");
-	return { userId: response.user.id, agent };
+	return { userId: response.user.id, email, agent };
+}
+
+export async function signUp(server: Server, name: string): Promise<Person> {
+	const person = await createAccount(server, name);
+	const db = appOf(server).get<Database>(DATABASE);
+	await db.transaction(async (tx) => {
+		const [created] = await tx
+			.insert(organization)
+			.values({ name })
+			.returning({ id: organization.id });
+		await tx.insert(member).values({
+			organizationId: created!.id,
+			userId: person.userId,
+			role: "admin",
+		});
+		await tx
+			.insert(license)
+			.values({ organizationId: created!.id, units: SIGN_UP_LICENSE_UNITS });
+	});
+	return person;
+}
+
+async function membershipOf(db: Database, userId: string) {
+	return db.query.member.findFirst({ where: eq(member.userId, userId) });
 }
 
 export async function organizationOf(
 	db: Database,
 	userId: string,
 ): Promise<string> {
-	const found = await db.query.member.findFirst({
-		where: eq(member.userId, userId),
-	});
+	const found = await membershipOf(db, userId);
 	return found!.organizationId;
 }
 
@@ -55,7 +84,8 @@ export class SignUps {
 
 	async record(userId: string): Promise<void> {
 		this.userIds.push(userId);
-		this.organizationIds.push(await organizationOf(this.db, userId));
+		const membership = await membershipOf(this.db, userId);
+		if (membership) this.organizationIds.push(membership.organizationId);
 	}
 
 	async removeAll(): Promise<void> {
@@ -73,7 +103,6 @@ export class SignUps {
 	}
 }
 
-// TODO(#11): sign-up gives everyone an organization of their own; leave it to hold one membership (ADR 0012)
 export async function joinOrganization(
 	db: Database,
 	person: Person,

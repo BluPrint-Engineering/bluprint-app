@@ -16,7 +16,6 @@ A person with an account signs in with e-mail and password at `/login` and lands
 
 - Open the app at `/` or any protected route while signed out.
 - Open `/login` directly.
-- From `/signup`, the `Entrar` link.
 - Any save while the session is gone: the app sends the person to `/login?redirect=<the screen>`.
 
 ## Driving it with drive.ts

@@ -234,7 +234,6 @@ describe("GET /api/docs", () => {
 
 describe("documented /api/auth/* routes", () => {
 	test.each([
-		["/api/auth/sign-up/email", "post"],
 		["/api/auth/sign-in/email", "post"],
 		["/api/auth/get-session", "get"],
 		["/api/auth/request-password-reset", "post"],

@@ -11,7 +11,7 @@ The header of every signed-in screen has an account button named after the user.
 ## How to get to it (user POV)
 
 - On any signed-in screen, the account button in the header, named `Conta de <name>`.
-- On `/login` and `/signup`, the theme alone is switched by a button named `Usar tema escuro` or `Usar tema claro`.
+- On `/login`, the theme alone is switched by a button named `Usar tema escuro` or `Usar tema claro`.
 
 ## Driving it with drive.ts
 

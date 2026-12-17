@@ -64,8 +64,6 @@ jobs:
         run: |
           bun run --filter @bluprint/shared build
           bun run --filter @bluprint/web build
-        env:
-          VITE_ALLOW_SELF_SIGNUP: "false"
 
       - name: Deploy API to Fly
         if: steps.tip.outputs.tip == 'true'

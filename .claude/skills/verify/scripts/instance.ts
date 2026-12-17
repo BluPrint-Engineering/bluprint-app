@@ -157,9 +157,7 @@ async function up(): Promise<void> {
 	const digest = await treeDigest();
 	await runPlain($`bun run --filter @bluprint/shared build`.cwd(REPO_ROOT));
 	await runPlain($`bun run --filter @bluprint/api build`.cwd(REPO_ROOT));
-	await runPlain(
-		$`bun run --filter @bluprint/web build`.cwd(REPO_ROOT).env({ ...process.env, VITE_ALLOW_SELF_SIGNUP: "true" }),
-	);
+	await runPlain($`bun run --filter @bluprint/web build`.cwd(REPO_ROOT));
 	await runPlain($`bun prepare-database.ts`.cwd(E2E_DIR));
 
 	mkdirSync(INSTANCE_DIR, { recursive: true });
@@ -172,7 +170,6 @@ async function up(): Promise<void> {
 			DATABASE_URL: config.databaseUrl,
 			CORS_ORIGIN: config.webUrl,
 			BETTER_AUTH_URL: config.apiUrl,
-			ALLOW_SELF_SIGNUP: "true",
 			PASSWORD_BREACH_CHECK: "false",
 		},
 		API_LOG,

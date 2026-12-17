@@ -3,15 +3,17 @@ import { Server } from "node:http";
 import { problemDetailsSchema } from "@bluprint/shared";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { AuthService } from "@thallesp/nestjs-better-auth";
 import request from "supertest";
-import { SignUps } from "../../../test/auth-support";
+import { createAccount, PASSWORD, SignUps } from "../../../test/auth-support";
 import { bootApp } from "../../../test/boot-app";
 import { DATABASE, Database } from "../../db/database.module";
+import { createAuth } from "../auth";
 
-const SIGN_UP = "/api/auth/sign-up/email";
+type Auth = ReturnType<typeof createAuth>;
+
 const CHANGE_PASSWORD = "/api/auth/change-password";
 const RESET_PASSWORD = "/api/auth/reset-password";
-const STRONG_PASSWORD = "prumo-nivel-esquadro";
 const BREACHED_PASSWORD = "andaime-vazado-na-rede";
 
 let app: INestApplication;
@@ -37,10 +39,18 @@ function stubPwnedPasswords() {
 	});
 }
 
-function signUp(password: string, name = "Engenheira de Obra") {
-	return request(server)
-		.post(SIGN_UP)
-		.send({ email: `${randomUUID()}@example.com`, password, name });
+function createAccountWith(password: string, name = "Engenheira de Obra") {
+	const auth = app.get<AuthService<Auth>>(AuthService).instance;
+	return auth.api.signUpEmail({
+		body: { email: `${randomUUID()}@example.com`, password, name },
+	});
+}
+
+function refusalWith(code: string) {
+	return {
+		statusCode: 400,
+		body: expect.objectContaining({ code }) as { code: string },
+	};
 }
 
 beforeAll(async () => {
@@ -57,14 +67,9 @@ beforeAll(async () => {
 	server = app.getHttpServer() as Server;
 	signUps = new SignUps(server, app.get<Database>(DATABASE));
 
-	signedIn = request.agent(server);
-	const res = await signedIn.post(SIGN_UP).send({
-		email: `${randomUUID()}@example.com`,
-		password: STRONG_PASSWORD,
-		name: "Engenheira de Obra",
-	});
-	expect(res.status).toBe(200);
-	await signUps.record((res.body as { user: { id: string } }).user.id);
+	const person = await createAccount(server, "Engenheira de Obra");
+	await signUps.record(person.userId);
+	signedIn = person.agent;
 });
 
 afterAll(async () => {
@@ -76,38 +81,28 @@ afterAll(async () => {
 	}
 });
 
-describe("signing up", () => {
+describe("creating an account through the server", () => {
 	test("rejects a password built on the product's name", async () => {
-		const res = await signUp("bluprint123");
-
-		expect(res.status).toBe(400);
-		expect(problemDetailsSchema.parse(res.body).code).toBe(
-			"PASSWORD_TOO_GUESSABLE",
+		await expect(createAccountWith("bluprint123")).rejects.toMatchObject(
+			refusalWith("PASSWORD_TOO_GUESSABLE"),
 		);
 	});
 
 	test("rejects a password built on the person's own name", async () => {
-		const res = await signUp("Marcela#2026", "Marcela Duarte");
-
-		expect(res.status).toBe(400);
-		expect(problemDetailsSchema.parse(res.body).code).toBe(
-			"PASSWORD_TOO_GUESSABLE",
-		);
+		await expect(
+			createAccountWith("Marcela#2026", "Marcela Duarte"),
+		).rejects.toMatchObject(refusalWith("PASSWORD_TOO_GUESSABLE"));
 	});
 
 	test("rejects a password longer than 64 characters", async () => {
-		const res = await signUp("prumo-nivel-esquadro-".repeat(4));
-
-		expect(res.status).toBe(400);
-		expect(problemDetailsSchema.parse(res.body).code).toBe("PASSWORD_TOO_LONG");
+		await expect(
+			createAccountWith("prumo-nivel-esquadro-".repeat(4)),
+		).rejects.toMatchObject(refusalWith("PASSWORD_TOO_LONG"));
 	});
 
 	test("rejects a password found in a breach", async () => {
-		const res = await signUp(BREACHED_PASSWORD);
-
-		expect(res.status).toBe(400);
-		expect(problemDetailsSchema.parse(res.body).code).toBe(
-			"PASSWORD_COMPROMISED",
+		await expect(createAccountWith(BREACHED_PASSWORD)).rejects.toMatchObject(
+			refusalWith("PASSWORD_COMPROMISED"),
 		);
 	});
 });
@@ -118,7 +113,7 @@ describe("changing the password", () => {
 			.post(CHANGE_PASSWORD)
 			.set("Origin", process.env.CORS_ORIGIN ?? "http://localhost:5173")
 			.send({
-				currentPassword: STRONG_PASSWORD,
+				currentPassword: PASSWORD,
 				newPassword: "engenheira-2026",
 			});
 

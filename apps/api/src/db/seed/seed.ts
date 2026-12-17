@@ -11,7 +11,7 @@ import { envSchema } from "../../lib/env";
 import { OrganizationsRepository } from "../../organizations/organizations.repository";
 import { ProjectsRepository } from "../../projects/projects.repository";
 import { DATABASE, Database, DatabaseAdapter } from "../database.module";
-import { member, organization, session, user } from "../schema";
+import { session, user } from "../schema";
 import { organizations, people, platformAdmin } from "./fixture";
 import { describeAccountRoles } from "./seed-summary";
 import { assertSafeToWipe } from "./seed-guards";
@@ -26,33 +26,8 @@ const env = envSchema.parse(process.env);
 
 type Auth = ReturnType<typeof createAuth>;
 
-// TODO(#11): the discard step goes with self-signup (ADR 0012)
-async function signUpAndDiscardScaffolding(
-	db: Database,
-	auth: Auth,
-	person: { name: string; email: string },
-	password: string,
-): Promise<string> {
-	const result = await auth.api.signUpEmail({
-		body: { name: person.name, email: person.email, password },
-	});
-	const userId = result.user.id;
-
-	const scaffold = await db.query.member.findFirst({
-		where: eq(member.userId, userId),
-	});
-	if (scaffold) {
-		await db
-			.delete(organization)
-			.where(eq(organization.id, scaffold.organizationId));
-	}
-
-	return userId;
-}
-
 async function openSeedApp() {
-	// signUpAndDiscardScaffolding needs self-signup on; dynamic import: ConfigModule.forRoot snapshots process.env when app.module loads
-	process.env.ALLOW_SELF_SIGNUP = "true";
+	// dynamic import: ConfigModule.forRoot snapshots process.env when app.module loads
 	process.env.PASSWORD_BREACH_CHECK = "false";
 	const { AppModule } = await import("../../app.module.js");
 	return NestFactory.createApplicationContext(AppModule, {
@@ -61,19 +36,15 @@ async function openSeedApp() {
 }
 
 async function signUpPeople(
-	db: Database,
 	auth: Auth,
 	password: string,
 ): Promise<Map<string, string>> {
 	const userIdByEmail = new Map<string, string>();
 	for (const person of people) {
-		const userId = await signUpAndDiscardScaffolding(
-			db,
-			auth,
-			person,
-			password,
-		);
-		userIdByEmail.set(person.email, userId);
+		const created = await auth.api.signUpEmail({
+			body: { name: person.name, email: person.email, password },
+		});
+		userIdByEmail.set(person.email, created.user.id);
 	}
 	return userIdByEmail;
 }
@@ -115,7 +86,7 @@ async function main(): Promise<void> {
 			await db.execute(
 				sql`TRUNCATE TABLE "user", "verification", "organization" CASCADE`,
 			);
-			const userIdByEmail = await signUpPeople(db, auth, target.password);
+			const userIdByEmail = await signUpPeople(auth, target.password);
 			await db
 				.update(user)
 				.set({ isPlatformAdmin: true })
