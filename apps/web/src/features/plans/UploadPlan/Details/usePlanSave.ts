@@ -95,12 +95,14 @@ export function usePlanSave(input: {
 						setSavedKey(saveKey);
 						toast(savedNotice(input.locations), {
 							id: "plan-saved",
-							...(opened.kind === "pdf" && {
-								action: {
-									label: "Outra página",
-									onClick: input.onAnotherPage,
-								},
-							}),
+							// Sonner keeps a key it does not receive, so an image save would keep Outra página.
+							action:
+								opened.kind === "pdf"
+									? {
+											label: "Outra página",
+											onClick: input.onAnotherPage,
+										}
+									: undefined,
 						});
 					},
 					onError: (error) => {
