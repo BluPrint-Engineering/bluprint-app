@@ -92,6 +92,16 @@ export class PinsRepository {
 		return next!.number;
 	}
 
+	async coordinateScale(
+		x: number,
+		y: number,
+	): Promise<{ x: number; y: number }> {
+		const { rows } = await this.txHost.tx.execute<{ x: string; y: string }>(
+			sql`select ${x}::numeric(8, 6) as x, ${y}::numeric(8, 6) as y`,
+		);
+		return { x: Number(rows[0]!.x), y: Number(rows[0]!.y) };
+	}
+
 	async place(
 		projectId: string,
 		id: string,

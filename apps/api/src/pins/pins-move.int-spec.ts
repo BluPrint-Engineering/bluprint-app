@@ -143,33 +143,37 @@ describe("#485: moving a pin", () => {
 		expect(restored).toEqual({ ...origin, updatedAt: restored.updatedAt });
 		expect(await readPin(site.projectId, input.id)).toEqual(restored);
 
-		const toGeneral = await movePin(world.manager, site.projectId, input.id, {
-			planId: plan.id,
-			x: 0.33,
-			y: 0.44,
-		});
+		const tapped = { planId: plan.id, x: 0.37286134, y: 0.4400006 };
+		const toGeneral = await movePin(
+			world.manager,
+			site.projectId,
+			input.id,
+			tapped,
+		);
 		expect(toGeneral.status).toBe(200);
 		expect(toGeneral.body).toMatchObject({
 			planId: plan.id,
 			disciplineId: site.hidraulica,
 			number: origin.number,
-			x: 0.33,
-			y: 0.44,
+			x: 0.372861,
+			y: 0.440001,
 		});
 
-		const repeat = await movePin(world.assistant, site.projectId, input.id, {
-			planId: plan.id,
-			x: 0.33,
-			y: 0.44,
-		});
+		const repeat = await movePin(
+			world.assistant,
+			site.projectId,
+			input.id,
+			tapped,
+		);
 		expect(repeat.status).toBe(200);
 		expect(repeat.body).toEqual(toGeneral.body);
 		await setActivityLongAgo(world, site.projectId);
-		const again = await movePin(world.manager, site.projectId, input.id, {
-			planId: plan.id,
-			x: 0.33,
-			y: 0.44,
-		});
+		const again = await movePin(
+			world.manager,
+			site.projectId,
+			input.id,
+			tapped,
+		);
 		expect(again.body).toEqual(toGeneral.body);
 		expect(await lastActivity(world, site.projectId)).toEqual(LONG_AGO);
 	});

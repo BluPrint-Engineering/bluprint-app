@@ -99,14 +99,14 @@ export class PinsService {
 		if (!destination) throw pinProblem(PLAN_NOT_FOUND);
 		if (!destinationFits(current, destination))
 			throw pinProblem(PIN_MOVE_INVALID);
-		if (samePlace(current, input))
+		const point = await this.pins.coordinateScale(input.x, input.y);
+		if (samePlace(current, input.planId, point))
 			return toPin(current, await this.pins.photosOf(projectId, pinId));
 
 		const at = await this.pins.writeTime();
 		const row = await this.pins.place(projectId, pinId, {
 			planId: input.planId,
-			x: input.x,
-			y: input.y,
+			...point,
 			updatedAt: at,
 		});
 		if (!row) throw pinProblem(PIN_NOT_FOUND);
@@ -140,12 +140,11 @@ export class PinsService {
 
 function samePlace(
 	current: { planId: string; x: number; y: number },
-	input: MovePin,
+	planId: string,
+	point: { x: number; y: number },
 ): boolean {
 	return (
-		current.planId === input.planId &&
-		current.x === input.x &&
-		current.y === input.y
+		current.planId === planId && current.x === point.x && current.y === point.y
 	);
 }
 
