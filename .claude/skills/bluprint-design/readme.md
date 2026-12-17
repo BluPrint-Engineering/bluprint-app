@@ -13,7 +13,7 @@ This design system was built for [issue #41 — *1.6 Fundação visual: tokens, 
 | `assets/bluprint-lockup-original.webp`, `assets/bluprint-mark-original.webp` (the raster originals) | The brand. Colors were sampled pixel-by-pixel from these files; the vector marks in `assets/` are traced from them |
 | [Miro board](https://miro.com/app/board/uXjVHrUOxfg=/) (referenced in `docs/data-model.md`) | **Not read** — no access. If it holds screen designs, it should be reviewed against this system |
 
-Read the repository if you are going to design for BluPrint: `docs/requisitos.md` is the product's source of truth (pt-BR, `RF-xxx` ids), `CONTEXT.md` is the glossary that decides what things are called, and `docs/adr/` records why each decision went the way it did. The product is **specified far ahead of what is built** — when this system was written, `apps/web` contained only a health-check page, one Button and one Card; it now has the login, signup and obras list pages and 18 shadcn primitives in `components/ui/`.
+Read the repository if you are going to design for BluPrint: `docs/requisitos.md` is the product's source of truth (pt-BR, `RF-xxx` ids), `CONTEXT.md` is the glossary that decides what things are called, and `docs/adr/` records why each decision went the way it did. The product is **specified far ahead of what is built** — when this system was written, `apps/web` contained only a health-check page, one Button and one Card; it now has the login and obras list pages and 18 shadcn primitives in `components/ui/`.
 
 ## Products and surfaces
 
@@ -72,7 +72,7 @@ Nothing else was invented. There is no Tabs or Table here, because no screen ask
 
 **Voice.** Plain, second person ("você"), sentence case, verb first on actions. No exclamation marks, no jokes, no emoji anywhere — not in the interface, not in the report. The product speaks like a competent colleague on site, not like a consumer app.
 
-- Buttons: **Entrar** · **Criar conta** · **Novo pin** · **Gerar relatório** · **Atualizar** — verb, one or two words.
+- Buttons: **Entrar** · **Trocar** · **Novo pin** · **Gerar relatório** · **Atualizar** — verb, one or two words.
 - Labels: **E-mail** · **Senha** · **Nome completo** · **Observações (opcional)** — the noun, sentence case; optional fields are marked, required ones are not.
 - Errors name the problem, not the system: **"E-mail ou senha incorretos."** · **"A senha precisa de pelo menos 8 caracteres."** Never "Erro 401" and never "Ops!".
 - Empty states say who fills the gap: **"Você verá uma obra aqui quando o admin da construtora te vincular a ela."**

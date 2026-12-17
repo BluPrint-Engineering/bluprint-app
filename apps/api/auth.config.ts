@@ -15,10 +15,8 @@ export const auth = createAuth(
 		secret: env.BETTER_AUTH_SECRET,
 		baseURL: env.BETTER_AUTH_URL,
 		trustedOrigins: [env.CORS_ORIGIN],
-		allowSelfSignup: env.ALLOW_SELF_SIGNUP,
 		checkBreachedPasswords: env.PASSWORD_BREACH_CHECK,
-		// the CLI only generates tables; it never creates a user or sends an email
-		onUserCreated: () => Promise.resolve(),
+		// the CLI only generates tables; it never sends an email
 		passwordReset: {
 			appUrl: env.APP_URL,
 			sendMail: () => Promise.resolve({ messageId: "" }),

@@ -11,12 +11,11 @@ import {
 } from "./auth-password-reset.openapi";
 import { SIGN_IN, signInPath } from "./auth-sign-in.openapi";
 import { SESSION_PATH, sessionPath } from "./auth-session.openapi";
-import { SIGN_UP, signUpPath } from "./auth-sign-up.openapi";
 
 // hand-documented: @nestjs/swagger never scans Better Auth's routes; openapi.int-spec.ts fails on a renamed path
 const userSchema: SchemaObject = {
 	type: "object",
-	description: "The account created or authenticated.",
+	description: "The signed-in account.",
 	properties: {
 		id: { type: "string" },
 		name: { type: "string" },
@@ -32,7 +31,7 @@ const userSchema: SchemaObject = {
 		isPlatformAdmin: {
 			type: "boolean",
 			description:
-				"Always false from this route: the field is `input: false` on the server, so a caller-supplied value is silently ignored.",
+				"True only for the BluPrint platform admin. No request sets it: the field is `input: false` on the server.",
 		},
 	},
 	required: [
@@ -51,7 +50,6 @@ export const authSchemas: ComponentsObject["schemas"] = {
 };
 
 export const authPaths: PathsObject = {
-	[SIGN_UP]: signUpPath,
 	[SIGN_IN]: signInPath,
 	[SESSION_PATH]: sessionPath,
 	[REQUEST_PASSWORD_RESET]: requestPasswordResetPath,

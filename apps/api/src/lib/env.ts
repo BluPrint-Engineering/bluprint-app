@@ -25,8 +25,6 @@ export const envSchema = z
 			.string()
 			.min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
 		BETTER_AUTH_URL: z.url().default("http://localhost:3000"),
-		// stringbool, not coerce.boolean: coercion turns "false" into true and opens self-signup in production
-		ALLOW_SELF_SIGNUP: z.stringbool().default(false),
 		PASSWORD_BREACH_CHECK: z.stringbool().default(true),
 		AUTH_RATE_LIMIT: z.stringbool().default(true),
 		// no default: apiDocsEnabled derives one from NODE_ENV (ADR 0046)

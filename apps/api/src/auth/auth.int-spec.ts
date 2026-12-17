@@ -12,25 +12,31 @@ import { join } from "node:path";
 import { problemDetailsSchema, PROJECT_NOT_FOUND } from "@bluprint/shared";
 import { Body, Controller, Get, INestApplication, Post } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import {
+	AuthService,
+	Session,
+	UserSession,
+} from "@thallesp/nestjs-better-auth";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Client, Pool } from "pg";
 import request from "supertest";
 import { z } from "zod";
-import { SignUps } from "../../test/auth-support";
+import {
+	joinOrganization,
+	organizationOf,
+	PASSWORD,
+	type Person,
+	SignUps,
+	signUp,
+} from "../../test/auth-support";
 import { bootApp } from "../../test/boot-app";
 import { AppModule } from "../app.module";
 import { createDatabase, DATABASE, type Database } from "../db/database.module";
 import { applyMigrations, migrationsFolder } from "../db/migrator";
-import {
-	member,
-	organization,
-	project,
-	projectMember,
-	session,
-} from "../db/schema";
+import { project, projectMember, session, user } from "../db/schema";
+import { createAuth } from "./auth";
 
 @Controller("probe")
 class ProbeController {
@@ -46,19 +52,14 @@ class ProbeController {
 }
 
 const authUserSchema = z.object({
-	user: z.object({
-		id: z.string(),
-		email: z.email(),
-		emailVerified: z.boolean(),
-		isPlatformAdmin: z.boolean(),
-	}),
+	user: z.object({ id: z.string(), email: z.email() }),
 });
+const signInSchema = z.object({ token: z.string() });
 const probeIdentitySchema = z.object({ userId: z.string() });
 const probeEchoSchema = z.object({ received: z.unknown() });
 
 const SIGN_UP = "/api/auth/sign-up/email";
 const SIGN_IN = "/api/auth/sign-in/email";
-const PASSWORD = "senha-de-obra-123";
 
 const SESSION_TOKEN = "better-auth.session_token";
 const SESSION_DATA = "better-auth.session_data";
@@ -71,8 +72,10 @@ let db: Database;
 let signUps: SignUps | undefined;
 let forwardedFor = 1;
 
-let account: { email: string; userId: string };
-let signUpResponse: request.Response;
+type Auth = ReturnType<typeof createAuth>;
+
+let account: Person;
+let signInResponse: request.Response;
 let signedIn: ReturnType<typeof request.agent>;
 
 beforeAll(async () => {
@@ -87,17 +90,13 @@ beforeAll(async () => {
 	db = app.get<Database>(DATABASE);
 	signUps = new SignUps(server, db);
 
-	const email = `${randomUUID()}@example.com`;
+	account = await signUps.add("Engenheira de Obra");
 	signedIn = request.agent(server);
-	signUpResponse = await signedIn
-		.post(SIGN_UP)
-		.send({ email, password: PASSWORD, name: "Engenheira de Obra" });
-	expect(signUpResponse.status).toBe(200);
-	account = {
-		email,
-		userId: authUserSchema.parse(signUpResponse.body).user.id,
-	};
-	await signUps.record(account.userId);
+	signInResponse = await signedIn
+		.post(SIGN_IN)
+		.set("X-Forwarded-For", freshIp())
+		.send({ email: account.email, password: PASSWORD });
+	expect(signInResponse.status).toBe(200);
 });
 
 afterAll(async () => {
@@ -142,16 +141,19 @@ function freshIp(): string {
 	return `10.212.0.${forwardedFor}`;
 }
 
-async function signUp(name: string) {
-	const email = `${randomUUID()}@example.com`;
-	const res = await request(server)
-		.post(SIGN_UP)
+async function signIn(on: Server, email: string) {
+	const res = await request(on)
+		.post(SIGN_IN)
 		.set("X-Forwarded-For", freshIp())
-		.send({ email, password: PASSWORD, name });
+		.send({ email, password: PASSWORD });
 	expect(res.status).toBe(200);
-	const userId = authUserSchema.parse(res.body).user.id;
-	await signUps!.record(userId);
-	return { email, userId, res };
+	return res;
+}
+
+async function signedInAccount(name: string) {
+	const person = await signUps!.add(name);
+	const res = await signIn(server, person.email);
+	return { ...person, res, token: signInSchema.parse(res.body).token };
 }
 
 async function withClient<T>(
@@ -192,54 +194,56 @@ async function boot(databaseUrl: string): Promise<{
 }
 
 describe("signing up", () => {
-	test("creates the account and returns a session, with no verification step", async () => {
-		expect(signUpResponse.status).toBe(200);
-		const signedUp = authUserSchema.parse(signUpResponse.body);
-		expect(signedUp.user.email).toBe(account.email);
-		expect(signedUp.user.emailVerified).toBe(false);
+	test("answers 404 as problem details, with no cookie and no account", async () => {
+		const email = `${randomUUID()}@example.com`;
 
-		const session = await signedIn.get("/api/auth/get-session");
-
-		expect(session.status).toBe(200);
-		expect(authUserSchema.parse(session.body).user.email).toBe(account.email);
-	});
-
-	test("keeps the session cookie alive for 8 hours", () => {
-		expect(sessionCookie(signUpResponse)).toContain(`Max-Age=${EIGHT_HOURS}`);
-	});
-
-	test("keeps the session token out of reach of page JavaScript", () => {
-		expect(sessionCookie(signUpResponse)).toContain("HttpOnly");
-	});
-
-	test("ignores isPlatformAdmin sent in the payload", async () => {
 		const res = await request(server)
 			.post(SIGN_UP)
-			.send({
-				email: `${randomUUID()}@example.com`,
-				password: PASSWORD,
-				name: "Alguém Ambicioso",
-				isPlatformAdmin: true,
-			});
+			.send({ email, password: PASSWORD, name: "Engenheira de Obra" });
 
-		expect(res.status).toBe(200);
-		const signedUp = authUserSchema.parse(res.body).user;
-		await signUps!.record(signedUp.id);
-		expect(signedUp.isPlatformAdmin).toBe(false);
+		expect(res.status).toBe(404);
+		expect(res.headers["content-type"]).toContain("application/problem+json");
+		expect(problemDetailsSchema.parse(res.body)).toMatchObject({
+			status: 404,
+			code: "NOT_FOUND",
+			instance: SIGN_UP,
+		});
+		expect(res.headers["set-cookie"]).toBeUndefined();
+		expect(
+			await db.query.user.findFirst({ where: eq(user.email, email) }),
+		).toBeUndefined();
+	});
+
+	test("ignores isPlatformAdmin sent to the server call", async () => {
+		const auth = app.get<AuthService<Auth>>(AuthService).instance;
+		const body = {
+			email: `${randomUUID()}@example.com`,
+			password: PASSWORD,
+			name: "Alguém Ambicioso",
+			isPlatformAdmin: true,
+		};
+
+		const created = await auth.api.signUpEmail({ body });
+		await signUps!.record(created.user.id);
+
+		const stored = await db.query.user.findFirst({
+			where: eq(user.id, created.user.id),
+		});
+		expect(stored?.isPlatformAdmin).toBe(false);
 	});
 });
 
 describe("session cookie", () => {
 	test("keeps the session when a request arrives inside 8 hours", async () => {
-		const signed = await signUp("Quem Continua");
+		const signed = await signedInAccount("Quem Continua");
 		const createdAt = new Date(Date.now() - 9 * 60 * 60 * 1000);
 		const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
 		await db
 			.update(session)
 			.set({ createdAt, updatedAt: createdAt, expiresAt })
-			.where(eq(session.userId, signed.userId));
+			.where(eq(session.token, signed.token));
 		const before = await db.query.session.findFirst({
-			where: eq(session.userId, signed.userId),
+			where: eq(session.token, signed.token),
 		});
 
 		const probe = await request(server)
@@ -249,9 +253,9 @@ describe("session cookie", () => {
 		expect(probe.status).toBe(200);
 		expect(probeIdentitySchema.parse(probe.body).userId).toBe(signed.userId);
 		const after = await db.query.session.findFirst({
-			where: eq(session.userId, signed.userId),
+			where: eq(session.token, signed.token),
 		});
-		expect(after?.token).toBe(before?.token);
+		expect(after?.id).toBe(before?.id);
 		expect(after?.createdAt.getTime()).toBeLessThan(
 			Date.now() - EIGHT_HOURS * 1000,
 		);
@@ -261,11 +265,11 @@ describe("session cookie", () => {
 	});
 
 	test("answers 401 when the session cookie has been idle for 8 hours", async () => {
-		const signed = await signUp("Quem Parou");
+		const signed = await signedInAccount("Quem Parou");
 		await db
 			.update(session)
 			.set({ expiresAt: new Date(Date.now() - 1000) })
-			.where(eq(session.userId, signed.userId));
+			.where(eq(session.token, signed.token));
 
 		const probe = await request(server)
 			.get("/api/probe")
@@ -276,13 +280,13 @@ describe("session cookie", () => {
 	});
 
 	test("keeps the session cookie cache after the row is deleted, then answers 401", async () => {
-		const signed = await signUp("Cache Ainda Vale");
+		const signed = await signedInAccount("Cache Ainda Vale");
 		expect(
 			setCookieLines(signed.res).some((line) =>
 				line.includes(`${SESSION_DATA}=`),
 			),
 		).toBe(true);
-		await db.delete(session).where(eq(session.userId, signed.userId));
+		await db.delete(session).where(eq(session.token, signed.token));
 
 		const cached = await request(server)
 			.get("/api/probe")
@@ -300,33 +304,18 @@ describe("session cookie", () => {
 	});
 
 	test("answers 404 PROJECT_NOT_FOUND on the next request after removal from the project, with the session cookie cache still valid", async () => {
-		const owner = await signUp("Dona da Obra");
-		const person = await signUp("Removida da Obra");
+		const owner = await signUps!.add("Dona da Obra");
+		const person = await signedInAccount("Removida da Obra");
 		expect(
 			setCookieLines(person.res).some((line) =>
 				line.includes(`${SESSION_DATA}=`),
 			),
 		).toBe(true);
-		const ownerMembership = await db.query.member.findFirst({
-			where: eq(member.userId, owner.userId),
-		});
-		const personMembership = await db.query.member.findFirst({
-			where: eq(member.userId, person.userId),
-		});
-		await db
-			.delete(organization)
-			.where(eq(organization.id, personMembership!.organizationId));
-		await db.insert(member).values({
-			organizationId: ownerMembership!.organizationId,
-			userId: person.userId,
-			role: "assistant",
-		});
+		const organizationId = await organizationOf(db, owner.userId);
+		await joinOrganization(db, person, organizationId, "assistant");
 		const [created] = await db
 			.insert(project)
-			.values({
-				organizationId: ownerMembership!.organizationId,
-				name: "Casa Moinhos",
-			})
+			.values({ organizationId, name: "Casa Moinhos" })
 			.returning({ id: project.id });
 		await db.insert(projectMember).values({
 			projectId: created!.id,
@@ -350,12 +339,8 @@ describe("session cookie", () => {
 	});
 
 	test("signing out ends only that session cookie", async () => {
-		const signed = await signUp("Dois Aparelhos");
-		const other = await request(server)
-			.post(SIGN_IN)
-			.set("X-Forwarded-For", freshIp())
-			.send({ email: signed.email, password: PASSWORD });
-		expect(other.status).toBe(200);
+		const signed = await signedInAccount("Dois Aparelhos");
+		const other = await signIn(server, signed.email);
 
 		const out = await request(server)
 			.post("/api/auth/sign-out")
@@ -382,7 +367,7 @@ describe("session cookie", () => {
 
 		const still = await request(server)
 			.get("/api/probe")
-			.set("Cookie", cookieHeader(other, true));
+			.set("Cookie", cookieHeader(other, false));
 		expect(still.status).toBe(200);
 		expect(probeIdentitySchema.parse(still.body).userId).toBe(signed.userId);
 	});
@@ -435,22 +420,14 @@ describe("session cookie", () => {
 			}
 			const booted = await boot(scratchUrl);
 			try {
-				const signUpOn = async (name: string) => {
-					const res = await request(booted.server)
-						.post(SIGN_UP)
-						.set("X-Forwarded-For", freshIp())
-						.send({
-							email: `${randomUUID()}@example.com`,
-							password: PASSWORD,
-							name,
-						});
-					expect(res.status).toBe(200);
-					return cookieHeader(res, false);
+				const signedInOn = async (name: string) => {
+					const person = await signUp(booted.server, name);
+					return cookieHeader(await signIn(booted.server, person.email), false);
 				};
 				const probe = (cookie: string) =>
 					request(booted.server).get("/api/probe").set("Cookie", cookie);
 
-				const before = await signUpOn("Sessão Antiga");
+				const before = await signedInOn("Sessão Antiga");
 				expect((await probe(before)).status).toBe(200);
 
 				await applyMigrations(scratchUrl);
@@ -461,7 +438,7 @@ describe("session cookie", () => {
 					"UNAUTHORIZED",
 				);
 
-				const after = await signUpOn("Sessão Nova");
+				const after = await signedInOn("Sessão Nova");
 				await applyMigrations(scratchUrl);
 				expect((await probe(after)).status).toBe(200);
 			} finally {
@@ -505,6 +482,14 @@ describe("body parsing on our own routes", () => {
 });
 
 describe("signing in", () => {
+	test("keeps the session cookie alive for 8 hours", () => {
+		expect(sessionCookie(signInResponse)).toContain(`Max-Age=${EIGHT_HOURS}`);
+	});
+
+	test("keeps the session token out of reach of page JavaScript", () => {
+		expect(sessionCookie(signInResponse)).toContain("HttpOnly");
+	});
+
 	test("rejects the wrong password, with Better Auth's code as problem details", async () => {
 		const res = await request(server)
 			.post(SIGN_IN)

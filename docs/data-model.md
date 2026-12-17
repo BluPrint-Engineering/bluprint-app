@@ -42,7 +42,7 @@ Three principles the whole model serves:
 
 Deviations from this design, settled in migration `0002` (#38); the migration wins:
 
-- **`organization` has no `slug`.** Nothing addresses an organization by name yet, and a slug invented by self-signup scaffolding would be one more row for #12 to clean. There is no `unique` on `name` either: organizations are registered by a human, and two companies may share a name.
+- **`organization` has no `slug`.** Nothing addresses an organization by name yet. There is no `unique` on `name` either: organizations are registered by a human, and two companies may share a name.
 - **Our tables use `timestamptz`** while Better Auth's generated ones use `timestamp` without time zone, on purpose ([0013](adr/0013-better-auth-tables-are-generated.md)).
 
 ## 2. Roles and invitations

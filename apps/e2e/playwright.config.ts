@@ -54,7 +54,6 @@ export default defineConfig({
 				DATABASE_URL: DATABASE_URL_E2E,
 				CORS_ORIGIN: WEB_BASE_URL,
 				BETTER_AUTH_URL: API_BASE_URL,
-				ALLOW_SELF_SIGNUP: "true",
 				PASSWORD_BREACH_CHECK: "false",
 				AUTH_RATE_LIMIT: "false",
 				MAIL_TRANSPORT: "mailpit",

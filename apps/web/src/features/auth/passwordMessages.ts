@@ -4,8 +4,6 @@ import {
 	PASSWORD_TOO_GUESSABLE_CODE,
 } from "@bluprint/shared";
 
-export const EMAIL_TAKEN_CODE = "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL";
-
 export const PASSWORD_TOO_SHORT_MESSAGE = `A senha precisa de pelo menos ${PASSWORD_MIN_LENGTH} caracteres.`;
 
 export const PASSWORD_TOO_LONG_MESSAGE = `A senha pode ter no máximo ${PASSWORD_MAX_LENGTH} caracteres.`;
@@ -13,11 +11,11 @@ export const PASSWORD_TOO_LONG_MESSAGE = `A senha pode ter no máximo ${PASSWORD
 export const PASSWORD_TOO_GUESSABLE_MESSAGE =
 	"Essa senha é fácil de adivinhar. Evite senhas comuns, sequências e o seu nome ou e-mail.";
 
-/** `SELF_SIGNUP_DISABLED` falls to the generic sentence on purpose (ADR 0011). */
-export function signUpErrorMessage(code: string | undefined): string {
+export const PASSWORD_COMPROMISED_MESSAGE =
+	"Essa senha já apareceu em vazamentos de outros sites. Escolha outra.";
+
+export function passwordMessage(code: string | undefined): string | undefined {
 	switch (code) {
-		case EMAIL_TAKEN_CODE:
-			return "Já existe uma conta com este e-mail.";
 		case "PASSWORD_TOO_SHORT":
 			return PASSWORD_TOO_SHORT_MESSAGE;
 		case "PASSWORD_TOO_LONG":
@@ -25,10 +23,8 @@ export function signUpErrorMessage(code: string | undefined): string {
 		case PASSWORD_TOO_GUESSABLE_CODE:
 			return PASSWORD_TOO_GUESSABLE_MESSAGE;
 		case "PASSWORD_COMPROMISED":
-			return "Essa senha já apareceu em vazamentos de outros sites. Escolha outra.";
-		case "TOO_MANY_REQUESTS":
-			return "Muitas tentativas seguidas. Aguarde um minuto e tente de novo.";
+			return PASSWORD_COMPROMISED_MESSAGE;
 		default:
-			return "Não foi possível criar a conta agora. Tente de novo mais tarde.";
+			return undefined;
 	}
 }

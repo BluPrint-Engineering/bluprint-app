@@ -7,26 +7,22 @@ import { MailModule } from "../mail/mail.module";
 import { MailService } from "../mail/mail.service";
 import { CLIENT_IP_HEADER } from "../proxy-gate/proxy-gate";
 import { createAuth } from "./auth";
-import { SignupProvisioning } from "./signup/signup-provisioning";
-import { SignupProvisioningModule } from "./signup/signup-provisioning.module";
 
 /** Also registers a global AuthGuard and re-adds the body parsers nestApplicationOptions turns off. */
 @Module({
 	imports: [
 		BetterAuthModule.forRootAsync({
-			imports: [SignupProvisioningModule, MailModule],
-			inject: [DATABASE, ConfigService, SignupProvisioning, MailService],
+			imports: [MailModule],
+			inject: [DATABASE, ConfigService, MailService],
 			useFactory: (
 				db: Database,
 				config: ConfigService<Env, true>,
-				provisioning: SignupProvisioning,
 				mail: MailService,
 			) => ({
 				auth: createAuth(db, {
 					secret: config.get("BETTER_AUTH_SECRET", { infer: true }),
 					baseURL: config.get("BETTER_AUTH_URL", { infer: true }),
 					trustedOrigins: [config.get("CORS_ORIGIN", { infer: true })],
-					allowSelfSignup: config.get("ALLOW_SELF_SIGNUP", { infer: true }),
 					checkBreachedPasswords: config.get("PASSWORD_BREACH_CHECK", {
 						infer: true,
 					}),
@@ -34,7 +30,6 @@ import { SignupProvisioningModule } from "./signup/signup-provisioning.module";
 					clientIpHeader: config.get("PROXY_SECRET", { infer: true })
 						? CLIENT_IP_HEADER
 						: undefined,
-					onUserCreated: (user) => provisioning.provisionOrDiscard(user),
 					passwordReset: {
 						appUrl: config.get("APP_URL", { infer: true }),
 						sendMail: (message) => mail.send(message),

@@ -1,13 +1,12 @@
-# Sign-up seeding is a compensated saga, not one transaction
+# No new account gets an organization; sign-up seeding was a compensated saga
 
-Its seed is restated in units by [0074](0074-a-license-is-units-and-each-project-reserves-its-own.md); the decision stands.
-
-The sign-up request also creates that person's organization, an `admin` membership and **one license of 500 units**. The seeding runs on the server in the same request, not as a second client call: a network drop between two calls would leave an orphan user, and the server is the one that decides who is admin of what. The epic planned to seed inside the transaction that creates the user, but Better Auth does not allow it: every `create.after` hook is queued by `queueAfterTransactionHook` and drained **after** commit, without the transaction. What it guarantees is that the queue drains **before** the response exists. So the three tables are created in a transaction of ours and, if it fails, the new user is deleted (`session` and `account` cascade) and the error is rethrown: a 500 with no session cookie. From outside it is indistinguishable from a single transaction.
+No new account gets an organization, a membership or a license. Accounts are created on the server: by the seed, which writes the fixture's organizations, memberships and licenses itself, and later by the invitation (#520), which adds the person to an organization that already exists. The hook that seeded every new user left with self-signup ([0011](0011-self-signup-is-scaffolding.md)), so an invited person no longer collides with the one membership a person may have ([0054](0054-one-organization-per-person.md)).
 
 ## Consequences
 
-- `SignupProvisioning` in `auth/signup/signup-provisioning.ts` only orchestrates. Its `@Transactional()` method writes through the repositories of the features that own the tables (`organizations`, `members`, `licenses`); on failure its entry point deletes the user through `auth/users.repository.ts`, outside that transaction, because `user` belongs to Better Auth ([0051](0051-transaction-aware-repositories-via-cls.md)).
-- The hook must throw a plain `Error`, never an `APIError`: only a plain `Error` reaches the 500 with no headers, which guarantees no `Set-Cookie` on a failed sign-up.
-- **Accepted residue:** if Postgres becomes unreachable between the user commit and the `DELETE`, an orphan remains. It is an infrastructure failure, and the alternative meant wiring coupled to undocumented library internals.
-- What is scaffolding is **who** creates the licenses; the contracted units are real, because free units decide whether a project can be created.
-- **For #11:** the hook seeds on **every** user creation. An invited person joins an organization that already exists, so this hook must change together with the flag in [0011](0011-self-signup-is-scaffolding.md).
+- The first admin of a new organization is out of this decision: the platform admin registers the organization by hand ([0020](0020-organizations-are-registered-by-hand.md), #12).
+- The API tests keep the old shape where they need it: `signUp` in `test/auth-support.ts` creates the account through the server call, then inserts an organization, an `admin` membership and a license of 500 units. `createAccount` gives the account alone.
+
+## What it replaced
+
+While self-signup was open, the sign-up request also created that person's organization, an `admin` membership and one license of 500 units ([0074](0074-a-license-is-units-and-each-project-reserves-its-own.md)), on the server in the same request. Better Auth does not let a hook write inside the transaction that creates the user: every `create.after` hook is queued by `queueAfterTransactionHook` and drained after commit, without the transaction, though before the response exists. So the three tables were written in a transaction of ours and, if it failed, the new user was deleted (`session` and `account` cascade) and a plain `Error` was rethrown, never an `APIError`, so the 500 carried no session cookie. A hook that writes for a new user meets the same limit again.

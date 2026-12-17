@@ -107,7 +107,7 @@ export const resetPasswordPath: PathItemObject = {
 								minLength: PASSWORD_MIN_LENGTH,
 								maxLength: PASSWORD_MAX_LENGTH,
 								description:
-									"Same policy as sign-up (docs/adr/0052-password-policy.md). A guessable password is refused before the link is spent; a breached one spends it.",
+									"Same policy as account creation and password change (docs/adr/0052-password-policy.md). A guessable password is refused before the link is spent; a breached one spends it.",
 							},
 						},
 						required: ["token", "newPassword"],

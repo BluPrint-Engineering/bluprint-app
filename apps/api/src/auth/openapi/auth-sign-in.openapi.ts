@@ -1,3 +1,4 @@
+import { SESSION_IDLE_SECONDS } from "@bluprint/shared";
 import type { PathItemObject } from "@nestjs/swagger";
 import { problemResponse, tooManyAttempts } from "./problem-responses";
 
@@ -35,8 +36,7 @@ export const signInPath: PathItemObject = {
 				description: "Authenticated; the session cookie is renewed.",
 				headers: {
 					"Set-Cookie": {
-						description:
-							"`better-auth.session_token`, same shape as sign-up's.",
+						description: `\`better-auth.session_token\`, \`httpOnly\`, \`SameSite=Lax\`, \`Max-Age=${SESSION_IDLE_SECONDS}\` (8 hours).`,
 						schema: { type: "string" },
 					},
 				},

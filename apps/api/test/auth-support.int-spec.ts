@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { IncomingMessage, Server } from "node:http";
 import { organizationSchema, organizationUnitsSchema } from "@bluprint/shared";
 import { INestApplication } from "@nestjs/common";
@@ -7,8 +8,9 @@ import request from "supertest";
 import { z } from "zod";
 import { AppModule } from "../src/app.module";
 import { DATABASE, Database } from "../src/db/database.module";
-import { member, organization, project, user } from "../src/db/schema";
+import { license, member, organization, project, user } from "../src/db/schema";
 import {
+	createAccount,
 	joinOrganization,
 	organizationOf,
 	PASSWORD,
@@ -86,6 +88,44 @@ async function requestPathsDuring<T>(work: () => Promise<T>) {
 		server.off("request", recordPath);
 	}
 }
+
+describe("createAccount", () => {
+	test("gives an account that signs in with the e-mail given, with no organization, membership or license", async () => {
+		const name = `Conta Sem Construtora ${randomUUID()}`;
+		const email = `${randomUUID()}@example.com`;
+		const suite = new SignUps(server, db);
+		try {
+			const person = await createAccount(server, name, email);
+			await suite.record(person.userId);
+
+			const session = await person.agent.get("/api/auth/get-session");
+			expect(sessionUserSchema.parse(session.body).user).toEqual({
+				id: person.userId,
+				email,
+			});
+			expect(
+				await db.query.member.findMany({
+					where: eq(member.userId, person.userId),
+				}),
+			).toEqual([]);
+			expect(
+				await db
+					.select({ id: organization.id })
+					.from(organization)
+					.where(eq(organization.name, name)),
+			).toEqual([]);
+			expect(
+				await db
+					.select({ id: license.id })
+					.from(license)
+					.innerJoin(organization, eq(organization.id, license.organizationId))
+					.where(eq(organization.name, name)),
+			).toEqual([]);
+		} finally {
+			await suite.removeAll();
+		}
+	});
+});
 
 describe("signUp", () => {
 	test("gives an account that signs in as the admin of an organization of its own with 500 free units, without a request to the sign-up route", async () => {

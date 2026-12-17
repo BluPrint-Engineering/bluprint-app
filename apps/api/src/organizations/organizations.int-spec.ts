@@ -19,6 +19,7 @@ import {
 	user,
 } from "../db/schema";
 import {
+	createAccount,
 	joinOrganization,
 	organizationOf,
 	Person,
@@ -39,13 +40,6 @@ let orphan: Person;
 
 let organizationId: string;
 
-// TODO(#11): sign-up gives everyone an organization of their own; drop it to leave one membership (ADR 0012)
-async function dropScaffoldOrganization(userId: string): Promise<void> {
-	await db
-		.delete(organization)
-		.where(eq(organization.id, await organizationOf(db, userId)));
-}
-
 beforeAll(async () => {
 	const moduleRef = await Test.createTestingModule({
 		imports: [AppModule],
@@ -59,7 +53,7 @@ beforeAll(async () => {
 	admin = await signUp(server, "Admin da Construtora");
 	manager = await signUp(server, "Gerente de Obra");
 	assistant = await signUp(server, "Assistente de Obra");
-	orphan = await signUp(server, "Suporte Sem Construtora");
+	orphan = await createAccount(server, "Suporte Sem Construtora");
 
 	organizationId = await organizationOf(db, admin.userId);
 	await db
@@ -68,7 +62,6 @@ beforeAll(async () => {
 		.where(eq(organization.id, organizationId));
 	await joinOrganization(db, manager, organizationId, "manager");
 	await joinOrganization(db, assistant, organizationId, "assistant");
-	await dropScaffoldOrganization(orphan.userId);
 });
 
 afterAll(async () => {

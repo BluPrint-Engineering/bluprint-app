@@ -31,7 +31,7 @@ Preconditions:
 - **Desktop pages** (`device === "desktop"`). `page.getByText("Mostrando 1–12 de 14")` is visible. `page.getByRole("button", { name: "Página 2" }).click()`; the URL becomes `/projects?page=2`, the list has 2 items, and `Mostrando 13–14 de 14` is visible.
 - **Manager scope.** With `--as manager`, the list holds only Carla's projects and no `Gerente:` button exists.
 - **Card link.** `page.getByRole("link", { name: /Residencial Jardins/ })` has an `href` of `/projects/<uuid>`; clicking it lands on the project's home.
-- **Empty.** Sign up a new account (see [sign-up.md](./sign-up.md)); it is its organization's admin, so its `/projects` shows `Nenhuma obra ainda` with `Nova obra` and `500 unidades livres` under it.
+- **Empty.** Sign in through `/login` as `karina@alfa.test` with `accounts.SEED_PASSWORD`, run with `--as none`: she is the admin of Alfa Construções, which has no project, so her `/projects` shows `Nenhuma obra ainda` with `Nova obra` and `500 unidades livres` under it.
 - **New project entry.** Run `.claude/skills/verify/journeys/project-list.ts` with `--as admin` (the free units come from `/api/organization/units`; `Nova obra` has `href="/projects/new"` and opens the page), `--as admin-no-units` (the disabled button and the `Baixe a reserva de uma obra` sentence) and `--as manager` (no `Nova obra`, no units line), each on `--device both`.
 
 ## Gotchas

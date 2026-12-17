@@ -53,10 +53,7 @@ export function stubApi(
 	const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
 		const url = new URL(String(input), "http://localhost");
 		if (url.pathname.endsWith("/get-session")) return json(session);
-		if (
-			url.pathname.endsWith("/sign-in/email") ||
-			url.pathname.endsWith("/sign-up/email")
-		) {
+		if (url.pathname.endsWith("/sign-in/email")) {
 			session = SESSION;
 			return json({ token: "t", user: USER });
 		}

@@ -18,10 +18,11 @@ that validate every request and response (docs/adr/0003-shared-zod-via-nestjs-zo
 ## Before running
 
 1. \`docker compose up -d --wait\` — Postgres, once per session.
-2. \`.env\` with \`BETTER_AUTH_SECRET\` and \`ALLOW_SELF_SIGNUP=true\`. Without the
-   second, sign-up answers 403 and this looks broken — self-signup is
-   scaffolding and defaults to off (docs/adr/0011-self-signup-is-scaffolding.md).
-3. \`bun run dev\` — starts the API on \`:3000\` and the web app on \`:5173\`.
+2. \`.env\` with \`BETTER_AUTH_SECRET\`.
+3. \`bun run --filter @bluprint/api db:seed\` — the accounts to sign in with. Nobody
+   signs up alone: the sign-up route answers 404
+   (docs/adr/0011-self-signup-is-scaffolding.md).
+4. \`bun run dev\` — starts the API on \`:3000\` and the web app on \`:5173\`.
 
 Open this page at \`http://localhost:5173/api/docs\`, not \`:3000\`: same origin
 as the web app, so **Try it out** sends the session cookie and the browser
@@ -29,7 +30,7 @@ sets \`Origin\` itself.
 
 ## Suggested order
 
-Sign up → Current session → My projects. **Try it out** on sign-up stores the
+Sign in → Current session → My projects. **Try it out** on sign-in stores the
 session cookie in your browser for the rest of the page automatically.
 
 That cookie outlives this page and is shared by every port on \`localhost\`, so
@@ -67,7 +68,7 @@ export function setupApiDocs(app: INestApplication): void {
 		.addTag("Health", "Whether the API and the database are reachable.")
 		.addTag(
 			"Auth",
-			"Better Auth routes, mounted outside Nest's router. Only the routes the web app calls are documented — sign-up, sign-in, session and password reset.",
+			"Better Auth routes, mounted outside Nest's router. Only the routes the web app calls are documented — sign-in, session and password reset.",
 		)
 		.addTag("Projects", "Projects visible to the signed-in caller.")
 		.addCookieAuth(
@@ -76,7 +77,7 @@ export function setupApiDocs(app: INestApplication): void {
 				type: "apiKey",
 				in: "cookie",
 				description:
-					"Set by sign-up or sign-in. `httpOnly`, so no JavaScript ever reads or sets it directly — Try it out relies on the browser sending it.",
+					"Set by sign-in. `httpOnly`, so no JavaScript ever reads or sets it directly — Try it out relies on the browser sending it.",
 			},
 			"session",
 		)
