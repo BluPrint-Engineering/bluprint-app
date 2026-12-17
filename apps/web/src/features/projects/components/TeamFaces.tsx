@@ -4,7 +4,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { teamQueryOptions } from "@/features/team/api";
 import { cn } from "@/lib/utils";
 import { initialsOf } from "@/utils/initialsOf";
-import { plural } from "./plural";
+import { peopleCountText } from "@/utils/peopleCountText";
 
 const MAX_FACES = 3;
 const RING = "shadow-[0_0_0_2px_var(--background)]";
@@ -21,7 +21,7 @@ export function TeamFaces({ projectId }: { projectId: string }) {
 		<Link
 			to="/projects/$projectId/team"
 			params={{ projectId }}
-			aria-label={`Equipe: ${people.length} ${plural(people.length, "pessoa", "pessoas")}`}
+			aria-label={`Equipe: ${peopleCountText(people.length)}`}
 			className="-my-1.5 inline-flex min-h-(--tap-min) items-center gap-(--space-2) rounded-full border border-input bg-background py-0 pr-(--space-3) pl-(--space-1) text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:shadow-(--shadow-focus) focus-visible:outline-none"
 		>
 			<span aria-hidden="true" className="inline-flex">
