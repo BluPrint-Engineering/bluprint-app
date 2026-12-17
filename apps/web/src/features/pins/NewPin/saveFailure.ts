@@ -20,7 +20,11 @@ export type SaveFailure =
 			>;
 			message: string;
 	  }
-	| { kind: "alert"; message: string; retry: boolean };
+	| { kind: "alert"; message: string; retry: boolean; stalePlan?: true };
+
+export const DELIVERED = "A obra foi entregue e não recebe pins novos.";
+export const NO_DISCIPLINE =
+	"Nenhuma disciplina vale neste local, e o pin precisa de uma.";
 
 export const OFFLINE =
 	"Sem conexão. O pin não foi salvo, e as fotos continuam aqui.";
@@ -63,11 +67,7 @@ export function saveFailureOf(
 ): SaveFailure {
 	const code = error instanceof ApiError ? error.problem?.code : undefined;
 	if (code === PROJECT_DELIVERED) {
-		return {
-			kind: "alert",
-			message: "A obra foi entregue e não recebe pins novos.",
-			retry: false,
-		};
+		return { kind: "alert", message: DELIVERED, retry: false };
 	}
 	if (code === PIN_PLAN_SUPERSEDED) {
 		return {
@@ -75,6 +75,7 @@ export function saveFailureOf(
 			message:
 				"Uma revisão substituiu esta planta. Cancele e marque o ponto na planta atual.",
 			retry: false,
+			stalePlan: true,
 		};
 	}
 	const onField = code ? fieldFailure(code, onGeneral) : null;

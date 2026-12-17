@@ -17,6 +17,8 @@ type Props = {
 	value: PinPhoto[];
 	onChange: (photos: PinPhoto[]) => void;
 	max?: number;
+	disabled?: boolean;
+	onBusyChange?: (busy: boolean) => void;
 };
 
 function useThumbnailUrls(photos: PinPhoto[]) {
@@ -31,11 +33,21 @@ function useThumbnailUrls(photos: PinPhoto[]) {
 	return urls;
 }
 
-export function PhotoField({ value, onChange, max = MAX_PHOTOS }: Props) {
+export function PhotoField({
+	value,
+	onChange,
+	max = MAX_PHOTOS,
+	disabled = false,
+	onBusyChange,
+}: Props) {
 	const input = useRef<HTMLInputElement>(null);
 	const latest = useRef(value);
 	latest.current = value;
-	const [busy, setBusy] = useState(false);
+	const [busy, setBusyState] = useState(false);
+	const setBusy = (next: boolean) => {
+		setBusyState(next);
+		onBusyChange?.(next);
+	};
 	const [error, setError] = useState<string | null>(null);
 	const urls = useThumbnailUrls(value);
 
@@ -81,6 +93,7 @@ export function PhotoField({ value, onChange, max = MAX_PHOTOS }: Props) {
 							size="icon"
 							variant="ghost"
 							aria-label={`Tirar foto ${i + 1}`}
+							disabled={disabled}
 							className="absolute top-0.5 right-0.5 size-7 rounded-full bg-black/60 after:absolute after:-inset-2 text-white hover:bg-black/70 hover:text-white"
 							onClick={() => onChange(value.filter((p) => p.id !== photo.id))}
 						>
@@ -92,7 +105,7 @@ export function PhotoField({ value, onChange, max = MAX_PHOTOS }: Props) {
 					<Button
 						type="button"
 						variant="outline"
-						disabled={busy}
+						disabled={busy || disabled}
 						className="size-19 flex-col gap-0.5 border-dashed"
 						onClick={() => input.current?.click()}
 					>

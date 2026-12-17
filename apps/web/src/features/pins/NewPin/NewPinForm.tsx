@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -34,11 +35,14 @@ export interface NewPinFormProps {
 	draft: PinDraft;
 	setup: NewPinSetup;
 	restored: RestoredPin | undefined;
+	blocked: string | null;
 	onDisciplineChange: (disciplineId: string) => void;
 	onCancel: () => void;
 	onSaved: () => void;
 	className?: string;
 }
+
+type Alerted = Extract<SaveFailure, { kind: "alert" }>;
 
 function useUploadIds(restored: RestoredPin | undefined) {
 	const ids = useRef(restored?.uploadIds ?? new Map<string, UploadIds>());
@@ -57,16 +61,12 @@ function useSavePin({
 	setup,
 	restored,
 	onSaved,
-}: Pick<
-	NewPinFormProps,
-	"projectId" | "draft" | "setup" | "restored" | "onSaved"
->) {
+	onCancel,
+}: NewPinFormProps) {
+	const queryClient = useQueryClient();
 	const create = useCreatePinMutation(projectId);
 	const uploadIdsOf = useUploadIds(restored);
-	const [failure, setFailure] = useState<Extract<
-		SaveFailure,
-		{ kind: "alert" }
-	> | null>(null);
+	const [failure, setFailure] = useState<Alerted | null>(null);
 
 	async function save(values: NewPinValues): Promise<SaveFailure | null> {
 		setFailure(null);
@@ -88,34 +88,80 @@ function useSavePin({
 		}
 	}
 
-	return { save, saving: create.isPending, failure };
+	function cancel() {
+		if (failure?.stalePlan) {
+			void queryClient.invalidateQueries({ queryKey: ["plans", projectId] });
+		}
+		onCancel();
+	}
+
+	return { save, cancel, saving: create.isPending, failure };
 }
 
-export function NewPinForm(props: NewPinFormProps) {
-	const { setup, restored, onDisciplineChange, onCancel, className } = props;
-	const wide = useIsWide();
-	const headingId = useId();
-	const heading = useRef<HTMLHeadingElement>(null);
-	const { save, saving, failure } = useSavePin(props);
-	const {
-		control,
-		register,
-		handleSubmit,
-		setError,
-		setValue,
-		formState: { errors },
-	} = useForm<NewPinValues>({
+function useNewPinForm(props: NewPinFormProps) {
+	const { setup, restored, blocked, onDisciplineChange } = props;
+	const [preparing, setPreparing] = useState(false);
+	const { save, cancel, saving, failure } = useSavePin(props);
+	const form = useForm<NewPinValues>({
 		resolver: zodResolver(newPinSchema(setup)),
 		defaultValues: restored?.values ?? blankPin(setup),
 	});
+	const { setError, setValue } = form;
+
+	function pickDiscipline(picked: string) {
+		setValue("contractorId", soleContractorId(setup.contractors, picked));
+		onDisciplineChange(picked);
+	}
+
+	const submit = form.handleSubmit(async (values) => {
+		const found = await save(values);
+		if (found?.kind !== "field") return;
+		setValue(found.field, "");
+		if (found.field === "disciplineId") pickDiscipline("");
+		setError(found.field, { message: found.message }, { shouldFocus: true });
+	});
+
+	const alert: Alerted | null = blocked
+		? { kind: "alert", message: blocked, retry: false }
+		: failure;
+	return {
+		form,
+		submit,
+		cancel,
+		pickDiscipline,
+		setPreparing,
+		saving,
+		alert,
+		locked: saving || preparing || blocked !== null,
+	};
+}
+
+export function NewPinForm(props: NewPinFormProps) {
+	const { setup, className } = props;
+	const wide = useIsWide();
+	const formId = useId();
+	const headingId = useId();
+	const heading = useRef<HTMLHeadingElement>(null);
+	const pin = useNewPinForm(props);
+	const {
+		control,
+		register,
+		formState: { errors },
+	} = pin.form;
 	const disciplineId = useWatch({ control, name: "disciplineId" });
 
 	useEffect(() => heading.current?.focus({ preventScroll: true }), []);
 
-	const fields = { control, register, errors, setup, disabled: saving };
-	const actions = { saving, failure, onCancel };
+	const fields = { control, register, errors, setup, disabled: pin.saving };
+	const actions = {
+		saving: pin.saving,
+		locked: pin.locked,
+		failure: pin.alert,
+		onCancel: pin.cancel,
+	};
 	return (
 		<form
+			id={formId}
 			noValidate
 			aria-labelledby={headingId}
 			className={cn(
@@ -123,16 +169,7 @@ export function NewPinForm(props: NewPinFormProps) {
 				!wide && "pb-(--bottom-bar-height)",
 				className,
 			)}
-			onSubmit={handleSubmit(async (values) => {
-				const found = await save(values);
-				if (found?.kind === "field") {
-					setError(
-						found.field,
-						{ message: found.message },
-						{ shouldFocus: true },
-					);
-				}
-			})}
+			onSubmit={pin.submit}
 		>
 			<div className="flex min-h-(--tap-min) items-center gap-(--space-3)">
 				<span aria-hidden="true" className="flex">
@@ -148,24 +185,19 @@ export function NewPinForm(props: NewPinFormProps) {
 				</h2>
 			</div>
 			<div className="grid content-start gap-(--space-5)">
-				<PhotosField {...fields} />
+				<PhotosField {...fields} onBusyChange={pin.setPreparing} />
 				<TitleField {...fields} />
 				<DescriptionField {...fields} />
 				{setup.rooms.length > 0 && <RoomField {...fields} />}
 				{setup.onGeneral && (
-					<DisciplineField
-						{...fields}
-						onPick={(picked) => {
-							setValue(
-								"contractorId",
-								soleContractorId(setup.contractors, picked),
-							);
-							onDisciplineChange(picked);
-						}}
-					/>
+					<DisciplineField {...fields} onPick={pin.pickDiscipline} />
 				)}
 				<CompanyField {...fields} />
-				{wide ? <InlineActions {...actions} /> : <PhoneActions {...actions} />}
+				{wide ? (
+					<InlineActions {...actions} />
+				) : (
+					<PhoneActions {...actions} formId={formId} />
+				)}
 			</div>
 		</form>
 	);

@@ -9,7 +9,7 @@ import { createUnit } from "../structure/createUnit";
 test.use({ storageState: { cookies: [], origins: [] } });
 
 const PHOTO = fileURLToPath(
-	new URL("../fixtures/bathroom-photo.jpg", import.meta.url),
+	new URL("../fixtures/shower-photo.jpg", import.meta.url),
 );
 
 async function storedPhotoLink(page: Page, projectId: string, planId: string) {
@@ -111,5 +111,5 @@ test("creates a pin by tapping the plan, with a photo, and finds it at the same 
 	);
 	const stored = viewer.getByRole("img", { name: "Foto salva" });
 	await expect(stored).toHaveJSProperty("naturalHeight", 2048);
-	await expect(stored).toHaveJSProperty("naturalWidth", 1391);
+	await expect(stored).toHaveJSProperty("naturalWidth", 1227);
 });

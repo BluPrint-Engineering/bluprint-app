@@ -56,14 +56,24 @@ function Head({
 	);
 }
 
-export function PhotosField({ control, errors }: PinFieldProps) {
+export function PhotosField({
+	control,
+	errors,
+	disabled,
+	onBusyChange,
+}: PinFieldProps & { onBusyChange: (busy: boolean) => void }) {
 	return (
 		<Field data-invalid={!!errors.photos}>
 			<Controller
 				control={control}
 				name="photos"
 				render={({ field }) => (
-					<PhotoField value={field.value} onChange={field.onChange} />
+					<PhotoField
+						value={field.value}
+						onChange={field.onChange}
+						disabled={disabled}
+						onBusyChange={onBusyChange}
+					/>
 				)}
 			/>
 			<FieldError errors={[errors.photos]} />

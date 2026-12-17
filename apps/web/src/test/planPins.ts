@@ -121,6 +121,7 @@ export interface PlanScreen {
 	contractors?: Contractor[];
 	rooms?: Room[];
 	summary?: ProjectSummary;
+	disciplinesApply?: boolean;
 	writes?: ApiHandler;
 }
 
@@ -131,6 +132,7 @@ export function planPinsApi({
 	contractors = [wack, luz],
 	rooms = [living, kitchen, bathroom],
 	summary = OBRA,
+	disciplinesApply = true,
 	writes = () => undefined,
 }: PlanScreen): ApiHandler {
 	const base = `/api/projects/${summary.id}`;
@@ -161,7 +163,7 @@ export function planPinsApi({
 				disciplines: [plumbing, electric].map(({ id, name }) => ({
 					id,
 					name,
-					applies: true,
+					applies: disciplinesApply,
 				})),
 			},
 		}),

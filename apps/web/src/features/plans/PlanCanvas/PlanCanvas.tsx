@@ -22,12 +22,43 @@ interface PlanCanvasProps {
 	onImageError?: () => void;
 	className?: string;
 	markers: readonly PlanMarker[];
+	draft?: PlanMarker | undefined;
 	selectedId?: string | null;
 	onPlanTap?: (fraction: Fraction) => void;
 	onMarkerSelect?: (id: string) => void;
 	padding?: CSSProperties["padding"];
 	overlay?: (scale: number) => ReactNode;
 	children?: ReactNode;
+}
+
+function MarkerAt({
+	marker,
+	scale,
+	selected,
+}: {
+	marker: PlanMarker;
+	scale: number;
+	selected: boolean;
+}) {
+	return (
+		<div
+			className={`pointer-events-none absolute ${selected ? "z-10" : ""}`}
+			style={{
+				left: `${marker.x * 100}%`,
+				top: `${marker.y * 100}%`,
+				transform: `translate(-50%, -100%) scale(${1 / scale})`,
+				transformOrigin: "50% 100%",
+			}}
+		>
+			<PinMarker
+				number={marker.number}
+				color={marker.color}
+				done={marker.done}
+				size={markerSize(scale)}
+				selected={selected}
+			/>
+		</div>
+	);
 }
 
 export function PlanCanvas({
@@ -37,6 +68,7 @@ export function PlanCanvas({
 	onImageError,
 	className,
 	markers,
+	draft,
 	selectedId = null,
 	onPlanTap,
 	onMarkerSelect,
@@ -91,25 +123,14 @@ export function PlanCanvas({
 										className="block h-auto w-full select-none"
 									/>
 									{markers.map((marker) => (
-										<div
+										<MarkerAt
 											key={marker.id}
-											className={`pointer-events-none absolute ${marker.id === selectedId ? "z-10" : ""}`}
-											style={{
-												left: `${marker.x * 100}%`,
-												top: `${marker.y * 100}%`,
-												transform: `translate(-50%, -100%) scale(${1 / scale})`,
-												transformOrigin: "50% 100%",
-											}}
-										>
-											<PinMarker
-												number={marker.number}
-												color={marker.color}
-												done={marker.done}
-												size={size}
-												selected={marker.id === selectedId}
-											/>
-										</div>
+											marker={marker}
+											scale={scale}
+											selected={marker.id === selectedId}
+										/>
 									))}
+									{draft && <MarkerAt marker={draft} scale={scale} selected />}
 									{overlay?.(scale)}
 								</div>
 							</div>

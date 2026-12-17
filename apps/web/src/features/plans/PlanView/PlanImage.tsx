@@ -12,6 +12,7 @@ export function PlanImage({
 	markers,
 	selectedId = null,
 	onMarkerSelect,
+	draft,
 	compact = false,
 	short = false,
 	onPlanTap,
@@ -22,6 +23,7 @@ export function PlanImage({
 	markers: readonly PlanMarker[];
 	selectedId?: string | null;
 	onMarkerSelect?: ((id: string) => void) | undefined;
+	draft?: PlanMarker | undefined;
 	compact?: boolean;
 	short?: boolean;
 	onPlanTap?: ((fraction: Fraction) => void) | undefined;
@@ -58,6 +60,7 @@ export function PlanImage({
 				markers={markers}
 				selectedId={selectedId}
 				{...(onMarkerSelect && { onMarkerSelect })}
+				draft={draft}
 				{...(onPlanTap && { onPlanTap })}
 				padding={
 					short

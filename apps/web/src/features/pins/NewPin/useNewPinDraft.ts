@@ -6,6 +6,7 @@ import { pinColorOf } from "../PinList/pinColor";
 import type { PlanPins } from "../PinList/usePlanPins";
 import type { NewPinSetup, PinDraft } from "./newPinValues";
 import { forgetPhotos, restorePin } from "./restorePin";
+import { DELIVERED, NO_DISCIPLINE } from "./saveFailure";
 
 type PlacedPin = PinDraft & { disciplineId: string };
 
@@ -23,6 +24,15 @@ export function newPinSetup(
 		contractors,
 		colorOf: pinColorOf(catalog),
 	};
+}
+
+export function newPinBlock(
+	canAddPins: boolean,
+	setup: NewPinSetup | undefined,
+): string | null {
+	if (!canAddPins) return DELIVERED;
+	if (setup?.disciplines.length === 0) return NO_DISCIPLINE;
+	return null;
 }
 
 export function useNewPinDraft(plan: Pick<Plan, "id" | "disciplineId">) {

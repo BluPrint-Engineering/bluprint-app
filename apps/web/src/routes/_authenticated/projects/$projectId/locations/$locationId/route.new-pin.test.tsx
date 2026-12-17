@@ -1,18 +1,23 @@
 import { PIN_CONTRACTOR_INVALID } from "@bluprint/shared";
 import { screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OBRA } from "@/test/locationPage";
+import {
+	errorOf,
+	fakePhotoReduction,
+	fillOnGeral,
+	openNewPinScreen,
+	pinForm,
+	savePin,
+	user,
+} from "@/test/newPinForm";
 import {
 	contractor,
 	geral,
 	kitchen,
 	luz,
-	openPlanScreen,
 	type PinItem,
-	type PlanScreen,
 	pin,
-	pinServer,
 	planRegion,
 	plumbing,
 	tapPlan,
@@ -29,52 +34,12 @@ vi.mock("@/features/files/reduceImage", async (original) => ({
 	reduceImage: reduce,
 }));
 
-const user = userEvent.setup({ delay: null });
-
-beforeEach(() => {
-	URL.createObjectURL = vi.fn(() => "blob:thumbnail");
-	URL.revokeObjectURL = vi.fn();
-	reduce.mockImplementation(async () => ({
-		photo: new Blob(["photo"], { type: "image/jpeg" }),
-		thumbnail: new Blob(["thumbnail"], { type: "image/jpeg" }),
-		width: 2048,
-		height: 1536,
-	}));
-});
+beforeEach(() => fakePhotoReduction(reduce));
 
 afterEach(() => {
 	resetStubsAndToasts();
 	vi.restoreAllMocks();
 });
-
-function open(screenState: Omit<PlanScreen, "writes">) {
-	const server = pinServer(screenState.pins);
-	openPlanScreen({ ...screenState, writes: server.handler });
-	return server;
-}
-
-const form = () => screen.findByRole("form", { name: "Pin novo" });
-
-async function attachPhoto() {
-	await user.upload(
-		screen.getByTestId("photo-input"),
-		new File(["jpeg"], "vazamento.jpg", { type: "image/jpeg" }),
-	);
-	await screen.findByRole("img", { name: "Foto 1" });
-}
-
-async function fillOnGeral() {
-	await attachPhoto();
-	await user.type(screen.getByLabelText("Título"), "Registro pingando");
-	await user.selectOptions(screen.getByLabelText("Cômodo"), "Cozinha");
-	await user.click(screen.getByRole("radio", { name: "Hidráulica" }));
-}
-
-const save = () =>
-	user.click(screen.getByRole("button", { name: "Salvar pin" }));
-
-const errorOf = (label: string) =>
-	screen.getByLabelText(label).closest("[data-slot=field]");
 
 describe("#490: a tap on the plan opens Pin novo", () => {
 	const leak: PinItem = pin(geral, {
@@ -87,11 +52,11 @@ describe("#490: a tap on the plan opens Pin novo", () => {
 	});
 
 	it("marks the tapped point and puts the form in place of the list, sending nothing", async () => {
-		const server = open({ plans: [geral], pins: [leak] });
+		const server = openNewPinScreen({ plans: [geral], pins: [leak] });
 		await screen.findByRole("list", { name: "Pins" });
 		await tapPlan("Planta baixa 901", 0.3, 0.4);
 
-		expect(await form()).toBeVisible();
+		expect(await pinForm()).toBeVisible();
 		expect(screen.queryByRole("list", { name: "Pins" })).toBeNull();
 		const drawn = within(await planRegion("Planta baixa 901"));
 		expect(
@@ -101,24 +66,24 @@ describe("#490: a tap on the plan opens Pin novo", () => {
 		expect(server.sent).toEqual([]);
 	});
 
-	it("moves the point on another tap and keeps what was typed", async () => {
-		open({ plans: [geral], pins: [] });
+	it("moves the point on another tap, even right beside the marker, and keeps what was typed", async () => {
+		openNewPinScreen({ plans: [geral], pins: [] });
 		await tapPlan("Planta baixa 901", 0.3, 0.4);
 		await user.type(await screen.findByLabelText("Título"), "Tomada solta");
-		await tapPlan("Planta baixa 901", 0.6, 0.2);
+		await tapPlan("Planta baixa 901", 0.31, 0.39);
 
 		const drawn = within(await planRegion("Planta baixa 901"));
 		expect(
 			drawn.getByRole("img", { name: "Pin novo, selecionado" }).parentElement,
-		).toHaveStyle({ left: "60%", top: "20%" });
+		).toHaveStyle({ left: "31%", top: "39%" });
 		expect(screen.getByLabelText("Título")).toHaveValue("Tomada solta");
 	});
 
 	it("shows each missing field's error on the field and sends nothing", async () => {
-		const server = open({ plans: [geral], pins: [] });
+		const server = openNewPinScreen({ plans: [geral], pins: [] });
 		await tapPlan("Planta baixa 901", 0.3, 0.4);
-		await form();
-		await save();
+		await pinForm();
+		await savePin();
 
 		expect(await screen.findByText("Adicione uma foto ao pin.")).toBeVisible();
 		expect(errorOf("Título")).toHaveTextContent("Dê um título ao pin.");
@@ -129,7 +94,7 @@ describe("#490: a tap on the plan opens Pin novo", () => {
 	});
 
 	it("stops the title at 60 characters and counts them", async () => {
-		open({ plans: [geral], pins: [] });
+		openNewPinScreen({ plans: [geral], pins: [] });
 		await tapPlan("Planta baixa 901", 0.3, 0.4);
 		const title = await screen.findByLabelText("Título");
 		expect(screen.getByText("0 de 60")).toBeVisible();
@@ -145,7 +110,7 @@ describe("#490: a tap on the plan opens Pin novo", () => {
 	});
 
 	it("asks for the discipline only on Geral", async () => {
-		open({ plans: [geral, water], pins: [] });
+		openNewPinScreen({ plans: [geral, water], pins: [] });
 		await tapPlan("Planta baixa 901", 0.3, 0.4);
 		const disciplines = within(
 			await screen.findByRole("radiogroup", { name: "Disciplina" }),
@@ -157,13 +122,13 @@ describe("#490: a tap on the plan opens Pin novo", () => {
 		await user.click(screen.getByRole("button", { name: "Cancelar" }));
 		await user.click(screen.getByRole("button", { name: /^Hidráulica/ }));
 		await tapPlan("Hidráulica 901", 0.3, 0.4);
-		await form();
+		await pinForm();
 		expect(screen.queryByRole("radiogroup", { name: "Disciplina" })).toBeNull();
 	});
 
 	it("fills Empresa when the discipline has a single active company, and offers only the active ones", async () => {
 		const retired = contractor("Hidro Antiga", plumbing.id, false);
-		open({
+		openNewPinScreen({
 			plans: [geral, water],
 			pins: [],
 			contractors: [wack, luz, retired],
@@ -194,7 +159,7 @@ describe("#490: a tap on the plan opens Pin novo", () => {
 
 	it("leaves Empresa blank when two active companies serve the discipline", async () => {
 		const second = contractor("Aquaflux", plumbing.id);
-		open({ plans: [water], pins: [], contractors: [wack, second] });
+		openNewPinScreen({ plans: [water], pins: [], contractors: [wack, second] });
 		await tapPlan("Hidráulica 901", 0.3, 0.4);
 		expect(
 			await screen.findByLabelText("Empresa (opcional)"),
@@ -202,11 +167,11 @@ describe("#490: a tap on the plan opens Pin novo", () => {
 	});
 
 	it("sends the photo and its thumbnail, then the pin with the device's id, and lists it", async () => {
-		const server = open({ plans: [geral], pins: [leak] });
+		const server = openNewPinScreen({ plans: [geral], pins: [leak] });
 		await tapPlan("Planta baixa 901", 0.25, 0.5);
-		await form();
+		await pinForm();
 		await fillOnGeral();
-		await save();
+		await savePin();
 
 		expect(
 			await within(
@@ -241,13 +206,13 @@ describe("#490: a tap on the plan opens Pin novo", () => {
 	});
 
 	it("warns without signal, keeps the form with the photo, and Tentar de novo sends the same pin", async () => {
-		const server = open({ plans: [geral], pins: [] });
+		const server = openNewPinScreen({ plans: [geral], pins: [] });
 		await tapPlan("Planta baixa 901", 0.25, 0.5);
-		await form();
+		await pinForm();
 		await fillOnGeral();
 		vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
 		server.setOffline(true);
-		await save();
+		await savePin();
 
 		expect(
 			await screen.findByText(
@@ -268,12 +233,12 @@ describe("#490: a tap on the plan opens Pin novo", () => {
 
 	it("sends the same ids again when the answer to a saved pin was lost, and keeps one pin", async () => {
 		const pins: PinItem[] = [];
-		const server = open({ plans: [geral], pins });
+		const server = openNewPinScreen({ plans: [geral], pins });
 		await tapPlan("Planta baixa 901", 0.25, 0.5);
-		await form();
+		await pinForm();
 		await fillOnGeral();
 		server.answerNext("lost");
-		await save();
+		await savePin();
 		await screen.findByText(
 			"Não foi possível salvar o pin. Confira sua conexão e tente de novo.",
 		);
@@ -293,24 +258,36 @@ describe("#490: a tap on the plan opens Pin novo", () => {
 		expect(pins).toHaveLength(1);
 	});
 
-	it("puts a company the server refused on the Empresa field", async () => {
-		const server = open({ plans: [geral], pins: [] });
+	it("clears a company the server refused, says why on Empresa, and sends the pin without it next", async () => {
+		const contractors = [wack, luz];
+		const server = openNewPinScreen({ plans: [geral], pins: [], contractors });
 		await tapPlan("Planta baixa 901", 0.25, 0.5);
-		await form();
+		await pinForm();
 		await fillOnGeral();
+		contractors.splice(contractors.indexOf(wack), 1);
 		server.answerNext(problem(409, PIN_CONTRACTOR_INVALID));
-		await save();
+		await savePin();
 
 		await waitFor(() =>
 			expect(errorOf("Empresa (opcional)")).toHaveTextContent(
 				"Esta empresa não atende mais a disciplina. Escolha outra.",
 			),
 		);
-		expect(await form()).toBeVisible();
+		expect(screen.getByLabelText("Empresa (opcional)")).toHaveDisplayValue(
+			"Sem empresa",
+		);
+		await savePin();
+		await within(await screen.findByRole("list", { name: "Pins" })).findByText(
+			"Registro pingando",
+		);
+		expect(server.sent.map(({ contractorId }) => contractorId)).toEqual([
+			wack.id,
+			null,
+		]);
 	});
 
 	it("closes the form on Cancelar and brings the list back, sending nothing", async () => {
-		const server = open({ plans: [geral], pins: [leak] });
+		const server = openNewPinScreen({ plans: [geral], pins: [leak] });
 		await tapPlan("Planta baixa 901", 0.3, 0.4);
 		await user.type(await screen.findByLabelText("Título"), "Tomada solta");
 		await user.click(screen.getByRole("button", { name: "Cancelar" }));
@@ -323,7 +300,7 @@ describe("#490: a tap on the plan opens Pin novo", () => {
 
 	it("opens no form on a tap in a delivered project", async () => {
 		const delivered = { ...project(3, "admin", "delivered"), id: OBRA.id };
-		open({ plans: [geral], pins: [leak], summary: delivered });
+		openNewPinScreen({ plans: [geral], pins: [leak], summary: delivered });
 		await screen.findByRole("list", { name: "Pins" });
 		await tapPlan("Planta baixa 901", 0.3, 0.4);
 

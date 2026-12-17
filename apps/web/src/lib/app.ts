@@ -30,14 +30,29 @@ export function createApp({ history }: { history?: RouterHistory } = {}) {
 			?.context.session?.user.id;
 	}
 
+	function currentScreen() {
+		return {
+			accountId: signedInAccountId(),
+			path: screenPath(router.state.location),
+		};
+	}
+	const sentFrom = new WeakMap<object, ReturnType<typeof currentScreen>>();
+
 	const queryClient = new QueryClient({
 		queryCache: new QueryCache({ onError: onUnauthorized }),
 		mutationCache: new MutationCache({
+			onMutate: (_variables, mutation) => {
+				sentFrom.set(mutation, currentScreen());
+			},
 			onError: (error, variables, _result, mutation) => {
-				if (error instanceof ApiError && error.status === 401) {
+				const origin = sentFrom.get(mutation) ?? currentScreen();
+				if (
+					error instanceof ApiError &&
+					error.status === 401 &&
+					origin.path === screenPath(router.state.location)
+				) {
 					rememberFailedSubmission({
-						accountId: signedInAccountId(),
-						path: screenPath(router.state.location),
+						...origin,
 						kind: mutation.options.meta?.sessionDraft,
 						variables,
 					});
@@ -46,8 +61,7 @@ export function createApp({ history }: { history?: RouterHistory } = {}) {
 			},
 			onSuccess: (_data, _variables, _result, mutation) => {
 				forgetFailedSubmission({
-					accountId: signedInAccountId(),
-					path: screenPath(router.state.location),
+					...(sentFrom.get(mutation) ?? currentScreen()),
 					kind: mutation.options.meta?.sessionDraft,
 				});
 			},

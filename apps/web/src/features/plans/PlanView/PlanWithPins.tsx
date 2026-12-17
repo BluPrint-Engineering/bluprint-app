@@ -6,11 +6,13 @@ import {
 	acceptPinEdit,
 	isShown,
 	NewPinForm,
+	newPinBlock,
 	newPinSetup,
 	type PinFilter,
 	PinSide,
 	type PlanPins,
 	pinColorOf,
+	useIsSavingPin,
 	useNewPinDraft,
 	usePlanPins,
 } from "@/features/pins";
@@ -87,20 +89,14 @@ export function PlanWithPins({
 	const read = usePlanPins(projectId, plan.id);
 	const selection = usePinSelection();
 	const newPin = useNewPinDraft(plan);
+	const saving = useIsSavingPin(projectId);
 	const wide = useIsWide();
 	const planSection = useRef<HTMLElement>(null);
 	const setup = read.data && newPinSetup(plan, location, read.data);
 	const { draft } = newPin;
 	const { selectedId } = selection;
 	const markers = read.data ? markersOf(read.data, filter, selectedId) : [];
-	if (draft && setup) {
-		markers.push({
-			id: NEW_PIN,
-			x: draft.x,
-			y: draft.y,
-			color: setup.colorOf(draft.disciplineId),
-		});
-	}
+	const blocked = newPinBlock(canEdit, setup);
 	const formOpen = draft !== null;
 
 	useEffect(() => {
@@ -126,11 +122,25 @@ export function PlanWithPins({
 					plan={plan}
 					color={planColor}
 					markers={markers}
-					selectedId={draft ? NEW_PIN : selectedId}
+					selectedId={selectedId}
+					draft={
+						draft && setup
+							? {
+									id: NEW_PIN,
+									x: draft.x,
+									y: draft.y,
+									color: setup.colorOf(draft.disciplineId),
+								}
+							: undefined
+					}
 					compact={formOpen || selectedId !== null}
 					short={formOpen && !wide}
 					onMarkerSelect={formOpen ? undefined : selection.open}
-					onPlanTap={canEdit && setup && !selection.editing ? place : undefined}
+					onPlanTap={
+						setup && !blocked && !saving && !selection.editing
+							? place
+							: undefined
+					}
 				/>
 			</div>
 			{draft && setup ? (
@@ -139,6 +149,7 @@ export function PlanWithPins({
 					draft={draft}
 					setup={setup}
 					restored={newPin.restored}
+					blocked={blocked}
 					onDisciplineChange={newPin.pickDiscipline}
 					onCancel={close}
 					onSaved={close}
