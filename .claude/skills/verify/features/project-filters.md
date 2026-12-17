@@ -1,6 +1,6 @@
 # Project filters, search and sort
 
-On `/projects` a user narrows the list by name, by status (`Em andamento`, `Entregue`, `Todas`) and, as an admin, by manager, and orders it (`Meu uso recente`, `Mais recentes`, `Nome A–Z`, `Atividade recente`). `Meu uso recente` is the default: the projects that person last entered or changed come first, and it is left out of the address, like the other defaults. `Atividade recente` still means the project's last change by anyone. Every choice that is not a default is written to the address, so a filtered list can be reloaded or shared. The desktop has these controls in a toolbar; the phone keeps search on screen and the rest in a `Filtros` sheet.
+On `/projects` a user narrows the list by name, by status (`Em andamento`, `Entregue`, `Todas`) and, as an admin, by manager, and orders it (`Meu uso recente`, `Mais recentes`, `Nome A–Z`, `Atividade recente`). `Meu uso recente` is the default: the projects someone added that person to through Adicionar pessoas and they have not opened yet come first, then the projects that person last entered or changed, and it is left out of the address, like the other defaults. `Atividade recente` still means the project's last change by anyone. Every choice that is not a default is written to the address, so a filtered list can be reloaded or shared. The desktop has these controls in a toolbar; the phone keeps search on screen and the rest in a `Filtros` sheet.
 
 ## Sub-features
 

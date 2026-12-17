@@ -82,25 +82,25 @@ describe("isNew on a project", () => {
 });
 
 describe("the default order", () => {
-	test("puts new projects first, the most recently added first, before one used a moment ago", async () => {
+	test("puts new projects first, the most recently added first whenever the project was created, before one used a moment ago", async () => {
 		const { rafael, elisa } = world.people;
 		const used = await project("Ordem Alfa");
-		const older = await project("Ordem Beta");
-		const newer = await project("Ordem Gama");
+		const addedLast = await project("Ordem Beta");
+		const addedFirst = await project("Ordem Gama");
 		await link(world.db, used, [[elisa, "assistant"]]);
 		await openProject(elisa, used);
 
-		await added(rafael, [[elisa, "assistant"]], [older]);
-		await added(rafael, [[elisa, "assistant"]], [newer]);
+		await added(rafael, [[elisa, "assistant"]], [addedFirst]);
+		await added(rafael, [[elisa, "assistant"]], [addedLast]);
 
 		expect((await projectsOf(elisa, "q=Ordem")).map(({ id }) => id)).toEqual([
-			newer,
-			older,
+			addedLast,
+			addedFirst,
 			used,
 		]);
 		expect(
 			(await projectsOf(elisa, "q=Ordem&sort=name")).map(({ id }) => id),
-		).toEqual([used, older, newer]);
+		).toEqual([used, addedLast, addedFirst]);
 	});
 });
 
@@ -117,12 +117,12 @@ describe("GET /api/me/new-projects", () => {
 		]);
 	});
 
-	test("lists three new projects with who added each, the most recent first", async () => {
+	test("lists three new projects with who added each, the most recently added first whenever the project was created", async () => {
 		const { rafael, carla, diego } = world.people;
 		await dismissNotice(diego);
-		const first = await project("Aviso Dois");
-		const second = await project("Aviso Três");
 		const third = await project("Aviso Quatro");
+		const second = await project("Aviso Três");
+		const first = await project("Aviso Dois");
 		await link(world.db, second, [[carla, "manager"]]);
 
 		await added(rafael, [[diego, "assistant"]], [first]);

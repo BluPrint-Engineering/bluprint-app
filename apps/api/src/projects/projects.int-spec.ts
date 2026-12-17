@@ -118,6 +118,7 @@ describe("GET /api/projects", () => {
 					"createdAt",
 					"delivery",
 					"id",
+					"isNew",
 					"lastActivityAt",
 					"name",
 					"role",

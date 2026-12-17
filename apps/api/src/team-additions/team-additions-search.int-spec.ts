@@ -138,6 +138,68 @@ describe("GET /api/organization/team-additions/people", () => {
 		}
 	});
 
+	test("keeps the person whose e-mail is exactly the text among the 20, however many names hold it", async () => {
+		const { rafael } = world.people;
+		const organizationId = await organizationOf(world.db, rafael.userId);
+		const domain = `${randomUUID()}.test`;
+		const namesLeftAsEmail = [
+			"adriana",
+			"ariana",
+			"bibiana",
+			"cristiana",
+			"daiana",
+			"diana",
+			"eliana",
+			"fabiana",
+			"ivana",
+			"joana",
+			"juliana",
+			"liliana",
+			"luana",
+			"luciana",
+			"mariana",
+			"rosana",
+			"silvana",
+			"susana",
+			"tatiana",
+			"viviana",
+		].map((first) => ({
+			id: randomUUID(),
+			name: `${first}@${domain}`,
+			email: `${first}.${randomUUID()}@example.com`,
+		}));
+		const zuleica = {
+			id: randomUUID(),
+			name: "Zuleica Prado",
+			email: `ana@${domain}`,
+		};
+		const crew = [...namesLeftAsEmail, zuleica];
+		await world.db.insert(user).values(crew);
+		try {
+			await world.db.insert(member).values(
+				crew.map(({ id }) => ({
+					organizationId,
+					userId: id,
+					role: "assistant" as const,
+				})),
+			);
+
+			const found = await search(rafael, `ana@${domain}`);
+
+			expect(found.map(({ name }) => name)).toEqual([
+				...namesLeftAsEmail.slice(0, 19).map(({ name }) => name),
+				"Zuleica Prado",
+			]);
+		} finally {
+			await world.db.delete(user).where(
+				inArray(
+					user.id,
+					crew.map(({ id }) => id),
+				),
+			);
+		}
+	});
+
 	test.each(["a", " b ", ""])("answers 400 for q %j", async (q) => {
 		expectProblem(
 			await searchAs(world.people.rafael, q),

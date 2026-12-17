@@ -11,7 +11,7 @@ The timestamp cannot live on the project membership: an organization admin can o
 - Table `project_use`: `user_id`, `project_id`, `last_used_at`. Composite primary key. Both foreign keys cascade.
 - A successful project-scoped read or change records it, including creating the project and changing a reservation from the organization units screen. The project list, the units list and the managers list do not. A refused request does not.
 - At most one write per person and project every 5 minutes, on the database clock, after the response is a success. A failure is swallowed.
-- The list sort value is `myUse`, and it is the default. Order: `last_used_at` descending with nulls last, then `last_activity_at` descending, then id descending. The other three sorts stay. The label "Atividade recente" stays.
+- The list sort value is `myUse`, and it is the default. Order: the caller's new projects first, the most recently added first (RF-143); then `last_used_at` descending with nulls last, then `last_activity_at` descending, then id descending. The other three sorts stay. The label "Atividade recente" stays.
 
 ## Considered Options
 

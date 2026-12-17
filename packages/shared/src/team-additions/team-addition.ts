@@ -29,14 +29,14 @@ export const teamAdditionSchema = z.object({
 			description: `The people to add, 1 to ${MAX_TEAM_ADDITION_PEOPLE}, each once, with one role each.`,
 		}),
 	projectIds: z
-		.array(z.uuid())
+		.array(z.uuid().toLowerCase())
 		.min(1)
 		.refine((ids) => new Set(ids).size === ids.length, {
 			message: "Each project can appear only once.",
 		})
 		.meta({
 			description:
-				"The projects every person goes on, at least one, each once.",
+				"The projects every person goes on, at least one, each once whatever the letter case of its id.",
 		}),
 });
 

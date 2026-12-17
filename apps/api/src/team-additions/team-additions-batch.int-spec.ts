@@ -1,5 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { teamAdditionResultsSchema } from "@bluprint/shared";
+import {
+	MAX_TEAM_ADDITION_PEOPLE,
+	teamAdditionResultsSchema,
+} from "@bluprint/shared";
+import { inArray, sql } from "drizzle-orm";
+import { organizationOf } from "../../test/auth-support";
 import { link, useTeamWorld } from "../../test/project-team-support";
 import {
 	addToTeams,
@@ -7,6 +12,12 @@ import {
 	insertProject,
 	membershipsOf,
 } from "../../test/team-additions-support";
+import {
+	member,
+	project as projectTable,
+	projectMember,
+	user,
+} from "../db/schema";
 
 const world = useTeamWorld({
 	rafael: { name: "Rafael Souza", seat: "founder" },
@@ -243,6 +254,87 @@ describe("POST /api/organization/team-additions", () => {
 		expect(await membershipsOf(world.db, projectId)).toEqual([]);
 	});
 
+	test("a project id in capitals is that same project, added and answered in lower case", async () => {
+		const { rafael, elisa } = world.people;
+		const projectId = await project();
+
+		const res = await addToTeams(rafael, {
+			people: [{ userId: elisa.userId, role: "assistant" }],
+			projectIds: [projectId.toUpperCase()],
+		});
+
+		expect(res.status).toBe(200);
+		expect(teamAdditionResultsSchema.parse(res.body).results).toEqual([
+			{ userId: elisa.userId, projectId, outcome: "added" },
+		]);
+		expect(await membershipsOf(world.db, projectId)).toEqual([
+			{ userId: elisa.userId, role: "assistant", addedBy: rafael.userId },
+		]);
+	});
+
+	test("adds the most people a batch takes to enough projects to pass the database's limit of parameters in one statement", async () => {
+		const { rafael } = world.people;
+		const organizationId = await organizationOf(world.db, rafael.userId);
+		const postgresMaxParameters = 65_535;
+		const parametersPerMembership = 4;
+		const projectCount =
+			Math.floor(
+				postgresMaxParameters /
+					(parametersPerMembership * MAX_TEAM_ADDITION_PEOPLE),
+			) + 1;
+		const crew = Array.from({ length: MAX_TEAM_ADDITION_PEOPLE }, (_, i) => ({
+			id: randomUUID(),
+			name: `Operário ${i + 1}`,
+			email: `${randomUUID()}@example.com`,
+		}));
+		await world.db.insert(user).values(crew);
+		const towers = await world.db
+			.insert(projectTable)
+			.values(
+				Array.from({ length: projectCount }, (_, i) => ({
+					organizationId,
+					name: `Torre ${i + 1}`,
+					status: "active" as const,
+				})),
+			)
+			.returning({ id: projectTable.id });
+		const projectIds = towers.map(({ id }) => id);
+		try {
+			await world.db.insert(member).values(
+				crew.map(({ id }) => ({
+					organizationId,
+					userId: id,
+					role: "assistant" as const,
+				})),
+			);
+
+			const res = await addToTeams(rafael, {
+				people: crew.map(({ id }) => ({ userId: id, role: "assistant" })),
+				projectIds,
+			});
+
+			expect(res.status).toBe(200);
+			const { results } = teamAdditionResultsSchema.parse(res.body);
+			expect(results).toHaveLength(MAX_TEAM_ADDITION_PEOPLE * projectCount);
+			expect(results.filter(({ outcome }) => outcome !== "added")).toEqual([]);
+			const [stored] = await world.db
+				.select({ count: sql<number>`count(*)::int` })
+				.from(projectMember)
+				.where(inArray(projectMember.projectId, projectIds));
+			expect(stored!.count).toBe(MAX_TEAM_ADDITION_PEOPLE * projectCount);
+		} finally {
+			await world.db
+				.delete(projectTable)
+				.where(inArray(projectTable.id, projectIds));
+			await world.db.delete(user).where(
+				inArray(
+					user.id,
+					crew.map(({ id }) => id),
+				),
+			);
+		}
+	});
+
 	test("a project of another organization answers 404", async () => {
 		const { rafael, elisa, otavio } = world.people;
 		const foreign = await insertProject(world.db, otavio, "Torre Ipê");
@@ -291,6 +383,16 @@ describe("POST /api/organization/team-additions", () => {
 				projectIds: [
 					"0190a000-0000-7000-8000-000000000001",
 					"0190a000-0000-7000-8000-000000000001",
+				],
+			},
+		],
+		[
+			"one project in capitals and in lower case",
+			{
+				people: [{ userId: "someone", role: "assistant" }],
+				projectIds: [
+					"0190A000-0000-7000-8000-00000000000B",
+					"0190a000-0000-7000-8000-00000000000b",
 				],
 			},
 		],
