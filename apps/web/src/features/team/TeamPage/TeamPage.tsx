@@ -7,6 +7,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { isProjectId, isProjectNotFound } from "@/features/projects/api";
 import { ProjectScreen } from "@/features/projects/components/ProjectScreen";
 import { firstLoadState } from "@/lib/firstLoadState";
+import { useIsDesktop } from "@/lib/useIsDesktop";
+import {
+	AddPeopleBar,
+	AddPeopleButton,
+	canAddPeople,
+	useAddPeople,
+} from "../AddPeople/AddPeopleAction";
+import { AddPeopleDialog } from "../AddPeople/AddPeopleDialog";
 import { teamQueryOptions } from "../api";
 import { TeamFilters } from "./TeamFilters";
 import { TeamList } from "./TeamList";
@@ -74,6 +82,8 @@ export function TeamPage({
 		...teamQueryOptions(projectId),
 		enabled: isProjectId(projectId),
 	});
+	const addPeople = useAddPeople();
+	const desktop = useIsDesktop();
 
 	if (isProjectNotFound(team.error)) return <NotFound variant="project" />;
 
@@ -81,26 +91,60 @@ export function TeamPage({
 	const { data } = team;
 	const state = firstLoadState(team);
 
+	function body(project: ProjectSummary) {
+		if (data) {
+			return <TeamView project={project} team={data} viewerId={viewerId} />;
+		}
+		return state === "loading" ? (
+			<TeamSkeleton />
+		) : (
+			<LoadFailure
+				state={state}
+				title={LOAD_FAILED}
+				onRetry={() => team.refetch()}
+			/>
+		);
+	}
+
 	return (
 		<ProjectScreen
 			projectId={projectId}
 			section="team"
 			loading={<TeamSkeleton />}
-		>
-			{(project) => {
-				if (data) {
-					return <TeamView project={project} team={data} viewerId={viewerId} />;
-				}
-				return state === "loading" ? (
-					<TeamSkeleton />
-				) : (
-					<LoadFailure
-						state={state}
-						title={LOAD_FAILED}
-						onRetry={() => team.refetch()}
+			desktopAction={(project) =>
+				canAddPeople(project) && (
+					<AddPeopleButton
+						ref={addPeople.opener}
+						size="default"
+						onClick={addPeople.show}
 					/>
-				);
-			}}
+				)
+			}
+		>
+			{(project) =>
+				canAddPeople(project) ? (
+					<div className="max-md:pb-(--bottom-bar-height)">
+						{body(project)}
+						{!desktop && (
+							<AddPeopleBar
+								opener={addPeople.opener}
+								onClick={addPeople.show}
+							/>
+						)}
+						{addPeople.open && (
+							<AddPeopleDialog
+								project={project}
+								viewerId={viewerId}
+								restored={addPeople.restored}
+								onClose={addPeople.hide}
+								returnFocus={() => addPeople.opener.current}
+							/>
+						)}
+					</div>
+				) : (
+					body(project)
+				)
+			}
 		</ProjectScreen>
 	);
 }

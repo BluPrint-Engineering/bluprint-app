@@ -18,6 +18,7 @@ export const sessionDraftKinds = [
 	"create-contractor",
 	"update-contractor",
 	"update-pin",
+	"add-people",
 ] as const;
 
 export type SessionDraftKind = (typeof sessionDraftKinds)[number];

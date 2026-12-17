@@ -17,6 +17,7 @@ interface ProjectScreenProps {
 	section: ProjectSection;
 	loading: React.ReactNode;
 	lockLine?: (project: ProjectSummary) => string | undefined;
+	desktopAction?: (project: ProjectSummary) => React.ReactNode;
 	children: (project: ProjectSummary) => React.ReactNode;
 }
 
@@ -25,6 +26,7 @@ export function ProjectScreen({
 	section,
 	loading,
 	lockLine,
+	desktopAction,
 	children,
 }: ProjectScreenProps) {
 	const valid = isProjectId(projectId);
@@ -42,6 +44,7 @@ export function ProjectScreen({
 					project={query.data}
 					section={section}
 					lockLine={lockLine?.(query.data)}
+					desktopAction={desktopAction?.(query.data)}
 				/>
 				<PageMain>{children(query.data)}</PageMain>
 			</>

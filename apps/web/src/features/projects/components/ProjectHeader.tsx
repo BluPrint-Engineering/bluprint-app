@@ -79,10 +79,12 @@ export function ProjectHeader({
 	project,
 	section,
 	lockLine,
+	desktopAction,
 }: {
 	project: ProjectSummary;
 	section: ProjectSection;
 	lockLine?: string | undefined;
+	desktopAction?: React.ReactNode;
 }) {
 	const desktop = useIsDesktop();
 	const entry =
@@ -116,7 +118,7 @@ export function ProjectHeader({
 					)}
 					{lockLine && <LockLine>{lockLine}</LockLine>}
 				</div>
-				{desktop ? entry : null}
+				{desktop ? (entry ?? desktopAction) : null}
 			</div>
 		</Band>
 	);

@@ -14,6 +14,7 @@ import { floorPage } from "./sessionRestore/floor";
 import { pinsPage } from "./sessionRestore/pins";
 import { newProjectPage, unitsPage } from "./sessionRestore/projects";
 import { roomsPage } from "./sessionRestore/rooms";
+import { teamPage } from "./sessionRestore/team";
 import { towerPage } from "./sessionRestore/tower";
 import { wizardPage } from "./sessionRestore/wizard";
 
@@ -215,6 +216,7 @@ export const PAGES = {
 	contractors: () => contractorsPage(),
 	contractorsPhone: () => contractorsPage(true),
 	pins: pinsPage,
+	team: teamPage,
 };
 
 type PageKey = keyof typeof PAGES;
@@ -240,6 +242,7 @@ const GROUP_OF_PAGE = {
 	contractors: "contractors",
 	contractorsPhone: "contractors",
 	pins: "pins",
+	team: "team",
 } as const satisfies Record<PageKey, string>;
 
 type PageGroup = (typeof GROUP_OF_PAGE)[PageKey];
@@ -340,6 +343,7 @@ export const ROWS: Row[] = [
 	[58, "contractors", "editFromRow", "update-contractor", "full"],
 	[59, "contractors", "editFromMenu", "update-contractor", "entry"],
 	[60, "pins", "editPin", "update-pin", "full"],
+	[61, "team", "addPeople", "add-people", "full"],
 ];
 
 function rowsReturningFocus(rows: Row[]): Row[] {

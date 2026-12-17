@@ -1,0 +1,87 @@
+import type { ProjectSummary } from "@bluprint/shared";
+import { useId } from "react";
+import { FormDialog } from "@/components/FormDialog";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import type { TeamAdditionDraft } from "../api";
+import {
+	ADD_FAILED,
+	ADD_FAILED_DETAIL,
+	ADD_PEOPLE,
+	ADDING,
+	REFUSAL_TEXT,
+	RETRY,
+	submitText,
+} from "./addPeopleText";
+import { ChosenPeople } from "./ChosenPeople";
+import { PeopleField } from "./PeopleField";
+import { ProjectChecks } from "./ProjectChecks";
+import { useAddPeopleForm } from "./useAddPeopleForm";
+
+export function AddPeopleDialog({
+	project,
+	viewerId,
+	restored,
+	onClose,
+	returnFocus,
+}: {
+	project: ProjectSummary;
+	viewerId: string;
+	restored: TeamAdditionDraft | undefined;
+	onClose: () => void;
+	returnFocus: () => HTMLElement | null | undefined;
+}) {
+	const formId = useId();
+	const fixedRole = project.role !== "admin";
+	const form = useAddPeopleForm({ project, fixedRole, restored, onClose });
+	const count = form.people.length;
+	const retry = form.failed && form.refusal === undefined;
+
+	return (
+		<FormDialog
+			title={ADD_PEOPLE}
+			submitLabel={retry ? RETRY : submitText(count)}
+			pendingLabel={ADDING}
+			pending={form.pending}
+			submitDisabled={count === 0}
+			formId={formId}
+			onSubmit={form.submit}
+			onClose={form.close}
+			returnFocus={returnFocus}
+		>
+			<PeopleField
+				fixedRole={fixedRole}
+				disabled={form.pending}
+				rules={{
+					viewerId,
+					chosen: new Set(form.people.map(({ userId }) => userId)),
+					onEveryProject: form.onEveryProject,
+					onPick: form.pickPerson,
+				}}
+			>
+				<ChosenPeople
+					people={form.people}
+					fixedRole={fixedRole}
+					disabled={form.pending}
+					onRole={form.setRole}
+					onRemove={form.removePerson}
+				/>
+			</PeopleField>
+			<ProjectChecks
+				reading={form.reading}
+				marked={form.marked}
+				missing={form.missingProject}
+				fixedRole={fixedRole}
+				disabled={form.pending}
+				onToggle={form.toggleProject}
+			/>
+			{form.failed && (
+				<Alert variant="destructive">
+					<AlertTitle>{ADD_FAILED}</AlertTitle>
+					<AlertDescription>
+						{form.refusal ? REFUSAL_TEXT[form.refusal] : ADD_FAILED_DETAIL}
+					</AlertDescription>
+				</Alert>
+			)}
+		</FormDialog>
+	);
+}
