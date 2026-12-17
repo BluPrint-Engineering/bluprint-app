@@ -11,6 +11,10 @@ import { haveIBeenPwned } from "better-auth/plugins";
 import { Database } from "../db/database.module";
 import { SIGN_UP_PATH } from "./auth-paths";
 import { withProblemDetails } from "./auth-problem-details";
+import {
+	PasswordResetDelivery,
+	passwordResetOptions,
+} from "./password-reset/password-reset-options";
 import { rejectGuessablePassword } from "./password-policy/password-policy";
 
 const MINUTE = 60;
@@ -25,9 +29,11 @@ export interface AuthOptions {
 	/** Set only when the proxy gate guarantees the header (ADR 0066); otherwise a client could forge its IP. */
 	clientIpHeader?: string | undefined;
 	onUserCreated: (user: { id: string; name: string }) => Promise<void>;
+	passwordReset: PasswordResetDelivery;
 }
 
 export function createAuth(db: Database, options: AuthOptions) {
+	const passwordReset = passwordResetOptions(options.passwordReset);
 	const auth = betterAuth({
 		// transaction defaults off, which would make user/account/session three separate autocommits
 		database: drizzleAdapter(db, { provider: "pg", transaction: true }),
@@ -45,7 +51,9 @@ export function createAuth(db: Database, options: AuthOptions) {
 			enabled: true,
 			minPasswordLength: PASSWORD_MIN_LENGTH,
 			maxPasswordLength: PASSWORD_MAX_LENGTH,
+			...passwordReset.emailAndPassword,
 		},
+		verification: passwordReset.verification,
 		// fails closed: while the HIBP API is unreachable, setting a password answers 500 (ADR 0052)
 		plugins: [haveIBeenPwned({ enabled: options.checkBreachedPasswords })],
 		session: {
@@ -97,6 +105,7 @@ export function createAuth(db: Database, options: AuthOptions) {
 			customRules: {
 				"/sign-in/email": { window: MINUTE, max: 5 },
 				"/sign-up/email": { window: MINUTE, max: 5 },
+				...passwordReset.rateLimitRules,
 			},
 		},
 	});

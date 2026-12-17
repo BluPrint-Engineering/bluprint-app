@@ -17,7 +17,11 @@ export const auth = createAuth(
 		trustedOrigins: [env.CORS_ORIGIN],
 		allowSelfSignup: env.ALLOW_SELF_SIGNUP,
 		checkBreachedPasswords: env.PASSWORD_BREACH_CHECK,
-		// the CLI only generates tables; it never creates a user
+		// the CLI only generates tables; it never creates a user or sends an email
 		onUserCreated: () => Promise.resolve(),
+		passwordReset: {
+			appUrl: env.APP_URL,
+			sendMail: () => Promise.resolve({ messageId: "" }),
+		},
 	},
 );

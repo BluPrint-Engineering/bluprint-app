@@ -7,7 +7,7 @@ App de gestão de obra. Engenheiros e assistentes de engenharia mapeiam pendênc
 
 **Numeração:** o primeiro dígito do ID indica o módulo (RF-1xx = módulo 1, RF-2xx = módulo 2…). Novos requisitos entram no bloco do seu módulo, sem renumerar os existentes.
 
-Base: meetings de definição do projeto (Luca Mandelli + João Pedro Proença Nicola) e app de referência do Gui. Última atualização: 16/12/2026, equipe da obra (RF-136 reescrita, RF-137 removida) e empresas executoras (RF-301, RF-302, RF-305); 14/12/2026, RF-206, textos de ajuda dos passos 1 e 2, de Adicionar andares e de Tipologias, Disciplinas e Prévia de Montar.
+Base: meetings de definição do projeto (Luca Mandelli + João Pedro Proença Nicola) e app de referência do Gui. Última atualização: 17/12/2026, Esqueci minha senha (RF-144); 16/12/2026, equipe da obra (RF-136 reescrita, RF-137 removida) e empresas executoras (RF-301, RF-302, RF-305); 14/12/2026, RF-206, textos de ajuda dos passos 1 e 2, de Adicionar andares e de Tipologias, Disciplinas e Prévia de Montar.
 
 ---
 
@@ -105,6 +105,7 @@ Cinza não pode ser cor de disciplina.
 | RF-140 | Cada obra da lista mostra nome, status, pendências abertas e última atividade, mais o papel da pessoa quando ele varia entre as obras (gerente e assistente; o admin tem o mesmo papel em todas) | M |
 | RF-141 | A lista de obras tem busca pelo nome (sem diferenciar acento nem maiúscula), filtro de status (padrão: em andamento) e paginação; busca, filtros, ordenação e página ficam no endereço, e um link compartilhado reabre a mesma visão | M |
 | RF-142 | Na lista de obras, o admin filtra por gerente (quem é gerente de obra em pelo menos uma obra), e todos ordenam por mais recentes, nome, atividade recente ou mais pendências abertas | S |
+| RF-144 | **Esqueci minha senha** manda por e-mail um link que vale **1 hora** e serve uma vez, com a **mesma resposta para qualquer e-mail**, exista conta ou não. Salvar a senha nova encerra as sessões da conta em até 5 minutos e não entra na conta: a pessoa entra de novo pela tela Entrar, com a senha nova | M |
 
 ## 2. Configuração da obra
 

@@ -237,6 +237,8 @@ describe("documented /api/auth/* routes", () => {
 		["/api/auth/sign-up/email", "post"],
 		["/api/auth/sign-in/email", "post"],
 		["/api/auth/get-session", "get"],
+		["/api/auth/request-password-reset", "post"],
+		["/api/auth/reset-password", "post"],
 	] as const)("%s still exists on the real app", async (path, method) => {
 		const res = await request(server)[method](path).send({});
 
