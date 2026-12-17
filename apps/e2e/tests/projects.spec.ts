@@ -1,5 +1,6 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { addPerson, createOrganization, signInAs } from "../accounts";
 import {
 	DESKTOP_RECENT_USE_ADMIN_EMAIL,
 	PHONE_RECENT_USE_ADMIN_EMAIL,
@@ -83,5 +84,53 @@ test.describe("project list", () => {
 				page.getByRole("button", { name: "Ordenar: Meu uso recente" }),
 			).toBeVisible();
 		}
+	});
+});
+
+test.describe("project card", () => {
+	test.use({ storageState: { cookies: [], origins: [] } });
+
+	test("keeps the same height whether the name takes one line or more", async ({
+		page,
+	}) => {
+		const names = [
+			"Torre B",
+			"Residencial Parque das Palmeiras Imperiais · Torre Norte · Bloco C · Fase de Acabamento e Entrega das Unidades",
+		];
+		const { organizationId, admin } = await createOrganization();
+		const manager = await addPerson(organizationId, {
+			name: "Gerente Teste",
+			role: "manager",
+		});
+		await signInAs(page, admin);
+		for (const name of names) {
+			const id = randomUUID();
+			const created = await page.request.post("/api/projects", {
+				data: { id, name, units: 5 },
+			});
+			expect(created.ok()).toBe(true);
+			const joined = await page.request.put(
+				`/api/projects/${id}/team/${manager.userId}`,
+				{ data: { role: "manager" } },
+			);
+			expect(joined.ok()).toBe(true);
+		}
+		await page.context().clearCookies();
+
+		await signInAs(page, manager);
+
+		const cards = page
+			.getByRole("list", { name: "Obras" })
+			.getByRole("listitem");
+		await expect(cards).toHaveCount(names.length);
+		for (const card of await cards.all()) {
+			await expect(card).toContainText("Gerente de obra");
+		}
+		const heights = await cards
+			.getByRole("link")
+			.evaluateAll((links) =>
+				links.map((link) => link.getBoundingClientRect().height),
+			);
+		expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(1);
 	});
 });
