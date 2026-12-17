@@ -117,6 +117,9 @@ export const rename = (
 	name: string,
 ) => person.agent.patch(plansPath(projectId, `/${planId}`)).send({ name });
 
+export const removePlan = (person: Person, projectId: string, planId: string) =>
+	person.agent.delete(plansPath(projectId, `/${planId}`));
+
 export async function saved(
 	person: Person,
 	projectId: string,
@@ -189,4 +192,41 @@ export async function pendingPlanFile(
 		.where(eq(storedFile.id, id));
 	expect(row?.state).toBe("pending");
 	return id;
+}
+
+interface FileState {
+	record: boolean;
+	stored: boolean;
+}
+
+export const FILE_KEPT: FileState = { record: true, stored: true };
+export const FILE_GONE: FileState = { record: false, stored: false };
+
+export async function watchFiles(world: FilesWorld, fileIds: string[]) {
+	const watched = await world.db
+		.select({ id: storedFile.id, storageKey: storedFile.storageKey })
+		.from(storedFile)
+		.where(inArray(storedFile.id, fileIds));
+	expect(watched).toHaveLength(fileIds.length);
+
+	return async (): Promise<Record<string, FileState>> => {
+		const records = new Set(
+			(
+				await world.db
+					.select({ id: storedFile.id })
+					.from(storedFile)
+					.where(inArray(storedFile.id, fileIds))
+			).map(({ id }) => id),
+		);
+		const states = await Promise.all(
+			watched.map(async ({ id, storageKey }): Promise<[string, FileState]> => [
+				id,
+				{
+					record: records.has(id),
+					stored: (await world.storage.getSize(storageKey)) !== null,
+				},
+			]),
+		);
+		return Object.fromEntries(states);
+	};
 }

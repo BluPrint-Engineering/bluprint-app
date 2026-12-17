@@ -6,7 +6,7 @@ import type {
 	SavedPlans,
 } from "@bluprint/shared";
 import { Transactional } from "@nestjs-cls/transactional";
-import { Injectable } from "@nestjs/common";
+import { ForbiddenException, Injectable } from "@nestjs/common";
 import { LocationDisciplinesService } from "../disciplines/location-disciplines/location-disciplines.service";
 import { StoredFilesService } from "../files/stored-files.service";
 import { ProjectsService } from "../projects/projects.service";
@@ -137,6 +137,37 @@ export class PlansService {
 		if (!renamed) throw planNotFound();
 
 		return toPlan(renamed);
+	}
+
+	async remove(
+		userId: string,
+		projectId: string,
+		planId: string,
+	): Promise<void> {
+		const unusedFiles = await this.deleteWithPins(userId, projectId, planId);
+		await this.files.remove(projectId, unusedFiles);
+	}
+
+	@Transactional()
+	private async deleteWithPins(
+		userId: string,
+		projectId: string,
+		planId: string,
+	): Promise<string[]> {
+		const { role } = await this.projects.findVisible(userId, projectId);
+		await this.units.lockEditable(projectId);
+
+		const found = await this.plans.find(projectId, planId);
+		if (!found) throw planNotFound();
+		if (role === "assistant" && (await this.plans.hasPins(projectId, planId)))
+			throw new ForbiddenException();
+
+		const photoFiles = await this.plans.deleteWithPins(projectId, planId);
+		if (found.supersededAt === null)
+			await this.plans.promoteNewestRevision(found);
+		await this.projects.touchActivity(projectId, await this.plans.writeTime());
+
+		return this.plans.unusedFiles(projectId, [found.fileId, ...photoFiles]);
 	}
 
 	private async requireDisciplineWithPlan(
