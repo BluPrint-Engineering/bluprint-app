@@ -7,7 +7,7 @@ App de gestão de obra. Engenheiros e assistentes de engenharia mapeiam pendênc
 
 **Numeração:** o primeiro dígito do ID indica o módulo (RF-1xx = módulo 1, RF-2xx = módulo 2…). Novos requisitos entram no bloco do seu módulo, sem renumerar os existentes.
 
-Base: meetings de definição do projeto (Luca Mandelli + João Pedro Proença Nicola) e app de referência do Gui. Última atualização: 17/12/2026, trocar a senha de dentro da conta (RF-147 nova), entrar pelo convite (RF-130 reescrita), Adicionar pessoas (RF-128 reescrita, RF-129 ajustada à busca, RF-138 removida, RF-143 nova), convite por e-mail (RF-126, RF-127, RF-129, RF-133 e RF-139 reescritas) e Esqueci minha senha (RF-144); 16/12/2026, equipe da obra (RF-136 reescrita, RF-137 removida) e empresas executoras (RF-301, RF-302, RF-305); 14/12/2026, RF-206, textos de ajuda dos passos 1 e 2, de Adicionar andares e de Tipologias, Disciplinas e Prévia de Montar.
+Base: meetings de definição do projeto (Luca Mandelli + João Pedro Proença Nicola) e app de referência do Gui. Última atualização: 17/12/2026, excluir a própria conta (RF-148 nova, RF-505 e RNF-14 ajustadas), trocar a senha de dentro da conta (RF-147 nova), entrar pelo convite (RF-130 reescrita), Adicionar pessoas (RF-128 reescrita, RF-129 ajustada à busca, RF-138 removida, RF-143 nova), convite por e-mail (RF-126, RF-127, RF-129, RF-133 e RF-139 reescritas) e Esqueci minha senha (RF-144); 16/12/2026, equipe da obra (RF-136 reescrita, RF-137 removida) e empresas executoras (RF-301, RF-302, RF-305); 14/12/2026, RF-206, textos de ajuda dos passos 1 e 2, de Adicionar andares e de Tipologias, Disciplinas e Prévia de Montar.
 
 ---
 
@@ -107,6 +107,7 @@ Cinza não pode ser cor de disciplina.
 | RF-143 | Quem é adicionado a uma obra pelo Adicionar pessoas vê a **obra nova primeiro** na lista de obras, na ordem padrão, com o selo **Nova** até abrir a obra. Um **aviso só**, acima da lista, junta as obras novas ainda não abertas e diz quem adicionou. Fechar o aviso não tira o selo, e uma obra adicionada depois faz o aviso voltar só com ela | M |
 | RF-144 | **Esqueci minha senha** manda por e-mail um link que vale **1 hora** e serve uma vez, com a **mesma resposta para qualquer e-mail**, exista conta ou não. Salvar a senha nova encerra as sessões da conta em até 5 minutos e não entra na conta: a pessoa entra de novo pela tela Entrar, com a senha nova | M |
 | RF-147 | A pessoa troca a própria senha informando a **senha atual**, e a senha nova segue a regra de senha. Salvar tira da conta **todos os outros aparelhos**, em até 5 minutos, e este aparelho segue dentro | S |
+| RF-148 | A pessoa **exclui a própria conta** informando a senha, e a exclusão vale **na hora**, sem prazo para desfazer. Some: nome, e-mail, senha, foto, sessões, os vínculos com a construtora e as obras e os convites que a pessoa mandou e ainda esperavam. Fica: pins, comentários, plantas e relatórios, com o autor **"Ex-integrante"**. O **único admin** da construtora não exclui a conta antes de tornar outra pessoa admin (RF-117); o super admin não usa essa exclusão. A senha errada 5 vezes em 1 minuto bloqueia novas tentativas até a janela passar | M |
 
 No link do convite (RF-131), o e-mail vem preenchido e travado. Depois de entrar, quem já tem conta pode aceitar ou recusar. Aceitar abre a lista de obras com um aviso de entrada na construtora; recusar volta à lista sem esse aviso.
 
@@ -176,7 +177,7 @@ No link do convite (RF-131), o e-mail vem preenchido e travado. Depois de entrar
 | RF-502 | Pin tem **título obrigatório de 1 a 60 caracteres**, **descrição opcional**, **local da planta**, **disciplina** e **uma a três fotos**. O cômodo é obrigatório quando o local tem cômodos e não se aplica a andares. A empresa é opcional (RF-303) | M |
 | RF-503 | A **disciplina** é herdada e travada quando a planta é de disciplina específica (RF-408), e **escolhida pelo usuário** quando o pin é criado na planta Geral (RF-407) | M |
 | RF-504 | A pessoa pode associar uma **empresa executora** ativa que atenda à disciplina do pin, sem empresa padrão por unidade (RF-303) | M |
-| RF-505 | Pin fica vinculado à **conta de quem o criou** (rastreio de autoria) | M |
+| RF-505 | Pin fica vinculado à **conta de quem o criou** (rastreio de autoria). Se essa conta for excluída (RF-148), o pin fica, com o autor "Ex-integrante" | M |
 | RF-506 | Status do pin: pendente / concluído, com distinção visual (concluído fica branco, com visto e contorno na cor da disciplina) | M |
 | RF-507 | Alterar o status do pin pela planta ou pela tela da unidade | M |
 | RF-508 | **Editar** um pin (título, descrição, cômodo e empresa): qualquer usuário vinculado à obra pode, independentemente de quem o criou. A disciplina e a posição não mudam na edição. **Excluir** um pin: só o usuário que o criou, o gerente da obra e o admin da organização. Excluir apaga as fotos do pin, e o número dele não volta a ser usado. As fotos de um pin salvo mudam por rotas próprias, não pela edição: **incluir e trocar** uma foto vale para quem escreve no pin (gerente, assistente e admin); **apagar** uma foto segue a regra de excluir o pin, e a última foto fica. Cada mudança de foto grava uma linha `photos_changed` no histórico do pin | M |
@@ -240,7 +241,7 @@ No link do convite (RF-131), o e-mail vem preenchido e travado. Depois de entrar
 | RNF-11 | Abrir a planta com os pins renderizados em até ~3s em 4G | S |
 | RNF-12 | Funcionamento com conectividade ruim ou intermitente (áreas internas de obra, subsolo). No navegador não existe sincronização com o app fechado — ver `docs/adr/0038-offline-limit-in-the-browser.md` | S |
 | RNF-13 | Backup diário e política de retenção das fotos e dos dados da obra | S |
-| RNF-14 | Conformidade com a LGPD: fotos, dados dos usuários, base legal, exclusão a pedido e a barreira de acesso do super admin (RF-105) | S |
+| RNF-14 | Conformidade com a LGPD: fotos, dados dos usuários, base legal, exclusão a pedido (a própria conta, RF-148) e a barreira de acesso do super admin (RF-105) | S |
 | RNF-15 | Custo de armazenamento de imagens previsível e monitorado (fotos são o maior volume) | S |
 | RNF-16 | Rastreabilidade: toda ação relevante identifica autor, obra e horário | S |
 | RNF-17 | Disponibilidade ≥ 99% em horário comercial | S |

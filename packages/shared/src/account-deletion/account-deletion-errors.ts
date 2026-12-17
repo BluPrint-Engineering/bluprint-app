@@ -1,0 +1,2 @@
+export const ONLY_ADMIN = "ONLY_ADMIN";
+export const INVALID_PASSWORD = "INVALID_PASSWORD";

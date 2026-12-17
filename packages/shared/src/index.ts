@@ -1,3 +1,4 @@
+export * from "./account-deletion/index.js";
 export * from "./auth/index.js";
 export * from "./contractors/index.js";
 export * from "./disciplines/index.js";

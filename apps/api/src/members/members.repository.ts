@@ -47,6 +47,21 @@ export class MembersRepository {
 			.for("update");
 	}
 
+	async lockAdmins(organizationId: string): Promise<string[]> {
+		const rows = await this.txHost.tx
+			.select({ userId: member.userId })
+			.from(member)
+			.where(
+				and(
+					eq(member.organizationId, organizationId),
+					eq(member.role, "admin"),
+				),
+			)
+			.orderBy(asc(member.id))
+			.for("update");
+		return rows.map((row) => row.userId);
+	}
+
 	async setRole(userId: string, role: DefaultRole): Promise<void> {
 		await this.txHost.tx
 			.update(member)
