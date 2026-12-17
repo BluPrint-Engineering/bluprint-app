@@ -15,6 +15,7 @@ import { Transactional } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
 import { ProjectsService } from "../projects/projects.service";
 import { UnitsService } from "../units/units.service";
+import { PinEventsRepository } from "./events/pin-events.repository";
 import { destinationFits } from "./pin-move";
 import { pinProblem } from "./pin-problems";
 import { PinReferencesRepository } from "./pin-references.repository";
@@ -29,6 +30,7 @@ export class PinsService {
 		private readonly references: PinReferencesRepository,
 		private readonly rules: PinWriteRules,
 		private readonly pins: PinsRepository,
+		private readonly events: PinEventsRepository,
 	) {}
 
 	@Transactional()
@@ -110,6 +112,7 @@ export class PinsService {
 			updatedAt: at,
 		});
 		if (!row) throw pinProblem(PIN_NOT_FOUND);
+		await this.events.insertLines(projectId, pinId, ["moved"], userId, at);
 		await this.projects.touchActivity(projectId, at);
 		return toPin(row, await this.pins.photosOf(projectId, pinId));
 	}

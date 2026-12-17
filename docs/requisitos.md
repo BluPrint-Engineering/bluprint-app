@@ -180,8 +180,7 @@ Cinza não pode ser cor de disciplina.
 | RF-509 | Criar pin exige **uma a três fotos**. Cada foto inclui uma miniatura; os dois arquivos precisam estar confirmados na mesma obra antes de gravar o pin | M |
 | RF-510 | Registro de data/hora de criação e de conclusão do pin, com quem concluiu. Reabrir limpa a conclusão, e concluir um pin já concluído não muda nada | S |
 | RF-511 | **Fila offline**: criar pin e tirar foto sem rede, guardados localmente e enviados **ao reabrir o app com sinal**, com indicador visível de quantos itens estão pendentes | S |
-| RF-512 | Comentários e histórico de alterações dentro do pin | C |
-| RF-513 | Atribuir pin a um assistente responsável | C |
+| RF-512 | Comentário no pin é texto simples, de 1 a 500 caracteres, sem anexo. Quem escreve na obra comenta; quem tem acesso lê, também depois da entrega. O histórico mistura comentários e linhas automáticas (concluído, reaberto, editado, movido e empresa trocada), da mais antiga para a mais nova. Cada linha automática nasce na mesma transação da mudança; uma mudança que não altera nada não gera linha. Editado cobre título, descrição e cômodo. Empresa trocada cobre definir, trocar ou limpar a empresa. Excluir o pin apaga os eventos. Obra entregue recusa o comentário | C |
 
 ## 6. Unidade
 

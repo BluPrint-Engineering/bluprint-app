@@ -16,6 +16,8 @@ export class PinChangesRepository {
 			.select({
 				status: pin.status,
 				createdBy: pin.createdBy,
+				title: pin.title,
+				description: pin.description,
 				disciplineId: pin.disciplineId,
 				roomId: pin.roomId,
 				contractorId: pin.contractorId,

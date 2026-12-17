@@ -57,7 +57,7 @@ export class PinsController {
 	@ApiOperation({
 		summary: "Move a pin to another plan or point",
 		description:
-			"A manager, assistant or organization admin moves a pin to the General plan or a plan of the pin's own discipline, current or a previous revision, at the same location. Number, photos, text, author, discipline and the created and completed dates stay. The point is stored to 6 decimal places. Sending the current plan and a point that rounds to the stored one answers the pin and writes nothing. Another discipline or another location answers `409 PIN_MOVE_INVALID`. A project invisible to the caller returns `404 PROJECT_NOT_FOUND`; a missing pin `404 PIN_NOT_FOUND`; a plan outside the project `404 PLAN_NOT_FOUND`. A delivered project rejects the request with `409 PROJECT_DELIVERED`.",
+			"A manager, assistant or organization admin moves a pin to the General plan or a plan of the pin's own discipline, current or a previous revision, at the same location. Number, photos, text, author, discipline and the created and completed dates stay. The point is stored to 6 decimal places. Sending the current plan and a point that rounds to the stored one answers the pin and writes nothing. A move that changes the plan or the point writes a moved line in the same transaction. Another discipline or another location answers `409 PIN_MOVE_INVALID`. A project invisible to the caller returns `404 PROJECT_NOT_FOUND`; a missing pin `404 PIN_NOT_FOUND`; a plan outside the project `404 PLAN_NOT_FOUND`. A delivered project rejects the request with `409 PROJECT_DELIVERED`.",
 	})
 	@ZodResponse({
 		status: 200,

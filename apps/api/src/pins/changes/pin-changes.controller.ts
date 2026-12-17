@@ -30,7 +30,7 @@ export class PinChangesController {
 	@Patch()
 	@ApiOperation({
 		summary: "Edit a pin's title, description, room or contractor",
-		description: `A manager, assistant or organization admin changes the fields sent and keeps the rest; the discipline and the position never change here. A room must belong to the pin's location (\`400 PIN_ROOM_INVALID\`), and null is refused where the location has rooms (\`400 PIN_ROOM_REQUIRED\`). A contractor must be active and serve the pin's discipline (\`409 PIN_CONTRACTOR_INVALID\`). A room or contractor equal to the current one is kept without these checks. The last write wins. ${WRITE_CHECKS}`,
+		description: `A manager, assistant or organization admin changes the fields sent and keeps the rest; the discipline and the position never change here. A room must belong to the pin's location (\`400 PIN_ROOM_INVALID\`), and null is refused where the location has rooms (\`400 PIN_ROOM_REQUIRED\`). A contractor must be active and serve the pin's discipline (\`409 PIN_CONTRACTOR_INVALID\`). A room or contractor equal to the current one is kept without these checks. A title, description or room that actually changes writes an edited line, and a contractor that changes writes a contractor_changed line, both in this transaction. The last write wins. ${WRITE_CHECKS}`,
 	})
 	@ZodResponse({
 		status: 200,
@@ -50,7 +50,7 @@ export class PinChangesController {
 	@HttpCode(200)
 	@ApiOperation({
 		summary: "Complete a pin",
-		description: `A manager, assistant or organization admin marks the pin completed, recording who and when. Completing a completed pin answers it unchanged. ${WRITE_CHECKS}`,
+		description: `A manager, assistant or organization admin marks the pin completed, recording who and when, and writes a completed line in the same transaction. Completing a completed pin answers it unchanged and writes no line. ${WRITE_CHECKS}`,
 	})
 	@ZodResponse({
 		status: 200,
@@ -74,7 +74,7 @@ export class PinChangesController {
 	@HttpCode(200)
 	@ApiOperation({
 		summary: "Reopen a completed pin",
-		description: `A manager, assistant or organization admin sets the pin back to pending and clears who completed it and when. Reopening a pending pin answers it unchanged. ${WRITE_CHECKS}`,
+		description: `A manager, assistant or organization admin sets the pin back to pending and clears who completed it and when, and writes a reopened line in the same transaction. Reopening a pending pin answers it unchanged and writes no line. ${WRITE_CHECKS}`,
 	})
 	@ZodResponse({
 		status: 200,
@@ -98,7 +98,7 @@ export class PinChangesController {
 	@HttpCode(204)
 	@ApiOperation({
 		summary: "Delete a pin and its photos",
-		description: `The pin's author, a manager of the project or an organization admin deletes the pin; another assistant answers \`403 FORBIDDEN\`. Its photos and thumbnails leave storage, its number is never given again and its location still counts as used. ${WRITE_CHECKS}`,
+		description: `The pin's author, a manager of the project or an organization admin deletes the pin; another assistant answers \`403 FORBIDDEN\`. Its photos, thumbnails and events go with it, its number is never given again and its location still counts as used. ${WRITE_CHECKS}`,
 	})
 	@ApiResponse({ status: 204, description: "The pin no longer exists." })
 	@ApiErrorResponses(400, 401, 403, 404, 409)
