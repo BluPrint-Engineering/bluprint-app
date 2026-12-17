@@ -1,6 +1,6 @@
 export interface PlanMarker {
 	id: string;
-	number: number;
+	number?: number;
 	x: number;
 	y: number;
 	color: string;

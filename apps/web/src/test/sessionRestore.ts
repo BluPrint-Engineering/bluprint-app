@@ -11,6 +11,7 @@ import { contractorsPage } from "./sessionRestore/contractors";
 import { type Entry, openForms, type Page } from "./sessionRestore/entry";
 import { facadePage } from "./sessionRestore/facade";
 import { floorPage } from "./sessionRestore/floor";
+import { newPinPage } from "./sessionRestore/newPin";
 import { pinsPage } from "./sessionRestore/pins";
 import { newProjectPage, unitsPage } from "./sessionRestore/projects";
 import { roomsPage } from "./sessionRestore/rooms";
@@ -119,7 +120,7 @@ async function runHostileSequence(page: Page, key: string) {
 	expect(page.server.writes).toEqual([
 		entry.request,
 		entry.request,
-		entry.request,
+		...(entry.writesOnSave ?? [entry.request]),
 	]);
 	await reload(page);
 	await expectNothingOpen(page);
@@ -192,7 +193,7 @@ async function runPlainFocus(page: Page, key: string) {
 	await entry.fill();
 	await entry.submit();
 	await waitFor(async () => expect(await focusAfterSave()).toHaveFocus());
-	expect(page.server.writes).toEqual([entry.request]);
+	expect(page.server.writes).toEqual(entry.writesOnSave ?? [entry.request]);
 }
 
 export const PAGES = {
@@ -217,6 +218,8 @@ export const PAGES = {
 	contractorsPhone: () => contractorsPage(true),
 	pins: pinsPage,
 	team: teamPage,
+	plan: () => newPinPage(),
+	planPhone: () => newPinPage(true),
 };
 
 type PageKey = keyof typeof PAGES;
@@ -243,6 +246,8 @@ const GROUP_OF_PAGE = {
 	contractorsPhone: "contractors",
 	pins: "pins",
 	team: "team",
+	plan: "pins",
+	planPhone: "pins",
 } as const satisfies Record<PageKey, string>;
 
 type PageGroup = (typeof GROUP_OF_PAGE)[PageKey];
@@ -345,6 +350,8 @@ export const ROWS: Row[] = [
 	[60, "pins", "editPin", "update-pin", "full"],
 	[61, "team", "addPeople", "add-people", "full"],
 	[62, "pins", "commentPin", "comment-pin", "full"],
+	[63, "plan", "createPin", "create-pin", "full"],
+	[64, "planPhone", "createPin", "create-pin", "entry"],
 ];
 
 function rowsReturningFocus(rows: Row[]): Row[] {

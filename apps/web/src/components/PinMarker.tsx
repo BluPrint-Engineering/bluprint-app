@@ -1,7 +1,7 @@
 const OUTLINE = "var(--pin-outline)";
 
 interface PinMarkerProps {
-	number: number;
+	number?: number | undefined;
 	color: string;
 	size: number;
 	done?: boolean | undefined;
@@ -15,6 +15,7 @@ export function PinMarker({
 	done = false,
 	selected = false,
 }: PinMarkerProps) {
+	const name = number === undefined ? "Pin novo" : `Pin ${number}`;
 	return (
 		<svg
 			viewBox="0 0 24 24"
@@ -22,7 +23,7 @@ export function PinMarker({
 			height={size}
 			overflow="visible"
 			role="img"
-			aria-label={`Pin ${number}${done ? ", concluído" : ""}${selected ? ", selecionado" : ""}`}
+			aria-label={`${name}${done ? ", concluído" : ""}${selected ? ", selecionado" : ""}`}
 		>
 			{selected && (
 				<circle
@@ -42,7 +43,7 @@ export function PinMarker({
 				strokeWidth="1.5"
 				strokeLinejoin="round"
 			/>
-			{done ? (
+			{done && (
 				<path
 					d="m8.5 10 2.5 2.5 4.5-5"
 					fill="none"
@@ -51,7 +52,11 @@ export function PinMarker({
 					strokeLinecap="round"
 					strokeLinejoin="round"
 				/>
-			) : (
+			)}
+			{!done && number === undefined && (
+				<circle cx="12" cy="10" r="3" fill="#ffffff" />
+			)}
+			{!done && number !== undefined && (
 				<text
 					x="12"
 					y="13.9"

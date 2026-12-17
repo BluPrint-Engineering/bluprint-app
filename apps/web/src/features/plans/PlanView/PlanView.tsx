@@ -67,13 +67,13 @@ export function PlanView({
 	projectId,
 	location,
 	planId,
-	canUpload,
+	canEdit,
 	onSelect,
 }: {
 	projectId: string;
 	location: PlanLocation;
 	planId: string | undefined;
-	canUpload: boolean;
+	canEdit: boolean;
 	onSelect: (id: string) => void;
 }) {
 	const plans = useQuery(locationPlansQueryOptions(projectId, location.id));
@@ -89,7 +89,7 @@ export function PlanView({
 		<>
 			{plans.data && catalog && (
 				<PlanChips
-					chips={buildChips(catalog, current, location, canUpload)}
+					chips={buildChips(catalog, current, location, canEdit)}
 					selectedId={selected?.id}
 					projectId={projectId}
 					locationId={location.id}
@@ -101,8 +101,8 @@ export function PlanView({
 					key={selected.id}
 					projectId={projectId}
 					plan={selected}
-					rooms={location.rooms}
-					canEdit={canUpload}
+					location={location}
+					canEdit={canEdit}
 					planColor={
 						catalog?.find(({ id }) => id === selected.disciplineId)?.color ??
 						null
@@ -116,7 +116,7 @@ export function PlanView({
 						<EmptyPlans
 							projectId={projectId}
 							locationId={location.id}
-							canUpload={canUpload}
+							canUpload={canEdit}
 						/>
 					) : state === "loading" ? (
 						<div role="status" aria-busy="true" aria-label="Carregando plantas">

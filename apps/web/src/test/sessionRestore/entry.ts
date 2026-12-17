@@ -24,6 +24,7 @@ export interface Entry {
 	focusAfterPlainCancel?: () => Promise<HTMLElement>;
 	focusAfterSave?: () => Promise<HTMLElement>;
 	request: string;
+	writesOnSave?: unknown[];
 	staleRestore?: {
 		saveElsewhere: () => void;
 		expectChangedAlert: () => Promise<void>;

@@ -1,18 +1,25 @@
 import type { LocationDetail, Plan } from "@bluprint/shared";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
 import {
 	acceptPinComment,
 	acceptPinEdit,
 	isShown,
+	NewPinForm,
+	newPinSetup,
 	type PinFilter,
 	PinSide,
 	type PlanPins,
 	pinColorOf,
+	useNewPinDraft,
 	usePlanPins,
 } from "@/features/pins";
-import type { PlanMarker } from "../PlanCanvas/geometry";
+import { useIsWide } from "@/lib/useIsDesktop";
+import type { Fraction, PlanMarker } from "../PlanCanvas/geometry";
 import { PlanImage } from "./PlanImage";
+
+const NEW_PIN = "new-pin";
+const SIDE_COLUMN = "lg:col-start-3 lg:row-span-2 lg:row-start-1";
 
 function markersOf(
 	{ items, catalog }: PlanPins,
@@ -34,24 +41,7 @@ function markersOf(
 		);
 }
 
-export function PlanWithPins({
-	projectId,
-	plan,
-	rooms,
-	planColor,
-	filter,
-	onFilterChange,
-	canEdit,
-}: {
-	projectId: string;
-	plan: Plan;
-	rooms: LocationDetail["rooms"];
-	planColor: string | null;
-	filter: PinFilter;
-	onFilterChange: (filter: PinFilter) => void;
-	canEdit: boolean;
-}) {
-	const read = usePlanPins(projectId, plan.id);
+function usePinSelection() {
 	const editDraft = useSessionDraft("update-pin", acceptPinEdit);
 	const commentDraft = useSessionDraft("comment-pin", acceptPinComment);
 	const clearComment = useClearSessionDraft("comment-pin");
@@ -59,50 +49,120 @@ export function PlanWithPins({
 		editDraft?.pinId ?? commentDraft?.pinId ?? null,
 	);
 	const [editing, setEditing] = useState(editDraft !== undefined);
-	const markers = read.data ? markersOf(read.data, filter, selectedId) : [];
+	return {
+		selectedId,
+		editing,
+		open(id: string) {
+			if (id !== selectedId) clearComment();
+			setSelectedId(id);
+			setEditing(false);
+		},
+		close() {
+			clearComment();
+			setSelectedId(null);
+			setEditing(false);
+		},
+		edit: () => setEditing(true),
+		leaveEdit: () => setEditing(false),
+	};
+}
 
-	function open(id: string) {
-		if (id !== selectedId) clearComment();
-		setSelectedId(id);
-		setEditing(false);
+export function PlanWithPins({
+	projectId,
+	plan,
+	location,
+	planColor,
+	filter,
+	onFilterChange,
+	canEdit,
+}: {
+	projectId: string;
+	plan: Plan;
+	location: Pick<LocationDetail, "disciplines" | "rooms">;
+	planColor: string | null;
+	filter: PinFilter;
+	onFilterChange: (filter: PinFilter) => void;
+	canEdit: boolean;
+}) {
+	const read = usePlanPins(projectId, plan.id);
+	const selection = usePinSelection();
+	const newPin = useNewPinDraft(plan);
+	const wide = useIsWide();
+	const planSection = useRef<HTMLElement>(null);
+	const setup = read.data && newPinSetup(plan, location, read.data);
+	const { draft } = newPin;
+	const { selectedId } = selection;
+	const markers = read.data ? markersOf(read.data, filter, selectedId) : [];
+	if (draft && setup) {
+		markers.push({
+			id: NEW_PIN,
+			x: draft.x,
+			y: draft.y,
+			color: setup.colorOf(draft.disciplineId),
+		});
+	}
+	const formOpen = draft !== null;
+
+	useEffect(() => {
+		if (formOpen && !wide) planSection.current?.scrollIntoView();
+	}, [formOpen, wide]);
+
+	function place(fraction: Fraction) {
+		selection.close();
+		newPin.place(fraction);
 	}
 
 	function close() {
-		clearComment();
-		setSelectedId(null);
-		setEditing(false);
+		newPin.close();
+		planSection.current?.focus();
 	}
 
 	return (
 		<>
 			<div className="min-w-0 lg:col-span-2 lg:row-start-2">
 				<PlanImage
+					ref={planSection}
 					key={plan.id}
 					plan={plan}
 					color={planColor}
 					markers={markers}
-					selectedId={selectedId}
-					compact={selectedId !== null}
-					onMarkerSelect={open}
+					selectedId={draft ? NEW_PIN : selectedId}
+					compact={formOpen || selectedId !== null}
+					short={formOpen && !wide}
+					onMarkerSelect={formOpen ? undefined : selection.open}
+					onPlanTap={canEdit && setup && !selection.editing ? place : undefined}
 				/>
 			</div>
-			<PinSide
-				projectId={projectId}
-				plan={plan}
-				rooms={rooms}
-				pins={read.data}
-				read={read}
-				filter={filter}
-				onFilterChange={onFilterChange}
-				selectedId={selectedId}
-				editing={editing}
-				canEdit={canEdit}
-				onOpen={open}
-				onClose={close}
-				onEdit={() => setEditing(true)}
-				onLeaveEdit={() => setEditing(false)}
-				className="lg:col-start-3 lg:row-span-2 lg:row-start-1"
-			/>
+			{draft && setup ? (
+				<NewPinForm
+					projectId={projectId}
+					draft={draft}
+					setup={setup}
+					restored={newPin.restored}
+					onDisciplineChange={newPin.pickDiscipline}
+					onCancel={close}
+					onSaved={close}
+					className={SIDE_COLUMN}
+				/>
+			) : (
+				<PinSide
+					projectId={projectId}
+					plan={plan}
+					rooms={location.rooms}
+					pins={read.data}
+					read={read}
+					filter={filter}
+					onFilterChange={onFilterChange}
+					selectedId={selectedId}
+					editing={selection.editing}
+					canEdit={canEdit}
+					onOpen={selection.open}
+					onClose={selection.close}
+					onEdit={selection.edit}
+					onLeaveEdit={selection.leaveEdit}
+					className={SIDE_COLUMN}
+				/>
+			)}
 		</>
 	);
 }

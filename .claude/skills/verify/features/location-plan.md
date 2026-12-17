@@ -14,10 +14,11 @@ A unit, a floor and a common area have two tabs, `Planta` and `Local`, a segment
 - `pin-status` completes a pin from its card (`Concluir pin 3`) or from its detail (`Concluir`, `Reabrir`), with no reload: the list, the marker and the chip's count follow. Completing toasts `Pin 3 concluído.` with `Desfazer`, which reopens it. A delivered project shows neither button.
 - `pin-delete` lives in the detail's `Ações do pin 3` menu: `Excluir pin` for the pin's author, the project's manager and the organization's admin, a disabled `Só o autor ou o gerente exclui` for anyone else. The confirmation (`alertdialog` `Excluir o pin 3?`) counts what goes with it, `2 fotos e 1 comentário saem junto.`, and a delete returns to the list with `Pin 3 excluído.`.
 - `pin-filter` is a segmented control (`radio` roles) labelled `Mostrar`: `Pendentes <n>`, checked by default, lists the pending pins; `Todos <n>` adds the completed ones after them, the title grey, the `Concluído` badge and the white marker with a check. The choice survives a change of plan, not a reload.
+- `pin-create` opens `Pin novo` (a `form` of that name) in place of the `Pins` list when someone taps the plan of a project that is not delivered: an unnumbered marker (`img` named `Pin novo, selecionado`) sits on the tapped point, and another tap moves it, keeping what was typed. On a phone the plan shrinks to its natural height and `Cancelar` / `Salvar pin` sit in a bar fixed to the bottom; on a computer (`lg`) the form fills the right column. Fields: `Fotos` (the first required, through the photo field's `photo-input`), `Título` (1 to 60, with `N de 60`), `Descrição` (optional), `Cômodo` (the location's rooms), `Disciplina` (a `radiogroup`, only on the Geral plan) and `Empresa` (`Sem empresa` or the active companies of the discipline, filled in when exactly one serves it). Nothing is sent before `Salvar pin`, which uploads each photo and its thumbnail, then `POST …/pins` with an id made on the device; the toast reads `Pin 4 salvo.` and the list comes back. Without signal it warns `Sem conexão. O pin não foi salvo, e as fotos continuam aqui.` and the button becomes `Tentar de novo`, which sends the same ids.
 - `pin-empty` shows `Nenhum pin nesta planta` for a plan without pins, and `Nenhum pin pendente` under `Pendentes` when every pin is completed.
 - `plan-empty` shows `Nenhuma planta neste local` with a `Subir planta` button when the location has no current plan.
 - `plan-upload-entry` adds `Subir planta` to the page: an outline button in the band on a computer, an item of the page's actions menu on a phone.
-- `plan-delivered` keeps the plans readable in a delivered project and shows no upload entry: no dashed chip, no button and no menu.
+- `plan-delivered` keeps the plans readable in a delivered project and shows no upload entry: no dashed chip, no button and no menu, and a tap on the plan opens no `Pin novo`.
 
 ## How to get to it (user POV)
 
@@ -37,6 +38,7 @@ Steps:
 - **Zoom.** Tap `Aproximar` and poll the image's on-screen width until it grows.
 - **Missing chip.** Tap `Subir planta: Elétrica` and check the address carries the location and the discipline.
 - **Pins.** Create pins with `POST /api/projects/<id>/pins`, each with one to three photos uploaded like the plan (`purpose: "pin_photo"` and `"thumbnail"`, the same fixture works), as `apps/e2e/pins/createPin.ts` does. Unit 903 has rooms (`Sala`, `Cozinha`, `Banheiro`…) from `GET …/locations/<903>`; contractors come from `POST …/contractors` then `PATCH` with `disciplineIds`. Open 903 and check `Pendentes <n>` is checked, each card's text, and each marker's tip against the image's bounding box.
+- **New pin.** Open 903 on a Geral plan, tap the image (`page.touchscreen.tap` on the phone, `page.mouse.click` on a computer, at whole pixels), attach `apps/e2e/fixtures/bathroom-photo.jpg` (2245×3306) to `photo-input`, fill `Título`, pick `Cômodo` and `Disciplina`, press `Salvar pin`, reload and check the `Pin 1` marker's tip against the tapped point. The stored photo's longest side is 2048, as `apps/e2e/tests/new-pin.spec.ts` checks through `/api/files/<fileId>`.
 - **Delivered.** `POST /api/projects/<id>/delivery`, reopen 903 and check the image still loads and no `Subir planta` link or `Ações da unidade` button is left.
 
 ## Gotchas
@@ -44,4 +46,5 @@ Steps:
 - Most structure journeys read `Local` content on a unit or common area: they open it with `?tab=local` or tap `Local` first.
 - The upload entry lives in the band on a computer and in the actions menu on a phone, so a journey that lists the menu items differs per device.
 - A pin's card glyph and its marker on the plan share the name `Pin 3`: scope a marker to the plan's `region` (`Planta: <name>`) and a card to the `Pins` list.
+- The plan's markers layer covers the image, so a locator click on the `img` waits forever; tap the screen point instead. Chrome rounds a mouse event to whole pixels, so derive the expected fraction from the pixel you tapped.
 - The chip's count reads the plan's `pendingPins`, which the list filter does not change; completing, reopening or deleting a pin reads it again.
