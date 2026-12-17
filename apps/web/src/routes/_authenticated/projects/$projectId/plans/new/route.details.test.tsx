@@ -129,6 +129,15 @@ describe("plan details and save (#480)", () => {
 		expect(screen.queryByText("Substitui Térreo")).toBeNull();
 	});
 
+	test("does not send when the name is empty (#480)", async () => {
+		await openDetails();
+		await user.clear(screen.getByRole("textbox", { name: "Nome da planta" }));
+
+		expect(
+			screen.getByRole("button", { name: "Salvar na 101" }),
+		).toBeDisabled();
+	});
+
 	test("says how many units the save writes", async () => {
 		const level = await openDetails();
 		const second = level.units[1]?.name ?? "102";
