@@ -115,6 +115,10 @@ describe("pending invitation", () => {
 
 	test("accept shows the project list and the join notice", async () => {
 		let joined = false;
+		let releaseProjects: () => void = () => {};
+		const projectsAfterJoin = new Promise<void>((resolve) => {
+			releaseProjects = resolve;
+		});
 		renderInvitations([ONE], (url, init) => {
 			if (url.pathname === "/api/organization") {
 				return joined ? json(JOINED) : problem(404, "ORGANIZATION_NOT_FOUND");
@@ -124,11 +128,20 @@ describe("pending invitation", () => {
 				return empty();
 			}
 			if (url.pathname === "/api/projects") {
-				return json({
-					items: [{ ...project(1, "assistant"), name: PROJECT }],
-					total: 1,
-					counts: { active: 1, delivered: 0 },
-				});
+				if (!joined) {
+					return json({
+						items: [],
+						total: 0,
+						counts: { active: 0, delivered: 0 },
+					});
+				}
+				return projectsAfterJoin.then(() =>
+					json({
+						items: [{ ...project(1, "assistant"), name: PROJECT }],
+						total: 1,
+						counts: { active: 1, delivered: 0 },
+					}),
+				);
 			}
 			return undefined;
 		});
@@ -140,12 +153,23 @@ describe("pending invitation", () => {
 		expect(
 			await screen.findByText(`Você entrou na ${ORG}`),
 		).toBeInTheDocument();
+		await waitFor(() => {
+			expect(
+				screen.queryByRole("list", { name: "Convites" }),
+			).not.toBeInTheDocument();
+		});
+		expect(
+			screen.queryByRole("heading", { name: "Nenhuma obra por aqui" }),
+		).not.toBeInTheDocument();
+		expect(
+			screen.queryByText(
+				"Crie a primeira obra da construtora para começar a mapear pendências.",
+			),
+		).not.toBeInTheDocument();
+		releaseProjects();
 		expect(
 			await screen.findByRole("list", { name: "Obras" }),
 		).toHaveTextContent(PROJECT);
-		expect(
-			screen.queryByRole("list", { name: "Convites" }),
-		).not.toBeInTheDocument();
 	});
 
 	test("decline removes that card and keeps the other", async () => {
@@ -235,11 +259,19 @@ describe("pending invitation", () => {
 				return problem(409, "ALREADY_IN_ORGANIZATION");
 			}
 			if (url.pathname === "/api/projects") {
-				return json({
-					items: [{ ...project(1, "assistant"), name: PROJECT }],
-					total: 1,
-					counts: { active: 1, delivered: 0 },
-				});
+				return json(
+					joined
+						? {
+								items: [{ ...project(1, "assistant"), name: PROJECT }],
+								total: 1,
+								counts: { active: 1, delivered: 0 },
+							}
+						: {
+								items: [],
+								total: 0,
+								counts: { active: 0, delivered: 0 },
+							},
+				);
 			}
 			return undefined;
 		});

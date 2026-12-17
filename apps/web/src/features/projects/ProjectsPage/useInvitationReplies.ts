@@ -66,8 +66,8 @@ export function useInvitationReplies() {
 async function reloadOrganization(
 	queryClient: ReturnType<typeof useQueryClient>,
 ) {
+	queryClient.removeQueries({ queryKey: ["projects"] });
 	await queryClient.invalidateQueries({
 		queryKey: organizationQueryOptions.queryKey,
 	});
-	await queryClient.invalidateQueries({ queryKey: ["projects"] });
 }
