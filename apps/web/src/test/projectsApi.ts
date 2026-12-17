@@ -7,6 +7,7 @@ export function project(
 	n: number,
 	role: ProjectAccessRole = "admin",
 	status: ProjectStatus = "active",
+	isNew = false,
 ) {
 	return {
 		id: `0190a000-0000-7000-8000-${String(n).padStart(12, "0")}`,
@@ -20,7 +21,7 @@ export function project(
 			status === "delivered"
 				? { at: "2026-10-14T15:00:00.000Z", by: "Rafael Souza" }
 				: null,
-		isNew: false,
+		isNew,
 	};
 }
 
