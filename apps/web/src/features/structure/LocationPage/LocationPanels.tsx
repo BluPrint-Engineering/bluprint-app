@@ -41,7 +41,7 @@ export function LocationPanels({
 				className={cn(
 					"grid gap-(--space-3)",
 					showPlan &&
-						"lg:grid-cols-[minmax(0,1fr)_auto_440px] lg:gap-x-(--space-6)",
+						"lg:grid-cols-[minmax(0,1fr)_auto_440px] lg:grid-rows-[auto_1fr] lg:gap-x-(--space-6)",
 				)}
 			>
 				<div

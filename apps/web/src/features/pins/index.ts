@@ -2,6 +2,7 @@ export {
 	locationPendingPinsQueryOptions,
 	projectPendingPinsQueryOptions,
 } from "./api/pendingPins";
+export { acceptPinComment } from "./api/pinComments";
 export { acceptPinEdit } from "./api/updatePin";
 export { PinSide } from "./PinDetail/PinSide";
 export { PinList } from "./PinList/PinList";

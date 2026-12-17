@@ -13,6 +13,7 @@ import { byRole, click, type Entry, type Page, textField, user } from "./entry";
 
 const TITLE = "Registro pingando";
 const TYPED = "Registro trocado";
+const COMMENT = "A Wack vem na quinta.";
 
 export function pinsPage(): Page {
 	const unit = nth(ninth.units, 0);
@@ -104,6 +105,23 @@ export function pinsPage(): Page {
 					pin.title = body.title;
 					return json(pin);
 				}
+				if (url.pathname === `${base}/pins/${pinId}/events`) {
+					return json({ items: [] });
+				}
+				if (
+					url.pathname === `${base}/pins/${pinId}/comments` &&
+					init?.method === "POST"
+				) {
+					const body = JSON.parse(String(init.body)) as { text: string };
+					return json({
+						id: nextId(),
+						type: "comment",
+						authorId: signedIn.user.id,
+						authorName: signedIn.user.name,
+						occurredAt: "2026-01-02T00:00:00.000Z",
+						text: body.text,
+					});
+				}
 				if (url.pathname === `${base}/pins/${pinId}`) return json(pin);
 				return undefined;
 			},
@@ -134,11 +152,28 @@ export function pinsPage(): Page {
 		focusAfterSave: byRole("button", "Editar"),
 		request: `PATCH ${base}/pins/${pinId}`,
 	};
+	const comment = textField("Comentário", COMMENT, "");
+	const commentPin: Entry = {
+		open: async () => {
+			await user.click(
+				await screen.findByRole("button", { name: new RegExp(TITLE) }),
+			);
+		},
+		...comment,
+		submit: click("button", "Enviar comentário"),
+		cancel: click("button", "Pins"),
+		exit: async () => {
+			const back = screen.queryByRole("button", { name: "Pins" });
+			if (back) await user.click(back);
+		},
+		shows: ["Comentário"],
+		request: `POST ${base}/pins/${pinId}/comments`,
+	};
 	return {
 		path: pathOf(unit.id),
 		ready: () => screen.findByRole("heading", { name: unit.name }),
-		inline: ["Título"],
-		entries: { editPin },
+		inline: ["Título", "Comentário"],
+		entries: { editPin, commentPin },
 		server,
 	};
 }
