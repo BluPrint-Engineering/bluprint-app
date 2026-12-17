@@ -44,6 +44,14 @@ export class StoredFilesService {
 		return distinct.map((id) => found.get(id)!);
 	}
 
+	@Transactional(Propagation.Mandatory)
+	async markUsedByPin(
+		projectId: string,
+		fileIds: readonly string[],
+	): Promise<void> {
+		await this.files.markUsedByPin(projectId, [...new Set(fileIds)]);
+	}
+
 	@Transactional(Propagation.Never)
 	async remove(projectId: string, fileIds: readonly string[]): Promise<void> {
 		const keys = await this.files.delete(projectId, [...new Set(fileIds)]);

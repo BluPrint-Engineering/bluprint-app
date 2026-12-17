@@ -183,6 +183,7 @@ No link do convite (RF-131), o e-mail vem preenchido e travado. Depois de entrar
 | RF-510 | Registro de data/hora de criação e de conclusão do pin, com quem concluiu. Reabrir limpa a conclusão, e concluir um pin já concluído não muda nada | S |
 | RF-511 | **Fila offline**: criar pin e tirar foto sem rede, guardados localmente e enviados **ao reabrir o app com sinal**, com indicador visível de quantos itens estão pendentes | S |
 | RF-512 | Comentário no pin é texto simples, de 1 a 500 caracteres, sem anexo. Quem escreve na obra comenta; quem tem acesso lê, também depois da entrega. O histórico mistura comentários e linhas automáticas (concluído, reaberto, editado, movido e empresa trocada), da mais antiga para a mais nova. Cada linha automática nasce na mesma transação da mudança; uma mudança que não altera nada não gera linha. Editado cobre título, descrição e cômodo. Empresa trocada cobre definir, trocar ou limpar a empresa. Excluir o pin apaga os eventos. Obra entregue recusa o comentário | C |
+| RF-513 | Foto e miniatura de pin que **nenhum pin usa**, confirmadas há mais de **1 hora**, saem do armazenamento e do banco no próximo pedido de envio de arquivo da obra, até 50 por pedido. Isso cobre o rascunho cancelado e a foto tirada do rascunho antes de salvar. A 1 hora deixa o formulário ainda aberto salvar o pin com a foto já enviada. Planta e arquivo que algum pin usa ficam. Se o armazenamento falhar, o registro fica para o próximo pedido | S |
 
 ## 6. Unidade
 

@@ -14,6 +14,7 @@ import {
 import { Transactional } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
 import { ProjectsService } from "../projects/projects.service";
+import { StoredFilesService } from "../files/stored-files.service";
 import { UnitsService } from "../units/units.service";
 import { PinEventsRepository } from "./events/pin-events.repository";
 import { destinationFits } from "./pin-move";
@@ -31,6 +32,7 @@ export class PinsService {
 		private readonly rules: PinWriteRules,
 		private readonly pins: PinsRepository,
 		private readonly events: PinEventsRepository,
+		private readonly files: StoredFilesService,
 	) {}
 
 	@Transactional()
@@ -79,6 +81,10 @@ export class PinsService {
 		) {
 			throw pinProblem(PIN_PHOTO_ID_TAKEN);
 		}
+		await this.files.markUsedByPin(
+			projectId,
+			photos.flatMap(({ fileId, thumbnailId }) => [fileId, thumbnailId]),
+		);
 		await this.units.markContent(projectId, [locationId]);
 		await this.projects.touchActivity(projectId, at);
 
