@@ -1,7 +1,9 @@
 import {
 	type CreatePin,
+	type MovePin,
 	type Pin,
 	PIN_ID_TAKEN,
+	PIN_MOVE_INVALID,
 	PIN_NOT_FOUND,
 	PIN_PHOTO_ID_TAKEN,
 	PIN_PLAN_SUPERSEDED,
@@ -13,6 +15,7 @@ import { Transactional } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
 import { ProjectsService } from "../projects/projects.service";
 import { UnitsService } from "../units/units.service";
+import { destinationFits } from "./pin-move";
 import { pinProblem } from "./pin-problems";
 import { PinReferencesRepository } from "./pin-references.repository";
 import { PinWriteRules } from "./pin-write-rules";
@@ -80,6 +83,37 @@ export class PinsService {
 		return toPin(row, photoRows);
 	}
 
+	@Transactional()
+	async move(
+		userId: string,
+		projectId: string,
+		pinId: string,
+		input: MovePin,
+	): Promise<Pin> {
+		await this.projects.findVisible(userId, projectId);
+		await this.units.lockEditable(projectId);
+
+		const current = await this.pins.find(projectId, pinId);
+		if (!current) throw pinProblem(PIN_NOT_FOUND);
+		const destination = await this.references.findPlan(projectId, input.planId);
+		if (!destination) throw pinProblem(PLAN_NOT_FOUND);
+		if (!destinationFits(current, destination))
+			throw pinProblem(PIN_MOVE_INVALID);
+		if (samePlace(current, input))
+			return toPin(current, await this.pins.photosOf(projectId, pinId));
+
+		const at = await this.pins.writeTime();
+		const row = await this.pins.place(projectId, pinId, {
+			planId: input.planId,
+			x: input.x,
+			y: input.y,
+			updatedAt: at,
+		});
+		if (!row) throw pinProblem(PIN_NOT_FOUND);
+		await this.projects.touchActivity(projectId, at);
+		return toPin(row, await this.pins.photosOf(projectId, pinId));
+	}
+
 	async list(
 		userId: string,
 		projectId: string,
@@ -102,6 +136,17 @@ export class PinsService {
 		if (!row) throw pinProblem(PIN_NOT_FOUND);
 		return toPin(row, await this.pins.photosOf(projectId, pinId));
 	}
+}
+
+function samePlace(
+	current: { planId: string; x: number; y: number },
+	input: MovePin,
+): boolean {
+	return (
+		current.planId === input.planId &&
+		current.x === input.x &&
+		current.y === input.y
+	);
 }
 
 function toPin(

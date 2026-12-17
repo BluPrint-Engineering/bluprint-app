@@ -123,7 +123,7 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 | Column in `pin` | Role |
 | --- | --- |
 | `id` | **UUID v7 generated on the client** ([0043](adr/0043-client-generated-pin-ids.md)). A replay in the same project reads the existing pin; a collision in another project is rejected. |
-| `plan_id` + `location_id` | `location_id` denormalized from `plan`, locked by a composite foreign key ([0044](adr/0044-pin-location-denormalized-with-composite-fk.md)). A previous revision keeps its pins but takes no new ones. |
+| `plan_id` + `location_id` | `location_id` denormalized from `plan`, locked by a composite foreign key ([0044](adr/0044-pin-location-denormalized-with-composite-fk.md)). A previous revision keeps its pins but takes no new ones. A writer can move an existing pin to the General plan or a plan of the pin's discipline at the same location, current or previous; the location and the recorded discipline stay. |
 | `project_id` | Denormalized tenancy filter. The location, discipline and optional contractor must belong to this project. |
 | `number` | Positive sequence assigned once per location, shared across its plans. `UQ (location_id, number)`. |
 | `discipline_id` | **Recorded on the pin** ([0029](adr/0029-discipline-is-recorded-on-the-pin.md)). Inherited from a discipline plan or chosen on the General plan. The discipline must apply at the location. |
@@ -134,7 +134,7 @@ A project's typologies (*tipologias*) and their ordered room names are migrated 
 | `status` | `pending` on creation, `completed` when resolved. A completed pin has a completion time. |
 | `created_by?`, `created_at`, `updated_at`, `completed_by?`, `completed_at?` | Authorship and timestamps. User ids go null if the account is deleted. Completion is unset on creation. |
 
-A new pin, its photos, the location's content mark and the project's activity timestamp are written in one transaction. A retry does not advance activity or the sequence. The per-plan list defaults to pending pins and can include all statuses, including on a previous revision.
+A new pin, its photos, the location's content mark and the project's activity timestamp are written in one transaction. A retry does not advance activity or the sequence. Moving a pin updates its plan, point and `updated_at`, and the project's activity timestamp, in one transaction; number, photos, text, author, discipline and the created and completed dates stay. Sending the current plan and point again writes nothing. The per-plan list defaults to pending pins and can include all statuses, including on a previous revision.
 
 `pin_photo` stores a client-generated UUID v7 and a zero-based position unique within its pin. On creation a pin has one to three photos. Each row has two `stored_file` references in the same project: a ready photo (`pin_photo`) and a ready `thumbnail` (§7). The project cascades directly to its photo rows and files, so removing a project can remove both without allowing a referenced file to be removed on its own.
 

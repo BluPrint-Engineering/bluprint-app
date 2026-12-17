@@ -3,6 +3,7 @@ import {
 	Body,
 	Controller,
 	Get,
+	HttpCode,
 	Param,
 	Post,
 	Query,
@@ -17,6 +18,7 @@ import { ProjectParamsDto } from "../projects/dto/project-params.dto";
 import { ProjectUseInterceptor } from "../projects/project-use.interceptor";
 import {
 	CreatePinDto,
+	MovePinDto,
 	PinDto,
 	PinListDto,
 	PinListQueryDto,
@@ -48,6 +50,27 @@ export class PinsController {
 		@Body() body: CreatePinDto,
 	): Promise<Pin> {
 		return this.pins.create(session.user.id, params.id, body);
+	}
+
+	@Post("pins/:pinId/move")
+	@HttpCode(200)
+	@ApiOperation({
+		summary: "Move a pin to another plan or point",
+		description:
+			"A manager, assistant or organization admin moves a pin to the General plan or a plan of the pin's own discipline, current or a previous revision, at the same location. Number, photos, text, author, discipline and the created and completed dates stay. Sending the pin's current plan and point again answers the pin and writes nothing. Another discipline or another location answers `409 PIN_MOVE_INVALID`. A project invisible to the caller returns `404 PROJECT_NOT_FOUND`; a missing pin `404 PIN_NOT_FOUND`; a plan outside the project `404 PLAN_NOT_FOUND`. A delivered project rejects the request with `409 PROJECT_DELIVERED`.",
+	})
+	@ZodResponse({
+		status: 200,
+		description: "The pin on its destination plan and point.",
+		type: PinDto,
+	})
+	@ApiErrorResponses(400, 401, 404, 409)
+	move(
+		@Session() session: UserSession,
+		@Param() params: PinParamsDto,
+		@Body() body: MovePinDto,
+	): Promise<Pin> {
+		return this.pins.move(session.user.id, params.id, params.pinId, body);
 	}
 
 	@Get("plans/:planId/pins")

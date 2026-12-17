@@ -5,6 +5,7 @@ import {
 	PIN_DISCIPLINE_MISMATCH,
 	PIN_DISCIPLINE_REQUIRED,
 	PIN_ID_TAKEN,
+	PIN_MOVE_INVALID,
 	PIN_NOT_FOUND,
 	PIN_PHOTO_ID_TAKEN,
 	PIN_PLAN_SUPERSEDED,
@@ -17,6 +18,10 @@ import { ProblemException } from "../common/problems/problem.exception";
 const problems = {
 	[PLAN_NOT_FOUND]: [404, "The plan does not exist in this project."],
 	[PIN_NOT_FOUND]: [404, "The pin does not exist in this project."],
+	[PIN_MOVE_INVALID]: [
+		409,
+		"The pin can move only to the General plan or a plan of its discipline, at the same location.",
+	],
 	[PIN_ID_TAKEN]: [409, "The pin id is already taken."],
 	[PIN_PHOTO_ID_TAKEN]: [409, "A photo id is already taken."],
 	[PIN_PLAN_SUPERSEDED]: [409, "A previous revision cannot receive new pins."],

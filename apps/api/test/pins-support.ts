@@ -1,4 +1,4 @@
-import type { CreatePin, Plan } from "@bluprint/shared";
+import type { CreatePin, MovePin, Plan } from "@bluprint/shared";
 import type { Person } from "./auth-support";
 import { type FilesWorld, newFileId, uploadConfirmed } from "./files-support";
 import { FIXTURES } from "./fixtures/files-fixtures";
@@ -15,6 +15,12 @@ export const createPin = (
 	projectId: string,
 	input: CreatePin,
 ) => person.agent.post(pinsPath(projectId)).send(input);
+export const movePin = (
+	person: Person,
+	projectId: string,
+	pinId: string,
+	input: MovePin,
+) => person.agent.post(`${pinPath(projectId, pinId)}/move`).send(input);
 
 export async function savePinPlan(
 	world: FilesWorld,

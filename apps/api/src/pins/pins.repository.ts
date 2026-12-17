@@ -92,6 +92,19 @@ export class PinsRepository {
 		return next!.number;
 	}
 
+	async place(
+		projectId: string,
+		id: string,
+		place: { planId: string; x: number; y: number; updatedAt: Date },
+	): Promise<PinRow | undefined> {
+		const [saved] = await this.txHost.tx
+			.update(pin)
+			.set(place)
+			.where(and(eq(pin.id, id), eq(pin.projectId, projectId)))
+			.returning();
+		return saved;
+	}
+
 	async insert(row: NewPinRow): Promise<PinRow | undefined> {
 		const [saved] = await this.txHost.tx
 			.insert(pin)
