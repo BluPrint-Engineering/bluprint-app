@@ -1,11 +1,8 @@
 import type { Pin, Plan, Room } from "@bluprint/shared";
-import { screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-	forgetFailedSubmission,
-	rememberFailedSubmission,
-} from "@/features/auth";
+import { rememberFailedSubmission } from "@/features/auth";
 import { api, ninth, OBRA, pathOf, several } from "@/test/locationPage";
 import { nth } from "@/test/nth";
 import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
@@ -70,8 +67,30 @@ function pinOf(): Pin {
 	};
 }
 
-function open(pin: Pin, failPin = false) {
+function summaryOf(pin: Pin) {
+	return {
+		id: pin.id,
+		projectId: pin.projectId,
+		planId: pin.planId,
+		locationId: pin.locationId,
+		number: pin.number,
+		disciplineId: pin.disciplineId,
+		roomId: pin.roomId,
+		contractorId: pin.contractorId,
+		title: pin.title,
+		x: pin.x,
+		y: pin.y,
+		status: pin.status,
+		photoCount: pin.photos.length,
+	};
+}
+
+function open(
+	pin: Pin,
+	{ failPin = false, also = [] }: { failPin?: boolean; also?: Pin[] } = {},
+) {
 	const base = `/api/projects/${OBRA.id}`;
+	const all = [pin, ...also];
 	const stub = stubApi(signedIn, {
 		api: combine(
 			(url, init) => {
@@ -83,38 +102,20 @@ function open(pin: Pin, failPin = false) {
 					return json({ items: [plan] });
 				}
 				if (url.pathname === `${base}/plans/${plan.id}/pins`) {
-					return json({
-						items: [
-							{
-								id: pin.id,
-								projectId: pin.projectId,
-								planId: pin.planId,
-								locationId: pin.locationId,
-								number: pin.number,
-								disciplineId: pin.disciplineId,
-								roomId: pin.roomId,
-								contractorId: pin.contractorId,
-								title: pin.title,
-								x: pin.x,
-								y: pin.y,
-								status: pin.status,
-								photoCount: pin.photos.length,
-							},
-						],
-					});
+					return json({ items: all.map(summaryOf) });
 				}
-				if (
-					url.pathname === `${base}/pins/${pin.id}` &&
-					init?.method === "PATCH"
-				) {
+				const read = all.find(
+					({ id }) => url.pathname === `${base}/pins/${id}`,
+				);
+				if (read && init?.method === "PATCH") {
 					const body = JSON.parse(String(init.body)) as Partial<Pin>;
-					Object.assign(pin, body, { title: body.title ?? pin.title });
-					return json(pin);
+					Object.assign(read, body, { title: body.title ?? read.title });
+					return json(read);
 				}
-				if (url.pathname === `${base}/pins/${pin.id}`) {
-					return failPin
+				if (read) {
+					return failPin && read === pin
 						? json({ type: "about:blank", title: "Error", status: 500 }, 500)
-						: json(pin);
+						: json(read);
 				}
 				return undefined;
 			},
@@ -140,8 +141,51 @@ async function openDetail(title: string) {
 	return user;
 }
 
+const KEPT_TITLE = "Registro trocado";
+
+function keepEdit(pin: Pin) {
+	rememberFailedSubmission({
+		accountId: signedIn.user.id,
+		path: pathOf(unit.id),
+		kind: "update-pin",
+		variables: {
+			pinId: pin.id,
+			title: KEPT_TITLE,
+			description: pin.description,
+			roomId: pin.roomId,
+			contractorId: pin.contractorId,
+		},
+	});
+}
+
+function tapMarker(pin: Pin) {
+	const image = screen.getByAltText(`Planta: ${plan.name}`);
+	const box = { left: 0, top: 0, width: 800, height: 600 };
+	vi.spyOn(
+		image.parentElement as HTMLElement,
+		"getBoundingClientRect",
+	).mockReturnValue({
+		...box,
+		x: 0,
+		y: 0,
+		right: box.width,
+		bottom: box.height,
+		toJSON: () => ({}),
+	});
+	fireEvent.click(image, {
+		clientX: pin.x * box.width,
+		clientY: pin.y * box.height,
+	});
+}
+
+async function expectNothingOpen() {
+	expect(await screen.findByRole("heading", { name: "Pins" })).toBeVisible();
+	expect(screen.queryByRole("textbox", { name: "Título" })).toBeNull();
+}
+
 afterEach(() => {
 	vi.unstubAllGlobals();
+	localStorage.clear();
 });
 
 describe("#491: pin detail and edit", () => {
@@ -260,31 +304,52 @@ describe("#491: pin detail and edit", () => {
 		).toEqual([]);
 	});
 
-	it("offers Pins when a restored edit cannot load", async () => {
+	it("offers Pins when a restored edit cannot load, and a reload after Pins opens nothing", async () => {
 		const pin = pinOf();
-		const path = pathOf(unit.id);
-		rememberFailedSubmission({
-			accountId: signedIn.user.id,
-			path,
-			kind: "update-pin",
-			variables: {
-				pinId: pin.id,
-				title: pin.title,
-				description: pin.description,
-				roomId: pin.roomId,
-				contractorId: pin.contractorId,
-			},
-		});
-		open(pin, true);
+		keepEdit(pin);
+		open(pin, { failPin: true });
 		expect(
 			await screen.findByText("Não foi possível abrir o pin"),
 		).toBeVisible();
 		await userEvent.click(screen.getByRole("button", { name: "Pins" }));
 		expect(await screen.findByRole("heading", { name: "Pins" })).toBeVisible();
-		forgetFailedSubmission({
-			accountId: signedIn.user.id,
-			path,
-			kind: "update-pin",
-		});
+
+		cleanup();
+		open(pin);
+		await expectNothingOpen();
 	});
+});
+
+describe("ADR 0089: a tap on the plan leaves a restored pin edit and forgets it", () => {
+	it.each([
+		{ tapped: "another pin", number: 2 },
+		{ tapped: "the edited pin", number: 1 },
+	])(
+		"forgets the edit when $tapped is tapped, so a reload opens nothing",
+		async ({ number }) => {
+			const first = pinOf();
+			const second: Pin = {
+				...pinOf(),
+				number: 2,
+				title: "Tomada solta na sala",
+				x: 0.7,
+				y: 0.65,
+			};
+			keepEdit(first);
+			open(first, { also: [second] });
+			expect(
+				await screen.findByRole("textbox", { name: "Título" }),
+			).toHaveValue(KEPT_TITLE);
+
+			tapMarker(number === 1 ? first : second);
+			expect(
+				await screen.findByRole("heading", { name: `Pin ${number}` }),
+			).toBeVisible();
+			expect(screen.queryByRole("textbox", { name: "Título" })).toBeNull();
+
+			cleanup();
+			open(first, { also: [second] });
+			await expectNothingOpen();
+		},
+	);
 });
