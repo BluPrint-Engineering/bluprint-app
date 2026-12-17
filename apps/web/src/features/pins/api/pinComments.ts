@@ -2,19 +2,15 @@ import {
 	PIN_COMMENT_MAX_LENGTH,
 	type PinEvent,
 	type PinEventList,
-	pinEventListSchema,
 	pinEventSchema,
 } from "@bluprint/shared";
-import {
-	queryOptions,
-	useMutation,
-	useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
 	isProjectDelivered,
 	projectQueryOptions,
 } from "@/features/projects/api";
 import { apiFetch } from "@/lib/api";
+import { pinEventsQueryOptions } from "./pinEvents";
 
 export interface PinCommentFields {
 	pinId: string;
@@ -36,18 +32,6 @@ export function acceptPinComment(
 
 export function commentTooLong(text: string): boolean {
 	return text.trim().length > PIN_COMMENT_MAX_LENGTH;
-}
-
-export function pinEventsQueryOptions(projectId: string, pinId: string) {
-	return queryOptions({
-		queryKey: ["pins", projectId, "pin", pinId, "events"],
-		queryFn: ({ signal }) =>
-			apiFetch(
-				`/projects/${projectId}/pins/${pinId}/events`,
-				pinEventListSchema,
-				{ signal },
-			),
-	});
 }
 
 function postComment(

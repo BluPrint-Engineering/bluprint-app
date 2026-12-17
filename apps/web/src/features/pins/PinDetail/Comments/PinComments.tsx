@@ -14,10 +14,11 @@ import { firstLoadState } from "@/lib/firstLoadState";
 import {
 	acceptPinComment,
 	commentTooLong,
-	pinEventsQueryOptions,
 	useCommentMutation,
 } from "../../api/pinComments";
+import { pinEventsQueryOptions } from "../../api/pinEvents";
 import { pinWriteError } from "../../api/updatePin";
+import { PIN_DELIVERED, PIN_GONE } from "../../pinText";
 import { actionOf, authorOf } from "./pinLine";
 
 const TOO_LONG = "O comentário cabe em 500 caracteres.";
@@ -210,11 +211,11 @@ function CommentForm({
 function meetCommentError(failure: unknown, onGone: () => void) {
 	const kind = pinWriteError(failure);
 	if (kind === "delivered") {
-		toast("A obra foi entregue: os pins não podem mais ser alterados.");
+		toast(PIN_DELIVERED);
 		return;
 	}
 	if (kind === "gone") {
-		toast("Este pin não está mais na planta.");
+		toast(PIN_GONE);
 		onGone();
 	}
 }
