@@ -2,13 +2,15 @@ import type { Plan, PlanList, SavedPlans } from "@bluprint/shared";
 import {
 	Body,
 	Controller,
+	Delete,
 	Get,
+	HttpCode,
 	Param,
 	Patch,
 	Post,
 	UseInterceptors,
 } from "@nestjs/common";
-import { ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { ZodResponse } from "nestjs-zod";
 import { ApiErrorResponses } from "../common/problems/api-error-responses.decorator";
@@ -87,5 +89,23 @@ export class PlansController {
 		@Body() body: RenamePlanDto,
 	): Promise<Plan> {
 		return this.plans.rename(session.user.id, params.id, params.planId, body);
+	}
+
+	@Delete("plans/:planId")
+	@HttpCode(204)
+	@ApiOperation({
+		summary: "Delete a plan with everything on it",
+		description: `Deletes the plan, current or previous revision, with its pins and their photos. The image leaves storage once no other plan uses it, so a plan saved at several locations keeps its image until the last one goes; each pin photo and thumbnail leaves storage with its pin. Deleting the current plan makes the newest previous revision of the same location and discipline the current one. The location stays marked as having received content, pin numbers are never reused, and the project's last activity moves. A plan without pins is deleted by anyone who may write; a plan with pins only by a manager of the project or the admin of its organization, so an assistant gets \`403 FORBIDDEN\`. A plan that is not in the project answers \`404 PLAN_NOT_FOUND\`. ${WHO_WRITES}`,
+	})
+	@ApiResponse({
+		status: 204,
+		description: "The plan and its pins no longer exist.",
+	})
+	@ApiErrorResponses(400, 401, 403, 404, 409)
+	remove(
+		@Session() session: UserSession,
+		@Param() params: PlanParamsDto,
+	): Promise<void> {
+		return this.plans.remove(session.user.id, params.id, params.planId);
 	}
 }

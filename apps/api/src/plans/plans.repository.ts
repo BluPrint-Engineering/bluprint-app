@@ -1,9 +1,23 @@
 import type { DisciplineType, LocationType } from "@bluprint/shared";
 import { TransactionHost } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
-import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import {
+	and,
+	asc,
+	desc,
+	eq,
+	inArray,
+	isNotNull,
+	isNull,
+	notExists,
+	or,
+	sql,
+} from "drizzle-orm";
 import { DatabaseAdapter } from "../db/database.module";
 import { discipline } from "../disciplines/discipline.entity";
+import { storedFile } from "../files/stored-file.entity";
+import { pinPhoto } from "../pins/pin-photo.entity";
+import { pin } from "../pins/pin.entity";
 import { location } from "../structure/location.entity";
 import { plan } from "./plan.entity";
 
@@ -148,5 +162,115 @@ export class PlansRepository {
 			.returning();
 
 		return renamed;
+	}
+
+	async find(projectId: string, planId: string): Promise<PlanRow | undefined> {
+		const [found] = await this.txHost.tx
+			.select()
+			.from(plan)
+			.where(and(eq(plan.projectId, projectId), eq(plan.id, planId)));
+
+		return found;
+	}
+
+	async hasPins(projectId: string, planId: string): Promise<boolean> {
+		const count = await this.txHost.tx.$count(
+			pin,
+			and(eq(pin.projectId, projectId), eq(pin.planId, planId)),
+		);
+
+		return count > 0;
+	}
+
+	async deleteWithPins(projectId: string, planId: string): Promise<string[]> {
+		const pinsOnPlan = this.txHost.tx
+			.select({ id: pin.id })
+			.from(pin)
+			.where(and(eq(pin.projectId, projectId), eq(pin.planId, planId)));
+		const photos = await this.txHost.tx
+			.delete(pinPhoto)
+			.where(
+				and(
+					eq(pinPhoto.projectId, projectId),
+					inArray(pinPhoto.pinId, pinsOnPlan),
+				),
+			)
+			.returning({
+				fileId: pinPhoto.fileId,
+				thumbnailId: pinPhoto.thumbnailId,
+			});
+		await this.txHost.tx
+			.delete(pin)
+			.where(and(eq(pin.projectId, projectId), eq(pin.planId, planId)));
+		await this.txHost.tx
+			.delete(plan)
+			.where(and(eq(plan.projectId, projectId), eq(plan.id, planId)));
+
+		return photos.flatMap(({ fileId, thumbnailId }) => [fileId, thumbnailId]);
+	}
+
+	async promoteNewestRevision({
+		projectId,
+		locationId,
+		disciplineId,
+	}: Pick<
+		PlanRow,
+		"projectId" | "locationId" | "disciplineId"
+	>): Promise<void> {
+		const newest = this.txHost.tx
+			.select({ id: plan.id })
+			.from(plan)
+			.where(
+				and(
+					eq(plan.projectId, projectId),
+					eq(plan.locationId, locationId),
+					eq(plan.disciplineId, disciplineId),
+					isNotNull(plan.supersededAt),
+				),
+			)
+			.orderBy(desc(plan.supersededAt), desc(plan.uploadedAt), desc(plan.id))
+			.limit(1);
+
+		await this.txHost.tx
+			.update(plan)
+			.set({ supersededAt: null })
+			.where(inArray(plan.id, newest));
+	}
+
+	async unusedFiles(
+		projectId: string,
+		fileIds: readonly string[],
+	): Promise<string[]> {
+		if (fileIds.length === 0) return [];
+
+		const db = this.txHost.tx;
+		const unused = await db
+			.select({ id: storedFile.id })
+			.from(storedFile)
+			.where(
+				and(
+					eq(storedFile.projectId, projectId),
+					inArray(storedFile.id, [...fileIds]),
+					notExists(
+						db
+							.select({ one: sql`1` })
+							.from(plan)
+							.where(eq(plan.fileId, storedFile.id)),
+					),
+					notExists(
+						db
+							.select({ one: sql`1` })
+							.from(pinPhoto)
+							.where(
+								or(
+									eq(pinPhoto.fileId, storedFile.id),
+									eq(pinPhoto.thumbnailId, storedFile.id),
+								),
+							),
+					),
+				),
+			);
+
+		return unused.map(({ id }) => id);
 	}
 }
