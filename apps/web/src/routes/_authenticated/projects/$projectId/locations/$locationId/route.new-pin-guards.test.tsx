@@ -3,7 +3,7 @@ import {
 	PIN_ROOM_INVALID,
 	PROJECT_DELIVERED,
 } from "@bluprint/shared";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OBRA } from "@/test/locationPage";
 import {
@@ -146,7 +146,7 @@ describe("#490: Pin novo sends only what is ready and still allowed", () => {
 		expect(server.sent).toHaveLength(1);
 	});
 
-	it("clears a room the server refused and offers only the rooms the location still has", async () => {
+	it("clears a room the server refused, so Salvar does not send it again, and offers only the rooms the location still has", async () => {
 		const rooms = [living, kitchen, bathroom];
 		const server = await openForm({ plans: [geral], pins: [], rooms });
 		await fillOnGeral();
@@ -161,14 +161,18 @@ describe("#490: Pin novo sends only what is ready and still allowed", () => {
 		);
 		const room = screen.getByLabelText("Cômodo");
 		expect(room).toHaveValue("");
-		await waitFor(() =>
-			expect(
-				within(room)
-					.getAllByRole("option")
-					.map((each) => each.textContent),
-			).toEqual(["Escolha o cômodo", living.name, bathroom.name]),
-		);
+		expect(
+			within(room)
+				.getAllByRole("option")
+				.map((each) => each.textContent),
+		).toEqual(["Escolha o cômodo", living.name, bathroom.name]);
 		expect(screen.getByLabelText("Título")).toHaveValue("Registro pingando");
+
+		fireEvent.click(salvar());
+		await waitFor(() =>
+			expect(errorOf("Cômodo")).toHaveTextContent("Escolha o cômodo."),
+		);
+		expect(server.sent).toHaveLength(1);
 	});
 
 	it("reads the plans again when Cancelar leaves a draft on a plan a revision replaced", async () => {
