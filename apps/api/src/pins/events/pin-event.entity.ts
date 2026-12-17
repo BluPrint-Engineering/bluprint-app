@@ -1,4 +1,8 @@
-import { PIN_COMMENT_MAX_LENGTH, type PinEventType } from "@bluprint/shared";
+import {
+	PIN_COMMENT_MAX_LENGTH,
+	pinEventTypes,
+	type PinEventType,
+} from "@bluprint/shared";
 import { sql } from "drizzle-orm";
 import {
 	check,
@@ -40,7 +44,7 @@ export const pinEvent = pgTable(
 		),
 		check(
 			"pin_event_type",
-			sql`${table.type} in ('comment', 'completed', 'reopened', 'edited', 'moved', 'contractor_changed')`,
+			sql`${table.type} in (${sql.raw(pinEventTypes.map((type) => `'${type}'`).join(", "))})`,
 		),
 		check(
 			"pin_event_text",

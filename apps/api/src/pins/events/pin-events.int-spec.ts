@@ -22,7 +22,11 @@ import {
 	reopenPin,
 	savePinPlan,
 } from "../../../test/pins-support";
-import { lastActivity, setActivityLongAgo } from "../../../test/plans-support";
+import {
+	LONG_AGO,
+	lastActivity,
+	setActivityLongAgo,
+} from "../../../test/plans-support";
 import { pinEvent, projectMember } from "../../db/schema";
 
 const world = useFilesWorld();
@@ -213,7 +217,7 @@ describe("#486: pin comments and history", () => {
 			).updatedAt,
 		).toBe(created.updatedAt);
 		expect((await lastActivity(world, projectId)).getTime()).toBeGreaterThan(
-			new Date("2026-01-05T12:00:00.000Z").getTime(),
+			LONG_AGO.getTime(),
 		);
 
 		const full = "b".repeat(PIN_COMMENT_MAX_LENGTH);

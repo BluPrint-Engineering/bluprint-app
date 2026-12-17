@@ -18,12 +18,16 @@ export class PinEventsRepository {
 		authorId: string;
 		occurredAt: Date;
 		text: string;
-	}): Promise<string | undefined> {
+	}): Promise<PinEvent> {
 		const [created] = await this.txHost.tx
 			.insert(pinEvent)
 			.values({ ...input, type: "comment" })
 			.returning({ id: pinEvent.id });
-		return created?.id;
+		const row = created
+			? await this.read(input.projectId, input.pinId, created.id)
+			: undefined;
+		if (!row) throw new Error("pin_event insert returned no row");
+		return row;
 	}
 
 	async insertLines(

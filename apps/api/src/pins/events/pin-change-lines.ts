@@ -11,11 +11,10 @@ export function linesForEdit(
 	before: EditablePin,
 	patch: UpdatePin,
 ): Array<Extract<PinEventType, "edited" | "contractor_changed">> {
-	const description =
-		patch.description === undefined ? undefined : patch.description || null;
 	const edited =
 		(patch.title !== undefined && patch.title !== before.title) ||
-		(description !== undefined && description !== before.description) ||
+		(patch.description !== undefined &&
+			patch.description !== before.description) ||
 		(patch.roomId !== undefined && patch.roomId !== before.roomId);
 	const contractorChanged =
 		patch.contractorId !== undefined &&

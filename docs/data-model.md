@@ -182,5 +182,5 @@ There is no scheduler, because the API machine sleeps when nobody uses it: each 
 ## What deliberately does not exist
 
 - **A report table.** Reports are generated on demand and nothing persists ([0033](adr/0033-reports-close-the-loop-on-the-device.md)).
-- **Change history.** When it comes, it is a generic `activity_log`.
+- **Unit status history.** It stays out. Pin history is `pin_event` (§5).
 - **A role on `user`.** By definition: roles live on memberships ([0022](adr/0022-roles-live-on-project-membership.md)).

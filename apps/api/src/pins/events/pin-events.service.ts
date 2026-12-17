@@ -34,18 +34,14 @@ export class PinEventsService {
 		}
 
 		const at = await this.pins.writeTime();
-		const id = await this.events.insertComment({
+		const created = await this.events.insertComment({
 			projectId,
 			pinId,
 			authorId: userId,
 			occurredAt: at,
 			text,
 		});
-		if (!id) throw pinProblem(PIN_NOT_FOUND);
 		await this.projects.touchActivity(projectId, at);
-
-		const created = await this.events.read(projectId, pinId, id);
-		if (!created) throw pinProblem(PIN_NOT_FOUND);
 		return created;
 	}
 
