@@ -1,8 +1,9 @@
 import { useId } from "react";
 import { HelpTip } from "@/components/HelpTip";
+import { peopleCountText } from "@/utils/peopleCountText";
 import { TeamRow } from "./TeamRow";
 import type { TeamPerson } from "./teamPeople";
-import { ON_PROJECT, peopleCountText, TEAM_HELP } from "./teamText";
+import { ON_PROJECT, TEAM_HELP } from "./teamText";
 import type { RowActions } from "./useTeamActions";
 
 export function TeamList({

@@ -2,13 +2,14 @@ import type { EffectiveRole, Person, PersonProject } from "@bluprint/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Undo2 } from "lucide-react";
 import { toast } from "sonner";
+import { firstName } from "@/utils/firstName";
 import {
 	peopleQueryOptions,
 	personQueryOptions,
 	removeFromTeam,
 	setTeamRole,
 } from "../../api";
-import { firstName, ROLE_LABELS } from "../../peopleText";
+import { ROLE_LABELS } from "../../peopleText";
 import { usePersonFailure } from "../usePersonFailure";
 
 interface RoleChange {

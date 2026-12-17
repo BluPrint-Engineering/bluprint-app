@@ -6,14 +6,14 @@ import {
 	projectTeamSchema,
 	TEAM_MEMBER_NOT_FOUND,
 	type TeamMember,
-	teamMemberSchema,
 } from "@bluprint/shared";
 import {
 	queryOptions,
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
-import { ApiError, apiFetch, apiSend } from "@/lib/api";
+import { ApiError, apiFetch } from "@/lib/api";
+import { removeFromTeam, setTeamRole } from "../people/api";
 import { isProjectNotFound } from "../projects/api";
 
 const FORBIDDEN = "FORBIDDEN";
@@ -58,10 +58,6 @@ function withoutMember(team: ProjectTeam, userId: string): ProjectTeam {
 	};
 }
 
-function memberPath(projectId: string, userId: string) {
-	return `/projects/${projectId}/team/${encodeURIComponent(userId)}`;
-}
-
 function useTeamMutation<Variables>(
 	projectId: string,
 	send: (variables: Variables) => Promise<unknown>,
@@ -95,11 +91,7 @@ export function useSetTeamRoleMutation(projectId: string) {
 	return useTeamMutation(
 		projectId,
 		({ userId, role }: { userId: string; name: string; role: EffectiveRole }) =>
-			apiFetch(memberPath(projectId, userId), teamMemberSchema, {
-				method: "PUT",
-				headers: { "content-type": "application/json" },
-				body: JSON.stringify({ role }),
-			}),
+			setTeamRole(projectId, userId, role),
 		(team, member) => withMember(team, member),
 	);
 }
@@ -107,8 +99,7 @@ export function useSetTeamRoleMutation(projectId: string) {
 export function useRemoveFromTeamMutation(projectId: string) {
 	return useTeamMutation(
 		projectId,
-		({ userId }: TeamMember) =>
-			apiSend(memberPath(projectId, userId), { method: "DELETE" }),
+		({ userId }: TeamMember) => removeFromTeam(projectId, userId),
 		(team, { userId }) => withoutMember(team, userId),
 	);
 }

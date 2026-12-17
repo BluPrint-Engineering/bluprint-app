@@ -1,4 +1,5 @@
 import type { EffectiveRole } from "@bluprint/shared";
+import { firstName } from "@/utils/firstName";
 
 export const ROLE_NAMES: Record<EffectiveRole, string> = {
 	manager: "Gerente",
@@ -21,13 +22,7 @@ export const CHANGED_TEXT = "A equipe mudou. Confira a lista.";
 export const SAVE_FAILED =
 	"Não foi possível salvar. Confira sua conexão e tente de novo.";
 
-function firstName(name: string) {
-	return name.trim().split(/\s+/)[0] ?? name;
-}
-
 export const roleChangedText = (name: string, role: EffectiveRole) =>
 	`${firstName(name)} agora é ${ROLE_NAMES[role]} nesta obra`;
 export const removedText = (name: string) => `${firstName(name)} saiu da obra`;
 export const actionsLabel = (name: string) => `Ações de ${name}`;
-export const peopleCountText = (count: number) =>
-	`${count} ${count === 1 ? "pessoa" : "pessoas"}`;

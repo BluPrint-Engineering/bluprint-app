@@ -19,15 +19,7 @@ export const FAILURE_TEXT: Record<
 	failed: "Não foi possível salvar. Confira sua conexão e tente de novo.",
 };
 
-export function firstName(name: string): string {
-	return name.trim().split(/\s+/)[0] ?? name;
-}
-
 export function projectCountText(count: number): string {
 	if (count === 0) return "sem obra";
 	return count === 1 ? "1 obra" : `${count} obras`;
-}
-
-export function peopleCountText(count: number): string {
-	return count === 1 ? "1 pessoa" : `${count} pessoas`;
 }
