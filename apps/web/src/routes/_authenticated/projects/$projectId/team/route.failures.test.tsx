@@ -10,6 +10,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "vitest";
 import { json, problem } from "@/test/renderApp";
 import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
+import { combine } from "@/test/structureApi/combine";
 import type { Reply } from "@/test/structureApi/tree";
 import {
 	adminOf,
@@ -21,6 +22,7 @@ import {
 import {
 	casaMoinhos,
 	chooseFromMenu,
+	holdReadsAfterAWrite,
 	menuButtons,
 	openTeam,
 	rowNames,
@@ -72,6 +74,19 @@ describe("when the server refuses a change", () => {
 		expect(await screen.findByText(SAVE_FAILED)).toBeVisible();
 		expect(rowOf("Paula Rocha").getByText("Assistente")).toBeVisible();
 		expect(screen.queryByText("Paula agora é Gerente nesta obra")).toBeNull();
+	});
+
+	test("warns at once, without waiting for the team to be read again", async () => {
+		const { handler, server } = teamScreenApi({
+			role: "admin",
+			answer: failing("PUT", () => json({}, 500)),
+		});
+		await openTeam(combine(holdReadsAfterAWrite(server.writes), handler));
+
+		await chooseFromMenu("Paula Rocha", "Gerente");
+
+		expect(await screen.findByText(SAVE_FAILED)).toBeVisible();
+		expect(rowOf("Paula Rocha").getByText("Assistente")).toBeVisible();
 	});
 
 	test("says Você não pode mais mudar esta equipe. when the viewer lost the right", async () => {

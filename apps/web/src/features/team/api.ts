@@ -85,7 +85,8 @@ function useTeamMutation<Variables>(
 		onSettled: () => {
 			// a read while another change is in flight would put its row back on screen until that change lands
 			if (queryClient.isMutating({ mutationKey }) > 1) return;
-			return queryClient.invalidateQueries({ queryKey });
+			// not awaited: mutateAsync waits for onSettled, so the toast would wait for this read and its retries
+			void queryClient.invalidateQueries({ queryKey });
 		},
 	});
 }

@@ -27,6 +27,8 @@ function TeamView({
 	const [filter, setFilter] = useState<RoleFilter>("all");
 	const actionsOf = useTeamActions(project);
 	const people = peopleOf(team);
+	const nameMatchesNobody =
+		search.trim() !== "" && shownPeople(people, search, "all").length === 0;
 
 	return (
 		<div className="grid gap-(--space-5) md:gap-(--space-6)">
@@ -39,7 +41,7 @@ function TeamView({
 			/>
 			<TeamList
 				people={shownPeople(people, search, filter)}
-				emptyText={search.trim() ? NO_NAME_MATCH : NO_ROLE_MATCH}
+				emptyText={nameMatchesNobody ? NO_NAME_MATCH : NO_ROLE_MATCH}
 				viewerId={viewerId}
 				actionsOf={actionsOf}
 			/>

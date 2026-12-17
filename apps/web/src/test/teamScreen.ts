@@ -50,6 +50,15 @@ export function teamScreenApi({
 	return { handler, server };
 }
 
+export function holdReadsAfterAWrite(writes: readonly TeamWrite[]): ApiHandler {
+	return (url, init) =>
+		writes.length > 0 &&
+		url.pathname === `/api${TEAM_PATH}` &&
+		(init?.method ?? "GET") === "GET"
+			? new Promise<Response>(() => {})
+			: undefined;
+}
+
 export async function openTeam(handler: ApiHandler) {
 	const stubbed = stubApi(signedIn, { api: handler });
 	const app = renderAt(TEAM_PATH);

@@ -100,6 +100,16 @@ describe("filtering the Equipe by role (E2c)", () => {
 		expect(onProject().getByText("Ninguém com esse papel.")).toBeVisible();
 	});
 
+	test("says Ninguém com esse papel. when the name is on the team under another role", async () => {
+		await openTeam(teamScreenApi({ role: "manager" }).handler);
+
+		await userEvent.click(filter(/^Gerente/));
+		await userEvent.type(searchBox(), "Paula");
+
+		expect(onProject().queryAllByRole("listitem")).toHaveLength(0);
+		expect(onProject().getByText("Ninguém com esse papel.")).toBeVisible();
+	});
+
 	test("combines the search with the role", async () => {
 		await openTeam(teamScreenApi({ role: "manager" }).handler);
 

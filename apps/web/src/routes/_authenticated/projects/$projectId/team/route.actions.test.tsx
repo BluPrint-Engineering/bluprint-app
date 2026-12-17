@@ -2,9 +2,11 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "vitest";
 import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
+import { combine } from "@/test/structureApi/combine";
 import {
 	chooseFromMenu,
 	filter,
+	holdReadsAfterAWrite,
 	onProject,
 	openTeam,
 	rowNames,
@@ -66,6 +68,16 @@ describe("removing someone (E4)", () => {
 		expect(server.writes).toEqual([
 			{ method: "DELETE", userId: "paula-rocha", body: {} },
 		]);
+	});
+
+	test("says who left without waiting for the team to be read again", async () => {
+		const { handler, server } = teamScreenApi({ role: "manager" });
+		await openTeam(combine(holdReadsAfterAWrite(server.writes), handler));
+
+		await chooseFromMenu("Paula Rocha", "Remover da obra");
+
+		expect(await screen.findByText("Paula saiu da obra")).toBeVisible();
+		expect(screen.getByRole("button", { name: "Desfazer" })).toBeVisible();
 	});
 
 	test("puts the person back with the role they had when Desfazer is pressed", async () => {
