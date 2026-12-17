@@ -81,7 +81,7 @@ export function Facade({
 							)}
 						>
 							<span className="flex min-w-0 flex-col items-start gap-0.5">
-								<span className="line-clamp-2 min-w-0 break-words">
+								<span className="line-clamp-2 max-w-full min-w-0 break-words">
 									{short}
 								</span>
 								<PendingPill count={pending?.get(floor.id)} />
@@ -105,7 +105,7 @@ export function Facade({
 										)}
 									>
 										<span className="flex min-w-0 flex-col items-center gap-0.5">
-											<span className="min-w-0 text-center break-words">
+											<span className="max-w-full min-w-0 text-center break-words">
 												{unit.name}
 											</span>
 											<PendingPill count={pending?.get(unit.id)} />
