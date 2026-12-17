@@ -233,7 +233,7 @@ Cinza não pode ser cor de disciplina.
 | RNF-08 | Cor de pin legível sobre planta clara: nada de tons claros sem contorno, porque a planta é branca com linhas finas e o uso é sob sol | M |
 | RNF-09 | Compressão automática das fotos no upload, sem perder legibilidade do problema | M |
 | RNF-10 | Escala alvo: obra com múltiplas torres, ~500 unidades e dezenas de milhares de pins e fotos sem degradação | M |
-| RNF-11 | Abrir a planta com os pins renderizados em até ~3s em 4G. Antes dos pins, a medição considera a imagem visível, com cache de rede desativado e 4G simulado | S |
+| RNF-11 | Abrir a planta com os pins renderizados em até ~3s em 4G | S |
 | RNF-12 | Funcionamento com conectividade ruim ou intermitente (áreas internas de obra, subsolo). No navegador não existe sincronização com o app fechado — ver `docs/adr/0038-offline-limit-in-the-browser.md` | S |
 | RNF-13 | Backup diário e política de retenção das fotos e dos dados da obra | S |
 | RNF-14 | Conformidade com a LGPD: fotos, dados dos usuários, base legal, exclusão a pedido e a barreira de acesso do super admin (RF-105) | S |
