@@ -1,17 +1,25 @@
 import type { FilePurpose } from "@bluprint/shared";
 import { TransactionHost } from "@nestjs-cls/transactional";
 import { Injectable } from "@nestjs/common";
-import { and, eq, inArray, lt, notExists, type SQL, sql } from "drizzle-orm";
+import {
+	and,
+	eq,
+	inArray,
+	lt,
+	not,
+	notExists,
+	type SQL,
+	sql,
+} from "drizzle-orm";
 import { DatabaseAdapter } from "../db/database.module";
 import { pinPhoto } from "../pins/pin-photo.entity";
-import { storedFile } from "./stored-file.entity";
+import { pinFilePurposes, storedFile } from "./stored-file.entity";
 
 export type StoredFileRow = typeof storedFile.$inferSelect;
 export type LeftoverFile = Pick<StoredFileRow, "id" | "storageKey">;
 type NewStoredFile = typeof storedFile.$inferInsert;
 
 const STALE_AFTER = sql`now() - interval '1 hour'`;
-const PIN_PURPOSES: FilePurpose[] = ["pin_photo", "thumbnail"];
 
 @Injectable()
 export class FilesRepository {
@@ -92,6 +100,18 @@ export class FilesRepository {
 		return ready;
 	}
 
+	async markUsedByPin(projectId: string, fileIds: string[]): Promise<void> {
+		await this.txHost.tx
+			.update(storedFile)
+			.set({ usedByPin: true })
+			.where(
+				and(
+					eq(storedFile.projectId, projectId),
+					inArray(storedFile.id, fileIds),
+				),
+			);
+	}
+
 	async deletePending(fileId: string): Promise<void> {
 		await this.txHost.tx
 			.delete(storedFile)
@@ -164,7 +184,8 @@ export class FilesRepository {
 		return and(
 			eq(storedFile.projectId, projectId),
 			eq(storedFile.state, "ready"),
-			inArray(storedFile.purpose, PIN_PURPOSES),
+			inArray(storedFile.purpose, pinFilePurposes),
+			not(storedFile.usedByPin),
 			lt(storedFile.uploadedAt, STALE_AFTER),
 			this.noPinPhotoWhere(eq(pinPhoto.fileId, storedFile.id)),
 			this.noPinPhotoWhere(eq(pinPhoto.thumbnailId, storedFile.id)),

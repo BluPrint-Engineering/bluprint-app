@@ -136,6 +136,19 @@ describe("pin photos and thumbnails no pin uses", () => {
 		);
 	});
 
+	test("saving a pin marks its photo and thumbnail as used by a pin, and a draft pair stays unmarked", async () => {
+		const { site, created } = await createdPin(world);
+		const draft = await pinPhotoInput(world, site.projectId);
+
+		const saved = await rowsOf(created.photos[0]!);
+		const unsaved = await rowsOf(draft);
+
+		expect(saved.photoRow.usedByPin).toBe(true);
+		expect(saved.thumbnailRow.usedByPin).toBe(true);
+		expect(unsaved.photoRow.usedByPin).toBe(false);
+		expect(unsaved.thumbnailRow.usedByPin).toBe(false);
+	});
+
 	test("a ready plan file stays, even one no plan uses", async () => {
 		const projectId = await createProject(world);
 		const plan = await uploadConfirmed(
