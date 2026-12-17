@@ -20,6 +20,7 @@ export function project(
 			status === "delivered"
 				? { at: "2026-10-14T15:00:00.000Z", by: "Rafael Souza" }
 				: null,
+		isNew: false,
 	};
 }
 

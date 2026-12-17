@@ -36,6 +36,7 @@ function toSummary(
 		status: ProjectStatus;
 		deliveredAt: Date | null;
 		deliveredByName: string | null;
+		newSince: Date | null;
 	},
 	used: number,
 ): ProjectSummary {
@@ -51,6 +52,7 @@ function toSummary(
 		delivery: row.deliveredAt
 			? { at: row.deliveredAt.toISOString(), by: row.deliveredByName }
 			: null,
+		isNew: row.newSince !== null,
 	};
 }
 
@@ -296,7 +298,12 @@ export class ProjectsService {
 		}
 
 		return toSummary(
-			{ ...created, effectiveRole: null, deliveredByName: null },
+			{
+				...created,
+				effectiveRole: null,
+				deliveredByName: null,
+				newSince: null,
+			},
 			0,
 		);
 	}
@@ -314,7 +321,7 @@ export class ProjectsService {
 		}
 
 		return toSummary(
-			{ ...existing, effectiveRole: null },
+			{ ...existing, effectiveRole: null, newSince: null },
 			await this.units.usedBy(existing.id),
 		);
 	}

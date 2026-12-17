@@ -13,4 +13,5 @@ export * from "./project-members/index.js";
 export * from "./projects/index.js";
 export * from "./roles.js";
 export * from "./structure/index.js";
+export * from "./team-additions/index.js";
 export * from "./tutorial/index.js";

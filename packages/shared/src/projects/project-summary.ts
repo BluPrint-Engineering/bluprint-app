@@ -50,6 +50,11 @@ export const projectSummarySchema = z.object({
 		description:
 			"Who delivered the project and when; `null` while it is in progress.",
 	}),
+	isNew: z.boolean().meta({
+		description:
+			"`true` while the project is new to the caller: someone added them to it through Adicionar pessoas and they have not opened it since. Opening the project ends it; closing the notice does not. An admin's projects are never new.",
+		example: false,
+	}),
 });
 
 export type ProjectAccessRole = z.infer<typeof projectAccessRoleSchema>;

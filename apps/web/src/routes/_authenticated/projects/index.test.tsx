@@ -52,6 +52,7 @@ function stubProjects({ admin = false } = {}) {
 						units: { reserved: 0, used: 0 },
 						status: "active",
 						delivery: null,
+						isNew: false,
 					},
 				],
 				total: 26,

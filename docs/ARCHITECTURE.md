@@ -64,6 +64,10 @@ common/          cross-cutting filters, pipes, guards, interceptors; problems/ h
 proxy-gate/      the Express middleware that refuses anything not sent by the Pages proxy ([0066](adr/0066-api-only-answers-the-pages-proxy.md))
 people/          the organization's people under /organization/people: the list, a person's page, default role, make admin, remove;
                  writes the organization membership through members/, which owns that table
+team-additions/  Adicionar pessoas for people already in the organization, under /organization/team-additions: the search by name
+                 or exact e-mail, the projects the caller may mark, and the batch that puts people on project teams as added by the caller
+projects/new-projects/  what the batch makes new to the person until they open it: `isNew` and its place first in the default
+                 order (new-since.ts), and the notice under /me/new-projects
 files/           a project's stored files: upload link, confirm, read redirect, and what plans and pins require of them;
                  storage/ is the one piece that talks to object storage (S3 API): signed links, size, first bytes, copy, delete ([0100](adr/0100-object-storage-r2-direct-upload-and-seaweedfs-emulator.md))
 mail/            the one piece that sends email: MailService, and in transports/ Resend (production), Mailpit (development)
