@@ -44,16 +44,23 @@ async function open() {
 }
 describe("DeleteAccount (#592)", () => {
 	afterEach(resetStubsAndToasts);
-	test("X1 and X2: names the company and requires a password", async () => {
+	test("X1: names the company and keeps Excluir conta off", async () => {
 		setup(() => problem(500, "INTERNAL_ERROR"));
 		const dialog = await open();
 		expect(
-			dialog.getByText(/Construtora Horizonte.*Ex-integrante/),
+			dialog.getByText(
+				`Você sai da ${organization.name} e de todas as obras. Nos pins e comentários, seu nome vira Ex-integrante.`,
+			),
 		).toBeInTheDocument();
-		const button = dialog.getByRole("button", { name: "Excluir conta" });
-		expect(button).toBeDisabled();
+		expect(
+			dialog.getByRole("button", { name: "Excluir conta" }),
+		).toBeDisabled();
+	});
+	test("X2: a typed password turns Excluir conta on", async () => {
+		setup(() => problem(500, "INTERNAL_ERROR"));
+		const dialog = await open();
 		await user.type(dialog.getByLabelText("Sua senha"), "senha");
-		expect(button).toBeEnabled();
+		expect(dialog.getByRole("button", { name: "Excluir conta" })).toBeEnabled();
 	});
 	test("X3: incorrect password keeps the dialog open", async () => {
 		setup(() => problem(400, "INVALID_PASSWORD"));
@@ -75,6 +82,7 @@ describe("DeleteAccount (#592)", () => {
 		await user.type(dialog.getByLabelText("Sua senha"), "senha");
 		await user.click(dialog.getByRole("button", { name: "Excluir conta" }));
 		expect(await screen.findByText("Você é o único admin")).toBeInTheDocument();
+		expect(screen.queryByText("Excluir sua conta?")).not.toBeInTheDocument();
 	});
 	test("successful deletion clears the session and opens login", async () => {
 		const { router, setSession, queryClient, fetchMock } = setup(() => {
