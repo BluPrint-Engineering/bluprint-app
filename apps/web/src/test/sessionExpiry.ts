@@ -25,10 +25,10 @@ const user = userEvent.setup({ delay: null });
 
 export function expiringServer(
 	api: ApiHandler,
-	options: { organization?: Organization } = {},
+	options: { organization?: Organization; account?: Account } = {},
 ) {
-	let session: Account | null = signedIn;
-	let nextAccount = signedIn;
+	let session: Account | null = options.account ?? signedIn;
+	let nextAccount = options.account ?? signedIn;
 	let expireNext: string | boolean = false;
 	const writes: string[] = [];
 	const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {

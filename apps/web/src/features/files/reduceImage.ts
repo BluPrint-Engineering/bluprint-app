@@ -1,6 +1,6 @@
 export const PHOTO_MAX_SIDE = 2048;
 export const THUMBNAIL_MAX_SIDE = 480;
-const JPEG_QUALITY = 0.8;
+export const JPEG_QUALITY = 0.8;
 
 export type ReducedImage = {
 	photo: Blob;

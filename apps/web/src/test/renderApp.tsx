@@ -13,7 +13,7 @@ const USER = {
 	id: "u1",
 	name: "Ana Ribeiro",
 	email: "ana@horizonte.test",
-	image: null,
+	image: null as string | null,
 };
 const SESSION = { session: { id: "s1" }, user: USER };
 

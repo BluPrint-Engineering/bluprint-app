@@ -17,37 +17,59 @@ import { Spinner } from "@/components/ui/spinner";
 import { LockedEmailField } from "@/features/auth/components/LockedEmailField";
 import { useSessionDraft } from "@/features/auth/useSessionDraft";
 import type { AccountUser } from "../AppLayout/UserMenu";
-import { useUpdateProfileMutation } from "../api";
+import { type ProfilePhotoChange, useUpdateProfileMutation } from "../api";
 import { LeaveProfileDialog } from "./LeaveProfileDialog";
+import { ProfilePhoto } from "./ProfilePhoto";
 import { useProfileLeaveGuard } from "./useProfileLeaveGuard";
 
 const NAME_TOO_SHORT = `O nome precisa de pelo menos ${PERSON_NAME_MIN_LENGTH} letras.`;
 const SAVE_FAILED =
 	"Não foi possível salvar. Confira sua conexão e tente de novo.";
 
-function restoredName(variables: unknown): string | undefined {
-	if (typeof variables !== "object" || variables === null) return undefined;
-	if (!("name" in variables) || typeof variables.name !== "string")
+function restoredProfile(
+	variables: unknown,
+): { name: string; photo?: ProfilePhotoChange } | undefined {
+	if (
+		typeof variables !== "object" ||
+		variables === null ||
+		!("name" in variables) ||
+		typeof variables.name !== "string"
+	)
 		return undefined;
-	return variables.name;
+	if ("photo" in variables) {
+		const photo = variables.photo;
+		if (photo === "removed") return { name: variables.name, photo };
+		if (
+			typeof photo === "object" &&
+			photo !== null &&
+			"dataUrl" in photo &&
+			typeof photo.dataUrl === "string"
+		)
+			return { name: variables.name, photo: { dataUrl: photo.dataUrl } };
+	}
+	return { name: variables.name };
 }
 
 export function ProfileForm({ user }: { user: AccountUser }) {
 	const nameId = useId();
-	const restored = useSessionDraft("update-profile", restoredName);
-	const [name, setName] = useState(restored ?? user.name);
+	const restored = useSessionDraft("update-profile", restoredProfile);
+	const [name, setName] = useState(restored?.name ?? user.name);
+	const [photo, setPhoto] = useState<ProfilePhotoChange | undefined>(
+		restored?.photo,
+	);
 	const update = useUpdateProfileMutation();
-	const changed = name.trim() !== user.name;
+	const changed = name.trim() !== user.name || photo !== undefined;
 	const tooShort = changed && name.trim().length < PERSON_NAME_MIN_LENGTH;
 	const guard = useProfileLeaveGuard(changed);
 
 	function submit() {
 		const trimmed = name.trim();
 		update.mutate(
-			{ name: trimmed },
+			{ name: trimmed, ...(photo ? { photo } : {}) },
 			{
 				onSuccess: () => {
 					setName(trimmed);
+					setPhoto(undefined);
 					toast("Perfil salvo.");
 				},
 			},
@@ -57,51 +79,61 @@ export function ProfileForm({ user }: { user: AccountUser }) {
 	return (
 		<form
 			noValidate
-			className="grid max-w-md gap-(--form-gap)"
+			className="grid gap-(--space-6) md:grid-cols-[200px_minmax(0,var(--content-max))] md:items-start md:gap-14"
 			onSubmit={(event) => {
 				event.preventDefault();
 				if (changed && !tooShort && !update.isPending) submit();
 			}}
 		>
-			<Field data-invalid={tooShort}>
-				<FieldLabel htmlFor={nameId}>Nome</FieldLabel>
-				<Input
-					id={nameId}
-					autoComplete="name"
-					enterKeyHint="done"
-					maxLength={PERSON_NAME_MAX_LENGTH}
-					value={name}
-					disabled={update.isPending}
-					aria-invalid={tooShort}
-					onChange={(event) => {
-						update.reset();
-						setName(event.target.value);
-					}}
-				/>
-				{tooShort ? (
-					<FieldError>{NAME_TOO_SHORT}</FieldError>
-				) : (
-					<FieldDescription>
-						Aparece para a equipe e nos relatórios.
-					</FieldDescription>
-				)}
-			</Field>
-			<LockedEmailField email={user.email} />
+			<ProfilePhoto
+				name={user.name}
+				image={photo === "removed" ? null : (photo?.dataUrl ?? user.image)}
+				onChange={(next) => {
+					update.reset();
+					setPhoto(next);
+				}}
+			/>
+			<div className="grid gap-(--form-gap)">
+				<Field data-invalid={tooShort}>
+					<FieldLabel htmlFor={nameId}>Nome</FieldLabel>
+					<Input
+						id={nameId}
+						autoComplete="name"
+						enterKeyHint="done"
+						maxLength={PERSON_NAME_MAX_LENGTH}
+						value={name}
+						disabled={update.isPending}
+						aria-invalid={tooShort}
+						onChange={(event) => {
+							update.reset();
+							setName(event.target.value);
+						}}
+					/>
+					{tooShort ? (
+						<FieldError>{NAME_TOO_SHORT}</FieldError>
+					) : (
+						<FieldDescription>
+							Aparece para a equipe e nos relatórios.
+						</FieldDescription>
+					)}
+				</Field>
+				<LockedEmailField email={user.email} />
 
-			{update.isError && (
-				<Alert variant="destructive">
-					<AlertDescription>{SAVE_FAILED}</AlertDescription>
-				</Alert>
-			)}
-			<Button
-				type="submit"
-				size="lg"
-				disabled={!changed || tooShort || update.isPending}
-				className="w-full md:w-fit"
-			>
-				{update.isPending && <Spinner aria-hidden="true" />}
-				Salvar
-			</Button>
+				{update.isError && (
+					<Alert variant="destructive">
+						<AlertDescription>{SAVE_FAILED}</AlertDescription>
+					</Alert>
+				)}
+				<Button
+					type="submit"
+					size="lg"
+					disabled={!changed || tooShort || update.isPending}
+					className="w-full md:w-fit"
+				>
+					{update.isPending && <Spinner aria-hidden="true" />}
+					Salvar
+				</Button>
+			</div>
 			<LeaveProfileDialog
 				open={guard.open}
 				onStay={guard.stay}

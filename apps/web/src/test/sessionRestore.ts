@@ -387,7 +387,7 @@ export const ROWS: Row[] = [
 	[68, "uploadPlan", "createPlan", "create-plan", "full"],
 	[69, "uploadPlanPhone", "createPlan", "create-plan", "entry"],
 	[70, "planMenu", "rename", "rename-plan", "full"],
-	[71, "profile", "rename", "update-profile", "full"],
+	[71, "profile", "editProfile", "update-profile", "full"],
 ];
 
 function rowsReturningFocus(rows: Row[]): Row[] {
