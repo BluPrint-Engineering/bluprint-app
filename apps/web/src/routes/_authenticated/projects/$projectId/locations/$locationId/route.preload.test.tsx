@@ -1,5 +1,6 @@
 import type { Plan } from "@bluprint/shared";
 import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { Mock } from "vitest";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { locationQueryOptions } from "@/features/structure/api/reads";
@@ -138,6 +139,21 @@ describe("#620: the location route reads the plan before the screen asks", () =>
 		await waitFor(() =>
 			expect(timesRead(fetchMock)).toMatchObject({ project: 2, structure: 2 }),
 		);
+	});
+
+	it("reads the plans again when the person turns to Planta on a unit the link opened on Local", async () => {
+		const { fetchMock, router } = open(pathOf(unit.id), [geral]);
+		expect(await planRegion(geral.name)).toBeVisible();
+		await router.navigate({
+			to: "/projects/$projectId",
+			params: { projectId: OBRA.id },
+		});
+
+		router.history.push(pathOf(unit.id, "local"));
+		expect(await screen.findByRole("radio", { name: "Local" })).toBeChecked();
+		await userEvent.click(screen.getByRole("radio", { name: "Planta" }));
+		expect(await planRegion(geral.name)).toBeVisible();
+		await waitFor(() => expect(timesRead(fetchMock).plans).toBe(2));
 	});
 
 	it("asks for no image of a unit the person left before it answered", async () => {

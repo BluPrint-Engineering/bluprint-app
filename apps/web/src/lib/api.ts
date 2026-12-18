@@ -4,10 +4,26 @@ export const API_PREFIX = "/api";
 
 export const PAGE_OPENING_MS = 30_000;
 
+const openingReads = new Map<string, AbortSignal>();
+
+export function markOpeningRead(queryHash: string, left: AbortSignal): void {
+	if (left.aborted) return;
+	openingReads.set(queryHash, left);
+	left.addEventListener(
+		"abort",
+		() => {
+			if (openingReads.get(queryHash) === left) openingReads.delete(queryHash);
+		},
+		{ once: true },
+	);
+}
+
 export function refetchUnlessJustRead(query: {
+	queryHash: string;
 	state: { dataUpdatedAt: number; isInvalidated: boolean };
 }): boolean {
 	return (
+		!openingReads.has(query.queryHash) ||
 		query.state.isInvalidated ||
 		Date.now() - query.state.dataUpdatedAt >= PAGE_OPENING_MS
 	);

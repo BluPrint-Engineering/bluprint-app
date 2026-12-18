@@ -5,8 +5,8 @@ import type {
 	ProjectSummary,
 	Room,
 } from "@bluprint/shared";
-import { fireEvent, screen, within } from "@testing-library/react";
-import { vi } from "vitest";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { expect, vi } from "vitest";
 import { api, ninth, OBRA, pathOf, several } from "@/test/locationPage";
 import { nth } from "@/test/nth";
 import {
@@ -181,7 +181,13 @@ export const planRegion = (name: string) =>
 	screen.findByRole("region", { name: `Planta: ${name}` });
 
 export const pinsReadIn = () =>
-	screen.findByRole("radiogroup", { name: "Mostrar" });
+	waitFor(() =>
+		expect(
+			screen.queryByRole("radiogroup", { name: "Mostrar" }) ??
+				screen.queryByRole("form", { name: "Pin novo" }) ??
+				screen.queryByRole("heading", { name: /^Mover pin \d+$/ }),
+		).toBeInTheDocument(),
+	);
 
 const RECT = { left: 0, top: 0, width: 1000, height: 707 };
 
