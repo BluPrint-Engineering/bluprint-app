@@ -100,7 +100,6 @@ describe("POST /api/auth/change-password", () => {
 		const changed = changeSchema.parse(res.body);
 		expect(changed.user.id).toBe(person.userId);
 		expect(await sessionCount(person)).toBe(1);
-		// the cookie cache would answer from the old session for 5 minutes
 		const stillIn = await person.agent
 			.get("/api/auth/get-session?disableCookieCache=true")
 			.set("X-Forwarded-For", freshIp());
