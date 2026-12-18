@@ -20,6 +20,10 @@ const SIGN_IN = "/api/auth/sign-in/email";
 const NEW_PASSWORD = "telhado-verde-sobre-laje-88";
 const RATE_LIMIT = 5;
 const userSchema = z.object({ user: z.object({ id: z.string() }) });
+const changeSchema = userSchema.extend({ token: z.string() });
+const currentSessionSchema = z.object({
+	session: z.object({ token: z.string() }),
+});
 const ORIGIN = process.env.CORS_ORIGIN ?? "http://localhost:5173";
 
 let app: INestApplication;
@@ -93,12 +97,16 @@ describe("POST /api/auth/change-password", () => {
 		const res = await change(person, {});
 
 		expect(res.status).toBe(200);
-		expect(userSchema.parse(res.body).user.id).toBe(person.userId);
+		const changed = changeSchema.parse(res.body);
+		expect(changed.user.id).toBe(person.userId);
 		expect(await sessionCount(person)).toBe(1);
+		// the cookie cache would answer from the old session for 5 minutes
 		const stillIn = await person.agent
-			.get("/api/auth/get-session")
+			.get("/api/auth/get-session?disableCookieCache=true")
 			.set("X-Forwarded-For", freshIp());
-		expect(userSchema.parse(stillIn.body).user.id).toBe(person.userId);
+		expect(currentSessionSchema.parse(stillIn.body).session.token).toBe(
+			changed.token,
+		);
 		expect((await signInWith(person.email, PASSWORD)).status).toBe(401);
 		expect((await signInWith(person.email, NEW_PASSWORD)).status).toBe(200);
 	});

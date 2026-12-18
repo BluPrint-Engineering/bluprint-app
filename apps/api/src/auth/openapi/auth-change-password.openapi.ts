@@ -17,7 +17,7 @@ export const changePasswordPath: PathItemObject = {
 		description:
 			"Checks the current password, saves the new one and deletes every other session of the account; this device gets a new session and stays signed in. " +
 			"A device already signed in keeps reading for up to 5 minutes, while its session cookie cache lasts (docs/adr/0077-sessions-end-after-8-hours-without-use.md). " +
-			"`POST /api/auth/verify-password` is closed (404): this route is the only one that checks a password over HTTP.",
+			"`POST /api/auth/verify-password` is closed (404), so this route and sign in are the only ones that check a password over HTTP.",
 		requestBody: {
 			required: true,
 			content: {
@@ -108,7 +108,19 @@ export const changePasswordPath: PathItemObject = {
 			"401": problemResponse(
 				"No session.",
 				401,
-				{ unauthenticated: { detail: "Unauthorized" } },
+				{ unauthenticated: { code: "UNAUTHORIZED", detail: "Unauthorized" } },
+				CHANGE_PASSWORD,
+			),
+			"403": problemResponse(
+				"A request with a missing, `null` or untrusted `Origin` — what a non-browser client or a sandboxed iframe sends.",
+				403,
+				{
+					missingOrNullOrigin: {
+						code: "MISSING_OR_NULL_ORIGIN",
+						detail: "Missing or null Origin",
+					},
+					invalidOrigin: { code: "INVALID_ORIGIN", detail: "Invalid origin" },
+				},
 				CHANGE_PASSWORD,
 			),
 			"429": tooManyAttempts(CHANGE_PASSWORD),

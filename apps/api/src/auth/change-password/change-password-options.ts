@@ -3,7 +3,7 @@ import { APIError, type createAuthMiddleware } from "better-auth/api";
 import { CHANGE_PASSWORD_PATH } from "../auth-paths";
 
 const MINUTE = 60;
-export const CHANGE_PASSWORD_ATTEMPTS_PER_MINUTE = 5;
+const CHANGE_PASSWORD_ATTEMPTS_PER_MINUTE = 5;
 
 type RateLimitRules = NonNullable<
 	NonNullable<BetterAuthOptions["rateLimit"]>["customRules"]
@@ -12,7 +12,6 @@ type AuthMiddlewareContext = Parameters<
 	Parameters<typeof createAuthMiddleware>[0]
 >[0];
 
-/** The product rule is to drop every other device on a change, so the API enforces it instead of trusting the app (ADR 0010). */
 export function requireRevokeOtherSessions(ctx: AuthMiddlewareContext): void {
 	if (ctx.path !== CHANGE_PASSWORD_PATH) return;
 	const revoke =

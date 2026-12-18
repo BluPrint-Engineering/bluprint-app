@@ -42,7 +42,7 @@ export function createAuth(db: Database, options: AuthOptions) {
 		secret: options.secret,
 		baseURL: options.baseURL,
 		trustedOrigins: options.trustedOrigins,
-		// only the HTTP routes close: auth.api.signUpEmail (ADR 0011) and auth.api.verifyPassword (account deletion) still work on the server
+		// only the HTTP routes close: auth.api.signUpEmail (ADR 0011) and auth.api.verifyPassword (for the account deletion, #585) still work on the server
 		disabledPaths: [SIGN_UP_PATH, VERIFY_PASSWORD_PATH],
 		advanced: {
 			// pinned: Better Auth disables this itself when NODE_ENV is "test"
