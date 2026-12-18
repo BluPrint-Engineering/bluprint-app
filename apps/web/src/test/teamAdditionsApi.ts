@@ -76,7 +76,7 @@ export function teamAdditionsServer({
 				const already = team.members.some((each) => each.userId === userId);
 				if (!already) {
 					const name = people.find((each) => each.userId === userId)?.name;
-					const member = { userId, name: name ?? userId, role };
+					const member = { userId, name: name ?? userId, image: null, role };
 					current[projectId] = teamOf([...team.members, member], team.admins);
 				}
 				return {

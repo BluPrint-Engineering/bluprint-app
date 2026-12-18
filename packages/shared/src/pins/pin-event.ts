@@ -43,6 +43,13 @@ export const pinEventSchema = z.object({
 	authorName: z.string().nullable().meta({
 		description: "That person's name, or null if the account was deleted.",
 	}),
+	authorImage: z
+		.string()
+		.meta({
+			description:
+				"The author’s profile photo address, or null without a photo or after account deletion.",
+		})
+		.nullable(),
 	occurredAt: z.iso
 		.datetime()
 		.meta({ description: "When the line was written." }),

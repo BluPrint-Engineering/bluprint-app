@@ -24,6 +24,7 @@ export function openInvite({
 	return {
 		state: "open",
 		invitedBy: "Rafael Souza",
+		invitedByImage: null,
 		viewer,
 		invitation: {
 			id: ID,
@@ -41,7 +42,13 @@ export function closedInvite(
 	state: "expired" | "used" | "cancelled",
 	invitedBy: string | null = "Rafael Souza",
 ): InvitationLookup {
-	return { state, invitedBy, viewer: null, invitation: null };
+	return {
+		state,
+		invitedBy,
+		invitedByImage: null,
+		viewer: null,
+		invitation: null,
+	};
 }
 
 export function setup({

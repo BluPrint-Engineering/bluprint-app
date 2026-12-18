@@ -193,7 +193,12 @@ describe("a delivered project", () => {
 		const deleteRes = await remove(marina, projectId, gustavo.userId);
 
 		expect(team.members).toEqual([
-			{ userId: gustavo.userId, name: "Gustavo Lima", role: "manager" },
+			{
+				userId: gustavo.userId,
+				name: "Gustavo Lima",
+				image: null,
+				role: "manager",
+			},
 		]);
 		expectProblem(putRes, 409, "PROJECT_DELIVERED");
 		expectProblem(deleteRes, 409, "PROJECT_DELIVERED");

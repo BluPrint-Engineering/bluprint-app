@@ -6,6 +6,13 @@ export const newProjectSchema = z.object({
 		description: "The project's name.",
 		example: "Residencial Aurora",
 	}),
+	addedByImage: z
+		.string()
+		.meta({
+			description:
+				"The profile photo address of the person who added the caller, or null.",
+		})
+		.nullable(),
 	addedBy: z.string().meta({
 		description: "The name of who added the caller to the project.",
 		example: "Rafael Souza",

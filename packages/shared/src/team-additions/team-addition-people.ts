@@ -11,6 +11,10 @@ export const teamAdditionPersonSchema = z.object({
 		description: "The person's name.",
 		example: "Fábio Lima",
 	}),
+	image: z
+		.string()
+		.meta({ description: "The person’s profile photo address, or null." })
+		.nullable(),
 	role: defaultRoleSchema.meta({
 		description:
 			"The person's default role in the organization, which the screen preselects as their role on the projects (RF-123). `admin` marks someone who already reaches every project and cannot be added.",

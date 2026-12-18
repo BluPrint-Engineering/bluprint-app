@@ -77,6 +77,7 @@ export class PinEventsRepository {
 				type: pinEvent.type,
 				authorId: pinEvent.authorId,
 				authorName: user.name,
+				authorImage: user.image,
 				occurredAt: pinEvent.occurredAt,
 				text: pinEvent.text,
 			})
@@ -93,6 +94,7 @@ function toEvent({
 	type: PinEventType;
 	authorId: string | null;
 	authorName: string | null;
+	authorImage: string | null;
 	occurredAt: Date;
 	text: string | null;
 }): PinEvent {

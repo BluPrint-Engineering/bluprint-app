@@ -1,3 +1,7 @@
+import {
+	putProfilePhoto,
+	removeProfilePhoto,
+} from "../../test/profile-photo-support";
 import { randomUUID } from "node:crypto";
 import {
 	teamAdditionPeopleSchema,
@@ -63,12 +67,28 @@ async function search(person: Person, q: string) {
 	return teamAdditionPeopleSchema.parse(res.body).people;
 }
 
+test("#589: people search returns the saved photo and null without one", async () => {
+	const { rafael, fabio } = world.people;
+	const image = await putProfilePhoto(fabio, "Fábio Lima");
+	try {
+		expect((await search(rafael, "Fábio"))[0]?.image).toBe(image);
+		expect((await search(rafael, "Carla"))[0]?.image).toBeNull();
+	} finally {
+		await removeProfilePhoto(fabio, "Fábio Lima");
+	}
+});
+
 describe("GET /api/organization/team-additions/people", () => {
 	test("finds a name with accents and case ignored, only in the caller's organization", async () => {
 		const { rafael, fabio } = world.people;
 
 		expect(await search(rafael, "FABIO")).toEqual([
-			{ userId: fabio.userId, name: "Fábio Lima", role: "assistant" },
+			{
+				userId: fabio.userId,
+				name: "Fábio Lima",
+				image: null,
+				role: "assistant",
+			},
 		]);
 	});
 
@@ -84,7 +104,12 @@ describe("GET /api/organization/team-additions/people", () => {
 		const email = await emailOf(carla);
 
 		expect(await search(rafael, email.toUpperCase())).toEqual([
-			{ userId: carla.userId, name: "Carla Mendes", role: "manager" },
+			{
+				userId: carla.userId,
+				name: "Carla Mendes",
+				image: null,
+				role: "manager",
+			},
 		]);
 		expect(await search(rafael, email.slice(0, -1))).toEqual([]);
 	});
@@ -93,7 +118,12 @@ describe("GET /api/organization/team-additions/people", () => {
 		const { rafael, carla } = world.people;
 
 		expect(await search(carla, "rafael")).toEqual([
-			{ userId: rafael.userId, name: "Rafael Souza", role: "admin" },
+			{
+				userId: rafael.userId,
+				name: "Rafael Souza",
+				image: null,
+				role: "admin",
+			},
 		]);
 	});
 
@@ -101,7 +131,12 @@ describe("GET /api/organization/team-additions/people", () => {
 		const { rafael, fabio } = world.people;
 
 		expect(await search(rafael, "lima")).toEqual([
-			{ userId: fabio.userId, name: "Fábio Lima", role: "assistant" },
+			{
+				userId: fabio.userId,
+				name: "Fábio Lima",
+				image: null,
+				role: "assistant",
+			},
 		]);
 	});
 

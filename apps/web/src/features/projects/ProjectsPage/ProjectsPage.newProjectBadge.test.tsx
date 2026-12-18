@@ -1,3 +1,4 @@
+import type { NewProject } from "@bluprint/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -15,7 +16,10 @@ function obra(n: number, isNew: boolean, name?: string) {
 	};
 }
 
-function listOf(items: ReturnType<typeof project>[], notice: object[]) {
+function listOf(
+	items: ReturnType<typeof project>[],
+	notice: Omit<NewProject, "addedByImage">[],
+) {
 	const handler: ApiHandler = (url, init) => {
 		if (url.pathname === "/api/me/new-projects/dismiss") {
 			return new Response(null, {
@@ -23,7 +27,11 @@ function listOf(items: ReturnType<typeof project>[], notice: object[]) {
 			});
 		}
 		if (url.pathname === "/api/me/new-projects")
-			return json({ projects: notice });
+			return json({
+				projects: notice.map(
+					(each): NewProject => ({ ...each, addedByImage: null }),
+				),
+			});
 		if (url.pathname === "/api/projects") {
 			return json({
 				items,

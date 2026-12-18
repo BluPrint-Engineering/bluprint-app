@@ -49,7 +49,12 @@ export class TeamAdditionsRepository {
 		const byName = (name: SQLWrapper) => sql`${name} collate "pt-BR-x-icu"`;
 		const exactEmail = eq(sql`lower(${user.email})`, q.toLowerCase());
 		const found = this.txHost.tx
-			.select({ userId: user.id, name: user.name, role: member.role })
+			.select({
+				userId: user.id,
+				name: user.name,
+				image: user.image,
+				role: member.role,
+			})
 			.from(member)
 			.innerJoin(user, eq(user.id, member.userId))
 			.where(

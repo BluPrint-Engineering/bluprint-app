@@ -26,6 +26,7 @@ export class NewProjectsRepository {
 				id: project.id,
 				name: project.name,
 				addedBy: adder.name,
+				addedByImage: adder.image,
 			})
 			.from(projectMember)
 			.innerJoin(project, eq(project.id, projectMember.projectId))

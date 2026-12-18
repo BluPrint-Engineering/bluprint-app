@@ -1,4 +1,8 @@
 import {
+	putProfilePhoto,
+	removeProfilePhoto,
+} from "../../../test/profile-photo-support";
+import {
 	link,
 	teamPath,
 	useTeamWorld,
@@ -34,6 +38,25 @@ async function isNew(person: Person, projectId: string) {
 	const found = (await projectsOf(person)).find(({ id }) => id === projectId);
 	return found?.isNew;
 }
+
+test("#589: new projects include the adder photo or null", async () => {
+	const { rafael, carla, diego } = world.people;
+	await dismissNotice(diego);
+	const first = await project("Foto Aurora");
+	const second = await project("Foto Brisa");
+	await link(world.db, second, [[carla, "manager"]]);
+	const image = await putProfilePhoto(rafael, "Rafael Souza");
+	try {
+		await added(rafael, [[diego, "assistant"]], [first]);
+		await added(carla, [[diego, "assistant"]], [second]);
+		const projects = await newProjectsOf(diego);
+		expect(projects.find((p) => p.id === first)?.addedByImage).toBe(image);
+		expect(projects.find((p) => p.id === second)?.addedByImage).toBeNull();
+	} finally {
+		await removeProfilePhoto(rafael, "Rafael Souza");
+		await dismissNotice(diego);
+	}
+});
 
 describe("isNew on a project", () => {
 	test("is true after the batch and false once the person opens the project", async () => {
@@ -113,7 +136,12 @@ describe("GET /api/me/new-projects", () => {
 		await added(rafael, [[diego, "assistant"]], [projectId]);
 
 		expect(await newProjectsOf(diego)).toEqual([
-			{ id: projectId, name: "Aviso Um", addedBy: "Rafael Souza" },
+			{
+				id: projectId,
+				name: "Aviso Um",
+				addedBy: "Rafael Souza",
+				addedByImage: null,
+			},
 		]);
 	});
 
@@ -130,9 +158,24 @@ describe("GET /api/me/new-projects", () => {
 		await added(rafael, [[diego, "assistant"]], [third]);
 
 		expect(await newProjectsOf(diego)).toEqual([
-			{ id: third, name: "Aviso Quatro", addedBy: "Rafael Souza" },
-			{ id: second, name: "Aviso Três", addedBy: "Carla Mendes" },
-			{ id: first, name: "Aviso Dois", addedBy: "Rafael Souza" },
+			{
+				id: third,
+				name: "Aviso Quatro",
+				addedBy: "Rafael Souza",
+				addedByImage: null,
+			},
+			{
+				id: second,
+				name: "Aviso Três",
+				addedBy: "Carla Mendes",
+				addedByImage: null,
+			},
+			{
+				id: first,
+				name: "Aviso Dois",
+				addedBy: "Rafael Souza",
+				addedByImage: null,
+			},
 		]);
 	});
 
@@ -158,7 +201,12 @@ describe("GET /api/me/new-projects", () => {
 		await added(rafael, [[diego, "assistant"]], [later]);
 
 		expect(await newProjectsOf(diego)).toEqual([
-			{ id: later, name: "Aviso Sete", addedBy: "Rafael Souza" },
+			{
+				id: later,
+				name: "Aviso Sete",
+				addedBy: "Rafael Souza",
+				addedByImage: null,
+			},
 		]);
 	});
 

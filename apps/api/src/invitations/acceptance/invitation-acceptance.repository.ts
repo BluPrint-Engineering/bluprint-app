@@ -30,6 +30,7 @@ export interface InviteeInvitation {
 	expiresAt: Date;
 	createdAt: Date;
 	inviterName: string;
+	inviterImage: string | null;
 	organizationName: string;
 }
 
@@ -70,6 +71,7 @@ export class InvitationAcceptanceRepository {
 				expiresAt: invitation.expiresAt,
 				createdAt: invitation.createdAt,
 				inviterName: user.name,
+				inviterImage: user.image,
 				organizationName: organization.name,
 			})
 			.from(invitation)

@@ -1,3 +1,4 @@
+import type { MyInvitation } from "@bluprint/shared";
 import { onlineManager } from "@tanstack/react-query";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -16,11 +17,15 @@ const JOINED = {
 	role: "assistant" as const,
 };
 
-function invitation(id: string, overrides: Record<string, unknown> = {}) {
+function invitation(
+	id: string,
+	overrides: Partial<MyInvitation> = {},
+): MyInvitation {
 	return {
 		id,
 		organizationName: ORG,
 		invitedBy: INVITER,
+		invitedByImage: null,
 		role: "assistant",
 		projects: [{ name: PROJECT, role: "assistant" }],
 		expiresAt: "2026-12-22T15:00:00.000Z",

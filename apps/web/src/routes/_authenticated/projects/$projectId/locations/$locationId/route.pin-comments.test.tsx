@@ -85,6 +85,7 @@ function line(
 		type,
 		authorId: authorName ? signedIn.user.id : null,
 		authorName,
+		authorImage: null,
 		occurredAt,
 		text,
 	};

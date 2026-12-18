@@ -7,6 +7,7 @@ import {
 } from "@bluprint/shared";
 import { Injectable } from "@nestjs/common";
 import { ProblemException } from "../../common/problems/problem.exception";
+import { ProfilePhotoService } from "../../profile/photo/profile-photo.service";
 import { MembersRepository } from "../../members/members.repository";
 import { hashInvitationToken } from "../invitation-token";
 import {
@@ -41,6 +42,7 @@ export class InvitationAcceptanceService {
 		private readonly invitations: InvitationAcceptanceRepository,
 		private readonly members: MembersRepository,
 		private readonly writer: InvitationAcceptanceWriter,
+		private readonly photos: ProfilePhotoService,
 	) {}
 
 	async lookup(
@@ -54,15 +56,18 @@ export class InvitationAcceptanceService {
 			return {
 				state: "expired",
 				invitedBy: null,
+				invitedByImage: null,
 				invitation: null,
 				viewer: null,
 			};
 		}
 		const state = linkState(row);
+		const invitedByImage = await this.photos.readUrlOf(row.inviterImage);
 		if (state !== "open") {
 			return {
 				state,
 				invitedBy: row.inviterName,
+				invitedByImage,
 				invitation: null,
 				viewer: null,
 			};
@@ -74,6 +79,7 @@ export class InvitationAcceptanceService {
 		return {
 			state,
 			invitedBy: row.inviterName,
+			invitedByImage,
 			invitation: {
 				id: row.id,
 				email: row.email,
@@ -99,6 +105,7 @@ export class InvitationAcceptanceService {
 				id: row.id,
 				organizationName: row.organizationName,
 				invitedBy: row.inviterName,
+				invitedByImage: row.inviterImage,
 				role: row.role,
 				projects: projects.get(row.id) ?? [],
 				expiresAt: row.expiresAt.toISOString(),

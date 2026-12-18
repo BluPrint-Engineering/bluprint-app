@@ -89,6 +89,7 @@ function eventOf(type: PinEvent["type"], text: string | null): PinEvent {
 		type,
 		authorId: OTHER_PERSON,
 		authorName: "Paula Rocha",
+		authorImage: null,
 		occurredAt: "2026-01-02T00:00:00.000Z",
 		text,
 	};

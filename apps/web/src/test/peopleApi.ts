@@ -5,6 +5,7 @@ import {
 	PERSON_NOT_FOUND,
 	type Person,
 	type PersonProject,
+	type TeamMember,
 } from "@bluprint/shared";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -45,6 +46,7 @@ export function viewerOnly(): Person[] {
 		{
 			userId: ANA,
 			name: signedIn.user.name,
+			image: null,
 			email: signedIn.user.email,
 			role: "admin",
 			projects: [],
@@ -58,6 +60,7 @@ export function crew(): Person[] {
 		{
 			userId: CARLA,
 			name: "Carla Mendes",
+			image: null,
 			email: "carla@horizonte.test",
 			role: "assistant",
 			projects: [onProject(AURORA, "Edifício Aurora", "assistant")],
@@ -65,6 +68,7 @@ export function crew(): Person[] {
 		{
 			userId: GUILHERME,
 			name: "Guilherme Araújo",
+			image: null,
 			email: "guilherme@horizonte.test",
 			role: "manager",
 			projects: [
@@ -76,6 +80,7 @@ export function crew(): Person[] {
 		{
 			userId: JULIA,
 			name: "Júlia Pereira",
+			image: null,
 			email: "julia@horizonte.test",
 			role: "assistant",
 			projects: [],
@@ -83,6 +88,7 @@ export function crew(): Person[] {
 		{
 			userId: RAFAEL,
 			name: "Rafael Souza",
+			image: null,
 			email: "rafael@horizonte.test",
 			role: "admin",
 			projects: [],
@@ -145,7 +151,13 @@ function teamAnswer(
 			a.name.localeCompare(b.name, "pt-BR") ||
 			a.projectId.localeCompare(b.projectId),
 	);
-	return json({ userId, name: person.name, role });
+	const member: TeamMember = {
+		userId,
+		name: person.name,
+		image: person.image,
+		role,
+	};
+	return json(member);
 }
 
 export function peopleApi(

@@ -52,6 +52,8 @@ function allOperations(): [string, string, OperationObject][] {
 interface SchemaNode {
 	$ref?: string;
 	type?: string;
+	nullable?: boolean;
+	description?: string;
 	minimum?: number;
 	required?: string[];
 	items?: SchemaNode;
@@ -129,6 +131,51 @@ describe("GET /api/docs/openapi.json", () => {
 
 	test("health opts out of the global session requirement", () => {
 		expect(document.paths["/api/health"]?.get?.security).toEqual([{}]);
+	});
+
+	test("#589: person photos are documented on every response", () => {
+		const schema = (path: string, method: "get" | "post") =>
+			resolved(
+				resolved(document.paths[path]?.[method]?.responses["200"]).content?.[
+					"application/json"
+				]?.schema,
+			);
+		const item = (parent: SchemaNode, field: string) =>
+			resolved(resolved(parent.properties?.[field]).items);
+		const team = schema("/api/projects/{id}/team", "get");
+		const cases: [SchemaNode, string][] = [
+			[item(schema("/api/organization/people", "get"), "people"), "image"],
+			[schema("/api/organization/people/{userId}", "get"), "image"],
+			[item(team, "members"), "image"],
+			[item(team, "admins"), "image"],
+			[
+				item(
+					schema("/api/organization/team-additions/people", "get"),
+					"people",
+				),
+				"image",
+			],
+			[item(schema("/api/me/new-projects", "get"), "projects"), "addedByImage"],
+			[
+				item(schema("/api/me/invitations", "get"), "invitations"),
+				"invitedByImage",
+			],
+			[schema("/api/invitations/lookup", "post"), "invitedByImage"],
+			[
+				item(schema("/api/projects/{id}/pins/{pinId}/events", "get"), "items"),
+				"authorImage",
+			],
+		];
+		for (const [parent, field] of cases) {
+			expect(parent.required).toContain(field);
+			expect(parent.properties?.[field]).toMatchObject({
+				type: "string",
+				nullable: true,
+			});
+			expect(parent.properties?.[field]?.description).toContain(
+				"profile photo",
+			);
+		}
 	});
 
 	test("the structure floor documents its stored position", () => {

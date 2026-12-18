@@ -1,3 +1,7 @@
+import {
+	putProfilePhoto,
+	removeProfilePhoto,
+} from "../../test/profile-photo-support";
 import { personListSchema, personSchema } from "@bluprint/shared";
 import {
 	joinOrganization,
@@ -51,6 +55,25 @@ beforeAll(async () => {
 	await link(elsewhere, outsider.userId, "manager");
 });
 
+test("#589: people responses include the saved photo or null", async () => {
+	const image = await putProfilePhoto(manager, "Bruno Gerente");
+	try {
+		const list = personListSchema.parse((await admin.agent.get(PEOPLE)).body);
+		expect(
+			list.people.find((person) => person.userId === manager.userId)?.image,
+		).toBe(image);
+		expect(
+			list.people.find((person) => person.userId === assistant.userId)?.image,
+		).toBeNull();
+		const detail = personSchema.parse(
+			(await admin.agent.get(`${PEOPLE}/${manager.userId}`)).body,
+		);
+		expect(detail.image).toBe(image);
+	} finally {
+		await removeProfilePhoto(manager, "Bruno Gerente");
+	}
+});
+
 describe("GET /api/organization/people", () => {
 	test("lists everyone in the organization by name, with the default role and the projects by name, delivered ones included", async () => {
 		const res = await admin.agent.get(PEOPLE);
@@ -61,6 +84,7 @@ describe("GET /api/organization/people", () => {
 				{
 					userId: admin.userId,
 					name: "Ana Admin",
+					image: null,
 					email: await emailOf(admin.userId),
 					role: "admin",
 					projects: [],
@@ -68,6 +92,7 @@ describe("GET /api/organization/people", () => {
 				{
 					userId: manager.userId,
 					name: "Bruno Gerente",
+					image: null,
 					email: await emailOf(manager.userId),
 					role: "manager",
 					projects: [
@@ -78,6 +103,7 @@ describe("GET /api/organization/people", () => {
 				{
 					userId: assistant.userId,
 					name: "Carla Assistente",
+					image: null,
 					email: await emailOf(assistant.userId),
 					role: "assistant",
 					projects: [{ projectId: torre, name: "Torre Ipê" }],
@@ -100,6 +126,7 @@ describe("GET /api/organization/people/:userId", () => {
 		expect(personSchema.parse(res.body)).toEqual({
 			userId: manager.userId,
 			name: "Bruno Gerente",
+			image: null,
 			email: await emailOf(manager.userId),
 			role: "manager",
 			projects: [

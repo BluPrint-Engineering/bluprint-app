@@ -73,6 +73,7 @@ describe("GET /api/me/invitations", () => {
 				id,
 				organizationName: "Ana Lima",
 				invitedBy: "Ana Lima",
+				invitedByImage: null,
 				role: "assistant",
 				projects: [{ name: "Residencial Aurora", role: "assistant" }],
 				expiresAt: expiresAt.toISOString(),

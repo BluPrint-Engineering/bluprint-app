@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { ProfileModule } from "../../profile/profile.module";
 import { MembersModule } from "../../members/members.module";
 import { InvitationAcceptanceController } from "./invitation-acceptance.controller";
 import { InvitationAcceptanceRepository } from "./invitation-acceptance.repository";
@@ -9,7 +10,7 @@ import { InviteeAccounts } from "./invitee-accounts";
 import { MyInvitationsController } from "./my-invitations.controller";
 
 @Module({
-	imports: [MembersModule],
+	imports: [MembersModule, ProfileModule],
 	controllers: [InvitationAcceptanceController, MyInvitationsController],
 	providers: [
 		InvitationAcceptanceRepository,

@@ -11,7 +11,12 @@ export class NewProjectsService {
 		const rows = await this.newProjects.listUnnoticed(userId);
 
 		return {
-			projects: rows.map(({ id, name, addedBy }) => ({ id, name, addedBy })),
+			projects: rows.map(({ id, name, addedBy, addedByImage }) => ({
+				id,
+				name,
+				addedBy,
+				addedByImage,
+			})),
 		};
 	}
 

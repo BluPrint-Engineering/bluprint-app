@@ -1,3 +1,12 @@
+import {
+	putProfilePhoto,
+	removeProfilePhoto,
+} from "../../../test/profile-photo-support";
+import { bytesBehind } from "../../../test/files-support";
+import {
+	PROFILE_PHOTO_FIXTURES,
+	profilePhotoBytes,
+} from "../../../test/fixtures/files-fixtures";
 import { randomBytes } from "node:crypto";
 import { Server } from "node:http";
 import { eq, sql } from "drizzle-orm";
@@ -36,7 +45,7 @@ let server: Server;
 let aurora: string;
 let jardins: string;
 
-const closed = { invitation: null, viewer: null };
+const closed = { invitedByImage: null, invitation: null, viewer: null };
 
 beforeAll(async () => {
 	server = world.app.getHttpServer() as Server;
@@ -44,6 +53,36 @@ beforeAll(async () => {
 	jardins = await namedProject(world.people.ana, "Edifício Jardins");
 	await link(world.db, aurora, [[world.people.carla, "manager"]]);
 	await link(world.db, jardins, [[world.people.rafael, "manager"]]);
+});
+
+test("#589: a public invitation returns a signed photo and my invitations return its address", async () => {
+	const { ana } = world.people;
+	const image = await putProfilePhoto(ana, "Ana Lima");
+	try {
+		const email = newEmail();
+		const invitee = await inviteeAccount(world, "Maria Souza", email);
+		const { token } = await sendInvitation(world, ana, email, "assistant", [
+			aurora,
+		]);
+		const read = await lookupOk(server, token);
+		expect(read.invitedByImage).not.toBeNull();
+		expect(await bytesBehind(read.invitedByImage!)).toEqual(
+			profilePhotoBytes(PROFILE_PHOTO_FIXTURES.square512.name),
+		);
+		const listed = await myInvitations(invitee);
+		expect(
+			listed.find((item) => item.invitedBy === "Ana Lima")?.invitedByImage,
+		).toBe(image);
+		await removeProfilePhoto(ana, "Ana Lima");
+		expect((await lookupOk(server, token)).invitedByImage).toBeNull();
+		expect(
+			(await myInvitations(invitee)).find(
+				(item) => item.invitedBy === "Ana Lima",
+			)?.invitedByImage,
+		).toBeNull();
+	} finally {
+		await removeProfilePhoto(ana, "Ana Lima");
+	}
 });
 
 describe("POST /api/invitations/lookup reads the link's state", () => {
@@ -64,6 +103,7 @@ describe("POST /api/invitations/lookup reads the link's state", () => {
 		expect(read).toEqual({
 			state: "open",
 			invitedBy: "Ana Lima",
+			invitedByImage: null,
 			invitation: {
 				id,
 				email,

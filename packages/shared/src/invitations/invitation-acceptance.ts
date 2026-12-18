@@ -63,6 +63,13 @@ export const invitationLookupSchema = z.object({
 		description:
 			"`open`: pending and within its 7 days. `expired`: past its 7 days, an unknown link, or a link a Resend replaced. `used`: accepted. `cancelled`: cancelled by who invited, or declined.",
 	}),
+	invitedByImage: z
+		.string()
+		.meta({
+			description:
+				"A signed URL for the inviter’s profile photo, or null; it expires shortly after the hour.",
+		})
+		.nullable(),
 	invitedBy: z.string().nullable().meta({
 		description:
 			"The name of who last sent the invitation, the one who signs its e-mail; `null` when the link is unknown.",
@@ -108,6 +115,10 @@ export const invitationSignUpSchema = z.object({
 export const myInvitationSchema = z.object({
 	id: z.uuid().meta({ description: "The invitation's id." }),
 	organizationName: organizationNameSchema,
+	invitedByImage: z
+		.string()
+		.meta({ description: "The inviter’s profile photo address, or null." })
+		.nullable(),
 	invitedBy: z.string().meta({
 		description: "The name of who last sent the invitation.",
 		example: "Rafael Souza",
