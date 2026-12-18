@@ -188,8 +188,20 @@ describe("POST /api/me/deletion", () => {
 		expectProblem(await deleteAccount(person, PASSWORD), 401, "UNAUTHORIZED");
 
 		const twice = await createAccount(world.server, "Toque Duplo");
-		expect((await deleteAccount(twice, PASSWORD)).status).toBe(204);
-		expectProblem(await deleteAccount(twice, PASSWORD), 401, "UNAUTHORIZED");
+		const signIn = await request(world.server)
+			.post("/api/auth/sign-in/email")
+			.send({ email: twice.email, password: PASSWORD });
+		const cookies = (signIn.headers["set-cookie"] as unknown as string[]).map(
+			(line) => line.split(";")[0] ?? "",
+		);
+		const tap = () =>
+			request(world.server)
+				.post(DELETION)
+				.set("Cookie", cookies)
+				.send({ password: PASSWORD });
+
+		expect((await tap()).status).toBe(204);
+		expectProblem(await tap(), 401, "UNAUTHORIZED");
 	});
 
 	test("refuses a platform admin", async () => {

@@ -7,7 +7,6 @@ const WINDOW_MS = 60_000;
 export class PasswordAttempts {
 	private readonly attemptsAt = new Map<string, number[]>();
 
-	/** Counts the attempt in the same tick as the check, so parallel requests cannot all pass it. */
 	reserve(userId: string): boolean {
 		const now = Date.now();
 		this.dropExpired(now);
