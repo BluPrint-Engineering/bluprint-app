@@ -60,24 +60,26 @@ export function BlockerAlert({
 						{missingReserveTitle(used - Math.max(remaining, 0))}
 					</AlertTitle>
 					<AlertDescription>
-						{missingReserveText(used, remaining, mode)}{" "}
 						{admin ? (
-							<button
-								ref={reservationButton}
-								type="button"
-								className={LINK_BUTTON}
-								onClick={onChangeReservation}
-							>
-								Alterar reserva
-							</button>
+							<>
+								{missingReserveText(used, remaining, mode)}{" "}
+								<button
+									ref={reservationButton}
+									type="button"
+									className={LINK_BUTTON}
+									onClick={onChangeReservation}
+								>
+									Alterar reserva
+								</button>
+							</>
 						) : (
-							"Peça mais ao admin da construtora."
+							`${missingReserveText(used, remaining, mode)}\nPeça mais ao admin da construtora.`
 						)}
 					</AlertDescription>
 				</>
 			) : (
 				<AlertDescription>
-					{`Esta estrutura tem ${preview.locations.length.toLocaleString("pt-BR")} locais e o limite é ${MAX_LOCATIONS_PER_REQUEST.toLocaleString("pt-BR")} por vez. Reduza andares, unidades ou áreas comuns.`}
+					{`Esta estrutura tem ${preview.locations.length.toLocaleString("pt-BR")} locais e o limite é ${MAX_LOCATIONS_PER_REQUEST.toLocaleString("pt-BR")} por vez.\nReduza andares, unidades ou áreas comuns.`}
 				</AlertDescription>
 			)}
 		</Alert>

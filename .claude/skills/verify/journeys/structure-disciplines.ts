@@ -58,7 +58,7 @@ export default async function disciplines({ page, shot: rawShot, expect, query }
 		await expect(box(name)).not.toBeChecked();
 	}
 	await expect(page.getByText("0 de 4")).toBeVisible();
-	await expect(page.getByText("Nenhuma disciplina específica ligada. Pin novo aqui, nem na Geral, só depois de ligar uma.")).toBeVisible();
+	await expect(page.getByText("Nenhuma disciplina específica ligada. Ligue uma para criar pins aqui, inclusive na Geral.")).toBeVisible();
 	await shot("unit-none-on");
 	for (const name of ["Hidráulica", "Elétrica", "Pintura"]) {
 		await box(name).click();

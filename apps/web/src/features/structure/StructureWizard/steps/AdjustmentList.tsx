@@ -1,5 +1,6 @@
 import { SlidersHorizontal, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
+import { TextLines } from "@/components/TextLines";
 import { Button } from "@/components/ui/button";
 import { joinWithAnd } from "../../disciplines/disciplinesText";
 import type { DisciplineDefaults } from "../draft/disciplineAdjustments";
@@ -145,9 +146,11 @@ export function AdjustmentList({
 			</p>
 			{draft.adjustments.length === 0 ? (
 				<p className="rounded-lg border border-border p-(--space-3) text-sm text-muted-foreground">
-					{extending
-						? "Nenhum ajuste. Cada local começa com suas disciplinas padrão."
-						: "Nenhum ajuste."}
+					<TextLines>
+						{extending
+							? "Nenhum ajuste.\nCada local começa com suas disciplinas padrão."
+							: "Nenhum ajuste."}
+					</TextLines>
 				</p>
 			) : (
 				<ul className="divide-y divide-border rounded-lg border border-border">

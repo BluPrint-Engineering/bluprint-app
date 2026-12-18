@@ -129,7 +129,7 @@ export function AddRoomRow({
 					error={
 						error ??
 						(failed
-							? "Não foi possível adicionar o cômodo. Confira sua conexão e tente de novo."
+							? "Não foi possível adicionar o cômodo.\nConfira sua conexão e tente de novo."
 							: undefined)
 					}
 				/>

@@ -1,4 +1,5 @@
 import { CircleAlert } from "lucide-react";
+import { TextLines } from "@/components/TextLines";
 import {
 	Field,
 	FieldDescription,
@@ -62,7 +63,7 @@ export function RangeInput({
 			{error !== undefined && (
 				<FieldError id={`${id}-error`} className="flex gap-(--space-1)">
 					<CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-					{error}
+					<TextLines>{error}</TextLines>
 				</FieldError>
 			)}
 			{helpId && <FieldDescription id={helpId}>{help}</FieldDescription>}

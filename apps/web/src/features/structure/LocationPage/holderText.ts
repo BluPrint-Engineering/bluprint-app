@@ -31,7 +31,7 @@ export function holderText(holder: RoomHolder) {
 		droppedRooms: `Tirados ${ofThis}`,
 		changeTypologyTitle: (name: string) =>
 			`Trocar a tipologia ${typologyOf(name)}`,
-		changeTypologyDescription: `Os cômodos passam a ser os da tipologia escolhida. Cômodo com pins continua ${inThe}.`,
+		changeTypologyDescription: `Os cômodos passam a ser os da tipologia escolhida.\nCômodo com pins continua ${inThe}.`,
 		nowFollows: (name: string, typology: string) =>
 			`${The} ${name} agora segue a tipologia ${typology}.`,
 		leftWithoutTypology: (name: string) =>
@@ -41,6 +41,6 @@ export function holderText(holder: RoomHolder) {
 		roomGone: (name: string) => `O cômodo ${name} não existe mais ${inThis}.`,
 		roomBack: (name: string) => `O cômodo ${name} já está de volta ${inThis}.`,
 		returnFailed: (name: string) =>
-			`Não foi possível voltar ${the} ${name} à tipologia. Confira sua conexão e tente de novo.`,
+			`Não foi possível voltar ${the} ${name} à tipologia.\nConfira sua conexão e tente de novo.`,
 	};
 }

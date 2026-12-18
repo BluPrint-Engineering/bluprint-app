@@ -14,10 +14,10 @@ function ofLocation({ type, name }: Located): string {
 }
 
 export const disciplinesFailedText = (location: Located) =>
-	`As disciplinas ${ofLocation(location)} não mudaram. Confira a conexão e tente de novo.`;
+	`As disciplinas ${ofLocation(location)} não mudaram.\nConfira sua conexão e tente de novo.`;
 
 export const NONE_TURNED_ON =
-	"Nenhuma disciplina específica ligada. Pin novo aqui, nem na Geral, só depois de ligar uma.";
+	"Nenhuma disciplina específica ligada.\nLigue uma para criar pins aqui, inclusive na Geral.";
 
 export const OFF_HERE = "Desligada neste local.";
 
@@ -31,10 +31,10 @@ export const GENERAL_NOTE = "Geral vale em todo local e não entra na lista.";
 
 export function ownListHelp(type: LocationDetail["type"]) {
 	if (type === "floor") {
-		return `As unidades e áreas comuns têm suas próprias listas. ${GENERAL_NOTE}`;
+		return `As unidades e áreas comuns têm suas próprias listas.\n${GENERAL_NOTE}`;
 	}
 	if (type === "tower") {
-		return `Os andares, unidades e áreas comuns têm suas próprias listas. ${GENERAL_NOTE}`;
+		return `Os andares, unidades e áreas comuns têm suas próprias listas.\n${GENERAL_NOTE}`;
 	}
 	return GENERAL_NOTE;
 }
@@ -48,15 +48,15 @@ export const NO_FLOORS = "Esta torre ainda não tem andares.";
 export const EMPTY_FLOOR = "Este andar não tem unidade nem área comum.";
 export const EMPTY_TOWER = "Esta torre não tem unidade nem área comum.";
 export const BATCH_GONE_TEXT =
-	"Um dos locais marcados não existe mais. Confira a lista e aplique de novo.";
-export const BATCH_FAILED_TEXT = "Confira a conexão e tente de novo.";
+	"Um dos locais marcados não existe mais.\nConfira a lista e aplique de novo.";
+export const BATCH_FAILED_TEXT = "Confira sua conexão e tente de novo.";
 export const BATCH_TOUCH_NOTE = "O lote muda só as disciplinas que você tocar.";
-export const BATCH_HELP = `As outras disciplinas ficam como estão em cada local. O lote muda as unidades e áreas comuns dali, e não a lista do próprio andar ou torre. ${GENERAL_NOTE}`;
+export const BATCH_HELP = `As outras disciplinas ficam como estão em cada local.\nO lote muda as unidades e áreas comuns dali, e não a lista do próprio andar ou torre.\n${GENERAL_NOTE}`;
 export const NEW_DISCIPLINE_HELP =
-	"Andares e torres começam só com Hidráulica e Elétrica. Cor e planta própria se ajustam na configuração da obra, em Disciplinas.";
+	"Andares e torres começam só com Hidráulica e Elétrica.\nCor e planta própria se ajustam na configuração da obra, em Disciplinas.";
 export const BATCH_READING = "Lendo as disciplinas dos locais…";
 export const BATCH_READ_FAILED =
-	"Não deu para ler as disciplinas destes locais. Confira a conexão e tente de novo.";
+	"Não deu para ler as disciplinas destes locais.\nConfira sua conexão e tente de novo.";
 
 export const batchMixedText = (on: number, of: number) =>
 	`Ligada em ${on} de ${of} locais.`;

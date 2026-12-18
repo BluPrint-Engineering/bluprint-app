@@ -266,9 +266,10 @@ describe("invite link response and states (#87)", () => {
 			});
 			await click();
 			expect(
-				await screen.findByText(
-					"Não foi possível responder ao convite. Confira sua conexão e tente de novo.",
-				),
+				await screen.findByText("Não foi possível responder ao convite."),
+			).toBeVisible();
+			expect(
+				screen.getByText("Confira sua conexão e tente de novo."),
 			).toBeVisible();
 			expect(
 				screen.getByRole("button", { name: "Aceitar e entrar" }),

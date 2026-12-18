@@ -104,7 +104,7 @@ describe("validateDraft", () => {
 
 		expect(validateDraft(draft)).toEqual({
 			"range-0-1-overlap":
-				"O 10º andar já está na faixa 1. Cada andar fica numa faixa só.",
+				"O 10º andar já está na faixa 1.\nCada andar fica numa faixa só.",
 		});
 		expect(firstInvalidField(draft, validateDraft(draft))).toEqual({
 			id: "range-0-1-first",

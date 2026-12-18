@@ -74,7 +74,7 @@ export function newFloorsLead(tower: StructureTower, named: boolean): string {
 
 export function hallRepeatLine(tower: StructureTower, named: boolean): string {
 	const whose = named ? `da ${tower.name}` : "da obra";
-	return `Repete a escolha ${whose}. Desmarque para não criar os halls só nesta adição.`;
+	return `Repete a escolha ${whose}.\nDesmarque para não criar os halls só nesta adição.`;
 }
 
 export interface ExtendFacts {

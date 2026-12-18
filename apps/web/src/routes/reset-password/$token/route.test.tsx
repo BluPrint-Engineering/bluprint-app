@@ -1,7 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { PASSWORD_COMPROMISED_MESSAGE } from "@/features/auth/passwordMessages";
 import { json, problem, renderAt, signedIn, stubApi } from "@/test/renderApp";
 
 const TOKEN = "pR4mXq9ZtL2vB7nK1sW8cD3f";
@@ -153,7 +152,9 @@ describe("reset password route", () => {
 		await save();
 
 		expect(
-			await screen.findByText(PASSWORD_COMPROMISED_MESSAGE),
+			await screen.findByText(
+				"Essa senha já apareceu em vazamentos de outros sites. Escolha outra.",
+			),
 		).toBeInTheDocument();
 
 		await save();

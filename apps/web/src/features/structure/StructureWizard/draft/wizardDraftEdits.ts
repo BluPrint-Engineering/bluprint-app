@@ -206,11 +206,11 @@ export function withNumbering(
 				const named = `A faixa ${at + 1} da ${towerLabel(draft, index)}`;
 				const limit = `Com letras, o máximo é ${MAX_LETTER_STACKS}, de A a Z.`;
 				if (span.count > MAX_LETTER_STACKS) {
-					return { refusal: `${named} tem ${span.count} finais. ${limit}` };
+					return { refusal: `${named} tem ${span.count} finais.\n${limit}` };
 				}
 				if (span.highest > MAX_LETTER_STACKS) {
 					return {
-						refusal: `${named} vai até o final ${span.highest}. ${limit}`,
+						refusal: `${named} vai até o final ${span.highest}.\n${limit}`,
 					};
 				}
 			}

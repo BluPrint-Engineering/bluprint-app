@@ -77,7 +77,7 @@ describe("what the batch shows, read from the server, after the ruling that it c
 
 		expect(
 			await inside().findByText(
-				"Não deu para ler as disciplinas destes locais. Confira a conexão e tente de novo.",
+				"Não deu para ler as disciplinas destes locais. Confira sua conexão e tente de novo.",
 			),
 		).toBeVisible();
 		expect(applyButton()).toBeDisabled();

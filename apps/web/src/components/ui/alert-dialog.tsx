@@ -1,6 +1,7 @@
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 import type * as React from "react";
 
+import { TextLines } from "@/components/TextLines";
 import { cn } from "@/lib/utils";
 
 function AlertDialog({
@@ -66,6 +67,7 @@ function AlertDialogTitle({
 
 function AlertDialogDescription({
 	className,
+	children,
 	...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Description>) {
 	return (
@@ -73,7 +75,9 @@ function AlertDialogDescription({
 			data-slot="alert-dialog-description"
 			className={cn("text-sm text-foreground", className)}
 			{...props}
-		/>
+		>
+			{props.asChild ? children : <TextLines>{children}</TextLines>}
+		</AlertDialogPrimitive.Description>
 	);
 }
 

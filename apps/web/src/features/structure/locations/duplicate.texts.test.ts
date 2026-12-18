@@ -34,45 +34,45 @@ describe("duplicate texts", () => {
 
 	test("asks for another floor number when copied units are taken", () => {
 		expect(copiedUnitsTakenText(["1401"], true)).toBe(
-			"Já existe a unidade “1401” nesta torre. Troque o número do andar e tente de novo.",
+			"Já existe a unidade “1401” nesta torre.\nTroque o número do andar e tente de novo.",
 		);
 		expect(copiedUnitsTakenText(["1401", "1402"], true, "Torre A")).toBe(
-			"Já existem as unidades “1401” e “1402” na Torre A. Troque o número do andar e tente de novo.",
+			"Já existem as unidades “1401” e “1402” na Torre A.\nTroque o número do andar e tente de novo.",
 		);
 	});
 
 	test("says the location to copy was removed, by its kind", () => {
 		expect(duplicateGoneText("unit", "903")).toBe(
-			"A unidade 903 foi excluída e não pode mais ser duplicada. Feche para ver a estrutura atualizada.",
+			"A unidade 903 foi excluída e não pode mais ser duplicada.\nFeche para ver a estrutura atualizada.",
 		);
 		expect(duplicateGoneText("floor", "9º andar")).toBe(
-			"O 9º andar foi excluído e não pode mais ser duplicado. Feche para ver a estrutura atualizada.",
+			"O 9º andar foi excluído e não pode mais ser duplicado.\nFeche para ver a estrutura atualizada.",
 		);
 		expect(duplicateGoneText("floor", "Cobertura")).toBe(
-			"O andar Cobertura foi excluído e não pode mais ser duplicado. Feche para ver a estrutura atualizada.",
+			"O andar Cobertura foi excluído e não pode mais ser duplicado.\nFeche para ver a estrutura atualizada.",
 		);
 		expect(duplicateGoneText("tower", "Torre A")).toBe(
-			"A Torre A foi excluída e não pode mais ser duplicada. Feche para ver a estrutura atualizada.",
+			"A Torre A foi excluída e não pode mais ser duplicada.\nFeche para ver a estrutura atualizada.",
 		);
 		expect(duplicateGoneText("tower", "Bloco 1")).toBe(
-			"A torre Bloco 1 foi excluída e não pode mais ser duplicada. Feche para ver a estrutura atualizada.",
+			"A torre Bloco 1 foi excluída e não pode mais ser duplicada.\nFeche para ver a estrutura atualizada.",
 		);
 	});
 
 	test("says a copy past the locations per request limit is too large", () => {
 		expect(plain(duplicateTooLargeText(5112))).toBe(
-			"Esta cópia tem 5.112 locais e o limite é 5.000 por vez. Duplique os andares um a um.",
+			"Esta cópia tem 5.112 locais e o limite é 5.000 por vez.\nDuplique os andares um a um.",
 		);
 	});
 
 	test("asks to try again when copy names were just taken", () => {
 		expect(copiedUnitsTakenText(["Loja 1 cópia 1"], false)).toBe(
-			"A unidade “Loja 1 cópia 1” acabou de ser criada nesta torre. Tente de novo para usar o próximo número de cópia.",
+			"A unidade “Loja 1 cópia 1” acabou de ser criada nesta torre.\nTente de novo para usar o próximo número de cópia.",
 		);
 		expect(
 			copiedUnitsTakenText(["Loja 1 cópia 1", "Loja 2 cópia 1"], false),
 		).toBe(
-			"As unidades “Loja 1 cópia 1” e “Loja 2 cópia 1” acabaram de ser criadas nesta torre. Tente de novo para usar o próximo número de cópia.",
+			"As unidades “Loja 1 cópia 1” e “Loja 2 cópia 1” acabaram de ser criadas nesta torre.\nTente de novo para usar o próximo número de cópia.",
 		);
 	});
 });

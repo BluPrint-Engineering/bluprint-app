@@ -1,6 +1,7 @@
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type * as React from "react";
 
+import { TextLines } from "@/components/TextLines";
 import { cn } from "@/lib/utils";
 
 function Dialog({
@@ -69,6 +70,7 @@ function DialogTitle({
 
 function DialogDescription({
 	className,
+	children,
 	...props
 }: React.ComponentProps<typeof DialogPrimitive.Description>) {
 	return (
@@ -76,7 +78,9 @@ function DialogDescription({
 			data-slot="dialog-description"
 			className={cn("text-sm text-muted-foreground", className)}
 			{...props}
-		/>
+		>
+			{props.asChild ? children : <TextLines>{children}</TextLines>}
+		</DialogPrimitive.Description>
 	);
 }
 

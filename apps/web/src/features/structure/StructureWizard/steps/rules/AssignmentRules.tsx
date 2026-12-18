@@ -1,5 +1,6 @@
 import { CircleAlert, Plus } from "lucide-react";
 import { HelpTip } from "@/components/HelpTip";
+import { TextLines } from "@/components/TextLines";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -11,6 +12,10 @@ import { withNewRule } from "../../draft/wizardDraftRules";
 import { FOCUS_BLOCK } from "../fieldStyles";
 import { conflictText } from "./conflictText";
 import { RuleCard } from "./RuleCard";
+
+const MISSING_FINAL = "Final que a torre não tem fica de fora, sem erro.";
+const UNRULED_UNIT =
+	"Unidade sem regra fica sem tipologia, e os cômodos dela se cadastram nela.";
 
 export const RULES_ID = "assignment-rules";
 
@@ -49,14 +54,15 @@ export function AssignmentRules({
 						section="Onde se aplica"
 						title={<span className="font-medium">Onde se aplica</span>}
 					>
-						Final que a torre não tem fica de fora, sem erro. Unidade sem regra
-						fica sem tipologia, e os cômodos dela se cadastram nela.
+						{`${MISSING_FINAL}\n${UNRULED_UNIT}`}
 					</HelpTip>
 				)}
 				<p className="text-sm text-pretty text-muted-foreground">
-					{extending
-						? "Cada regra dá uma tipologia às unidades dos finais e andares escolhidos. Final que a torre não tem fica de fora, sem erro."
-						: "Cada regra dá uma tipologia a finais e andares."}
+					<TextLines>
+						{extending
+							? `Cada regra dá uma tipologia às unidades dos finais e andares escolhidos.\n${MISSING_FINAL}`
+							: "Cada regra dá uma tipologia a finais e andares."}
+					</TextLines>
 				</p>
 			</div>
 			{conflicts && (
@@ -119,8 +125,7 @@ export function AssignmentRules({
 			</Button>
 			{extending && (
 				<span className="text-sm text-pretty text-muted-foreground">
-					Unidade sem regra fica sem tipologia, e os cômodos dela se cadastram
-					nela.
+					{UNRULED_UNIT}
 				</span>
 			)}
 		</div>

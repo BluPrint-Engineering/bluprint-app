@@ -18,13 +18,13 @@ import { locationOf } from "./duplicateDrafts";
 import { duplicatedToast, duplicateGoneText } from "./duplicateText";
 
 const DUPLICATE_FAILED =
-	"Não foi possível duplicar. Confira sua conexão e tente de novo.";
+	"Não foi possível duplicar.\nConfira sua conexão e tente de novo.";
 
 const DUPLICATE_STALE =
-	"Outra pessoa mudou as unidades ou áreas comuns enquanto você duplicava. A estrutura foi atualizada: confira e tente de novo.";
+	"Outra pessoa mudou as unidades ou áreas comuns enquanto você duplicava.\nA estrutura foi atualizada: confira e tente de novo.";
 
 const DUPLICATE_REFUSED =
-	"A estrutura mudou enquanto você duplicava. Recarregue a página e tente de novo.";
+	"A estrutura mudou enquanto você duplicava.\nRecarregue a página e tente de novo.";
 
 function readDuplicateError(
 	source: DuplicateSource,

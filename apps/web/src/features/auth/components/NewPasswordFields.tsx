@@ -31,7 +31,7 @@ export const newPasswordSchema = z
 
 export type NewPasswordValues = z.infer<typeof newPasswordSchema>;
 
-const PASSWORD_HINT = `De ${PASSWORD_MIN_LENGTH} a ${PASSWORD_MAX_LENGTH} caracteres. Pode ser uma frase.`;
+const PASSWORD_HINT = `De ${PASSWORD_MIN_LENGTH} a ${PASSWORD_MAX_LENGTH} caracteres.\nPode ser uma frase.`;
 
 export function NewPasswordFields({
 	passwordLabel,

@@ -159,7 +159,7 @@ describe("LoginPage", () => {
 		await waitFor(() => {
 			expect(
 				screen.getByText(
-					"Muitas tentativas seguidas. Aguarde um minuto e tente de novo.",
+					"Muitas tentativas seguidas. Espere 1 minuto e tente de novo.",
 				),
 			).toBeInTheDocument();
 		});
@@ -176,9 +176,7 @@ describe("LoginPage", () => {
 
 		await waitFor(() => {
 			expect(
-				screen.getByText(
-					"Não foi possível entrar agora. Verifique sua conexão e tente de novo.",
-				),
+				screen.getByText("Confira sua conexão e tente de novo."),
 			).toBeInTheDocument();
 		});
 	});

@@ -4,7 +4,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
 
 const DELIVER_FAILED =
-	"Não foi possível entregar a obra. Confira sua conexão e tente de novo.";
+	"Não foi possível entregar a obra.\nConfira sua conexão e tente de novo.";
 
 export function Confirmation({
 	checkboxRef,

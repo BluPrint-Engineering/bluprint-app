@@ -120,7 +120,7 @@ describe("copying a tipologia", () => {
 		).toBeInTheDocument();
 		expect(
 			within(alert).getByText(
-				"A cópia não foi criada. Confira a conexão e tente de novo.",
+				"A cópia não foi criada. Confira sua conexão e tente de novo.",
 			),
 		).toBeInTheDocument();
 		expect(nameField()).toHaveValue("Tipologia Z");

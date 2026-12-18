@@ -1,4 +1,5 @@
 import type { Ref } from "react";
+import { TextLines } from "@/components/TextLines";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { duplicateLine, duplicateOverText } from "./reserveText";
@@ -51,7 +52,7 @@ export function DuplicateCount({
 	if (remaining === undefined) return null;
 	return (
 		<p id={id} className="text-sm text-muted-foreground">
-			{duplicateLine(toCreate, remaining)}
+			<TextLines>{duplicateLine(toCreate, remaining)}</TextLines>
 		</p>
 	);
 }

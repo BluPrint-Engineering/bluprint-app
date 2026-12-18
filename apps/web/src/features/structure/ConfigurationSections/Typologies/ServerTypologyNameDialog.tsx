@@ -50,8 +50,9 @@ export function ServerTypologyNameDialog({
 			{form.failed && (
 				<Alert variant="destructive">
 					<AlertDescription>
-						Não foi possível salvar a tipologia. Confira sua conexão e tente de
-						novo.
+						{
+							"Não foi possível salvar a tipologia.\nConfira sua conexão e tente de novo."
+						}
 					</AlertDescription>
 				</Alert>
 			)}

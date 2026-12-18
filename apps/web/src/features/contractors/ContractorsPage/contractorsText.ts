@@ -11,9 +11,9 @@ export const DEACTIVATED_HELP = [
 ];
 export const LEAVES_NEW_PINS = "Sai da lista de pin novo.";
 export const SAVE_FAILED =
-	"Não foi possível salvar a empresa. Confira sua conexão e tente de novo.";
+	"Não foi possível salvar a empresa.\nConfira sua conexão e tente de novo.";
 export const DEACTIVATE_FAILED =
-	"Não foi possível desativar a empresa. Confira sua conexão e tente de novo.";
+	"Não foi possível desativar a empresa.\nConfira sua conexão e tente de novo.";
 export const NAME_TAKEN_ON_SERVER = "Esse nome já existe nesta obra.";
 
 export const actionsLabel = (name: string) => `Ações de ${name}`;
@@ -24,7 +24,7 @@ export const deactivatedText = (name: string) => `${name} desativada.`;
 export const reactivatedText = (name: string) =>
 	`${name} voltou para a lista de pin novo.`;
 export const reactivateFailedText = (name: string) =>
-	`Não foi possível reativar ${name}. Confira sua conexão e tente de novo.`;
+	`Não foi possível reativar ${name}.\nConfira sua conexão e tente de novo.`;
 
 export function pendingText(count: number): string {
 	if (count === 0) return "nenhum pendente";

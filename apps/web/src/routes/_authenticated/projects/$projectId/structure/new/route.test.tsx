@@ -62,7 +62,7 @@ describe("structure wizard", { timeout: 30_000 }, () => {
 			);
 			expect(
 				screen.getByText(
-					"Uma torre nova começa igual à anterior, sem o Hall em cada andar. Com uma torre só, ela não aparece na navegação: a obra abre direto na fachada. Depois de criar, qualquer nome se troca na própria unidade.",
+					"Uma torre nova começa igual à anterior, sem o Hall em cada andar. Com uma torre só, a obra abre direto na fachada. Depois de criar, qualquer nome se troca na própria unidade.",
 				),
 			).toBeInTheDocument();
 			expect(

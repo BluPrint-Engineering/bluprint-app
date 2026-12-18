@@ -29,7 +29,7 @@ type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 
 function requestFailureMessage(error: unknown): string {
 	return error instanceof AuthRequestError && error.status === RATE_LIMITED
-		? "Muitos pedidos seguidos. Espere 1 hora e tente de novo."
+		? "Muitos pedidos seguidos.\nEspere 1 hora e tente de novo."
 		: "Confira sua conexão e tente de novo.";
 }
 

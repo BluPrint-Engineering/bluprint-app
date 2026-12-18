@@ -9,6 +9,7 @@ import {
 	PARTIAL_EMAIL,
 	RESULTS_LABEL,
 	SEARCH_FAILED,
+	SEARCH_FAILED_DETAIL,
 	SEARCHING,
 } from "./addPeopleText";
 import type { PersonOption, SearchList } from "./usePeopleSearch";
@@ -175,7 +176,9 @@ export function PeopleResults({
 		return (
 			<div role="status" className={FRAME}>
 				{list.kind === "searching" && <Note title={SEARCHING} />}
-				{list.kind === "failed" && <Note title={SEARCH_FAILED} />}
+				{list.kind === "failed" && (
+					<Note title={SEARCH_FAILED} detail={SEARCH_FAILED_DETAIL} />
+				)}
 				{list.kind === "nobody" && (
 					<Note title={NOBODY} detail={NOBODY_DETAIL} />
 				)}

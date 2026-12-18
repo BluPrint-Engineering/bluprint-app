@@ -85,7 +85,7 @@ describe("what the batch reads again, and when (ADR 0099)", () => {
 
 		expect(
 			await screen.findByText(
-				"Não deu para ler as disciplinas destes locais. Confira a conexão e tente de novo.",
+				"Não deu para ler as disciplinas destes locais. Confira sua conexão e tente de novo.",
 			),
 		).toBeVisible();
 		expect(applyButton()).toBeDisabled();

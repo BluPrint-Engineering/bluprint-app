@@ -87,8 +87,8 @@ export const Route = createFileRoute(
 				localStorage.removeItem(key);
 				toast.info(
 					adding
-						? "A torre não existe mais. O rascunho foi descartado."
-						: "Esta obra já tem estrutura. O rascunho foi descartado.",
+						? "A torre não existe mais.\nO rascunho foi descartado."
+						: "Esta obra já tem estrutura.\nO rascunho foi descartado.",
 				);
 			}
 			throw redirect({ to: "/projects/$projectId", params, replace: true });

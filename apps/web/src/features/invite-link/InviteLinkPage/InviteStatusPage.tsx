@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Building2, CircleAlert, CircleCheck, Mail, X } from "lucide-react";
 import type { ComponentProps } from "react";
+import { TextLines } from "@/components/TextLines";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -102,7 +103,9 @@ export function OtherEmailPage({
 		>
 			{failed ? (
 				<span role="alert">
-					Não foi possível sair. Confira sua conexão e tente de novo.
+					<TextLines>
+						{"Não foi possível sair.\nConfira sua conexão e tente de novo."}
+					</TextLines>
 				</span>
 			) : null}
 		</StatusPage>

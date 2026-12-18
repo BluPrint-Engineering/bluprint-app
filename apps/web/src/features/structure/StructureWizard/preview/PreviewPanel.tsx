@@ -2,6 +2,7 @@ import { SlidersHorizontal } from "lucide-react";
 import { type RefObject, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { HelpTip } from "@/components/HelpTip";
+import { TextLines } from "@/components/TextLines";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -149,10 +150,7 @@ function Failures({ failed, names }: StructureSubmit["failures"]) {
 		<>
 			{failed && (
 				<Alert variant="destructive">
-					<AlertDescription>
-						Não foi possível criar a estrutura. Confira sua conexão e tente de
-						novo. Nada foi salvo.
-					</AlertDescription>
+					<AlertDescription>{CREATE_FAILED}</AlertDescription>
 				</Alert>
 			)}
 			{names !== undefined && (
@@ -164,16 +162,20 @@ function Failures({ failed, names }: StructureSubmit["failures"]) {
 	);
 }
 
+const CREATE_FAILED =
+	"Não foi possível criar a estrutura.\nNada foi salvo.\nConfira sua conexão e tente de novo.";
+
 export const PREVIEW_HELP =
-	"A estrutura também se ajusta na configuração da obra. Até criar, o rascunho fica guardado, mesmo se a página for atualizada.";
+	"A estrutura também se ajusta na configuração da obra.\nAté criar, o rascunho fica guardado, mesmo se a página for atualizada.";
+
+const EXTEND_NOTE =
+	"Nada é salvo antes de adicionar.\nDepois, tudo se ajusta na fachada e na configuração.\nO rascunho fica guardado até lá, mesmo se a página for atualizada.";
 
 function Note({ extending }: { extending: boolean }) {
 	if (extending)
 		return (
 			<p className="text-sm text-muted-foreground">
-				Nada é salvo antes de adicionar. Depois, tudo se ajusta na fachada e na
-				configuração. O rascunho fica guardado até lá, mesmo se a página for
-				atualizada.
+				<TextLines>{EXTEND_NOTE}</TextLines>
 			</p>
 		);
 	return (

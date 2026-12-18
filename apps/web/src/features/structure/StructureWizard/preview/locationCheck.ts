@@ -169,7 +169,7 @@ function disciplinesOf(
 		.filter(({ id }) => selected.has(id))
 		.map(({ name }) => name);
 	return names.length
-		? `${joined(names)}. Geral vale sempre.`
+		? `${joined(names)}.\nGeral vale sempre.`
 		: "Sem disciplina específica.";
 }
 
@@ -222,7 +222,7 @@ export function locationCheck({
 			value:
 				found.kind === "unit"
 					? "Usa 1 da reserva."
-					: "Usa 1 da reserva. É área comum: não tem número de apartamento nem status de venda.",
+					: "Usa 1 da reserva.\nÉ área comum: não tem número de apartamento nem status de venda.",
 		},
 	};
 }

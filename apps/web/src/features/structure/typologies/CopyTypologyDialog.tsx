@@ -70,7 +70,7 @@ export function CopyTypologyDialog({
 					<CircleAlert aria-hidden="true" />
 					<AlertTitle>Não foi possível copiar</AlertTitle>
 					<AlertDescription>
-						A cópia não foi criada. Confira a conexão e tente de novo.
+						{"A cópia não foi criada.\nConfira sua conexão e tente de novo."}
 					</AlertDescription>
 				</Alert>
 			)}

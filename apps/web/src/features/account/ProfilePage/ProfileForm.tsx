@@ -24,7 +24,7 @@ import { useProfileLeaveGuard } from "./useProfileLeaveGuard";
 
 const NAME_TOO_SHORT = `O nome precisa de pelo menos ${PERSON_NAME_MIN_LENGTH} letras.`;
 const SAVE_FAILED =
-	"Não foi possível salvar. Confira sua conexão e tente de novo.";
+	"Não foi possível salvar.\nConfira sua conexão e tente de novo.";
 
 function restoredProfile(
 	variables: unknown,

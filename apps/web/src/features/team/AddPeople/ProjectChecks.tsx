@@ -2,6 +2,7 @@ import type { TeamAdditionProject } from "@bluprint/shared";
 import { useId } from "react";
 import { CheckRow } from "@/components/CheckRow";
 import { HelpTip } from "@/components/HelpTip";
+import { TextLines } from "@/components/TextLines";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -41,7 +42,7 @@ function Reading({
 	return (
 		<div className="grid gap-(--space-3)">
 			<p className="text-sm text-pretty text-muted-foreground">
-				{PROJECTS_FAILED}
+				<TextLines>{PROJECTS_FAILED}</TextLines>
 			</p>
 			<Button
 				type="button"

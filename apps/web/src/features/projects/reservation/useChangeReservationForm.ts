@@ -24,7 +24,7 @@ import {
 } from "./reservationRules";
 
 export const SAVE_FAILED =
-	"Não foi possível salvar a reserva. Confira sua conexão e tente de novo.";
+	"Não foi possível salvar a reserva.\nConfira sua conexão e tente de novo.";
 const NOT_CHANGED = "A reserva não foi alterada.";
 
 function refusalMessage(failure: Error) {
@@ -70,7 +70,7 @@ function useSaveReservation(
 			}
 			const refusal = refusalMessage(failure);
 			if (shown.current) setRefused(refusal);
-			else toast.error(refusal ? `${NOT_CHANGED} ${refusal}` : SAVE_FAILED);
+			else toast.error(refusal ? `${NOT_CHANGED}\n${refusal}` : SAVE_FAILED);
 		},
 	});
 }

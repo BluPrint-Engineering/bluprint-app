@@ -3,7 +3,7 @@ import { ImageUnreadableError } from "@/features/files/reduceImage";
 
 export const VIEWER_FAILED = "Foto não salva.";
 export const DELETE_FAILED = "Foto não apagada.";
-export const VIEWER_UNREADABLE = "Não consegui abrir a foto. Escolha outra.";
+export const VIEWER_UNREADABLE = "Não consegui abrir a foto.\nEscolha outra.";
 
 export function useViewerWork() {
 	const [busy, setBusy] = useState(false);

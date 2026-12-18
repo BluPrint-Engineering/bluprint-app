@@ -5,7 +5,7 @@ import { SectionHeading } from "../../components/SectionHeading";
 import { ROLE_LABELS } from "../../peopleText";
 
 const HELP =
-	"O papel padrão só preenche o papel quando a pessoa entra numa obra. As obras em que ela já está não mudam.";
+	"O papel padrão só preenche o papel quando a pessoa entra numa obra.\nAs obras em que ela já está não mudam.";
 
 function isEffectiveRole(value: string): value is EffectiveRole {
 	return (effectiveRoles as readonly string[]).includes(value);

@@ -1,6 +1,7 @@
 import { CircleHelp } from "lucide-react";
 import { Collapsible } from "radix-ui";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { TextLines } from "@/components/TextLines";
 import { cn } from "@/lib/utils";
 
 const openTips: (HTMLElement | null)[] = [];
@@ -99,14 +100,14 @@ export function HelpTip({
 			>
 				<div
 					className={cn(
-						"rounded-lg border bg-muted p-(--space-3) text-sm text-pretty",
+						"grid gap-(--space-2) rounded-lg border bg-muted p-(--space-3) text-sm text-pretty",
 						"motion-safe:group-data-[state=open]/panel:animate-in motion-safe:group-data-[state=open]/panel:fade-in-0 motion-safe:group-data-[state=open]/panel:slide-in-from-top-1",
 						"motion-safe:group-data-[state=closed]/panel:animate-out motion-safe:group-data-[state=closed]/panel:fade-out-0 motion-safe:group-data-[state=closed]/panel:slide-out-to-top-1",
 						"motion-safe:group-data-[state=open]/panel:animation-duration-180 motion-safe:group-data-[state=closed]/panel:animation-duration-120",
 						"motion-safe:[--tw-ease:var(--ease-standard)]",
 					)}
 				>
-					{children}
+					<TextLines>{children}</TextLines>
 				</div>
 			</Collapsible.Content>
 		</Collapsible.Root>

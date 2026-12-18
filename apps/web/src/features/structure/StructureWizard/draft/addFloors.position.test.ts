@@ -140,7 +140,7 @@ describe("a new floor's place among the ones the tower has", () => {
 
 		expect(validateDraft(again, extendFacts(renamed, true))).toEqual({
 			[`${range.key}-first`]:
-				"A Torre A já tem a unidade 1101. Use outro andar ou outros finais.",
+				"A Torre A já tem a unidade 1101.\nUse outro andar ou outros finais.",
 		});
 	});
 
@@ -154,7 +154,7 @@ describe("a new floor's place among the ones the tower has", () => {
 
 		expect(validateDraft(draft, extendFacts(renamed, false))).toEqual({
 			[`${range.key}-first`]:
-				"A obra já tem a unidade 1301. Use outro andar ou outros finais.",
+				"A obra já tem a unidade 1301.\nUse outro andar ou outros finais.",
 		});
 	});
 });

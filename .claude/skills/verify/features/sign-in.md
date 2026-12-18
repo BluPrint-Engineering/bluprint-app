@@ -44,5 +44,5 @@ Preconditions:
 - `getByLabel("Senha")` without `{ exact: true }` also matches the show-password toggle.
 - Sign-in allows 5 attempts per minute per client IP, failed ones included. `drive.ts` gives every device run its own IP, so each device has its own budget of 5: the full journey spends 2 and `--as admin|manager|assistant` spends 1 more, and other drives in the instance never exhaust it.
 - `auth-expired-restore` spends 3 sign-ins of the device's budget of 5 on top of the 1 of `--as admin`.
-- A journey that hits `Muitas tentativas seguidas. Aguarde um minuto e tente de novo.` on purpose (`auth-rate-limit`) makes all its attempts on one device; it is the limit working, not a broken login.
+- A journey that hits `Muitas tentativas seguidas.` / `Espere 1 minuto e tente de novo.` on purpose (`auth-rate-limit`) makes all its attempts on one device; it is the limit working, not a broken login.
 - The login layout must not move when the theme changes. A shifted field or button is a defect even when the colours are right. Wait about a second after the theme click before the second `shot`, or the fade looks like a move.

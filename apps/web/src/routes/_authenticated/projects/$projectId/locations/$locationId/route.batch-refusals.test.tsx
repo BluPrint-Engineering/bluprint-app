@@ -99,7 +99,7 @@ describe("what the batch refuses", () => {
 
 		const alert = await inside().findByRole("alert");
 		expect(alert).toHaveTextContent("Nada mudou");
-		expect(alert).toHaveTextContent("Confira a conexão e tente de novo.");
+		expect(alert).toHaveTextContent("Confira sua conexão e tente de novo.");
 		expect(checkedNames()).toEqual([
 			"201",
 			"202",

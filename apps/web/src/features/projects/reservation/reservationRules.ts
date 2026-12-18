@@ -26,7 +26,7 @@ export function freeAfter(
 }
 
 export function belowUsedMessage(used: number) {
-	return `A obra já usa ${used} ${plural(used, "unidade", "unidades")}. A reserva não pode ficar abaixo disso.`;
+	return `A obra já usa ${used} ${plural(used, "unidade", "unidades")}.\nA reserva não pode ficar abaixo disso.`;
 }
 
 export function aboveFreeMessage(free: number) {

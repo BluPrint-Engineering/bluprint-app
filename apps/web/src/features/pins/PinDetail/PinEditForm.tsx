@@ -82,7 +82,7 @@ export function PinEditForm({
 				{failed && (
 					<Alert variant="destructive">
 						<AlertDescription>
-							Não foi possível salvar. Confira sua conexão e tente de novo.
+							{"Não foi possível salvar.\nConfira sua conexão e tente de novo."}
 						</AlertDescription>
 					</Alert>
 				)}

@@ -61,7 +61,9 @@ export function RenameProjectForm({ project, onDone }: RenameProjectFormProps) {
 			{rename.isError && (
 				<Alert variant="destructive">
 					<AlertDescription>
-						Não foi possível salvar o nome. Confira sua conexão e tente de novo.
+						{
+							"Não foi possível salvar o nome.\nConfira sua conexão e tente de novo."
+						}
 					</AlertDescription>
 				</Alert>
 			)}

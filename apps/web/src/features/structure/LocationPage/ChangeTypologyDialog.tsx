@@ -88,16 +88,18 @@ export function ChangeTypologyDialog({
 			{saveFailed && (
 				<Alert variant="destructive">
 					<AlertDescription>
-						Não foi possível trocar a tipologia. Confira sua conexão e tente de
-						novo.
+						{
+							"Não foi possível trocar a tipologia.\nConfira sua conexão e tente de novo."
+						}
 					</AlertDescription>
 				</Alert>
 			)}
 			{loadFailed ? (
 				<Alert variant="destructive">
 					<AlertDescription>
-						Não foi possível carregar as tipologias. Confira sua conexão e tente
-						de novo.
+						{
+							"Não foi possível carregar as tipologias.\nConfira sua conexão e tente de novo."
+						}
 					</AlertDescription>
 					<Button
 						type="button"

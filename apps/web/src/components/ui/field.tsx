@@ -2,6 +2,7 @@
 
 import { cva, type VariantProps } from "class-variance-authority";
 import { useMemo } from "react";
+import { TextLines } from "@/components/TextLines";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
@@ -128,7 +129,11 @@ function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
 	);
 }
 
-function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
+function FieldDescription({
+	className,
+	children,
+	...props
+}: React.ComponentProps<"p">) {
 	return (
 		<p
 			data-slot="field-description"
@@ -139,7 +144,9 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
 				className,
 			)}
 			{...props}
-		/>
+		>
+			<TextLines>{children}</TextLines>
+		</p>
 	);
 }
 
@@ -219,7 +226,7 @@ function FieldError({
 			className={cn("text-sm font-normal text-destructive", className)}
 			{...props}
 		>
-			{content}
+			<TextLines>{content}</TextLines>
 		</div>
 	);
 }

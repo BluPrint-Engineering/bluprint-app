@@ -65,7 +65,7 @@ describe("saving a tipologia (C6, C7)", () => {
 		).toBeInTheDocument();
 		expect(
 			within(alert).getByText(
-				"A Tipologia B não mudou. Confira a conexão e tente de novo.",
+				"A Tipologia B não mudou. Confira sua conexão e tente de novo.",
 			),
 		).toBeInTheDocument();
 		expect(

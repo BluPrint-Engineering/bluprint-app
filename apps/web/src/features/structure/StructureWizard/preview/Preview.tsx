@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { TextLines } from "@/components/TextLines";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -96,12 +97,14 @@ export function ReserveBox({
 	return (
 		<div className={RESERVE_BOX}>
 			<span className="font-semibold">
-				{reserveLine(
-					reserveUsed(plan.spend),
-					balance.reserved,
-					balance.remaining,
-					mode,
-				)}
+				<TextLines>
+					{reserveLine(
+						reserveUsed(plan.spend),
+						balance.reserved,
+						balance.remaining,
+						mode,
+					)}
+				</TextLines>
 			</span>
 			{detail && <span className="text-muted-foreground">{detail}</span>}
 		</div>
@@ -145,8 +148,9 @@ export function UntypedAlert({ plan }: { plan: Plan }) {
 	return (
 		<Alert>
 			<AlertDescription>
-				{plural(plan.untyped, "unidade fica", "unidades ficam")} sem tipologia.
-				Os cômodos delas se cadastram em cada uma.
+				{plan.untyped === 1
+					? "1 unidade fica sem tipologia.\nOs cômodos dela se cadastram nela."
+					: `${plan.untyped} unidades ficam sem tipologia.\nOs cômodos delas se cadastram em cada uma.`}
 			</AlertDescription>
 		</Alert>
 	);

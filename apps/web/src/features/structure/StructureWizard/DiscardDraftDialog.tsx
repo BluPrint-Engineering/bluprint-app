@@ -31,8 +31,8 @@ export function DiscardDraftDialog({
 	const desktop = useIsDesktop();
 	const title = "Descartar o que você montou?";
 	const description = extending
-		? "Nada foi salvo ainda. Os andares e as regras deste rascunho são apagados."
-		: "Nada foi salvo ainda. As torres, as tipologias e as regras deste rascunho são apagadas.";
+		? "Nada foi salvo ainda.\nOs andares e as regras deste rascunho são apagados."
+		: "Nada foi salvo ainda.\nAs torres, as tipologias e as regras deste rascunho são apagadas.";
 	if (desktop)
 		return (
 			<AlertDialog

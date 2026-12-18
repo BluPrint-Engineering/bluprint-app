@@ -36,16 +36,16 @@ describe("followersText", () => {
 describe("unitsChangedText", () => {
 	test("says how many units change and that a changed location keeps its changes", () => {
 		expect(unitsChangedText(typology(18, 0))).toBe(
-			"Salvar muda as 18 unidades da Tipologia B. Um local com alterações mantém o que foi mudado nele.",
+			"Salvar muda as 18 unidades da Tipologia B.\nUm local com alterações mantém o que foi mudado nele.",
 		);
 		expect(unitsChangedText(typology(18, 3))).toBe(
-			"Salvar muda as 18 unidades da Tipologia B. Um local com alterações mantém o que foi mudado nele.",
+			"Salvar muda as 18 unidades da Tipologia B.\nUm local com alterações mantém o que foi mudado nele.",
 		);
 	});
 
 	test("agrees with a single unit and with none", () => {
 		expect(unitsChangedText(typology(1, 0))).toBe(
-			"Salvar muda 1 unidade da Tipologia B. Um local com alterações mantém o que foi mudado nele.",
+			"Salvar muda 1 unidade da Tipologia B.\nUm local com alterações mantém o que foi mudado nele.",
 		);
 		expect(unitsChangedText(typology(0, 0))).toBe(
 			"Nenhuma unidade usa a Tipologia B ainda.",
@@ -54,10 +54,10 @@ describe("unitsChangedText", () => {
 
 	test("speaks of common areas for a common-area typology", () => {
 		expect(unitsChangedText(typology(16, 2, "common_area"))).toBe(
-			"Salvar muda as 16 áreas comuns da Hall padrão. Um local com alterações mantém o que foi mudado nele.",
+			"Salvar muda as 16 áreas comuns da Hall padrão.\nUm local com alterações mantém o que foi mudado nele.",
 		);
 		expect(unitsChangedText(typology(1, 1, "common_area"))).toBe(
-			"Salvar muda 1 área comum da Hall padrão. Um local com alterações mantém o que foi mudado nele.",
+			"Salvar muda 1 área comum da Hall padrão.\nUm local com alterações mantém o que foi mudado nele.",
 		);
 		expect(unitsChangedText(typology(0, 0, "common_area"))).toBe(
 			"Nenhuma área comum usa a Hall padrão ainda.",
@@ -68,19 +68,19 @@ describe("unitsChangedText", () => {
 describe("savedText", () => {
 	test("counts the units updated", () => {
 		expect(savedText(typology(18, 0), 18)).toBe(
-			"Tipologia B salva. 18 unidades atualizadas.",
+			"Tipologia B salva.\n18 unidades atualizadas.",
 		);
 		expect(savedText(typology(18, 0), 1)).toBe(
-			"Tipologia B salva. 1 unidade atualizada.",
+			"Tipologia B salva.\n1 unidade atualizada.",
 		);
 	});
 
 	test("counts the common areas updated", () => {
 		expect(savedText(typology(16, 0, "common_area"), 16)).toBe(
-			"Hall padrão salva. 16 áreas comuns atualizadas.",
+			"Hall padrão salva.\n16 áreas comuns atualizadas.",
 		);
 		expect(savedText(typology(16, 0, "common_area"), 1)).toBe(
-			"Hall padrão salva. 1 área comum atualizada.",
+			"Hall padrão salva.\n1 área comum atualizada.",
 		);
 	});
 
@@ -92,7 +92,7 @@ describe("savedText", () => {
 describe("saveFailedText", () => {
 	test("says the typology did not change", () => {
 		expect(saveFailedText(typology(18, 0))).toBe(
-			"A Tipologia B não mudou. Confira a conexão e tente de novo.",
+			"A Tipologia B não mudou.\nConfira sua conexão e tente de novo.",
 		);
 	});
 });

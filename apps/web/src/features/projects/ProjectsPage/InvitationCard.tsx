@@ -13,8 +13,8 @@ const ROLE_LABEL: Record<DefaultRole, string> = {
 
 export const ALL_PROJECTS = "Todas as obras";
 
-export const REPLY_FAILED =
-	"Não foi possível responder ao convite. Confira sua conexão e tente de novo.";
+const REPLY_FAILED =
+	"Não foi possível responder ao convite.\nConfira sua conexão e tente de novo.";
 
 function Chip({
 	icon: Icon,

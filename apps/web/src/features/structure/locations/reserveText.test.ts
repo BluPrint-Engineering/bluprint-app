@@ -27,19 +27,19 @@ describe("addOneLine", () => {
 describe("reserveLine", () => {
 	test("says what the structure uses of the reservation and what is left after creating", () => {
 		expect(plain(reserveLine(81, 400, 400, "create"))).toBe(
-			"Esta estrutura usa 81 de 400 reservadas. Depois de criar, sobram 319.",
+			"Esta estrutura usa 81 de 400 reservadas.\nDepois de criar, sobram 319.",
 		);
 		expect(plain(reserveLine(80, 400, 81, "create"))).toBe(
-			"Esta estrutura usa 80 de 400 reservadas. Depois de criar, sobra 1.",
+			"Esta estrutura usa 80 de 400 reservadas.\nDepois de criar, sobra 1.",
 		);
 	});
 
 	test("says what the new floors use of what remains and what is left after adding", () => {
 		expect(plain(reserveLine(4, 400, 319, "add"))).toBe(
-			"Estes andares usam 4 das 319 que restam na reserva. Depois de adicionar, sobram 315.",
+			"Estes andares usam 4 das 319 que restam na reserva.\nDepois de adicionar, sobram 315.",
 		);
 		expect(plain(reserveLine(1, 400, 1, "add"))).toBe(
-			"Estes andares usam 1 da 1 que resta na reserva. Depois de adicionar, sobram 0.",
+			"Estes andares usam 1 da 1 que resta na reserva.\nDepois de adicionar, sobram 0.",
 		);
 	});
 
@@ -134,13 +134,13 @@ describe("createdToast", () => {
 describe("nameTakenText", () => {
 	test("names one clash", () => {
 		expect(nameTakenText(["Torre A"])).toBe(
-			"Já existe um local com o nome “Torre A”. Troque esse nome e tente de novo.",
+			"Já existe um local com o nome “Torre A”.\nTroque esse nome e tente de novo.",
 		);
 	});
 
 	test("names several clashes", () => {
 		expect(nameTakenText(["Torre A", "Guarita", "101"])).toBe(
-			"Já existe um local com os nomes “Torre A”, “Guarita” e “101”. Troque esses nomes e tente de novo.",
+			"Já existe um local com os nomes “Torre A”, “Guarita” e “101”.\nTroque esses nomes e tente de novo.",
 		);
 	});
 });

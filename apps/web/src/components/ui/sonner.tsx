@@ -33,7 +33,8 @@ const Toaster = (props: ToasterProps) => {
 					error: "[&_[data-icon]]:text-destructive",
 					success: "[&_[data-icon]]:text-success",
 					content: "flex min-w-0 flex-1 flex-col gap-1 py-px",
-					description: "text-sm",
+					title: "whitespace-pre-line",
+					description: "text-sm whitespace-pre-line",
 					actionButton: cn(
 						buttonVariants({ variant: "outline", size: "sm" }),
 						"self-center",

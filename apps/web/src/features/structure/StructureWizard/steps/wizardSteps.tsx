@@ -55,8 +55,8 @@ const towers: WizardStep = {
 	describe: () => undefined,
 	help: ({ tower, named }) =>
 		tower
-			? `Use andares que ela ainda não tem. ${newFloorsLead(tower, named)}`
-			: "Uma torre nova começa igual à anterior, sem o Hall em cada andar. Com uma torre só, ela não aparece na navegação: a obra abre direto na fachada. Depois de criar, qualquer nome se troca na própria unidade.",
+			? `Use andares que ela ainda não tem.\n${newFloorsLead(tower, named)}`
+			: "Uma torre nova começa igual à anterior, sem o Hall em cada andar.\nCom uma torre só, a obra abre direto na fachada.\nDepois de criar, qualquer nome se troca na própria unidade.",
 	render: ({
 		draft,
 		errors,
@@ -110,7 +110,7 @@ const types: WizardStep = {
 	help: () => undefined,
 	describe: ({ draft }) =>
 		draft.extend !== undefined
-			? "A lista de cômodos de cada tipo, num catálogo para unidades e outro para áreas comuns. Uma tipologia de área comum só vale para área comum."
+			? "A lista de cômodos de cada tipo, num catálogo para unidades e outro para áreas comuns.\nUma tipologia de área comum só vale para área comum."
 			: undefined,
 	render: ({
 		draft,
@@ -146,10 +146,10 @@ const disciplines: WizardStep = {
 	help: ({ draft }) =>
 		draft.extend !== undefined
 			? undefined
-			: "Geral vale em todo local e não entra na lista. Depois de criar, ligue ou desligue disciplinas em cada local ou em lote. A escolha de onde uma disciplina vale fica definida na criação. Cor e planta própria se ajustam na configuração.",
+			: "Geral vale em todo local e não entra na lista.\nDepois de criar, ligue ou desligue disciplinas em cada local ou em lote.\nA escolha de onde uma disciplina vale fica definida na criação.\nCor e planta própria se ajustam na configuração.",
 	describe: ({ draft }) =>
 		draft.extend !== undefined
-			? "Unidades e áreas comuns novas começam com as disciplinas que valem em todas as unidades e áreas comuns. Andares e torres começam só com Hidráulica e Elétrica. Geral não entra na lista."
+			? "Unidades e áreas comuns novas começam com as disciplinas que valem em todas as unidades e áreas comuns.\nAndares e torres começam só com Hidráulica e Elétrica.\nGeral não entra na lista."
 			: "Andares e torres começam só com Hidráulica e Elétrica.",
 	render: ({ draft, errors, edit, disciplines, catalog }) => (
 		<DisciplinesStep

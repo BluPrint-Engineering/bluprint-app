@@ -50,26 +50,26 @@ export function copiedUnitsTakenText(
 		const created = many
 			? `As unidades ${listOfNames(names)} acabaram de ser criadas`
 			: `A unidade ${listOfNames(names)} acabou de ser criada`;
-		return `${created} ${place}. Tente de novo para usar o próximo número de cópia.`;
+		return `${created} ${place}.\nTente de novo para usar o próximo número de cópia.`;
 	}
 	const taken = many
 		? `Já existem as unidades ${listOfNames(names)}`
 		: `Já existe a unidade ${listOfNames(names)}`;
-	return `${taken} ${place}. Troque o número do andar e tente de novo.`;
+	return `${taken} ${place}.\nTroque o número do andar e tente de novo.`;
 }
 
 export function duplicateTooLargeText(locations: number): string {
-	return `Esta cópia tem ${locations.toLocaleString("pt-BR")} locais e o limite é ${MAX_LOCATIONS_PER_REQUEST.toLocaleString("pt-BR")} por vez. Duplique os andares um a um.`;
+	return `Esta cópia tem ${locations.toLocaleString("pt-BR")} locais e o limite é ${MAX_LOCATIONS_PER_REQUEST.toLocaleString("pt-BR")} por vez.\nDuplique os andares um a um.`;
 }
 
 export function duplicateGoneText(type: DuplicateKind, name: string): string {
 	const close = "Feche para ver a estrutura atualizada.";
 	switch (type) {
 		case "tower":
-			return `${/^torre\b/i.test(name) ? `A ${name}` : `A torre ${name}`} foi excluída e não pode mais ser duplicada. ${close}`;
+			return `${/^torre\b/i.test(name) ? `A ${name}` : `A torre ${name}`} foi excluída e não pode mais ser duplicada.\n${close}`;
 		case "floor":
-			return `${/andar$/i.test(name) ? `O ${name}` : `O andar ${name}`} foi excluído e não pode mais ser duplicado. ${close}`;
+			return `${/andar$/i.test(name) ? `O ${name}` : `O andar ${name}`} foi excluído e não pode mais ser duplicado.\n${close}`;
 		case "unit":
-			return `A unidade ${name} foi excluída e não pode mais ser duplicada. ${close}`;
+			return `A unidade ${name} foi excluída e não pode mais ser duplicada.\n${close}`;
 	}
 }

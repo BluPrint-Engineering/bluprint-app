@@ -1,4 +1,5 @@
 import { HelpTip } from "@/components/HelpTip";
+import { TextLines } from "@/components/TextLines";
 import { cn } from "@/lib/utils";
 import type { TourSection } from "../tour/tourStops";
 import { SECTION_ATTRIBUTE } from "../tour/useReachedSection";
@@ -43,7 +44,7 @@ function StepHeading({
 			)}
 			{description && (
 				<p className="text-sm text-pretty text-muted-foreground">
-					{description}
+					<TextLines>{description}</TextLines>
 				</p>
 			)}
 		</div>

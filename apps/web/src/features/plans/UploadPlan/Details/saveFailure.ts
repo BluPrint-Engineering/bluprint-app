@@ -18,15 +18,15 @@ const REFUSED: Record<string, string> = {
 };
 
 const RETRY =
-	"Não foi possível salvar a planta. Confira sua conexão e tente de novo.";
-const TOO_LARGE = "Imagem muito grande. Recorte a planta.";
+	"Não foi possível salvar a planta.\nConfira sua conexão e tente de novo.";
+const TOO_LARGE = "Imagem muito grande.\nRecorte a planta.";
 
 export function planSaveFailure(error: unknown): PlanSaveFailure {
 	if (error instanceof PlanImageTooLarge) {
 		return { message: TOO_LARGE, retry: false };
 	}
 	if (typeof navigator !== "undefined" && navigator.onLine === false) {
-		return { message: "Sem conexão. A planta não foi salva.", retry: true };
+		return { message: "Sem conexão.\nA planta não foi salva.", retry: true };
 	}
 	const code = error instanceof ApiError ? error.problem?.code : undefined;
 	const refused = code ? REFUSED[code] : undefined;

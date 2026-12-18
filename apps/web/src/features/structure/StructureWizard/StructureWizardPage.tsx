@@ -106,7 +106,9 @@ function WizardPage({
 					onReopen={onReopen}
 					onMissing={() => {
 						if (missingTower && query.data?.status !== "delivered")
-							toast.info("A torre não existe mais. O rascunho foi descartado.");
+							toast.info(
+								"A torre não existe mais.\nO rascunho foi descartado.",
+							);
 						setAttemptMissing(true);
 					}}
 				/>

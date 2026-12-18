@@ -1,3 +1,4 @@
+import { TextLines } from "@/components/TextLines";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { plural } from "../../../plural";
@@ -34,7 +35,9 @@ export function ExistingTypologyCard({
 			</div>
 			<RoomList rooms={typology.rooms.map((name) => ({ id: name, name }))} />
 			<p className="text-sm text-pretty text-muted-foreground">
-				Já existe na obra. Os cômodos mudam na Configuração.
+				<TextLines>
+					{"Já existe na obra.\nOs cômodos mudam na Configuração."}
+				</TextLines>
 			</p>
 			<Button
 				type="button"

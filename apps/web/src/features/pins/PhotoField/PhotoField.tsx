@@ -1,5 +1,6 @@
 import { Camera } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { TextLines } from "@/components/TextLines";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { fileUrl } from "@/features/files/fileUrl";
@@ -13,7 +14,7 @@ import { DraftViewer } from "./DraftViewer";
 import { PhotoThumb } from "./PhotoThumb";
 
 export const MAX_PHOTOS = 3;
-export const PHOTO_MISSING = "Uma foto não chegou ao servidor. Tire de novo.";
+export const PHOTO_MISSING = "Uma foto não chegou ao servidor.\nTire de novo.";
 
 export type PinPhoto = {
 	id: string;
@@ -87,7 +88,7 @@ export function PhotoField({
 				});
 			} catch (err) {
 				if (!(err instanceof ImageUnreadableError)) throw err;
-				message = "Não consegui abrir uma das fotos. Escolha outra.";
+				message = "Não consegui abrir uma das fotos.\nEscolha outra.";
 			}
 		}
 		setBusy(false);
@@ -161,7 +162,7 @@ export function PhotoField({
 			)}
 			{error && (
 				<p role="alert" className="text-sm text-destructive">
-					{error}
+					<TextLines>{error}</TextLines>
 				</p>
 			)}
 		</div>

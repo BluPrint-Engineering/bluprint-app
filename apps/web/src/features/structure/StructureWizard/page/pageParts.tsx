@@ -11,7 +11,9 @@ export function DeliveredBlock({ projectId }: { projectId: string }) {
 		<StateBlock
 			icon={Lock}
 			title="A obra foi entregue"
-			description="A estrutura não pode mais ser alterada. Dá para conferir tudo na fachada e na configuração."
+			description={
+				"A estrutura não pode mais ser alterada.\nDá para conferir tudo na fachada e na configuração."
+			}
 		>
 			<Button asChild size="lg">
 				<Link to="/projects/$projectId" params={{ projectId }}>

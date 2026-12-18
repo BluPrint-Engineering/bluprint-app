@@ -4,8 +4,8 @@ export function signInErrorMessage(code: string | undefined): string {
 		case "INVALID_EMAIL_OR_PASSWORD":
 			return "E-mail ou senha incorretos.";
 		case "TOO_MANY_REQUESTS":
-			return "Muitas tentativas seguidas. Aguarde um minuto e tente de novo.";
+			return "Muitas tentativas seguidas.\nEspere 1 minuto e tente de novo.";
 		default:
-			return "Não foi possível entrar agora. Verifique sua conexão e tente de novo.";
+			return "Confira sua conexão e tente de novo.";
 	}
 }

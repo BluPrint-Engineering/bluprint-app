@@ -1,6 +1,6 @@
 import { Check, CircleAlert } from "lucide-react";
 import { useState } from "react";
-import { Alert, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
@@ -60,10 +60,10 @@ export function RespondToInvitePage({
 				{failed && (
 					<Alert variant="destructive">
 						<CircleAlert aria-hidden="true" />
-						<AlertTitle>
-							Não foi possível responder ao convite. Confira sua conexão e tente
-							de novo.
-						</AlertTitle>
+						<AlertTitle>Não foi possível responder ao convite.</AlertTitle>
+						<AlertDescription>
+							Confira sua conexão e tente de novo.
+						</AlertDescription>
 					</Alert>
 				)}
 				<Button

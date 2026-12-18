@@ -2,6 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { useState } from "react";
 import { BackLink } from "@/components/PageBand";
+import { TextLines } from "@/components/TextLines";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -202,9 +203,11 @@ function CheckContent({
 						)}
 					</Row>
 					<Row label="Disciplinas" link={linkOf(check.disciplines.link)}>
-						{check.disciplines.value}
+						<TextLines>{check.disciplines.value}</TextLines>
 					</Row>
-					<Row label="Reserva">{check.reservation.value}</Row>
+					<Row label="Reserva">
+						<TextLines>{check.reservation.value}</TextLines>
+					</Row>
 				</dl>
 			</div>
 		</>

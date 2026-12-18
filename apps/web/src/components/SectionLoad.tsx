@@ -1,3 +1,4 @@
+import { TextLines } from "@/components/TextLines";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -22,14 +23,18 @@ export function SectionFailure({
 	if (state === "offline") {
 		return (
 			<p role="status" className="text-sm text-muted-foreground">
-				Sem conexão. Continuamos assim que a internet voltar.
+				<TextLines>
+					{"Sem conexão.\nContinuamos assim que a internet voltar."}
+				</TextLines>
 			</p>
 		);
 	}
 	return (
 		<div role="alert" className="grid justify-items-start gap-(--space-2)">
 			<p className="text-sm text-muted-foreground">
-				Não foi possível carregar {what}. Confira sua conexão e tente de novo.
+				<TextLines>
+					{`Não foi possível carregar ${what}.\nConfira sua conexão e tente de novo.`}
+				</TextLines>
 			</p>
 			<Button type="button" variant="outline" onClick={onRetry}>
 				Tentar de novo

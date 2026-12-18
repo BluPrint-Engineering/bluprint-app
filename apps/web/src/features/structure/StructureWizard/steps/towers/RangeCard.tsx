@@ -1,4 +1,5 @@
 import { CircleAlert, X } from "lucide-react";
+import { TextLines } from "@/components/TextLines";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -98,7 +99,7 @@ function RangeSummary({
 				className="flex gap-(--space-1) text-sm text-destructive"
 			>
 				<CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-				{overlap}
+				<TextLines>{overlap}</TextLines>
 			</p>
 		);
 	}

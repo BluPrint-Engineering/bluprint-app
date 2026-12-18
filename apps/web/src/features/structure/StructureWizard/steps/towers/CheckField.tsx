@@ -1,3 +1,4 @@
+import { TextLines } from "@/components/TextLines";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
 
@@ -33,7 +34,7 @@ export function CheckField({
 					aria-hidden="true"
 					className="text-sm font-normal text-muted-foreground"
 				>
-					{description}
+					<TextLines>{description}</TextLines>
 				</span>
 			</FieldLabel>
 		</Field>

@@ -89,7 +89,7 @@ describe("Nova disciplina turns itself on where it was created", () => {
 
 		expect(
 			await within(dialog()).findByText(
-				"Não foi possível criar a disciplina. Confira a conexão e tente de novo.",
+				"Não foi possível criar a disciplina. Confira sua conexão e tente de novo.",
 			),
 		).toBeInTheDocument();
 		expect(screen.queryByText("Disciplina Gesso criada.")).toBeNull();

@@ -35,9 +35,9 @@ export const NO_DISCIPLINE =
 	"Nenhuma disciplina vale neste local, e o pin precisa de uma.";
 
 export const OFFLINE =
-	"Sem conexão. O pin não foi salvo, e as fotos continuam aqui.";
+	"Sem conexão.\nO pin não foi salvo, e as fotos continuam aqui.";
 export const FAILED =
-	"Não foi possível salvar o pin. Confira sua conexão e tente de novo.";
+	"Não foi possível salvar o pin.\nConfira sua conexão e tente de novo.";
 
 function fieldFailure(code: string, onGeneral: boolean): SaveFailure | null {
 	switch (code) {
@@ -46,13 +46,13 @@ function fieldFailure(code: string, onGeneral: boolean): SaveFailure | null {
 			return {
 				kind: "field",
 				field: "roomId",
-				message: "Este cômodo não está mais no local. Escolha outro.",
+				message: "Este cômodo não está mais no local.\nEscolha outro.",
 			};
 		case PIN_CONTRACTOR_INVALID:
 			return {
 				kind: "field",
 				field: "contractorId",
-				message: "Esta empresa não atende mais a disciplina. Escolha outra.",
+				message: "Esta empresa não atende mais a disciplina.\nEscolha outra.",
 			};
 		case PIN_DISCIPLINE_REQUIRED:
 		case DISCIPLINE_NOT_FOUND:
@@ -61,7 +61,7 @@ function fieldFailure(code: string, onGeneral: boolean): SaveFailure | null {
 				? {
 						kind: "field",
 						field: "disciplineId",
-						message: "Esta disciplina não vale mais no local. Escolha outra.",
+						message: "Esta disciplina não vale mais no local.\nEscolha outra.",
 					}
 				: null;
 		default:
@@ -77,7 +77,7 @@ export function saveFailureOf(
 		return {
 			kind: "alert",
 			message:
-				"Uma foto não pôde ser recuperada. Remova a foto e tire de novo.",
+				"Uma foto não pôde ser recuperada.\nRemova a foto e tire de novo.",
 			retry: false,
 		};
 	}
@@ -88,7 +88,7 @@ export function saveFailureOf(
 	if (code === PIN_NOT_FOUND) {
 		return {
 			kind: "alert",
-			message: "Este pin foi excluído. Cancele para voltar aos pins.",
+			message: "Este pin foi excluído.\nCancele para voltar aos pins.",
 			retry: false,
 		};
 	}
@@ -96,7 +96,7 @@ export function saveFailureOf(
 		return {
 			kind: "alert",
 			message:
-				"Uma revisão substituiu esta planta. Cancele e marque o ponto na planta atual.",
+				"Uma revisão substituiu esta planta.\nCancele e marque o ponto na planta atual.",
 			retry: false,
 			stalePlan: true,
 		};
