@@ -3,6 +3,7 @@ import { ConfigModule } from "@nestjs/config";
 import { ClsPluginTransactional } from "@nestjs-cls/transactional";
 import { TransactionalAdapterDrizzleOrm } from "@nestjs-cls/transactional-adapter-drizzle-orm";
 import { ClsModule } from "nestjs-cls";
+import { AccountDeletionModule } from "./account-deletion/account-deletion.module";
 import { AuthModule } from "./auth/auth.module";
 import { DATABASE, DatabaseModule } from "./db/database.module";
 import { ContractorsModule } from "./contractors/contractors.module";
@@ -52,6 +53,7 @@ import { TutorialModule } from "./tutorial/tutorial.module";
 		LicensesModule,
 		OrganizationsModule,
 		PeopleModule,
+		AccountDeletionModule,
 		InvitationsModule,
 		ProjectsModule,
 		ProfileModule,
