@@ -7,11 +7,13 @@ import {
 	chooseFromMenu,
 	confirmation,
 	contractorsScreenApi,
+	holdReadsAfterAWrite,
 	openContractors,
 	rowNames,
 } from "@/test/contractorsScreen";
 import { problem } from "@/test/renderApp";
 import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
+import { combine } from "@/test/structureApi/combine";
 
 afterEach(resetStubsAndToasts);
 
@@ -96,6 +98,27 @@ describe("Desativar asks first, one fact per line (E5)", () => {
 		);
 	});
 
+	test("closes and says the contractor was deactivated without waiting for the list to be read again", async () => {
+		const { handler, server } = contractorsScreenApi();
+		await openContractors(
+			combine(holdReadsAfterAWrite(server.writes), handler),
+		);
+		await chooseFromMenu("Luz Forte Elétrica", "Desativar");
+
+		await userEvent.click(
+			confirmation().getByRole("button", { name: "Desativar" }),
+		);
+
+		expect(
+			await screen.findByText("Luz Forte Elétrica desativada."),
+		).toBeVisible();
+		expect(screen.queryByRole("alertdialog")).toBeNull();
+		expect(rowNames("Desativadas")).toEqual([
+			"Fiorini Elétrica",
+			"Luz Forte Elétrica",
+		]);
+	});
+
 	test("keeps the confirmation open with the failure when the deactivation fails", async () => {
 		const { handler } = contractorsScreenApi({
 			answer: () => problem(500, "INTERNAL_ERROR"),
@@ -138,6 +161,23 @@ describe("Reativar does not ask", () => {
 				screen.getByRole("button", { name: "Ações de Fiorini Elétrica" }),
 			).toHaveFocus(),
 		);
+	});
+
+	test("says the contractor is back without waiting for the list to be read again", async () => {
+		const { handler, server } = contractorsScreenApi();
+		await openContractors(
+			combine(holdReadsAfterAWrite(server.writes), handler),
+		);
+
+		await chooseFromMenu("Fiorini Elétrica", "Reativar");
+
+		expect(
+			await screen.findByText(
+				"Fiorini Elétrica voltou para a lista de pin novo.",
+			),
+		).toBeVisible();
+		expect(rowNames("Ativas")).toContain("Fiorini Elétrica");
+		expect(screen.queryByRole("region", { name: "Desativadas" })).toBeNull();
 	});
 });
 

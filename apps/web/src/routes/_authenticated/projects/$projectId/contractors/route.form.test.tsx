@@ -2,6 +2,7 @@ import { CONTRACTOR_NAME_TAKEN } from "@bluprint/shared";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "vitest";
+import { contractorOf } from "@/test/contractorsApi";
 import {
 	AURORA,
 	contractorsScreenApi,
@@ -9,13 +10,15 @@ import {
 	disciplineBox,
 	ELETRICA,
 	HIDRAULICA,
+	holdReadsAfterAWrite,
 	nameField,
 	openContractors,
 	rowNames,
 	rowOf,
 } from "@/test/contractorsScreen";
-import { problem } from "@/test/renderApp";
+import { json, problem } from "@/test/renderApp";
 import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
+import { combine } from "@/test/structureApi/combine";
 
 afterEach(resetStubsAndToasts);
 
@@ -106,6 +109,73 @@ describe("Nova empresa (E4)", () => {
 		]);
 	});
 
+	test("closes and says the contractor entered the project without waiting for the list to be read again", async () => {
+		const { handler, server } = contractorsScreenApi();
+		await openContractors(
+			combine(holdReadsAfterAWrite(server.writes), handler),
+		);
+		await openNew();
+
+		await userEvent.type(nameField(), "Hellers Instalações");
+		await userEvent.click(dialog().getByRole("button", { name: "Salvar" }));
+
+		expect(
+			await screen.findByText("Hellers Instalações entrou na obra."),
+		).toBeVisible();
+		expect(screen.queryByRole("dialog")).toBeNull();
+		expect(rowNames("Ativas")).toEqual([
+			"Hellers Instalações",
+			"Luz Forte Elétrica",
+			"Prime Instalações",
+			"Wack Hidráulica",
+		]);
+	});
+
+	test("sets the disciplines and says so only once they are saved, while the list is not read again", async () => {
+		let answerPatch = () => {};
+		const patchAnswered = new Promise<void>((resolve) => {
+			answerPatch = resolve;
+		});
+		const { handler, server } = contractorsScreenApi({
+			answer: ({ method, path }) =>
+				method === "PATCH"
+					? patchAnswered.then(() =>
+							json({
+								...contractorOf("Hellers Instalações", {
+									disciplines: [HIDRAULICA],
+								}),
+								id: path.split("/").at(-1),
+							}),
+						)
+					: undefined,
+		});
+		await openContractors(
+			combine(holdReadsAfterAWrite(server.writes), handler),
+		);
+		await openNew();
+		await userEvent.type(nameField(), "Hellers Instalações");
+		await userEvent.click(disciplineBox("Hidráulica"));
+
+		await userEvent.click(dialog().getByRole("button", { name: "Salvar" }));
+
+		await waitFor(() =>
+			expect(server.writes.map(({ method }) => method)).toEqual([
+				"POST",
+				"PATCH",
+			]),
+		);
+		expect(dialog().getByRole("button", { name: "Salvando…" })).toBeDisabled();
+		expect(
+			screen.queryByText("Hellers Instalações entrou na obra."),
+		).toBeNull();
+		answerPatch();
+		expect(
+			await screen.findByText("Hellers Instalações entrou na obra."),
+		).toBeVisible();
+		expect(screen.queryByRole("dialog")).toBeNull();
+		expect(rowOf("Hellers Instalações").getByText("Hidráulica")).toBeVisible();
+	});
+
 	test("sets the disciplines on the contractor already created when the second step failed, without creating it twice", async () => {
 		const { handler, server } = contractorsScreenApi({
 			answer: ({ method }, attempt) =>
@@ -172,6 +242,77 @@ describe("Editar empresa (E2)", () => {
 		expect(
 			rowOf("Luz Forte Instalações").getByText("Hidráulica"),
 		).toBeVisible();
+	});
+
+	test("closes and says Empresa salva. without waiting for the list to be read again", async () => {
+		const { handler, server } = contractorsScreenApi();
+		await openContractors(
+			combine(holdReadsAfterAWrite(server.writes), handler),
+		);
+		await userEvent.click(
+			screen.getByRole("button", { name: /^Luz Forte Elétrica/ }),
+		);
+
+		await userEvent.clear(nameField());
+		await userEvent.type(nameField(), "Luz Forte Instalações");
+		await userEvent.click(disciplineBox("Hidráulica"));
+		await userEvent.click(dialog().getByRole("button", { name: "Salvar" }));
+
+		expect(await screen.findByText("Empresa salva.")).toBeVisible();
+		expect(screen.queryByRole("dialog")).toBeNull();
+		expect(
+			rowOf("Luz Forte Instalações").getByText("Hidráulica"),
+		).toBeVisible();
+	});
+
+	test("keeps the disciplines just saved when the contractor is edited again before the list is read", async () => {
+		const { handler, server } = contractorsScreenApi();
+		await openContractors(
+			combine(holdReadsAfterAWrite(server.writes), handler),
+		);
+		await userEvent.click(
+			screen.getByRole("button", { name: /^Luz Forte Elétrica/ }),
+		);
+		await userEvent.click(disciplineBox("Hidráulica"));
+		await userEvent.click(dialog().getByRole("button", { name: "Salvar" }));
+		await screen.findByText("Empresa salva.");
+
+		await userEvent.click(
+			screen.getByRole("button", { name: /^Luz Forte Elétrica/ }),
+		);
+		expect(disciplineBox("Hidráulica")).toBeChecked();
+		await userEvent.clear(nameField());
+		await userEvent.type(nameField(), "Luz Forte Instalações");
+		await userEvent.click(dialog().getByRole("button", { name: "Salvar" }));
+
+		await waitFor(() => expect(server.writes).toHaveLength(2));
+		expect(server.writes[1]?.body).toEqual({
+			name: "Luz Forte Instalações",
+			disciplineIds: [ELETRICA.id, HIDRAULICA.id],
+		});
+	});
+
+	test("shows the failure at once, without waiting for the list to be read again", async () => {
+		const { handler, server } = contractorsScreenApi({
+			answer: () => problem(500, "INTERNAL_ERROR"),
+		});
+		await openContractors(
+			combine(holdReadsAfterAWrite(server.writes), handler),
+		);
+		await userEvent.click(
+			screen.getByRole("button", { name: /^Luz Forte Elétrica/ }),
+		);
+
+		await userEvent.clear(nameField());
+		await userEvent.type(nameField(), "Luz Forte Instalações");
+		await userEvent.click(dialog().getByRole("button", { name: "Salvar" }));
+
+		expect(
+			await dialog().findByText(
+				"Não foi possível salvar a empresa. Confira sua conexão e tente de novo.",
+			),
+		).toBeVisible();
+		expect(dialog().getByRole("button", { name: "Salvar" })).toBeEnabled();
 	});
 
 	test("closes without a request when nothing changed", async () => {
