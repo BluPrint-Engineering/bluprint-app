@@ -1,60 +1,70 @@
+import { MapPin } from "lucide-react";
 import { BottomBar } from "@/components/BottomBar";
+import { PinMarker } from "@/components/PinMarker";
 import { Button } from "@/components/ui/button";
 import { useIsDesktop } from "@/lib/useIsDesktop";
-import { MOVE_CANCEL, moveInstruction } from "./moveText";
+import { MOVE_CANCEL, moveHint, moveHintTouch, movingTitle } from "./moveText";
 import type { MoveFlow, Moving } from "./useMoveFlow";
+
+export function MoveHint({ number }: { number: number }) {
+	const desktop = useIsDesktop();
+	return (
+		<p
+			role="status"
+			className={
+				desktop
+					? "pointer-events-none absolute top-14 left-3 inline-flex min-h-9 items-center gap-2 rounded-full bg-primary px-3 text-sm font-medium text-primary-foreground shadow-(--shadow-sm)"
+					: "sr-only"
+			}
+		>
+			{desktop && <MapPin className="size-4" aria-hidden="true" />}
+			{desktop ? moveHint(number) : moveHintTouch(number)}
+		</p>
+	);
+}
 
 export function MoveBar({
 	flow,
 	moving,
+	color,
 	className,
 }: {
 	flow: Pick<MoveFlow, "busy" | "error" | "cancel">;
 	moving: Moving;
+	color: string;
 	className?: string;
 }) {
-	const { busy, error, cancel: onCancel } = flow;
 	const desktop = useIsDesktop();
-	const text = (
-		<div className="min-w-0 flex-1">
-			<p role="status" className="text-base font-medium">
-				{moveInstruction(moving.pin.number, moving.to.name)}
-			</p>
+	const { busy, error, cancel: onCancel } = flow;
+	const { pin } = moving;
+	const panel = (
+		<div className="grid min-w-0 flex-1 gap-(--space-2)">
+			<div className="flex items-center gap-(--space-3)">
+				<PinMarker number={pin.number} color={color} size={28} />
+				<h2 className="text-lg font-semibold tracking-tight">
+					{movingTitle(pin.number)}
+				</h2>
+			</div>
+			<p className="text-base leading-snug">{pin.title}</p>
 			{error && (
 				<p role="alert" className="text-sm text-destructive">
 					{error}
 				</p>
 			)}
+			<Button
+				type="button"
+				variant="outline"
+				size={desktop ? "default" : "lg"}
+				aria-disabled={busy || undefined}
+				className="w-full aria-disabled:opacity-50"
+				onClick={() => {
+					if (!busy) onCancel();
+				}}
+			>
+				{MOVE_CANCEL}
+			</Button>
 		</div>
 	);
-	const cancel = (
-		<Button
-			type="button"
-			variant="outline"
-			size={desktop ? "default" : "lg"}
-			aria-disabled={busy || undefined}
-			className="aria-disabled:opacity-50"
-			onClick={() => {
-				if (!busy) onCancel();
-			}}
-		>
-			{MOVE_CANCEL}
-		</Button>
-	);
-	if (desktop) {
-		return (
-			<div className={className}>
-				<div className="grid gap-(--space-3) rounded-xl bg-card p-(--space-4) shadow-(--ring-hairline)">
-					{text}
-					{cancel}
-				</div>
-			</div>
-		);
-	}
-	return (
-		<BottomBar>
-			{text}
-			{cancel}
-		</BottomBar>
-	);
+	if (desktop) return <div className={className}>{panel}</div>;
+	return <BottomBar>{panel}</BottomBar>;
 }

@@ -6,7 +6,7 @@ export {
 } from "./api/pendingPins";
 export { acceptPinComment } from "./api/pinComments";
 export { acceptPinEdit } from "./api/updatePin";
-export { MoveBar } from "./MovePin/MoveBar";
+export { MoveBar, MoveHint } from "./MovePin/MoveBar";
 export { PinMoveProvider } from "./MovePin/moveContext";
 export {
 	currentPlans,
@@ -16,6 +16,7 @@ export {
 } from "./MovePin/moveTargets";
 export { pendingText, REVISION_ITEM } from "./MovePin/moveText";
 export { PreviousRevisionSheet } from "./MovePin/PreviousRevisionSheet";
+export { RevisionRow } from "./MovePin/RevisionRow";
 export { type MoveFlow, useMoveFlow } from "./MovePin/useMoveFlow";
 export { NewPinForm } from "./NewPin/NewPinForm";
 export {

@@ -10,18 +10,30 @@ export function pendingText(count: number) {
 	return count === 1 ? "1 pendente" : `${count} pendentes`;
 }
 
-export function revisionIntro(count: number) {
-	return count === 1
-		? "1 pin pendente ficou na revisão anterior. Mova-o para a planta atual."
-		: `${count} pins pendentes ficaram na revisão anterior. Mova cada um para a planta atual.`;
+export const REVISION_FOOTER = "Mover leva o pin para a planta atual.";
+
+export function revisionRowText(count: number) {
+	return `${pendingText(count)} na revisão anterior`;
+}
+
+export function savedOn(isoDate: string) {
+	return `Guardada em ${new Date(isoDate).toLocaleDateString("pt-BR", { timeZone: "UTC" })}`;
 }
 
 export function moveItem(planName: string) {
 	return `Mover para ${planName}`;
 }
 
-export function moveInstruction(pinNumber: number, planName: string) {
-	return `Toque em ${planName} para mover o pin ${pinNumber}.`;
+export function movingTitle(pinNumber: number) {
+	return `Mover pin ${pinNumber}`;
+}
+
+export function moveHint(pinNumber: number) {
+	return `Clique no novo lugar do pin ${pinNumber}`;
+}
+
+export function moveHintTouch(pinNumber: number) {
+	return `Toque no novo lugar do pin ${pinNumber}`;
 }
 
 export function movedText(pinNumber: number, planName: string) {

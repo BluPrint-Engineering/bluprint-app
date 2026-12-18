@@ -133,6 +133,28 @@ describe("#494: the previous revision and Mover", () => {
 		}
 	});
 
+	it("shows the row with Ver on top of the pin list and opens the same sheet grouped by revision", async () => {
+		screenWith(revisionPins());
+		const list = await screen.findByRole("heading", { name: "Pins" });
+		const section = list.closest("section");
+		if (!section) throw new Error("no pin section");
+		expect(
+			await within(section).findByText("2 pendentes na revisão anterior"),
+		).toBeVisible();
+		await user.click(within(section).getByRole("button", { name: "Ver" }));
+		const sheet = await screen.findByRole("dialog");
+		expect(
+			await within(sheet).findByRole("heading", { name: oldGeral.name }),
+		).toBeVisible();
+		expect(within(sheet).getByText("Guardada em 10/12/2026")).toBeVisible();
+		expect(
+			within(sheet).getAllByText("Cozinha · Sem empresa")[0],
+		).toBeVisible();
+		expect(
+			within(sheet).getByText("Mover leva o pin para a planta atual."),
+		).toBeVisible();
+	});
+
 	it("hides the item when the plan has no previous revision", async () => {
 		screenWith([], [geral, water]);
 		await user.click(
@@ -158,10 +180,9 @@ describe("#494: the previous revision and Mover", () => {
 			}),
 		);
 		expect(
-			await screen.findByText(
-				`Toque em ${geral.name} para mover o pin ${first.number}.`,
-			),
+			await screen.findByRole("heading", { name: `Mover pin ${first.number}` }),
 		).toBeVisible();
+		expect(screen.getByText(first.title)).toBeVisible();
 
 		await tapPlan(geral.name, 0.25, 0.5);
 		await waitFor(() =>

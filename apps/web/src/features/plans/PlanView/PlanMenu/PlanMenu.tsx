@@ -1,4 +1,4 @@
-import type { Plan } from "@bluprint/shared";
+import type { Plan, Room } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
 import {
 	Ellipsis,
@@ -51,12 +51,14 @@ export function PlanMenu({
 	plan,
 	pinCount,
 	revisions,
+	rooms,
 	onMove,
 }: {
 	projectId: string;
 	plan: Plan;
 	pinCount: number | undefined;
 	revisions: readonly Plan[];
+	rooms: readonly Room[];
 	onMove: (pin: MovablePin) => void;
 }) {
 	const trigger = useRef<HTMLButtonElement>(null);
@@ -130,7 +132,7 @@ export function PlanMenu({
 			<PreviousRevisionSheet
 				projectId={projectId}
 				revisions={revisions}
-				pending={pendingBefore}
+				rooms={rooms}
 				open={viewingRevision}
 				onOpenChange={setViewingRevision}
 				onMove={(pin) => {

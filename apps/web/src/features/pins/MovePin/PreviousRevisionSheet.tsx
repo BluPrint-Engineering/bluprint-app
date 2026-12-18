@@ -1,4 +1,4 @@
-import type { Plan } from "@bluprint/shared";
+import type { Plan, Room } from "@bluprint/shared";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { MoveRight } from "lucide-react";
 import { LoadFailure } from "@/components/LoadFailure";
@@ -8,44 +8,54 @@ import {
 	Drawer,
 	DrawerBody,
 	DrawerContent,
-	DrawerDescription,
 	DrawerHeader,
 	DrawerTitle,
 } from "@/components/ui/drawer";
 import { Skeleton } from "@/components/ui/skeleton";
+import { contractorsQueryOptions } from "@/features/contractors/api";
 import { disciplinesQueryOptions } from "@/features/structure/api/reads";
 import type { MovablePin } from "../api/movePin";
 import { type PinListItem, planPinsQueryOptions } from "../api/pins";
 import { pinColorOf } from "../PinList/pinColor";
+import { pinDetails } from "../PinList/pinDetails";
 import {
-	pendingText,
 	REVISION_EMPTY,
+	REVISION_FOOTER,
 	REVISION_LOAD_FAILED,
 	REVISION_TITLE,
-	revisionIntro,
+	savedOn,
 } from "./moveText";
 
-interface RevisionPin {
-	pin: PinListItem;
+interface Group {
 	revision: Plan;
+	pins: PinListItem[];
 }
 
 function RevisionPins({
 	projectId,
 	revisions,
+	rooms,
 	onMove,
 }: {
 	projectId: string;
 	revisions: readonly Plan[];
+	rooms: readonly Room[];
 	onMove: (pin: MovablePin) => void;
 }) {
 	const reads = useQueries({
 		queries: revisions.map(({ id }) => planPinsQueryOptions(projectId, id)),
 	});
 	const disciplines = useQuery(disciplinesQueryOptions(projectId));
+	const contractors = useQuery(contractorsQueryOptions(projectId));
 	const colorOf = pinColorOf(disciplines.data?.items ?? []);
-	const failed = reads.some(({ isError }) => isError);
-	if (failed) {
+	const lookup = {
+		rooms: new Map(rooms.map(({ id, name }) => [id, name])),
+		disciplines: undefined,
+		contractors: new Map(
+			(contractors.data?.items ?? []).map(({ id, name }) => [id, name]),
+		),
+	};
+	if (reads.some(({ isError }) => isError)) {
 		return (
 			<LoadFailure
 				state="failed"
@@ -63,54 +73,58 @@ function RevisionPins({
 			</div>
 		);
 	}
-	const pins = reads.flatMap(({ data }, index): RevisionPin[] => {
+	const groups = reads.flatMap(({ data }, index): Group[] => {
 		const revision = revisions[index];
-		if (!data || !revision) return [];
-		return data.items
-			.filter(({ status }) => status === "pending")
-			.map((pin) => ({ pin, revision }));
+		const pins = data?.items.filter(({ status }) => status === "pending");
+		return revision && pins?.length ? [{ revision, pins }] : [];
 	});
+	if (groups.length === 0) {
+		return <p className="text-base text-muted-foreground">{REVISION_EMPTY}</p>;
+	}
 	return (
 		<>
-			<DrawerDescription>{revisionIntro(pins.length)}</DrawerDescription>
-			{pins.length === 0 ? (
-				<p className="text-base text-muted-foreground">{REVISION_EMPTY}</p>
-			) : (
-				<ul
-					aria-label="Pins da revisão anterior"
-					className="grid gap-(--space-3)"
-				>
-					{pins.map(({ pin, revision }) => (
-						<li
-							key={pin.id}
-							className="grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-(--space-3) rounded-xl bg-card p-(--space-3) shadow-(--ring-hairline)"
-						>
-							<PinMarker
-								number={pin.number}
-								color={colorOf(pin.disciplineId)}
-								size={28}
-							/>
-							<span className="min-w-0">
-								<span className="block truncate text-base font-medium">
-									{pin.title}
-								</span>
-								<span className="block truncate text-sm text-muted-foreground">
-									{revision.name}
-								</span>
-							</span>
-							<Button
-								type="button"
-								variant="outline"
-								aria-label={`Mover pin ${pin.number}`}
-								onClick={() => onMove(pin)}
+			{groups.map(({ revision, pins }) => (
+				<section key={revision.id} className="grid gap-(--space-3)">
+					<div>
+						<h3 className="text-base font-semibold">{revision.name}</h3>
+						<p className="text-sm text-muted-foreground">
+							{savedOn(revision.supersededAt ?? revision.uploadedAt)}
+						</p>
+					</div>
+					<ul aria-label={revision.name} className="grid gap-(--space-3)">
+						{pins.map((pin) => (
+							<li
+								key={pin.id}
+								className="grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-(--space-3) rounded-xl bg-card p-(--space-3) shadow-(--ring-hairline)"
 							>
-								<MoveRight aria-hidden="true" />
-								Mover
-							</Button>
-						</li>
-					))}
-				</ul>
-			)}
+								<PinMarker
+									number={pin.number}
+									color={colorOf(pin.disciplineId)}
+									size={28}
+								/>
+								<span className="min-w-0">
+									<span className="block truncate text-base font-medium">
+										{pin.title}
+									</span>
+									<span className="block truncate text-sm text-muted-foreground">
+										{pinDetails(pin, lookup)}
+									</span>
+								</span>
+								<Button
+									type="button"
+									variant="outline"
+									aria-label={`Mover pin ${pin.number}`}
+									onClick={() => onMove(pin)}
+								>
+									<MoveRight aria-hidden="true" />
+									Mover
+								</Button>
+							</li>
+						))}
+					</ul>
+				</section>
+			))}
+			<p className="text-sm text-muted-foreground">{REVISION_FOOTER}</p>
 		</>
 	);
 }
@@ -118,14 +132,14 @@ function RevisionPins({
 export function PreviousRevisionSheet({
 	projectId,
 	revisions,
-	pending,
+	rooms,
 	open,
 	onOpenChange,
 	onMove,
 }: {
 	projectId: string;
 	revisions: readonly Plan[];
-	pending: number;
+	rooms: readonly Room[];
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	onMove: (pin: MovablePin) => void;
@@ -135,14 +149,12 @@ export function PreviousRevisionSheet({
 			<DrawerContent className="h-auto!">
 				<DrawerHeader>
 					<DrawerTitle>{REVISION_TITLE}</DrawerTitle>
-					<span className="text-sm text-muted-foreground">
-						{pendingText(pending)}
-					</span>
 				</DrawerHeader>
 				<DrawerBody>
 					<RevisionPins
 						projectId={projectId}
 						revisions={revisions}
+						rooms={rooms}
 						onMove={onMove}
 					/>
 				</DrawerBody>

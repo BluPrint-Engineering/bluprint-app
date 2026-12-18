@@ -69,7 +69,7 @@ test("moves a pending pin from the previous revision to the current plan and und
 	// a mouse click lands on the sheet's overlay until the closing animation removes it
 	await expect(page.locator('[data-slot="drawer-overlay"]')).toHaveCount(0);
 	await expect(
-		page.getByText("Toque em Planta baixa 903 para mover o pin 1."),
+		page.getByRole("heading", { name: "Mover pin 1" }),
 	).toBeVisible();
 
 	const drawing = await tapOn(page, "Planta baixa 903", 0.7, 0.55);

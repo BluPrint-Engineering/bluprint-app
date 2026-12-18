@@ -1,7 +1,7 @@
 import type { Discipline, LocationDetail, Plan } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
 import { LayoutTemplate, Upload } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LoadFailure } from "@/components/LoadFailure";
 import { StateBlock } from "@/components/StateBlock";
 import { Button } from "@/components/ui/button";
@@ -88,8 +88,12 @@ export function PlanView({
 	const all = plans.data?.items ?? [];
 	const current = currentPlans(all);
 	const move = useMoveFlow(projectId, (to) => onSelect(to.id));
-	const selected =
-		move.moving?.to ?? current.find(({ id }) => id === planId) ?? current[0];
+	const fromRoute = current.find(({ id }) => id === planId) ?? current[0];
+	const selected = move.moving?.to ?? move.landedOn ?? fromRoute;
+	const { landedOn, release } = move;
+	useEffect(() => {
+		if (landedOn && fromRoute?.id === landedOn.id) release();
+	}, [landedOn, fromRoute?.id, release]);
 	const catalog = disciplines.data?.items;
 	const moveOptions = {
 		targetsOf: (pin: Parameters<typeof moveTargetsOf>[0]) =>

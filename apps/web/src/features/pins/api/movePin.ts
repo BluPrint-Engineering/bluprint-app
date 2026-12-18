@@ -12,6 +12,8 @@ import { pinWriteError } from "./updatePin";
 export interface MovablePin {
 	id: string;
 	number: number;
+	title: string;
+	disciplineId: string;
 	planId: string;
 	x: number;
 	y: number;

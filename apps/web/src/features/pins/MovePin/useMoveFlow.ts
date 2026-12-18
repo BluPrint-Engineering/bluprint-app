@@ -25,6 +25,8 @@ export interface Moving {
 
 export interface MoveFlow {
 	moving: Moving | null;
+	landedOn: Plan | null;
+	release: () => void;
 	busy: boolean;
 	error: string | null;
 	start: (pin: MovablePin, to: Plan) => void;
@@ -45,6 +47,7 @@ export function useMoveFlow(
 ): MoveFlow {
 	const mutation = useMovePinMutation(projectId);
 	const [moving, setMoving] = useState<Moving | null>(null);
+	const [landedOn, setLanded] = useState<Plan | null>(null);
 	const [error, setError] = useState<string | null>(null);
 
 	function undo(pin: MovablePin, movedTo: Plan) {
@@ -62,6 +65,8 @@ export function useMoveFlow(
 
 	return {
 		moving,
+		landedOn,
+		release: () => setLanded(null),
 		busy: mutation.isPending,
 		error,
 		start(pin, to) {
@@ -81,6 +86,7 @@ export function useMoveFlow(
 					onSuccess: () => {
 						setError(null);
 						setMoving(null);
+						setLanded(to);
 						onMoved(to);
 						toast(movedText(pin.number, to.name), {
 							action: { label: MOVE_UNDO, onClick: () => undo(pin, to) },
