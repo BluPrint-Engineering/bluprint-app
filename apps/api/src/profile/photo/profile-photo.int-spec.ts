@@ -140,6 +140,22 @@ describe("the profile photo from link to Save", () => {
 		expect(await imageInDatabase()).toBe(second);
 	});
 
+	test("a storage failure while cleaning up after the save still answers 200 with the new photo", async () => {
+		const first = await savePhoto(PHOTOS.square512.name);
+		await upload(profilePhotoBytes(PHOTOS.square256.name));
+		const failing = jest
+			.spyOn(world.storage, "remove")
+			.mockRejectedValue(new Error("storage is down"));
+
+		const saved = await save("uploaded");
+		failing.mockRestore();
+
+		const { image } = profileSchema.parse(saved.body);
+		expect(saved.status).toBe(200);
+		expect(image).not.toBe(first);
+		expect(await imageInDatabase()).toBe(image);
+	});
+
 	test("removing the photo clears the image and deletes the file", async () => {
 		const image = await savePhoto(PHOTOS.square512.name);
 
