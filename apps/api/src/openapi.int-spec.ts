@@ -229,6 +229,117 @@ describe("GET /api/docs/openapi.json", () => {
 		}
 	});
 
+	test("no schema anywhere in the document has a list as its type", () => {
+		const typeLists: string[] = [];
+		const visit = (node: unknown, pointer: string) => {
+			if (Array.isArray(node)) {
+				node.forEach((child, index) => visit(child, `${pointer}/${index}`));
+				return;
+			}
+			if (typeof node !== "object" || node === null) return;
+			if ("type" in node && Array.isArray(node.type)) typeLists.push(pointer);
+			for (const [key, value] of Object.entries(node))
+				visit(value, `${pointer}/${key}`);
+		};
+
+		visit(document, "#");
+
+		expect(typeLists).toEqual([]);
+	});
+
+	test("documents every nullable text field as a nullable string on every route that answers it", () => {
+		type Route = [string, (typeof HTTP_METHODS)[number], string];
+		const success = ([path, method, status]: Route) =>
+			resolved(
+				resolved(document.paths[path]?.[method]?.responses[status]).content?.[
+					"application/json"
+				]?.schema,
+			);
+		const itself = (schema: SchemaNode) => schema;
+		const firstItem = (list: SchemaNode) =>
+			resolved(resolved(list.properties?.items).items);
+		const delivery = (project: SchemaNode) =>
+			resolved(project.properties?.delivery);
+		const contractor = "/api/projects/{id}/contractors/{contractorId}";
+		const pin = "/api/projects/{id}/pins/{pinId}";
+		const groups: {
+			fields: string[];
+			locate: (schema: SchemaNode) => SchemaNode;
+			routes: Route[];
+		}[] = [
+			{
+				fields: ["by"],
+				locate: (list) => delivery(firstItem(list)),
+				routes: [["/api/projects", "get", "200"]],
+			},
+			{
+				fields: ["by"],
+				locate: delivery,
+				routes: [
+					["/api/projects", "post", "201"],
+					["/api/projects/{id}", "get", "200"],
+					["/api/projects/{id}", "patch", "200"],
+					["/api/projects/{id}/units", "patch", "200"],
+					["/api/projects/{id}/delivery", "post", "200"],
+				],
+			},
+			{
+				fields: ["deactivatedBy"],
+				locate: firstItem,
+				routes: [["/api/projects/{id}/contractors", "get", "200"]],
+			},
+			{
+				fields: ["deactivatedBy"],
+				locate: itself,
+				routes: [
+					["/api/projects/{id}/contractors", "post", "201"],
+					[contractor, "patch", "200"],
+					[`${contractor}/deactivate`, "post", "200"],
+					[`${contractor}/reactivate`, "post", "200"],
+				],
+			},
+			{
+				fields: ["authorId", "authorName"],
+				locate: firstItem,
+				routes: [[`${pin}/events`, "get", "200"]],
+			},
+			{
+				fields: ["authorId", "authorName"],
+				locate: itself,
+				routes: [[`${pin}/comments`, "post", "201"]],
+			},
+			{
+				fields: ["invitedBy"],
+				locate: itself,
+				routes: [["/api/invitations/lookup", "post", "200"]],
+			},
+			{
+				fields: ["image"],
+				locate: itself,
+				routes: [["/api/me/profile", "patch", "200"]],
+			},
+		];
+
+		const misdocumented = groups.flatMap(({ fields, locate, routes }) =>
+			routes.flatMap((route) => {
+				const parent = locate(success(route));
+				return fields
+					.filter((field) => {
+						const schema = parent.properties?.[field];
+						return (
+							schema?.type !== "string" ||
+							schema.nullable !== true ||
+							schema.items !== undefined ||
+							!schema.description
+						);
+					})
+					.map((field) => `${route[1].toUpperCase()} ${route[0]} ${field}`);
+			}),
+		);
+
+		expect(misdocumented).toEqual([]);
+	});
+
 	test("documents the organization's people routes with every status they answer below 500", () => {
 		const statusesOf = (path: string, method: (typeof HTTP_METHODS)[number]) =>
 			Object.keys(document.paths[path]?.[method]?.responses ?? {})
