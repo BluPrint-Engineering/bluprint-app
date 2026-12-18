@@ -126,6 +126,20 @@ describe("#620: the location route reads the plan before the screen asks", () =>
 		});
 	});
 
+	it("leaves the project page reading the project and its structure again when the person goes back to it", async () => {
+		const { fetchMock, router } = open(pathOf(unit.id), [geral]);
+		expect(await planRegion(geral.name)).toBeVisible();
+		await pinsReadIn();
+
+		await router.navigate({
+			to: "/projects/$projectId",
+			params: { projectId: OBRA.id },
+		});
+		await waitFor(() =>
+			expect(timesRead(fetchMock)).toMatchObject({ project: 2, structure: 2 }),
+		);
+	});
+
 	it("asks for no image of a unit the person left before it answered", async () => {
 		const location = held();
 		const planImages = watchPlanImages();
@@ -142,7 +156,6 @@ describe("#620: the location route reads the plan before the screen asks", () =>
 			params: { projectId: OBRA.id },
 		});
 		location.answer(answerFor(reads.location));
-		// the route's image callback runs in the same microtasks that store this answer, before waitFor polls again
 		await waitFor(() =>
 			expect(
 				queryClient.getQueryState(

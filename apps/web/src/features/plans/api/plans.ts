@@ -1,7 +1,7 @@
 import { planListSchema } from "@bluprint/shared";
 import { queryOptions } from "@tanstack/react-query";
 import { retryUnlessNotFound } from "@/features/structure/api/reads";
-import { apiFetch, refetchUnlessJustRead } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 
 export function locationPlansQueryOptions(
 	projectId: string,
@@ -16,6 +16,5 @@ export function locationPlansQueryOptions(
 				{ signal },
 			),
 		retry: retryUnlessNotFound,
-		refetchOnMount: refetchUnlessJustRead,
 	});
 }

@@ -26,6 +26,7 @@ import {
 	REVISION_ITEM,
 } from "@/features/pins";
 import { projectQueryOptions } from "@/features/projects/api";
+import { refetchUnlessJustRead } from "@/lib/api";
 import { PlanUploadLink } from "../PlanUploadLink";
 import { DeletePlanDialog } from "./DeletePlanDialog";
 import { LOCKED_ITEM } from "./planMenuText";
@@ -43,6 +44,7 @@ function useRole(projectId: string) {
 	return useQuery({
 		...projectQueryOptions(projectId),
 		select: (project) => project.role,
+		refetchOnMount: refetchUnlessJustRead,
 	}).data;
 }
 
