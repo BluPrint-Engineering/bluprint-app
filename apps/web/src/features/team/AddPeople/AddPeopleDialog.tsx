@@ -1,5 +1,5 @@
 import type { ProjectSummary } from "@bluprint/shared";
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { FormDialog } from "@/components/FormDialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { ChosenPerson, TeamAdditionDraft } from "../api";
@@ -40,6 +40,12 @@ export function AddPeopleDialog({
 	const form = useAddPeopleForm({ source, fixedRole, restored, onClose });
 	const count = form.rows.length;
 	const retry = form.failed && form.refusal === undefined;
+	const outcome = useRef<HTMLDivElement>(null);
+	const outcomeShown = form.summary !== undefined || form.failed;
+
+	useEffect(() => {
+		if (outcomeShown) outcome.current?.scrollIntoView?.({ block: "nearest" });
+	}, [outcomeShown]);
 
 	return (
 		<FormDialog
@@ -81,13 +87,25 @@ export function AddPeopleDialog({
 				disabled={form.pending}
 				onToggle={form.toggleProject}
 			/>
-			{form.failed && (
-				<Alert variant="destructive">
-					<AlertTitle>{ADD_FAILED}</AlertTitle>
-					<AlertDescription>
-						{form.refusal ? REFUSAL_TEXT[form.refusal] : ADD_FAILED_DETAIL}
-					</AlertDescription>
-				</Alert>
+			{outcomeShown && (
+				<div
+					ref={outcome}
+					className="grid scroll-mb-(--space-5) gap-(--space-4)"
+				>
+					{form.summary && (
+						<Alert variant={form.summary.failed ? "destructive" : "default"}>
+							<AlertDescription>{form.summary.text}</AlertDescription>
+						</Alert>
+					)}
+					{form.failed && (
+						<Alert variant="destructive">
+							<AlertTitle>{ADD_FAILED}</AlertTitle>
+							<AlertDescription>
+								{form.refusal ? REFUSAL_TEXT[form.refusal] : ADD_FAILED_DETAIL}
+							</AlertDescription>
+						</Alert>
+					)}
+				</div>
 			)}
 		</FormDialog>
 	);

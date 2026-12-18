@@ -65,17 +65,31 @@ function markedOn(
 	);
 }
 
-function announce(
-	{ added, invitations }: AddPeopleOutcome,
-	sent: readonly ChosenInvitation[],
-) {
+interface AddSummary {
+	text: string;
+	failed: boolean;
+}
+
+function summaryOf({ added, invitations }: AddPeopleOutcome): AddSummary {
 	const delivered = invitations.filter(
 		(each) => each.outcome !== "already_member",
 	);
 	const notSent = delivered.filter((each) => !each.sent).length;
-	const text = sentText({ added, sent: delivered.length - notSent, notSent });
-	if (notSent > 0) toast.error(text);
+	return {
+		text: sentText({ added, sent: delivered.length - notSent, notSent }),
+		failed: notSent > 0,
+	};
+}
+
+function announce({ text, failed }: AddSummary) {
+	if (failed) toast.error(text);
 	else if (text) toast.success(text);
+}
+
+function alreadyMembers(
+	sent: readonly ChosenInvitation[],
+	{ invitations }: AddPeopleOutcome,
+) {
 	return sent.filter(
 		(_, index) => invitations[index]?.outcome === "already_member",
 	);
@@ -100,6 +114,7 @@ export function useAddPeopleForm({
 			(project ? [{ id: project.id, name: project.name }] : []),
 	);
 	const [missingProject, setMissingProject] = useState(false);
+	const [summary, setSummary] = useState<AddSummary>();
 	const reading = useProjectsReading(project?.id);
 	const marked = markedOn(reading, chosenProjects);
 	const onEveryProject = useOnEveryProject(marked);
@@ -123,18 +138,24 @@ export function useAddPeopleForm({
 		if (chosen.rows.length === 0 || add.isPending) return;
 		if (needsProject && marked.length === 0) return setMissingProject(true);
 		const batch = batchOf(chosen.rows);
+		setSummary(undefined);
 		add.mutate(
 			{ ...batch, entry: source.kind, projects: marked },
 			{
 				onSuccess: (outcome) => {
-					const kept = announce(outcome, batch.invitations);
-					if (kept.length === 0) close();
-					else chosen.keepAlreadyMembers(kept);
+					const kept = alreadyMembers(batch.invitations, outcome);
+					if (kept.length === 0) {
+						announce(summaryOf(outcome));
+						return close();
+					}
+					setSummary(summaryOf(outcome));
+					chosen.keepAlreadyMembers(kept);
 				},
 				onError: (error) => {
 					if (!(error instanceof InvitationsFailed)) return;
 					chosen.keepInvitations();
-					if (error.added > 0) toast.success(sentText({ added: error.added }));
+					const text = sentText({ added: error.added });
+					setSummary({ text, failed: false });
 				},
 			},
 		);
@@ -150,6 +171,7 @@ export function useAddPeopleForm({
 		onEveryProject,
 		pending: add.isPending,
 		failed: add.isError,
+		summary: summary?.text ? summary : undefined,
 		refusal: teamAdditionRefusalOf(add.error),
 		pickPerson: chosen.pickPerson,
 		pickInvite: chosen.pickInvite,
