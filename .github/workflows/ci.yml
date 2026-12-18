@@ -123,7 +123,12 @@ jobs:
         run: bun run --filter @bluprint/shared build && bun run --filter @bluprint/web test --shard=${{ matrix.shard }}/3
 
   e2e:
+    name: e2e (${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       options: --ipc=host
@@ -188,13 +193,13 @@ jobs:
       - name: E2E
         env:
           DEBUG: pw:browser
-        run: bun run e2e
+        run: bun run e2e --shard=${{ matrix.shard }}/3
 
       - name: Upload Playwright report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             apps/e2e/playwright-report
             apps/e2e/test-results
