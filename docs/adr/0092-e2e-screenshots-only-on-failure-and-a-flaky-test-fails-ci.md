@@ -2,6 +2,8 @@
 
 Amends [0050](0050-playwright-for-end-to-end.md), which published the E2E screenshots as the review evidence of a pull request; that role moved to the `verify` skill in [0075](0075-pr-captures-from-the-verify-skill.md).
 
+The one `playwright-report` artifact is superseded by the e2e shards in [`docs/ARCHITECTURE.md` §6](../ARCHITECTURE.md#6-deployment--infrastructure): each shard publishes its own `playwright-report-<n>`; the rest stands.
+
 `apps/e2e/playwright.config.ts` changes two settings:
 
 - `screenshot: { mode: "only-on-failure", fullPage: true }`, where it was `"on"`: nothing consumes a screenshot of a passing test.

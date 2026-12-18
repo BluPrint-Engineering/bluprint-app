@@ -4,6 +4,8 @@ The `test` job is split into `test-api` and `test-web` by [0091](0091-test-split
 
 The Playwright browser cache and OS-package step in `e2e`, and its `DATABASE_URL_E2E` on the runner's `localhost`, are superseded by [0065](0065-e2e-runs-in-the-playwright-container-image.md): the job runs in the Playwright container image and reaches its Postgres at host `postgres`; the rest stands.
 
+Its single `e2e` job and the fan-in's `needs` are superseded by the e2e shards in [`docs/ARCHITECTURE.md` §6](../ARCHITECTURE.md#6-deployment--infrastructure): an `e2e-shards` job counts the tests, `e2e` runs as that many Playwright shards, and `ci` needs `[static, test-api, test-web, e2e-shards, e2e]`; the rest stands.
+
 Supersedes the single-job layout of [0018](0018-ci-runs-root-scripts.md), whose rule that CI calls the root scripts, and the order inside each job, stand; and the part of [0050](0050-playwright-for-end-to-end.md) that ran E2E inside the existing `ci` job.
 
 The one serial `ci` job took about 190s on a pull request (lint, typecheck, build, tests, Playwright setup and e2e in sequence) and grew with every suite added. `.github/workflows/ci.yml` now has four jobs:

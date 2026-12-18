@@ -2,6 +2,8 @@
 
 Supersedes how [0061](0061-ci-runs-as-parallel-jobs-behind-a-fan-in-ci.md) set Playwright up in `e2e` (a browser cache plus an `apt` step), and the browser-cache warming that [0064](0064-push-to-main-reruns-only-static.md) added to `static`.
 
+Since the e2e shards in [`docs/ARCHITECTURE.md` §6](../ARCHITECTURE.md#6-deployment--infrastructure), the job runs once per shard: each shard pulls the image and publishes its own `playwright-report-<n>` artifact instead of one `playwright-report`; the rest stands.
+
 `e2e` was the critical path of `ci` at about 100-140s, of which 30-48s (outliers up to 292s on a slow apt mirror) was `playwright install-deps` installing 181 OS packages on every run, even on a cache hit.
 
 The job now declares `container: mcr.microsoft.com/playwright:v<version>-noble`, the image Playwright publishes with the browsers and their OS packages preinstalled. Nothing in the job downloads or installs a browser, and `.github/actions/setup-playwright` is removed along with the `static` step that warmed its cache.

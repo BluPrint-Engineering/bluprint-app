@@ -2,6 +2,8 @@
 
 Amends the job list of [0061](0061-ci-runs-as-parallel-jobs-behind-a-fan-in-ci.md): its `test` job is replaced by two; the rest stands. [0094](0094-test-web-runs-as-three-vitest-shards.md) shards `test-web` in three.
 
+The fan-in's `needs` is amended by the e2e shards in [`docs/ARCHITECTURE.md` §6](../ARCHITECTURE.md#6-deployment--infrastructure): it is now `[static, test-api, test-web, e2e-shards, e2e]`; the rest stands.
+
 `test` ran Jest and Vitest in one job, sharing four vCPUs, and the web suite waited on a Postgres service it never uses. `.github/workflows/ci.yml` now has:
 
 - `test-api`: a Postgres service, `db:migrate`, `bun run test:api`.
