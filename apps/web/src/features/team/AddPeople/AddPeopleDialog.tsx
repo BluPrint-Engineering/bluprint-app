@@ -81,6 +81,11 @@ export function AddPeopleDialog({
 				disabled={form.pending}
 				onToggle={form.toggleProject}
 			/>
+			{form.summary && (
+				<Alert variant={form.summary.failed ? "destructive" : "default"}>
+					<AlertDescription>{form.summary.text}</AlertDescription>
+				</Alert>
+			)}
 			{form.failed && (
 				<Alert variant="destructive">
 					<AlertTitle>{ADD_FAILED}</AlertTitle>

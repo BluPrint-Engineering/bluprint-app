@@ -92,7 +92,8 @@ describe("sending invites from Adicionar pessoas (issue #463)", () => {
 		const alert = await dialog().findByRole("alert");
 		expect(alert).toHaveTextContent("Não foi possível adicionar");
 		expect(alert).toHaveTextContent("Confira sua conexão e tente de novo.");
-		expect(await screen.findByText("1 pessoa adicionada")).toBeVisible();
+		expect(await dialog().findByText("1 pessoa adicionada")).toBeVisible();
+		expect(screen.getAllByText("1 pessoa adicionada")).toHaveLength(1);
 		expect(chosenNames()).toEqual([BRUNO]);
 
 		await user.click(submitButton("Tentar de novo"));
@@ -129,7 +130,8 @@ describe("sending invites from Adicionar pessoas (issue #463)", () => {
 
 		await user.click(submitButton("Adicionar 2 pessoas"));
 
-		expect(await screen.findByText("1 convite enviado")).toBeVisible();
+		expect(await dialog().findByText("1 convite enviado")).toBeVisible();
+		expect(screen.getAllByText("1 convite enviado")).toHaveLength(1);
 		expect(chosenNames()).toEqual([LUCIA]);
 		expect(
 			chosenRow(LUCIA).getByText("Já é da construtora. Busque pelo nome."),
