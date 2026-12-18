@@ -3,6 +3,7 @@ import {
 	fitWithin,
 	ImageUnreadableError,
 	JPEG_QUALITY,
+	openBitmap,
 	PHOTO_MAX_SIDE,
 } from "@/features/files/reduceImage";
 import type { Crop } from "./cropGeometry";
@@ -24,12 +25,7 @@ function drawOn(width: number, height: number) {
 
 // iOS Safari leaves a canvas over 16.7 million pixels blank, and a 24 MP phone photo is past it.
 export async function openProfilePhoto(file: Blob): Promise<OpenedPhoto> {
-	let bitmap: ImageBitmap;
-	try {
-		bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-	} catch {
-		throw new ImageUnreadableError();
-	}
+	const bitmap = await openBitmap(file);
 	try {
 		const size = fitWithin(bitmap.width, bitmap.height, PHOTO_MAX_SIDE);
 		const { canvas, context } = drawOn(size.width, size.height);
