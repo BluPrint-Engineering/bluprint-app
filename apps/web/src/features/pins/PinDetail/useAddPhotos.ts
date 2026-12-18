@@ -1,5 +1,5 @@
 import type { Pin } from "@bluprint/shared";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
 	ImageUnreadableError,
 	reduceImage,
@@ -7,16 +7,15 @@ import {
 import { uuidV7 } from "@/lib/uuidV7";
 import { usePinPhotoMutations } from "../api/pinPhotos";
 import { MAX_PHOTOS, type PinPhoto } from "../PhotoField/PhotoField";
+import {
+	dropUnsavedPhoto,
+	keepUnsavedPhoto,
+	useUnsavedPhotos,
+} from "./unsavedPhotos";
 
 export const ADD_FAILED =
 	"Não foi possível incluir a foto. Ela continua aqui: toque em Tentar de novo.";
 export const ADD_UNREADABLE = "Não consegui abrir a foto. Escolha outra.";
-
-const unsavedByPin = new Map<string, PinPhoto[]>();
-
-export function forgetUnsavedPhotos(): void {
-	unsavedByPin.clear();
-}
 
 export function useAddPhotos(
 	projectId: string,
@@ -26,23 +25,15 @@ export function useAddPhotos(
 	const { add } = usePinPhotoMutations(projectId, pin.id);
 	const [adding, setAdding] = useState(false);
 	const [error, setError] = useState<string | null>(null);
-	const [unsaved, setUnsaved] = useState<PinPhoto[]>(
-		() => unsavedByPin.get(pin.id) ?? [],
-	);
-	useEffect(() => {
-		if (unsaved.length) unsavedByPin.set(pin.id, unsaved);
-		else unsavedByPin.delete(pin.id);
-	}, [pin.id, unsaved]);
+	const unsaved = useUnsavedPhotos(pin.id);
 
 	async function save(photo: PinPhoto) {
 		try {
 			await add.mutateAsync(photo);
-			setUnsaved((kept) => kept.filter(({ id }) => id !== photo.id));
+			dropUnsavedPhoto(pin.id, photo.id);
 			return true;
 		} catch {
-			setUnsaved((kept) =>
-				kept.some(({ id }) => id === photo.id) ? kept : [...kept, photo],
-			);
+			keepUnsavedPhoto(pin.id, photo);
 			setError(ADD_FAILED);
 			return false;
 		}
@@ -84,7 +75,7 @@ export function useAddPhotos(
 		},
 		discard: (photoId: string) => {
 			setError(null);
-			setUnsaved((kept) => kept.filter(({ id }) => id !== photoId));
+			dropUnsavedPhoto(pin.id, photoId);
 		},
 	};
 }

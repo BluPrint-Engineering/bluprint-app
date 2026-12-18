@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, type Route, test } from "@playwright/test";
 import { createOrganization, signInAs } from "../accounts";
 import { createPin } from "../pins/createPin";
 import { tapPlanAt } from "../pins/tapPlanAt";
@@ -130,4 +130,64 @@ test("adds, crops, swaps and deletes the photos of a saved pin, each one saved a
 	await detail.getByRole("button", { name: "Foto 1" }).click();
 	await expect(page.getByRole("button", { name: "Apagar" })).toBeHidden();
 	await expect(page.getByRole("button", { name: "Girar" })).toBeVisible();
+});
+
+test("keeps a photo that failed to save, across leaving the pin, and saves it on Tentar de novo (#600)", async ({
+	page,
+}) => {
+	const { admin } = await createOrganization();
+	await signInAs(page, admin);
+	const { projectId, unitId, discipline } = await createUnit(
+		page.request,
+		"907",
+	);
+	const plan = await savePlan(page.request, {
+		projectId,
+		locationIds: [unitId],
+		disciplineId: discipline("base", "Hidráulica").id,
+		name: "Hidráulica 907",
+	});
+	const pin = await createPin(page.request, {
+		projectId,
+		planId: plan.id,
+		title: "Registro pingando",
+		x: 0.3,
+		y: 0.4,
+	});
+	await page.goto(`/projects/${projectId}/locations/${unitId}?plan=${plan.id}`);
+	const detail = page.getByRole("region", { name: "Pin 1" });
+	const open = () =>
+		page.getByRole("button", { name: /Registro pingando/ }).click();
+	const photosApi = `**/api/projects/${projectId}/pins/${pin.id}/photos**`;
+	const offline = (route: Route) =>
+		route.request().method() === "POST" ? route.abort() : route.fallback();
+
+	await open();
+	await page.route(photosApi, offline);
+	await detail.getByTestId("photo-input").setInputFiles(PHOTO);
+	await expect(detail.getByAltText("Foto ainda não salva")).toBeVisible();
+	expect(await savedPhotos(page, projectId, pin.id)).toHaveLength(1);
+
+	await page.getByRole("button", { name: "Pins", exact: true }).click();
+	await open();
+	await page.unroute(photosApi, offline);
+	await detail.getByRole("button", { name: "Tentar de novo" }).click();
+	await expect(detail.getByAltText("Foto ainda não salva")).toBeHidden();
+	expect(await savedPhotos(page, projectId, pin.id)).toHaveLength(2);
+
+	const [, second] = await savedPhotos(page, projectId, pin.id);
+	await detail.getByRole("button", { name: "Foto 2" }).click();
+	await page.route(photosApi, offline);
+	await page.getByRole("button", { name: "Girar" }).click();
+	await expect(
+		page.getByRole("dialog").getByRole("button", { name: "Tentar de novo" }),
+	).toBeVisible();
+	await page.unroute(photosApi, offline);
+	await page
+		.getByRole("dialog")
+		.getByRole("button", { name: "Tentar de novo" })
+		.click();
+	await expect
+		.poll(async () => (await savedPhotos(page, projectId, pin.id))[1]?.fileId)
+		.not.toBe(second?.fileId);
 });

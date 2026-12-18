@@ -2,7 +2,7 @@ import type { Pin, Plan, ProjectSummary, Room } from "@bluprint/shared";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { forgetUnsavedPhotos } from "@/features/pins/PinDetail/useAddPhotos";
+import { forgetUnsavedPhotos } from "@/features/pins/PinDetail/unsavedPhotos";
 import { api, ninth, OBRA, pathOf, several } from "@/test/locationPage";
 import { nth } from "@/test/nth";
 import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
@@ -412,6 +412,29 @@ describe("#600: photos of a saved pin", () => {
 		);
 		expect(await screen.findByAltText("Foto ainda não salva")).toBeVisible();
 		await user.click(screen.getByRole("button", { name: "Pins" }));
+		await user.click(await screen.findByRole("button", title));
+		expect(await screen.findByAltText("Foto ainda não salva")).toBeVisible();
+	});
+
+	it("keeps a photo whose save fails after the person left the pin", async () => {
+		reduceImage.mockResolvedValue(reduced);
+		let fail: (reason: Error) => void = () => {};
+		uploadPhoto.mockReturnValue(
+			new Promise((_, reject) => {
+				fail = reject;
+			}),
+		);
+		open(pinOf(1));
+		const user = userEvent.setup({ delay: null });
+		const title = { name: /Registro pingando/ };
+		await user.click(await screen.findByRole("button", title));
+		await user.upload(
+			await screen.findByTestId("photo-input"),
+			new File(["x"], "a.jpg", { type: "image/jpeg" }),
+		);
+		await waitFor(() => expect(uploadPhoto).toHaveBeenCalled());
+		await user.click(screen.getByRole("button", { name: "Pins" }));
+		fail(new Error("offline"));
 		await user.click(await screen.findByRole("button", title));
 		expect(await screen.findByAltText("Foto ainda não salva")).toBeVisible();
 	});
