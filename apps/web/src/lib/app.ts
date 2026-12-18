@@ -7,13 +7,20 @@ import {
 	rememberFailedSubmission,
 	screenPath,
 } from "@/features/auth";
+import { AuthRequestError } from "@/features/auth/api";
 import { routeTree } from "@/routeTree.gen";
 import { ApiError } from "./api";
 
 export function createApp({ history }: { history?: RouterHistory } = {}) {
 	// runs after both consts below exist: it fires from a request, never during construction
 	function onUnauthorized(error: Error) {
-		if (!(error instanceof ApiError && error.status === 401)) return;
+		if (
+			!(
+				(error instanceof ApiError || error instanceof AuthRequestError) &&
+				error.status === 401
+			)
+		)
+			return;
 		// a public screen has no session to lose, and redirecting from it would loop
 		if (!router.state.matches.some((m) => m.routeId === "/_authenticated"))
 			return;
