@@ -1,25 +1,31 @@
 import { useRouter } from "@tanstack/react-router";
+import { ConfirmSheet } from "@/components/ConfirmSheet";
 import { Button } from "@/components/ui/button";
-import { AccountDialog } from "./AccountDialog";
 
 export function OnlyAdminDialog({
-	open,
-	onClose,
 	company,
+	onClose,
+	onCloseAutoFocus,
 }: {
-	open: boolean;
-	onClose: () => void;
 	company: string | undefined;
+	onClose: () => void;
+	onCloseAutoFocus: (event: Event) => void;
 }) {
 	const router = useRouter();
 	return (
-		<AccountDialog
-			open={open}
-			onClose={onClose}
+		<ConfirmSheet
 			title="Você é o único admin"
-			description={`A ${company ?? "construtora"} precisa de um admin. Torne outra pessoa admin em Pessoas antes de excluir a sua conta.`}
-			action={
+			description={
+				<p className="text-pretty">
+					A {company ?? "construtora"} precisa de um admin. Torne outra pessoa
+					admin em Pessoas antes de excluir a sua conta.
+				</p>
+			}
+			action={(size, className) => (
 				<Button
+					type="button"
+					size={size}
+					className={className}
 					onClick={() => {
 						onClose();
 						void router.navigate({ to: "/people" });
@@ -27,7 +33,12 @@ export function OnlyAdminDialog({
 				>
 					Ir para Pessoas
 				</Button>
-			}
+			)}
+			pending={false}
+			onOpenChange={(open) => {
+				if (!open) onClose();
+			}}
+			onCloseAutoFocus={onCloseAutoFocus}
 		/>
 	);
 }

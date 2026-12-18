@@ -32,7 +32,12 @@ test("deletes the account after correcting the password (#592)", async ({
 test("directs the only admin to Pessoas (#592)", async ({ page }) => {
 	const { admin } = await createOrganization();
 	await signInAs(page, admin);
+	const people = page.waitForResponse(
+		(response) =>
+			response.url().endsWith("/api/organization/people") && response.ok(),
+	);
 	await page.goto("/profile");
+	await people;
 	await page.getByRole("button", { name: "Excluir minha conta" }).click();
 	const dialog = page.getByRole("alertdialog");
 	await expect(dialog.getByText("Você é o único admin")).toBeVisible();

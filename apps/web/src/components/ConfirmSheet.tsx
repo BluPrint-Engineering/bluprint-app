@@ -21,7 +21,7 @@ import { useIsDesktop } from "@/lib/useIsDesktop";
 export interface ConfirmParts {
 	title: string;
 	description: ReactNode;
-	failure: ReactNode;
+	body?: ReactNode;
 	action: (size: "default" | "lg", className?: string) => ReactNode;
 	pending: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -39,7 +39,7 @@ function DesktopConfirm(parts: ConfirmParts) {
 				<AlertDialogDescription asChild>
 					{parts.description}
 				</AlertDialogDescription>
-				{parts.failure}
+				{parts.body}
 				<AlertDialogFooter>
 					<AlertDialogCancel asChild>
 						<Button type="button" variant="outline" disabled={parts.pending}>
@@ -65,7 +65,7 @@ function PhoneConfirm(parts: ConfirmParts) {
 				</DrawerHeader>
 				<div className="grid gap-(--space-4) px-(--page-pad) pt-(--space-2) pb-(--space-5) text-sm">
 					<DrawerDescription asChild>{parts.description}</DrawerDescription>
-					{parts.failure}
+					{parts.body}
 				</div>
 				<DrawerFooter className="flex-col">
 					{parts.action("lg", "w-full")}

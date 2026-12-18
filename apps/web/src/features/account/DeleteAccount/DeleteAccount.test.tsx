@@ -1,7 +1,10 @@
+import type { QueryClient } from "@tanstack/react-query";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "vitest";
 import { readSessionDraft } from "@/features/auth/sessionDraft";
+import { peopleQueryOptions } from "@/features/people/api";
+import { crew, viewerOnly } from "@/test/peopleApi";
 import {
 	json,
 	organization,
@@ -14,27 +17,26 @@ import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
 import { setViewport } from "@/test/viewport";
 
 const user = userEvent.setup({ delay: null });
-function setup(response: () => Promise<Response>, admin = false) {
+function setup(
+	response: () => Promise<Response>,
+	{ admin = false, people = viewerOnly() } = {},
+) {
 	setViewport("desktop");
 	const stub = stubApi(signedIn, {
 		organization: { ...organization, role: admin ? "admin" : "manager" },
 		api: (url) => {
 			if (url.pathname === "/api/me/deletion") return response();
-			if (url.pathname === "/api/organization/people")
-				return json({
-					people: [
-						{
-							userId: signedIn.user.id,
-							name: signedIn.user.name,
-							email: signedIn.user.email,
-							role: "admin",
-							projects: [],
-						},
-					],
-				});
+			if (url.pathname === "/api/organization/people") return json({ people });
 		},
 	});
 	return { ...renderAt("/profile"), ...stub };
+}
+async function peopleLoaded(queryClient: QueryClient) {
+	await waitFor(() =>
+		expect(queryClient.getQueryState(peopleQueryOptions.queryKey)?.status).toBe(
+			"success",
+		),
+	);
 }
 async function open() {
 	await user.click(
@@ -70,11 +72,26 @@ describe("DeleteAccount (#592)", () => {
 		expect(await dialog.findByText("Senha incorreta.")).toBeInTheDocument();
 	});
 	test("X4: the sole admin is sent to Pessoas", async () => {
-		const { router } = setup(() => problem(500, "INTERNAL_ERROR"), true);
+		const { router, queryClient } = setup(
+			() => problem(500, "INTERNAL_ERROR"),
+			{
+				admin: true,
+			},
+		);
+		await peopleLoaded(queryClient);
 		const dialog = await open();
 		expect(dialog.getByText("Você é o único admin")).toBeInTheDocument();
 		await user.click(dialog.getByRole("button", { name: "Ir para Pessoas" }));
 		await waitFor(() => expect(router.state.location.pathname).toBe("/people"));
+	});
+	test("an admin beside another admin gets the delete warning", async () => {
+		const { queryClient } = setup(() => problem(500, "INTERNAL_ERROR"), {
+			admin: true,
+			people: crew(),
+		});
+		await peopleLoaded(queryClient);
+		const dialog = await open();
+		expect(dialog.getByText("Excluir sua conta?")).toBeInTheDocument();
 	});
 	test("a 409 switches to the admin warning", async () => {
 		setup(() => problem(409, "ONLY_ADMIN"));
