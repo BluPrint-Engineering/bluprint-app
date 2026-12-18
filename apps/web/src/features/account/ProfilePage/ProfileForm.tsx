@@ -2,7 +2,7 @@ import {
 	PERSON_NAME_MAX_LENGTH,
 	PERSON_NAME_MIN_LENGTH,
 } from "@bluprint/shared";
-import { useId, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -50,7 +50,13 @@ function restoredProfile(
 	return { name: variables.name };
 }
 
-export function ProfileForm({ user }: { user: AccountUser }) {
+export function ProfileForm({
+	user,
+	children,
+}: {
+	user: AccountUser;
+	children?: ReactNode;
+}) {
 	const nameId = useId();
 	const restored = useSessionDraft("update-profile", restoredProfile);
 	const [name, setName] = useState(restored?.name ?? user.name);
@@ -93,7 +99,7 @@ export function ProfileForm({ user }: { user: AccountUser }) {
 					setPhoto(next);
 				}}
 			/>
-			<div className="grid gap-(--form-gap)">
+			<div className="mx-auto grid w-full max-w-(--content-max) gap-(--form-gap) md:mx-0">
 				<Field data-invalid={tooShort}>
 					<FieldLabel htmlFor={nameId}>Nome</FieldLabel>
 					<Input
@@ -133,6 +139,7 @@ export function ProfileForm({ user }: { user: AccountUser }) {
 					{update.isPending && <Spinner aria-hidden="true" />}
 					Salvar
 				</Button>
+				{children}
 			</div>
 			<LeaveProfileDialog
 				open={guard.open}
