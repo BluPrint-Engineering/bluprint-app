@@ -48,6 +48,18 @@ export class AuthRequestError extends Error {
 	}
 }
 
+export async function changePassword(
+	currentPassword: string,
+	newPassword: string,
+): Promise<void> {
+	const { error } = await authClient.changePassword({
+		currentPassword,
+		newPassword,
+		revokeOtherSessions: true,
+	});
+	if (error) throw new AuthRequestError(error.status, error.code);
+}
+
 export async function requestPasswordReset(email: string): Promise<void> {
 	const { error } = await authClient.requestPasswordReset({ email });
 	if (error) throw new AuthRequestError(error.status, error.code);

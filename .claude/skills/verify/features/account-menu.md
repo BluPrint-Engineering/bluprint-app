@@ -6,7 +6,7 @@ The header of every signed-in screen has an account button named after the user.
 
 - `account-menu-open` opens the menu, showing the signed-in e-mail.
 - `account-theme` switches between `Tema claro` and `Tema escuro`.
-- `account-profile` opens `Meu perfil`: the name and the locked e-mail, `Salvar` on only after a real change, `Perfil salvo.` and the new name on the account button at once, and `Sair sem salvar?` when leaving with an unsaved change.
+- `account-profile` opens `Meu perfil`: the name and the locked e-mail, `Salvar` on only after a real change, `Perfil salvo.` and the new name on the account button at once, and `Sair sem salvar?` when leaving with an unsaved change. `Trocar senha` opens `/profile/password`, where the current password and the new password twice change the password and revoke other sessions.
 - `account-sign-out` ends the session server-side and lands on `/login`.
 
 ## How to get to it (user POV)
@@ -24,6 +24,7 @@ Preconditions:
 - **Open.** `page.getByRole("button", { name: \`Conta de ${accounts.MANAGER_NAME}\` }).click()`. `page.getByRole("menu")` contains `accounts.MANAGER_EMAIL`.
 - **Theme.** `page.getByRole("radio", { name: "Tema escuro" }).click()`, in the menu's `radiogroup` named `Tema`. The page switches to the dark palette; `shot` before and after.
 - **Meu perfil.** `page.getByRole("menuitem", { name: "Meu perfil" }).click()`; fill `page.getByRole("textbox", { name: "Nome" })`, click `Salvar`. `drive.ts` signs in only with seed accounts, so this renames the seed's account: make it the journey's last step, because the next device run reseeds and restores the name.
+- **Change password.** From `Meu perfil`, click `Trocar senha`. Capture the blank fields and validation states on both devices. To submit a change, use a disposable account created with `createAccount()` in `apps/e2e/accounts.ts`, never a seed account. `apps/e2e/tests/change-password.spec.ts` checks the new password and the other session.
 - **Sign out.** `page.getByRole("menuitem", { name: "Sair" }).click()`. The URL becomes `/login` and `page.getByLabel("E-mail")` is visible.
 - **Proof.** `await (await page.request.get("/api/auth/get-session")).json()` is `null`.
 
