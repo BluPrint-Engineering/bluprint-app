@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { createServer as createHttpServer, type Server } from "node:http";
 import { createServer, type Socket } from "node:net";
 import { DeleteBucketCommand, S3Client } from "@aws-sdk/client-s3";
 import { envSchema } from "../../lib/env";
@@ -118,6 +119,68 @@ describe("ObjectStorage creating a bucket that does not exist yet", () => {
 		]);
 
 		expect(sizes).toEqual([null, null]);
+	});
+});
+
+describe("ObjectStorage when creating the bucket answers an error", () => {
+	const endpoints: Server[] = [];
+
+	async function storageWhoseBucketCreation(
+		answer: { status: number; code: string },
+		{ createsBucket }: { createsBucket: boolean },
+	): Promise<ObjectStorage> {
+		let bucketExists = false;
+		const endpoint = createHttpServer((request, response) => {
+			if (request.method === "PUT" && request.url === "/raced/") {
+				bucketExists = createsBucket;
+				response.writeHead(answer.status, {
+					"Content-Type": "application/xml",
+				});
+				response.end(
+					`<?xml version="1.0" encoding="UTF-8"?><Error><Code>${answer.code}</Code><Message>${answer.code}</Message></Error>`,
+				);
+				return;
+			}
+			const found = request.url === "/raced/" && bucketExists;
+			response.writeHead(found ? 200 : 404).end();
+		});
+		endpoints.push(endpoint);
+		await new Promise<void>((listening) =>
+			endpoint.listen(0, "127.0.0.1", listening),
+		);
+		const { port } = endpoint.address() as { port: number };
+		return new ObjectStorage({
+			...envSchema.parse(process.env),
+			S3_ENDPOINT: `http://127.0.0.1:${port}`,
+			S3_BUCKET: "raced",
+		});
+	}
+
+	afterEach(async () => {
+		for (const endpoint of endpoints.splice(0)) {
+			endpoint.closeAllConnections();
+			await new Promise((closed) => endpoint.close(closed));
+		}
+	});
+
+	test("a creation answered NoSuchBucket while another instance creates the bucket still starts", async () => {
+		const storage = await storageWhoseBucketCreation(
+			{ status: 404, code: "NoSuchBucket" },
+			{ createsBucket: true },
+		);
+
+		await expect(storage.getSize("missing")).resolves.toBeNull();
+	});
+
+	test("a creation refused while the bucket stays missing fails with the refusal", async () => {
+		const storage = await storageWhoseBucketCreation(
+			{ status: 403, code: "AccessDenied" },
+			{ createsBucket: false },
+		);
+
+		await expect(storage.getSize("missing")).rejects.toMatchObject({
+			name: "AccessDenied",
+		});
 	});
 });
 
