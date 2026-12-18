@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+	within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -37,10 +43,57 @@ async function choose(files: File[]) {
 	await userEvent.upload(screen.getByTestId("photo-input"), files);
 }
 
+async function conclude() {
+	await userEvent.click(
+		await screen.findByRole("button", { name: "Concluir" }),
+	);
+	await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+}
+
 describe("PhotoField", () => {
+	it("opens the viewer on the first chosen photo and keeps the photo in the row after Concluir (#600)", async () => {
+		render(<Harness />);
+		await choose([jpeg("a.jpg"), jpeg("b.jpg")]);
+		const viewer = await screen.findByRole("dialog");
+		expect(within(viewer).getByText("Foto 1 de 2")).toBeVisible();
+		for (const name of ["Girar", "Recortar", "Trocar", "Apagar"]) {
+			expect(within(viewer).getByRole("button", { name })).toBeVisible();
+		}
+		await conclude();
+		expect(screen.getAllByRole("img")).toHaveLength(2);
+		expect(screen.getByText("2 de 3")).toBeVisible();
+	});
+
+	it("opens the same viewer again on a touch of the thumbnail (#600)", async () => {
+		render(<Harness />);
+		await choose([jpeg("a.jpg"), jpeg("b.jpg")]);
+		await conclude();
+		await userEvent.click(screen.getByRole("button", { name: "Foto 2" }));
+		expect(
+			within(await screen.findByRole("dialog")).getByText("Foto 2 de 2"),
+		).toBeVisible();
+	});
+
+	it("takes the photo out of the row when Apagar is confirmed in the viewer (#600)", async () => {
+		render(<Harness />);
+		await choose([jpeg("a.jpg"), jpeg("b.jpg")]);
+		await userEvent.click(
+			await screen.findByRole("button", { name: "Apagar" }),
+		);
+		await userEvent.click(
+			within(await screen.findByRole("alertdialog")).getByRole("button", {
+				name: "Apagar",
+			}),
+		);
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		expect(screen.getAllByRole("img")).toHaveLength(1);
+		expect(screen.getByText("1 de 3")).toBeVisible();
+	});
+
 	it("shows a thumbnail per chosen photo and the count", async () => {
 		render(<Harness />);
 		await choose([jpeg("a.jpg"), jpeg("b.jpg")]);
+		await conclude();
 		const thumbnails = await screen.findAllByRole("img");
 		expect(thumbnails).toHaveLength(2);
 		for (const thumbnail of thumbnails)
@@ -51,6 +104,7 @@ describe("PhotoField", () => {
 	it("keeps only 3 photos when 4 are chosen and hides the add button", async () => {
 		render(<Harness />);
 		await choose(["a", "b", "c", "d"].map((n) => jpeg(`${n}.jpg`)));
+		await conclude();
 		expect(await screen.findAllByRole("img")).toHaveLength(3);
 		expect(screen.getByRole("alert")).toHaveTextContent("Cabem só 3 fotos.");
 		expect(screen.queryByRole("button", { name: /Foto$/ })).toBeNull();
@@ -59,6 +113,7 @@ describe("PhotoField", () => {
 	it("frees a slot when a photo is removed", async () => {
 		render(<Harness />);
 		await choose([jpeg("a.jpg"), jpeg("b.jpg"), jpeg("c.jpg")]);
+		await conclude();
 		await userEvent.click(await screen.findByLabelText("Tirar foto 2"));
 		expect(screen.getAllByRole("img")).toHaveLength(2);
 		expect(screen.getByRole("button", { name: /Foto$/ })).toBeEnabled();

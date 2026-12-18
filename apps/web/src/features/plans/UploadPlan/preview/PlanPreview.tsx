@@ -1,11 +1,11 @@
 import { CircleAlert } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 import { Spinner } from "@/components/ui/spinner";
+import { START_CROP } from "@/features/files/crop/cropCorners";
 import { cn } from "@/lib/utils";
 import { PlanCanvas } from "../../PlanCanvas/PlanCanvas";
 import { CropBox } from "../Crop/CropBox";
 import { CropButton, CropFailed, CropHint } from "../Crop/CropTools";
-import { START_CROP } from "../Crop/cropCorners";
 import type { CropView } from "../Crop/usePlanCrop";
 import { usePreviewTop } from "./usePreviewTop";
 

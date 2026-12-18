@@ -30,6 +30,12 @@ export function fitWithin(
 	};
 }
 
+// iOS Safari keeps a canvas's pixels until collected; a zero size frees them now.
+export function releaseCanvas(canvas: HTMLCanvasElement) {
+	canvas.width = 0;
+	canvas.height = 0;
+}
+
 function toJpeg(
 	source: CanvasImageSource,
 	size: { width: number; height: number },
@@ -38,34 +44,52 @@ function toJpeg(
 	canvas.width = size.width;
 	canvas.height = size.height;
 	const context = canvas.getContext("2d");
-	if (!context) return Promise.reject(new ImageUnreadableError());
+	if (!context) {
+		releaseCanvas(canvas);
+		return Promise.reject(new ImageUnreadableError());
+	}
 	context.imageSmoothingQuality = "high";
 	context.drawImage(source, 0, 0, size.width, size.height);
 	return new Promise((resolve, reject) => {
 		canvas.toBlob(
-			(blob) => (blob ? resolve(blob) : reject(new ImageUnreadableError())),
+			(blob) => {
+				releaseCanvas(canvas);
+				if (blob) resolve(blob);
+				else reject(new ImageUnreadableError());
+			},
 			"image/jpeg",
 			JPEG_QUALITY,
 		);
 	});
 }
 
+export async function reduceSource(
+	source: CanvasImageSource,
+	width: number,
+	height: number,
+): Promise<ReducedImage> {
+	const size = fitWithin(width, height, PHOTO_MAX_SIDE);
+	const photo = await toJpeg(source, size);
+	const thumbnail = await toJpeg(
+		source,
+		fitWithin(width, height, THUMBNAIL_MAX_SIDE),
+	);
+	return { photo, thumbnail, ...size };
+}
+
 // Redrawing on a canvas drops EXIF (GPS, date); `from-image` applies the EXIF rotation first.
-export async function reduceImage(file: Blob): Promise<ReducedImage> {
-	let bitmap: ImageBitmap;
+export async function openBitmap(file: Blob): Promise<ImageBitmap> {
 	try {
-		bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+		return await createImageBitmap(file, { imageOrientation: "from-image" });
 	} catch {
 		throw new ImageUnreadableError();
 	}
+}
+
+export async function reduceImage(file: Blob): Promise<ReducedImage> {
+	const bitmap = await openBitmap(file);
 	try {
-		const size = fitWithin(bitmap.width, bitmap.height, PHOTO_MAX_SIDE);
-		const photo = await toJpeg(bitmap, size);
-		const thumbnail = await toJpeg(
-			bitmap,
-			fitWithin(bitmap.width, bitmap.height, THUMBNAIL_MAX_SIDE),
-		);
-		return { photo, thumbnail, ...size };
+		return await reduceSource(bitmap, bitmap.width, bitmap.height);
 	} finally {
 		bitmap.close();
 	}

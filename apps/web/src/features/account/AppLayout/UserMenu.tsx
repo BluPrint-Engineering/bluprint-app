@@ -16,6 +16,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { discardSession, sessionQueryOptions, signOut } from "@/features/auth";
+import { forgetUnsavedPhotos } from "@/features/pins";
 import { requestDraftSignOut } from "@/features/structure";
 import { useTheme } from "@/lib/useTheme";
 import { initialsOf } from "@/utils/initialsOf";
@@ -74,6 +75,7 @@ export function UserMenu({ user }: { user: AccountUser }) {
 		}
 		// the cached session would send the login straight back here
 		discardSession(queryClient);
+		forgetUnsavedPhotos();
 		await router.navigate({ to: "/login" });
 		// only after leaving: cleared while mounted, this screen's queries would refetch without a session
 		queryClient.clear();

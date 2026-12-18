@@ -1,7 +1,11 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { renderHook, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import {
+	keepUnsavedPhoto,
+	useUnsavedPhotos,
+} from "@/features/pins/PinDetail/unsavedPhotos";
 import { organization, renderAt, signedIn, stubApi } from "@/test/renderApp";
 
 async function openMenu() {
@@ -96,6 +100,24 @@ describe("app layout", () => {
 		expect(
 			within(menu).getByRole("radio", { name: "Tema escuro" }),
 		).toBeChecked();
+	});
+
+	test("signs out without leaving a photo that was not saved for the next account", async () => {
+		stubApi(signedIn);
+		keepUnsavedPhoto("pin-1", {
+			id: "photo-1",
+			fileId: "file-1",
+			thumbnailId: "thumb-1",
+			image: null,
+		});
+		renderAt("/projects");
+
+		const menu = await openMenu();
+		await userEvent.click(within(menu).getByRole("menuitem", { name: "Sair" }));
+
+		expect(await screen.findByLabelText("E-mail")).toBeInTheDocument();
+		const { result } = renderHook(() => useUnsavedPhotos("pin-1"));
+		expect(result.current).toEqual([]);
 	});
 
 	test("signs out without confirmation, back to the login with nothing of the account left", async () => {

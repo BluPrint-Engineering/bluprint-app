@@ -7,6 +7,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OBRA } from "@/test/locationPage";
 import {
+	concludePhoto,
 	errorOf,
 	fakePhotoReduction,
 	fillOnGeral,
@@ -82,7 +83,7 @@ describe("#490: Pin novo sends only what is ready and still allowed", () => {
 		expect(server.sent).toEqual([]);
 
 		preparing.release(reducedPhoto());
-		await screen.findByRole("img", { name: "Foto 1" });
+		await concludePhoto();
 		await savePin();
 		await waitFor(() => expect(server.sent).toHaveLength(1));
 		expect(server.sent[0]?.photos).toHaveLength(1);

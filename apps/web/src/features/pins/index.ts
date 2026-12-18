@@ -25,6 +25,7 @@ export {
 	useNewPinDraft,
 } from "./NewPin/useNewPinDraft";
 export { PinSide } from "./PinDetail/PinSide";
+export { forgetUnsavedPhotos } from "./PinDetail/unsavedPhotos";
 export { PinList } from "./PinList/PinList";
 export { pinColorOf } from "./PinList/pinColor";
 export { isShown, type PinFilter } from "./PinList/pinFilter";

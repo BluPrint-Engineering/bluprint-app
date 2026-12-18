@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { expect, type Page, test } from "@playwright/test";
 import { uuidV7 } from "../../web/src/lib/uuidV7";
 import { createOrganization, signInAs } from "../accounts";
+import { tapPlanAt } from "../pins/tapPlanAt";
 import { tipOffset } from "../pins/tipOffset";
 import { savePlan } from "../plans/savePlan";
 import { SEED_PASSWORD } from "../seed-account";
@@ -45,31 +46,6 @@ function confirmedUploads(page: Page, count: number) {
 	});
 }
 
-async function tapPlanAt(
-	page: Page,
-	plan: string,
-	fraction: { x: number; y: number },
-) {
-	const drawing = page.getByRole("img", { name: `Planta: ${plan}` });
-	await expect(drawing).toHaveJSProperty("complete", true);
-	await drawing.scrollIntoViewIfNeeded();
-	const box = await drawing.boundingBox();
-	if (!box) throw new Error("The plan is not on screen");
-	const tapped = {
-		x: Math.round(box.x + fraction.x * box.width),
-		y: Math.round(box.y + fraction.y * box.height),
-	};
-	if (test.info().project.use.hasTouch) {
-		await page.touchscreen.tap(tapped.x, tapped.y);
-	} else {
-		await page.mouse.click(tapped.x, tapped.y);
-	}
-	return {
-		x: (tapped.x - box.x) / box.width,
-		y: (tapped.y - box.y) / box.height,
-	};
-}
-
 test("creates a pin by tapping the plan, with a photo, and finds it at the same point after a reload (#490)", async ({
 	page,
 }) => {
@@ -103,6 +79,7 @@ test("creates a pin by tapping the plan, with a photo, and finds it at the same 
 	await expect(form).toBeVisible();
 	const uploaded = confirmedUploads(page, 2);
 	await form.getByTestId("photo-input").setInputFiles(PHOTO);
+	await page.getByRole("button", { name: "Concluir" }).click();
 	await expect(form.getByRole("img", { name: "Foto 1" })).toBeVisible();
 	await uploaded;
 	await form.getByLabel("Título").fill("Infiltração no teto do box");
@@ -160,6 +137,7 @@ test("keeps a photo taken before the session ended when the sign-in page reloads
 	const form = page.getByRole("form", { name: "Pin novo" });
 	const uploaded = confirmedUploads(page, 2);
 	await form.getByTestId("photo-input").setInputFiles(PHOTO);
+	await page.getByRole("button", { name: "Concluir" }).click();
 	await uploaded;
 	await form.getByLabel("Título").fill("Rejunte faltando no piso");
 	await form.getByRole("radio", { name: "Hidráulica" }).click();
