@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { addPerson, createOrganization, signInAs } from "../accounts";
 import { createPin } from "../pins/createPin";
 import { savePlan } from "../plans/savePlan";
@@ -14,6 +14,25 @@ test.use({
 	},
 });
 test.describe.configure({ retries: 0 });
+
+async function expectLoadedPhoto(
+	scope: Locator,
+	src: string,
+	initials: string,
+) {
+	const img = scope.locator(`img[src="${src}"]`);
+	await expect
+		.poll(() =>
+			img.evaluate(
+				(element) =>
+					element instanceof HTMLImageElement &&
+					element.naturalWidth > 0 &&
+					!element.classList.contains("opacity-0"),
+			),
+		)
+		.toBe(true);
+	await expect(scope.getByText(initials, { exact: true })).toHaveCount(0);
+}
 
 async function savePhoto(page: Page, name: string): Promise<string> {
 	const bytes = await readFile(
@@ -87,14 +106,14 @@ test("another person on the project sees the profile photo on the faces and the 
 
 	await page.goto(`/projects/${projectId}`);
 	const faces = page.getByRole("link", { name: "Equipe: 2 pessoas" });
-	await expect(faces.locator(`img[src="${image}"]`)).toBeVisible();
+	await expectLoadedPhoto(faces, image, "RS");
 
 	await faces.click();
 	const row = page
 		.getByRole("region", { name: "Na obra" })
 		.getByRole("listitem")
 		.filter({ hasText: "Rafael Souza" });
-	await expect(row.locator(`img[src="${image}"]`)).toBeVisible();
+	await expectLoadedPhoto(row, image, "RS");
 });
 
 test("a deleted author's pin comment shows Ex-integrante and the grey circle (#593)", async ({

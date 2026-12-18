@@ -48,7 +48,14 @@ export function batchOf(
 	return {
 		people: rows.flatMap((row) =>
 			row.kind === "member"
-				? [{ userId: row.userId, name: row.name, role: row.role }]
+				? [
+						{
+							userId: row.userId,
+							name: row.name,
+							role: row.role,
+							image: row.image,
+						},
+					]
 				: [],
 		),
 		invitations: rows.flatMap((row) =>

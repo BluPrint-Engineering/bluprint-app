@@ -75,9 +75,14 @@ describe("PersonAvatar", () => {
 
 		expect(img).toHaveAttribute("src", PHOTO);
 		expect(img).toHaveAttribute("loading", "lazy");
+		expect(img).toHaveClass("opacity-0");
 		expect(screen.getByText("AS")).toBeInTheDocument();
 
 		if (!img) throw new Error("lazy photo missing");
+		fireEvent.load(img);
+		expect(img).not.toHaveClass("opacity-0");
+		expect(screen.queryByText("AS")).toBeNull();
+
 		fireEvent.error(img);
 		expect(screen.getByText("AS")).toBeInTheDocument();
 		expect(container.querySelector("img")).toBeNull();

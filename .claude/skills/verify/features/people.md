@@ -1,6 +1,6 @@
 # People
 
-From `Pessoas` in the title row of `/projects` the organization's admin opens `/people`: everyone in the organization by name, each with initials, default role and projects (counted on the phone, named on the desktop), searched on the device. Pending invites are above the members and are searchable by e-mail. The viewer's own row says `Você` and opens nothing. A row opens `/people/<userId>`: the default role as a one-tap choice, each project with the person's role on it and a menu to change it or take them off it, and `Tornar admin` and `Remover da construtora`, each behind a confirmation. Managers and assistants never see the button or the screens: they go back to `/projects`.
+From `Pessoas` in the title row of `/projects` the organization's admin opens `/people`: everyone in the organization by name, each with a photo, or initials without a photo, default role and projects (counted on the phone, named on the desktop), searched on the device. Pending invites are above the members and are searchable by e-mail. The viewer's own row says `Você` and opens nothing. A row opens `/people/<userId>`: the default role as a one-tap choice, each project with the person's role on it and a menu to change it or take them off it, and `Tornar admin` and `Remover da construtora`, each behind a confirmation. Managers and assistants never see the button or the screens: they go back to `/projects`.
 
 ## Sub-features
 
