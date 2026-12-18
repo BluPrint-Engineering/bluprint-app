@@ -1,4 +1,4 @@
-import { PERSON_NAME_MAX_LENGTH, profileSchema } from "@bluprint/shared";
+import { profileSchema } from "@bluprint/shared";
 import { eq } from "drizzle-orm";
 import request from "supertest";
 import { z } from "zod";
@@ -11,7 +11,7 @@ import {
 	usePeopleApp,
 } from "../../test/people-support";
 import { SUPERTEST_CONNECTS_TO } from "../../test/boot-app";
-import { user } from "../db/schema";
+import { session, user } from "../db/schema";
 
 const PROFILE = "/api/me/profile";
 const sessionSchema = z.object({ user: z.object({ name: z.string() }) });
@@ -67,7 +67,7 @@ describe("PATCH /api/me/profile", () => {
 	test.each([
 		["2 characters", "Ma"],
 		["2 characters between spaces", "  Ma  "],
-		["121 characters", "a".repeat(PERSON_NAME_MAX_LENGTH + 1)],
+		["121 characters", "a".repeat(121)],
 	])("refuses a name of %s and leaves the database alone", async (_, name) => {
 		const res = await maria.agent.patch(PROFILE).send({ name });
 
@@ -79,6 +79,19 @@ describe("PATCH /api/me/profile", () => {
 		const res = await maria.agent.patch(PROFILE).send({ image: "x" });
 
 		expectProblem(res, 400, "VALIDATION_FAILED");
+		expect(await nameInDatabase()).toBe("Maria Souza");
+	});
+
+	test("answers 401 once the session row is gone, whatever the cookie cache says", async () => {
+		await maria.agent.get("/api/auth/get-session");
+		await db.delete(session).where(eq(session.userId, maria.userId));
+
+		const res = await maria.agent.patch(PROFILE).send({ name: "Maria Lima" });
+
+		expect(res.status).toBe(401);
+		expect(JSON.stringify(res.headers["set-cookie"] ?? [])).not.toContain(
+			"session_data",
+		);
 		expect(await nameInDatabase()).toBe("Maria Souza");
 	});
 

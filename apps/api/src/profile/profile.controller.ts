@@ -2,6 +2,7 @@ import type { Profile } from "@bluprint/shared";
 import { Body, Controller, Patch, Req, Res } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
+import { fromNodeHeaders } from "better-auth/node";
 import type { Request, Response } from "express";
 import { ZodResponse } from "nestjs-zod";
 import { ApiErrorResponses } from "../common/problems/api-error-responses.decorator";
@@ -35,7 +36,7 @@ export class ProfileController {
 		const { profile, cookies } = await this.profile.updateName(
 			body,
 			session.user.image,
-			new Headers(request.headers as Record<string, string>),
+			fromNodeHeaders(request.headers),
 		);
 		response.setHeader("Set-Cookie", cookies);
 		return profile;
