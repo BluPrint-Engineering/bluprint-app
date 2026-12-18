@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -9,6 +10,7 @@ import { TitleBand } from "@/components/TitleBand";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
 import { sessionQueryOptions } from "@/features/auth";
 import { AuthRequestError, changePassword } from "@/features/auth/api";
 import {
@@ -23,6 +25,25 @@ const schema = newPasswordSchema.safeExtend({
 });
 type Values = z.infer<typeof schema>;
 
+const SAVE_FAILED = "Não foi possível trocar a senha. Tente de novo.";
+const TOO_MANY_ATTEMPTS =
+	"Muitas tentativas seguidas. Espere 1 minuto e tente de novo.";
+
+type Failure =
+	| { field: "currentPassword" | "password"; message: string }
+	| { alert: string };
+
+function failureOf(error: unknown): Failure | undefined {
+	if (!(error instanceof AuthRequestError)) return { alert: SAVE_FAILED };
+	if (error.status === 401) return undefined;
+	if (error.status === 429) return { alert: TOO_MANY_ATTEMPTS };
+	if (error.status === 400 && error.code === "INVALID_PASSWORD")
+		return { field: "currentPassword", message: "Senha incorreta." };
+	const message =
+		error.status === 400 ? passwordMessage(error.code) : undefined;
+	return message ? { field: "password", message } : { alert: SAVE_FAILED };
+}
+
 export function ChangePasswordPage() {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
@@ -30,30 +51,25 @@ export function ChangePasswordPage() {
 		resolver: zodResolver(schema),
 		defaultValues: { currentPassword: "", password: "", confirmPassword: "" },
 	});
+	const [alertMessage, setAlertMessage] = useState<string | null>(null);
 	const change = useMutation({
 		mutationFn: ({ currentPassword, password }: Values) =>
 			changePassword(currentPassword, password),
 		networkMode: "always",
 	});
 	async function submit(values: Values) {
-		change.reset();
+		setAlertMessage(null);
 		try {
 			await change.mutateAsync(values);
 		} catch (error) {
-			if (error instanceof AuthRequestError && error.status === 401) return;
-			if (
-				error instanceof AuthRequestError &&
-				error.status === 400 &&
-				error.code === "INVALID_PASSWORD"
-			) {
-				form.setError("currentPassword", { message: "Senha incorreta." });
-				return;
-			}
-			const message =
-				error instanceof AuthRequestError && error.status === 400
-					? passwordMessage(error.code)
-					: undefined;
-			if (message) form.setError("password", { message });
+			const failure = failureOf(error);
+			if (failure && "field" in failure)
+				form.setError(
+					failure.field,
+					{ message: failure.message },
+					{ shouldFocus: true },
+				);
+			else setAlertMessage(failure?.alert ?? null);
 			return;
 		}
 		await queryClient.refetchQueries({
@@ -62,15 +78,7 @@ export function ChangePasswordPage() {
 		await navigate({ to: "/profile" });
 		toast("Senha trocada. Os outros aparelhos saíram da conta.");
 	}
-	const genericError =
-		change.isError &&
-		!(
-			change.error instanceof AuthRequestError &&
-			(change.error.status === 401 ||
-				(change.error.status === 400 &&
-					(change.error.code === "INVALID_PASSWORD" ||
-						passwordMessage(change.error.code))))
-		);
+	const { isSubmitting } = form.formState;
 	return (
 		<>
 			<TitleBand
@@ -101,22 +109,18 @@ export function ChangePasswordPage() {
 						<p className="text-sm text-muted-foreground">
 							Os outros aparelhos saem da conta.
 						</p>
-						{genericError && (
+						{alertMessage && (
 							<Alert variant="destructive">
-								<AlertDescription>
-									{change.error instanceof AuthRequestError &&
-									change.error.status === 429
-										? "Muitas tentativas seguidas. Espere 1 minuto e tente de novo."
-										: "Não foi possível trocar a senha. Tente de novo."}
-								</AlertDescription>
+								<AlertDescription>{alertMessage}</AlertDescription>
 							</Alert>
 						)}
 						<Button
 							type="submit"
 							size="lg"
 							className="w-full md:w-fit"
-							disabled={change.isPending}
+							disabled={isSubmitting}
 						>
+							{isSubmitting && <Spinner aria-hidden="true" />}
 							Salvar senha
 						</Button>
 					</form>

@@ -1,6 +1,6 @@
 # Account menu and sign out
 
-The header of every signed-in screen has an account button named after the user. It opens a menu with the user's e-mail, `Meu perfil` (the page where the person changes their own name, at `/profile`), a light/dark theme choice and `Sair`, which ends the session and returns to `/login`.
+The header of every signed-in screen has an account button named after the user. It opens a menu with the user's e-mail, `Meu perfil` (the page where the person changes their own name, at `/profile`, and opens `Trocar senha` at `/profile/password`), a light/dark theme choice and `Sair`, which ends the session and returns to `/login`.
 
 ## Sub-features
 

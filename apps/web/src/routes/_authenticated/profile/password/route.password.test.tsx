@@ -143,23 +143,49 @@ describe("Trocar senha (#591)", () => {
 		expect(router.state.location.pathname).toBe("/profile/password");
 	});
 	test.each([
-		[400, "INVALID_PASSWORD", "Senha incorreta."],
+		["INVALID_PASSWORD", "Senha atual", "Senha incorreta."],
 		[
-			400,
 			"PASSWORD_TOO_GUESSABLE",
+			"Nova senha",
 			"Essa senha é fácil de adivinhar. Evite senhas comuns, sequências e o seu nome ou e-mail.",
 		],
+	])("shows 400 %s on %s and nowhere else", async (code, field, message) => {
+		openPassword(400, code);
+		await fill("senha atual", "senha comprida", "senha comprida");
+		await save();
+		await screen.findByText(message);
+		expect(screen.getByLabelText(field)).toHaveAttribute(
+			"aria-invalid",
+			"true",
+		);
+		expect(
+			screen.getAllByRole("alert").map((alert) => alert.textContent),
+		).toEqual([message]);
+		expect(screen.getByLabelText("Senha atual")).toHaveValue("senha atual");
+	});
+	test.each([
 		[
 			429,
 			"TOO_MANY_REQUESTS",
 			"Muitas tentativas seguidas. Espere 1 minuto e tente de novo.",
 		],
 		[500, "INTERNAL_ERROR", "Não foi possível trocar a senha. Tente de novo."],
-	])("shows the specified message for %s %s", async (status, code, message) => {
-		openPassword(status, code);
-		await fill("senha atual", "senha comprida", "senha comprida");
-		await save();
-		expect(await screen.findByText(message)).toBeInTheDocument();
-		expect(screen.getByLabelText("Senha atual")).toHaveValue("senha atual");
-	});
+	])(
+		"shows %s %s above the button, not on a field",
+		async (status, code, message) => {
+			openPassword(status, code);
+			await fill("senha atual", "senha comprida", "senha comprida");
+			await save();
+			await screen.findByText(message);
+			expect(
+				screen.getAllByRole("alert").map((alert) => alert.textContent),
+			).toEqual([message]);
+			for (const field of ["Senha atual", "Nova senha", "Confirmar senha"])
+				expect(screen.getByLabelText(field)).not.toHaveAttribute(
+					"aria-invalid",
+					"true",
+				);
+			expect(screen.getByLabelText("Senha atual")).toHaveValue("senha atual");
+		},
+	);
 });
