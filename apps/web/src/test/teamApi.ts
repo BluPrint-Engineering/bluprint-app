@@ -27,12 +27,14 @@ const idOf = (name: string) =>
 export const memberOf = (name: string, role: EffectiveRole): TeamMember => ({
 	userId: name === VIEWER_NAME ? VIEWER_ID : idOf(name),
 	name,
+	image: null,
 	role,
 });
 
 export const adminOf = (name: string): TeamAdmin => ({
 	userId: name === VIEWER_NAME ? VIEWER_ID : idOf(name),
 	name,
+	image: null,
 });
 
 const byName = (a: { name: string }, b: { name: string }) =>
@@ -113,7 +115,12 @@ export function teamServer(
 			return new Response(null, { status: 204 });
 		}
 		const { role } = setTeamRoleSchema.parse(body);
-		const changed = { userId, name: names.get(userId) ?? userId, role };
+		const changed = {
+			userId,
+			name: names.get(userId) ?? userId,
+			image: null,
+			role,
+		};
 		team = teamOf([...others, changed], team.admins);
 		return json(changed);
 	}

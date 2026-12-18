@@ -1,6 +1,5 @@
 import {
 	defaultRoleSchema,
-	type EffectiveRole,
 	effectiveRoleSchema,
 	type InvitationResult,
 	invitationEmailSchema,
@@ -107,8 +106,7 @@ function useTeamMutation<Variables>(
 export function useSetTeamRoleMutation(projectId: string) {
 	return useTeamMutation(
 		projectId,
-		({ userId, role }: { userId: string; name: string; role: EffectiveRole }) =>
-			setTeamRole(projectId, userId, role),
+		({ userId, role }: TeamMember) => setTeamRole(projectId, userId, role),
 		(team, member) => withMember(team, member),
 	);
 }
