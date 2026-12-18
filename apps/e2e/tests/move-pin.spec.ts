@@ -66,8 +66,10 @@ test("moves a pending pin from the previous revision to the current plan and und
 	const sheet = page.getByRole("dialog", { name: "Revisão anterior" });
 	await expect(sheet.getByText("Tomada solta na sala")).toBeVisible();
 	await sheet.getByRole("button", { name: "Mover pin 1" }).click();
-	// a mouse click lands on the sheet's overlay until the closing animation removes it
-	await expect(page.locator('[data-slot="drawer-overlay"]')).toHaveCount(0);
+	// a mouse click lands on the sheet's overlay (drawer on a phone, dialog on a computer) until its closing animation removes it
+	await expect(
+		page.locator('[data-slot="drawer-overlay"], [data-slot="dialog-overlay"]'),
+	).toHaveCount(0);
 	await expect(
 		page.getByRole("heading", { name: "Mover pin 1" }),
 	).toBeVisible();

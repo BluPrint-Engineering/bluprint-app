@@ -162,11 +162,17 @@ describe("#494: the previous revision and Mover", () => {
 	});
 
 	it("shows the day the revision was saved in the viewer's own time zone", async () => {
-		const evening = new Date(2026, 11, 17, 22, 23);
-		const late = { ...oldGeral, supersededAt: evening.toISOString() };
-		screenWith(revisionPins(), [geral, late, water]);
-		await user.click(await screen.findByRole("button", { name: "Ver" }));
-		expect(await screen.findByText("Guardada em 17/12/2026")).toBeVisible();
+		const zone = process.env.TZ;
+		process.env.TZ = "America/Sao_Paulo";
+		try {
+			const late = { ...oldGeral, supersededAt: "2026-12-18T01:23:00Z" };
+			screenWith(revisionPins(), [geral, late, water]);
+			await user.click(await screen.findByRole("button", { name: "Ver" }));
+			expect(await screen.findByText("Guardada em 17/12/2026")).toBeVisible();
+		} finally {
+			if (zone === undefined) delete process.env.TZ;
+			else process.env.TZ = zone;
+		}
 	});
 
 	it("offers no row and no menu item when the previous revision has nothing pending", async () => {
@@ -191,11 +197,10 @@ describe("#494: the previous revision and Mover", () => {
 			status: "delivered",
 		});
 		await screen.findByRole("heading", { name: "Pins" });
-		await screen.findByText("Tomada solta").catch(() => undefined);
 		expect(screen.queryByRole("button", { name: "Ver" })).toBeNull();
 	});
 
-	it("opens the sheet as a centered dialog on a computer and as a drawer on a phone", async () => {
+	it("opens the sheet as a centered dialog on a computer", async () => {
 		screenWith(revisionPins());
 		await user.click(await screen.findByRole("button", { name: "Ver" }));
 		await screen.findByRole("dialog");
