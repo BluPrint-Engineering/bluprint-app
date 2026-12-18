@@ -29,15 +29,15 @@ export function DeleteAccount() {
 	}
 	return (
 		<>
-			<Button
+			<button
 				ref={row}
 				type="button"
-				variant="ghost"
-				className="mt-(--space-6) justify-start text-destructive"
+				className="flex min-h-14 w-full items-center gap-3 pr-3 pl-4 text-left text-destructive transition-colors duration-(--duration-fast) ease-standard outline-none hover:bg-destructive/10 focus-visible:shadow-[inset_0_0_0_2px_var(--ring)]"
 				onClick={() => setDialog(soleAdmin ? "admin" : "delete")}
 			>
-				<Trash2 aria-hidden="true" /> Excluir minha conta
-			</Button>
+				<Trash2 className="size-5" aria-hidden="true" />
+				<span className="flex-1">Excluir minha conta</span>
+			</button>
 			{dialog === "delete" && (
 				<ConfirmSheet
 					title="Excluir sua conta?"
