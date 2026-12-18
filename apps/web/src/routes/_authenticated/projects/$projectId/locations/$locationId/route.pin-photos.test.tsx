@@ -110,7 +110,7 @@ const reduced = {
 
 type Call = { method: string; path: string; body: unknown };
 
-function open(pin: Pin, summary: ProjectSummary = OBRA) {
+function open(pin: Pin, summary: ProjectSummary = OBRA, deleteFails = false) {
 	const base = `/api/projects/${OBRA.id}`;
 	const calls: Call[] = [];
 	stubApi(signedIn, {
@@ -124,6 +124,9 @@ function open(pin: Pin, summary: ProjectSummary = OBRA) {
 					const body = init?.body ? JSON.parse(String(init.body)) : undefined;
 					calls.push({ method, path: url.pathname.slice(base.length), body });
 					const [, , , photoId, action] = url.pathname.split("/").slice(4);
+					if (method === "DELETE" && deleteFails) {
+						return json({ message: "boom" }, 500);
+					}
 					if (method === "DELETE") {
 						pin.photos = pin.photos.filter(({ id }) => id !== photoId);
 					}
@@ -191,6 +194,25 @@ describe("#600: photos of a saved pin", () => {
 		expect(within(viewer).queryByRole("button", { name: "Apagar" })).toBeNull();
 		await user.click(within(viewer).getByRole("button", { name: "Concluir" }));
 		expect(screen.queryByRole("dialog")).toBeNull();
+	});
+
+	it("says the photo was not deleted, and keeps it, when Apagar fails", async () => {
+		const pin = pinOf(2);
+		open(pin, OBRA, true);
+		const { user, viewer } = await openPhoto(pin, 2);
+		await user.click(within(viewer).getByRole("button", { name: "Apagar" }));
+		await user.click(
+			within(await screen.findByRole("alertdialog")).getByRole("button", {
+				name: "Apagar",
+			}),
+		);
+		expect(await within(viewer).findByRole("alert")).toHaveTextContent(
+			"Foto não apagada.",
+		);
+		expect(pin.photos).toHaveLength(2);
+		expect(
+			within(viewer).queryByRole("button", { name: "Tentar de novo" }),
+		).toBeNull();
 	});
 
 	it("deletes a photo after the confirmation, through the API", async () => {

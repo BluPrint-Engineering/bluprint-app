@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ImageUnreadableError } from "@/features/files/reduceImage";
 
 export const VIEWER_FAILED = "Foto não salva.";
+export const DELETE_FAILED = "Foto não apagada.";
 export const VIEWER_UNREADABLE = "Não consegui abrir a foto. Escolha outra.";
 
 export function useViewerWork() {
@@ -15,7 +16,10 @@ export function useViewerWork() {
 		};
 	}, []);
 
-	async function run(work: () => Promise<void>): Promise<boolean> {
+	async function run(
+		work: () => Promise<void>,
+		failed = VIEWER_FAILED,
+	): Promise<boolean> {
 		setError(null);
 		setBusy(true);
 		try {
@@ -24,9 +28,7 @@ export function useViewerWork() {
 		} catch (err) {
 			if (mounted.current) {
 				setError(
-					err instanceof ImageUnreadableError
-						? VIEWER_UNREADABLE
-						: VIEWER_FAILED,
+					err instanceof ImageUnreadableError ? VIEWER_UNREADABLE : failed,
 				);
 			}
 			return false;

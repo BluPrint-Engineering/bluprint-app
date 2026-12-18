@@ -15,7 +15,7 @@ import {
 } from "@/features/files/editImage";
 import { type ReducedImage, reduceImage } from "@/features/files/reduceImage";
 import { useBlobUrl } from "./useBlobUrl";
-import { useViewerWork } from "./useViewerWork";
+import { DELETE_FAILED, useViewerWork } from "./useViewerWork";
 import { CropBar, ViewerBar } from "./ViewerBar";
 import { type Question, ViewerConfirm } from "./ViewerConfirm";
 import { ViewerStage } from "./ViewerStage";
@@ -68,7 +68,7 @@ export function PhotoViewer({
 		setAsking(null);
 		if (question === "leave") onDone();
 		else if (question === "replace") input.current?.click();
-		else if (onDelete) void run(onDelete);
+		else if (onDelete) void run(onDelete, DELETE_FAILED);
 	}
 
 	return (
