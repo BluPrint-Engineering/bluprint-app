@@ -15,11 +15,13 @@ import {
 	useMoveFlow,
 } from "@/features/pins";
 import { disciplinesQueryOptions } from "@/features/structure/api/reads";
+import { refetchUnlessJustRead } from "@/lib/api";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { locationPlansQueryOptions } from "../api/plans";
 import { type PlanChip, PlanChips } from "./PlanChips";
 import { PlanUploadLink } from "./PlanUploadLink";
 import { PlanWithPins } from "./PlanWithPins";
+import { shownPlan } from "./shownPlan";
 
 type PlanLocation = Pick<LocationDetail, "id" | "disciplines" | "rooms">;
 
@@ -83,12 +85,18 @@ export function PlanView({
 	canEdit: boolean;
 	onSelect: (id: string) => void;
 }) {
-	const plans = useQuery(locationPlansQueryOptions(projectId, location.id));
-	const disciplines = useQuery(disciplinesQueryOptions(projectId));
+	const plans = useQuery({
+		...locationPlansQueryOptions(projectId, location.id),
+		refetchOnMount: refetchUnlessJustRead,
+	});
+	const disciplines = useQuery({
+		...disciplinesQueryOptions(projectId),
+		refetchOnMount: refetchUnlessJustRead,
+	});
 	const all = plans.data?.items ?? [];
 	const current = currentPlans(all);
 	const move = useMoveFlow(projectId, (to) => onSelect(to.id));
-	const fromRoute = current.find(({ id }) => id === planId) ?? current[0];
+	const fromRoute = shownPlan(current, planId);
 	const selected = move.moving?.to ?? move.landedOn ?? fromRoute;
 	const { landedOn, release } = move;
 	useEffect(() => {

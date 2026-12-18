@@ -11,6 +11,7 @@ import {
 	useState,
 } from "react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { refetchUnlessJustRead } from "@/lib/api";
 import { disciplinesQueryOptions } from "../api/disciplines";
 import { DisciplineBatchDialog } from "../disciplines/batch/DisciplineBatchDialog";
 import { BATCH_MENU_LABEL } from "../disciplines/disciplinesText";
@@ -44,6 +45,7 @@ export function DisciplineBatchHost({
 	const catalog = useQuery({
 		...disciplinesQueryOptions(projectId),
 		enabled: editable,
+		refetchOnMount: refetchUnlessJustRead,
 	});
 	const [opened, setOpened] = useState(false);
 	const opener = useRef<HTMLElement | null>(null);

@@ -5,7 +5,7 @@ import { PageMain } from "@/components/PageBand";
 import { PlanView } from "@/features/plans";
 import { cn } from "@/lib/utils";
 import { LocationTabs } from "./LocationTabs";
-import type { LocationSearch } from "./origin";
+import { type LocationSearch, shownTab } from "./origin";
 import { PendingByDiscipline } from "./PendingByDiscipline";
 
 export function LocationPanels({
@@ -24,8 +24,8 @@ export function LocationPanels({
 	const navigate = useNavigate({
 		from: "/projects/$projectId/locations/$locationId",
 	});
-	if (location.type === "tower") return <PageMain>{children}</PageMain>;
-	const tab = search.tab ?? (location.type === "floor" ? "local" : "plan");
+	const tab = shownTab(location.type, search);
+	if (!tab) return <PageMain>{children}</PageMain>;
 	const showPlan = tab === "plan";
 
 	function updateSearch(searchPart: LocationSearch) {

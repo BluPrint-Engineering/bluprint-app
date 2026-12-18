@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Copy } from "lucide-react";
 import { type RefObject, useId, useRef } from "react";
 import { useClearSessionDraft } from "@/features/auth";
+import { refetchUnlessJustRead } from "@/lib/api";
 import { projectQueryOptions } from "../../projects/api";
 import { ChangeReservationDialog } from "../../projects/reservation/ChangeReservationDialog";
 import {
@@ -164,7 +165,10 @@ export function DuplicateDialog({
 	onOpenChange,
 	returnFocus,
 }: DuplicateDialogProps) {
-	const structure = useQuery(structureQueryOptions(projectId));
+	const structure = useQuery({
+		...structureQueryOptions(projectId),
+		refetchOnMount: refetchUnlessJustRead,
+	});
 	const field = useRef<HTMLInputElement>(null);
 	const clearDraft = useClearSessionDraft("duplicate-location");
 	const source =

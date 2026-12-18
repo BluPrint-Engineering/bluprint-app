@@ -1,8 +1,7 @@
-import {
-	type LocationDetail,
-	locationParamsSchema,
-	type ProjectSummary,
-	type Structure,
+import type {
+	LocationDetail,
+	ProjectSummary,
+	Structure,
 } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -14,6 +13,7 @@ import { BackLink, PageBand, PageMain } from "@/components/PageBand";
 import { StateBlock } from "@/components/StateBlock";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { refetchUnlessJustRead } from "@/lib/api";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { isProjectId, projectQueryOptions } from "../../projects/api";
 import { isNotFound } from "../api/errors";
@@ -27,11 +27,7 @@ import { LocationPageMenu } from "./LocationPageMenu";
 import { LocationPanels } from "./LocationPanels";
 import { describeLocation } from "./locationBand";
 import { locationPlace } from "./locationPlace";
-import type { LocationSearch } from "./origin";
-
-function isLocationId(id: string) {
-	return locationParamsSchema.shape.locationId.safeParse(id).success;
-}
+import { isLocationId, type LocationSearch } from "./origin";
 
 function LocationNotFound({ projectId }: { projectId: string }) {
 	return (
@@ -155,14 +151,17 @@ export function LocationPage({
 	const project = useQuery({
 		...projectQueryOptions(projectId),
 		enabled: validProject,
+		refetchOnMount: refetchUnlessJustRead,
 	});
 	const location = useQuery({
 		...locationQueryOptions(projectId, locationId),
 		enabled: validProject && validLocation,
+		refetchOnMount: refetchUnlessJustRead,
 	});
 	const structure = useQuery({
 		...structureQueryOptions(projectId),
 		enabled: validProject,
+		refetchOnMount: refetchUnlessJustRead,
 	});
 
 	if (!validProject) return <NotFound variant="project" />;
