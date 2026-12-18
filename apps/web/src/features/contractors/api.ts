@@ -81,10 +81,12 @@ function useContractorMutation<Variables>(
 	return useMutation({
 		...(kind && { meta: { sessionDraft: kind } }),
 		mutationFn: send,
-		onSettled: () =>
-			queryClient.invalidateQueries({
+		onSettled: () => {
+			// not awaited: TanStack Query settles a mutation only after onSettled resolves, so the dialog and its toast would wait for this read and its retries
+			void queryClient.invalidateQueries({
 				queryKey: contractorsQueryOptions(projectId).queryKey,
-			}),
+			});
+		},
 		onError: (error) => {
 			if (isProjectDelivered(error)) {
 				return queryClient.invalidateQueries({

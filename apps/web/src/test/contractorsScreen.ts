@@ -77,6 +77,17 @@ export function contractorsScreenApi({
 	return { handler, server };
 }
 
+export function holdReadsAfterAWrite(
+	writes: readonly ContractorWrite[],
+): ApiHandler {
+	return (url, init) =>
+		writes.length > 0 &&
+		url.pathname === `/api${CONTRACTORS_PATH}` &&
+		(init?.method ?? "GET") === "GET"
+			? new Promise<Response>(() => {})
+			: undefined;
+}
+
 export async function openContractors(handler: ApiHandler) {
 	const stubbed = stubApi(signedIn, { api: handler });
 	renderAt(CONTRACTORS_PATH);

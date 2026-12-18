@@ -9,6 +9,7 @@ import {
 	disciplineBox,
 	ELETRICA,
 	HIDRAULICA,
+	holdReadsAfterAWrite,
 	nameField,
 	openContractors,
 	rowNames,
@@ -16,6 +17,7 @@ import {
 } from "@/test/contractorsScreen";
 import { problem } from "@/test/renderApp";
 import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
+import { combine } from "@/test/structureApi/combine";
 
 afterEach(resetStubsAndToasts);
 
@@ -106,6 +108,22 @@ describe("Nova empresa (E4)", () => {
 		]);
 	});
 
+	test("closes and says the contractor entered the project without waiting for the list to be read again", async () => {
+		const { handler, server } = contractorsScreenApi();
+		await openContractors(
+			combine(holdReadsAfterAWrite(server.writes), handler),
+		);
+		await openNew();
+
+		await userEvent.type(nameField(), "Hellers Instalações");
+		await userEvent.click(dialog().getByRole("button", { name: "Salvar" }));
+
+		expect(
+			await screen.findByText("Hellers Instalações entrou na obra."),
+		).toBeVisible();
+		expect(screen.queryByRole("dialog")).toBeNull();
+	});
+
 	test("sets the disciplines on the contractor already created when the second step failed, without creating it twice", async () => {
 		const { handler, server } = contractorsScreenApi({
 			answer: ({ method }, attempt) =>
@@ -172,6 +190,46 @@ describe("Editar empresa (E2)", () => {
 		expect(
 			rowOf("Luz Forte Instalações").getByText("Hidráulica"),
 		).toBeVisible();
+	});
+
+	test("closes and says Empresa salva. without waiting for the list to be read again", async () => {
+		const { handler, server } = contractorsScreenApi();
+		await openContractors(
+			combine(holdReadsAfterAWrite(server.writes), handler),
+		);
+		await userEvent.click(
+			screen.getByRole("button", { name: /^Luz Forte Elétrica/ }),
+		);
+
+		await userEvent.clear(nameField());
+		await userEvent.type(nameField(), "Luz Forte Instalações");
+		await userEvent.click(dialog().getByRole("button", { name: "Salvar" }));
+
+		expect(await screen.findByText("Empresa salva.")).toBeVisible();
+		expect(screen.queryByRole("dialog")).toBeNull();
+	});
+
+	test("shows the failure at once, without waiting for the list to be read again", async () => {
+		const { handler, server } = contractorsScreenApi({
+			answer: () => problem(500, "INTERNAL_ERROR"),
+		});
+		await openContractors(
+			combine(holdReadsAfterAWrite(server.writes), handler),
+		);
+		await userEvent.click(
+			screen.getByRole("button", { name: /^Luz Forte Elétrica/ }),
+		);
+
+		await userEvent.clear(nameField());
+		await userEvent.type(nameField(), "Luz Forte Instalações");
+		await userEvent.click(dialog().getByRole("button", { name: "Salvar" }));
+
+		expect(
+			await dialog().findByText(
+				"Não foi possível salvar a empresa. Confira sua conexão e tente de novo.",
+			),
+		).toBeVisible();
+		expect(dialog().getByRole("button", { name: "Salvar" })).toBeEnabled();
 	});
 
 	test("closes without a request when nothing changed", async () => {
