@@ -88,7 +88,10 @@ export function AddPeopleDialog({
 				onToggle={form.toggleProject}
 			/>
 			{outcomeShown && (
-				<div ref={outcome} className="grid gap-(--space-4)">
+				<div
+					ref={outcome}
+					className="grid scroll-mb-(--space-5) gap-(--space-4)"
+				>
 					{form.summary && (
 						<Alert variant={form.summary.failed ? "destructive" : "default"}>
 							<AlertDescription>{form.summary.text}</AlertDescription>
