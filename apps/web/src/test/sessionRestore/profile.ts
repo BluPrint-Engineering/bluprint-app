@@ -99,7 +99,10 @@ const removePhoto: Entry = {
 		await expectCircle(WITHOUT_PHOTO, undefined);
 		expect(await save()).toBeEnabled();
 	},
-	expectCurrent: expectSavedPhoto,
+	expectCurrent: async () => {
+		await expectSavedPhoto();
+		expect(await save()).toBeDisabled();
+	},
 	afterSave: async () => {
 		await screen.findByText("Perfil salvo.");
 		expect(sentProfiles().at(-1)).toEqual({
