@@ -26,11 +26,18 @@ describe("the restoration table", () => {
 		vi.unstubAllGlobals();
 	});
 
-	test("runs the full sequence on exactly one row of every kind that is kept, entries opened by address aside", () => {
-		const kindRows = ROWS.filter(
-			(row) => runsFullSequence(row) && !opensByAddress(row),
+	test("runs the full sequence on exactly one row of every kind that is kept, a kind whose only entries open by address aside", () => {
+		const kindsOf = (rows: Row[]) => rows.map(([, , , kind]) => kind);
+		const plainKinds = kindsOf(
+			ROWS.filter((row) => runsFullSequence(row) && !opensByAddress(row)),
 		);
-		expect(kindRows.map(([, , , kind]) => kind).sort()).toEqual(
+		const kindsWithAnyPlainRow = kindsOf(
+			ROWS.filter((row) => !opensByAddress(row)),
+		);
+		const addressOnlyKinds = kindsOf(ROWS.filter(opensByAddress)).filter(
+			(kind) => !kindsWithAnyPlainRow.includes(kind),
+		);
+		expect([...plainKinds, ...addressOnlyKinds].sort()).toEqual(
 			[...sessionDraftKinds].sort(),
 		);
 	});

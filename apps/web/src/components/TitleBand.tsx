@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { PageBand } from "@/components/PageBand";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function PeopleBand({
+export function TitleBand({
 	back,
 	title,
 	meta,

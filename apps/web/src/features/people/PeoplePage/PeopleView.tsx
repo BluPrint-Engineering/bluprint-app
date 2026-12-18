@@ -2,6 +2,7 @@ import type { Invitation, PersonListItem } from "@bluprint/shared";
 import { Users } from "lucide-react";
 import { BackLink, PageMain } from "@/components/PageBand";
 import { StateBlock } from "@/components/StateBlock";
+import { TitleBand } from "@/components/TitleBand";
 import {
 	AddPeopleBar,
 	AddPeopleButton,
@@ -9,7 +10,6 @@ import {
 	useAddPeople,
 } from "@/features/team";
 import { useIsDesktop } from "@/lib/useIsDesktop";
-import { PeopleBand } from "../components/PeopleBand";
 import { useRefreshPeople } from "../useRefreshPeople";
 import { PeopleList } from "./PeopleList";
 
@@ -58,7 +58,7 @@ export function PeopleView({
 		invitations.length === 0;
 	return (
 		<>
-			<PeopleBand
+			<TitleBand
 				back={
 					<BackLink to="/projects" activeOptions={{ exact: true }}>
 						Obras

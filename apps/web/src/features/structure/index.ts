@@ -16,6 +16,7 @@ export {
 	dropStructureDrafts,
 	readStructureDraft,
 	requestDraftSignOut,
+	SIGN_OUT_REQUEST,
 	structureDraftKey,
 	writeStructureDraft,
 } from "./structureDraftStore";

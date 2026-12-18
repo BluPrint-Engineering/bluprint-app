@@ -2,11 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { LoadFailure } from "@/components/LoadFailure";
 import { BackLink, PageMain } from "@/components/PageBand";
+import { TitleBand } from "@/components/TitleBand";
 import { organizationInvitationsQueryOptions } from "@/features/invitations";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { organizationQueryOptions } from "../../account/api";
 import { failureOf, peopleQueryOptions } from "../api";
-import { PeopleBand } from "../components/PeopleBand";
 import { useLeavePeople } from "../useLeavePeople";
 import { PeopleSkeleton } from "./PeopleSkeleton";
 import { PeopleView } from "./PeopleView";
@@ -44,7 +44,7 @@ export function PeoplePage({ viewerId }: { viewerId: string }) {
 	const state = firstLoadState(missing);
 	return (
 		<>
-			<PeopleBand
+			<TitleBand
 				back={
 					<BackLink to="/projects" activeOptions={{ exact: true }}>
 						Obras

@@ -5,9 +5,9 @@ import { useEffect } from "react";
 import { LoadFailure } from "@/components/LoadFailure";
 import { BackLink, PageMain } from "@/components/PageBand";
 import { SectionSkeleton } from "@/components/SectionLoad";
+import { TitleBand } from "@/components/TitleBand";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { failureOf, personQueryOptions } from "../api";
-import { PeopleBand } from "../components/PeopleBand";
 import { useLeavePeople } from "../useLeavePeople";
 import { AccessSection } from "./access/AccessSection";
 import { DefaultRoleSection } from "./defaultRole/DefaultRoleSection";
@@ -54,7 +54,7 @@ export function PersonPage({ personId }: { personId: string }) {
 
 	return (
 		<>
-			<PeopleBand
+			<TitleBand
 				back={
 					<BackLink to="/people" activeOptions={{ exact: true }}>
 						Pessoas

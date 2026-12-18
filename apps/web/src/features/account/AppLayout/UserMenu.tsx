@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "@tanstack/react-router";
-import { ChevronDown, LogOut, Moon, Sun } from "lucide-react";
+import { Link, useRouter } from "@tanstack/react-router";
+import { ChevronDown, LogOut, Moon, Sun, UserRound } from "lucide-react";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -120,6 +120,13 @@ export function UserMenu({ user }: { user: AccountUser }) {
 						)}
 					</div>
 				</DropdownMenuLabel>
+				<DropdownMenuSeparator />
+				<DropdownMenuItem asChild>
+					<Link to="/profile">
+						<UserRound aria-hidden="true" />
+						Meu perfil
+					</Link>
+				</DropdownMenuItem>
 				<DropdownMenuSeparator />
 				<div className="flex min-h-(--tap-min) items-center justify-between gap-(--space-3) pl-(--space-3)">
 					<span id={themeLabelId}>Tema</span>
