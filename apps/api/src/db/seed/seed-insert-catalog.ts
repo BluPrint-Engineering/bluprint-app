@@ -66,7 +66,7 @@ export async function insertDisciplines(
 				name: seed.name,
 				color: EXTRA_DISCIPLINE_COLORS[index]!,
 				type: "extra",
-				hasOwnPlan: false,
+				hasOwnPlan: seed.hasOwnPlan ?? false,
 				appliesEverywhere: seed.appliesEverywhere,
 				createdAt: sql`clock_timestamp()`,
 			})

@@ -5,7 +5,7 @@ import jsdoc from "eslint-plugin-jsdoc";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-	{ ignores: ["dist", "coverage"] },
+	{ ignores: ["dist", "coverage", "seed-assets"] },
 	js.configs.recommended,
 	...tseslint.configs.recommendedTypeChecked,
 	{

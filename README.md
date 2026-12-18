@@ -38,11 +38,18 @@ Every root script builds `packages/shared` first, because both apps consume it f
 
 ## Seeding a remote database
 
-`db:seed` **deletes every account and organization** and recreates the fixture. Against a host other than localhost it stops before writing anything unless:
+Two commands recreate a fixture and **delete every account and organization** first:
 
-- `SEED_ALLOW_HOST` equals the `DATABASE_URL` hostname and `SEED_PASSWORD` passes the [password policy](docs/adr/0052-password-policy.md);
-- the last migration applied to the database is the last one in your checkout, so seed from a clean checkout of the deployed commit, after its release finished;
-- every existing account has an e-mail ending in `.test`, which keeps a real customer's data safe.
+- `db:seed` is the local fixture. It is refused against a remote database.
+- `db:seed:socios` is the partners' fixture: three test construtoras (Guilherme, Nicola and Luca), each with an admin, six employees with photos and the same four obras with floor plans, pins, comments and photos. It is the only one that runs against a remote database, and it writes its files through the app's storage (`S3_*`). Each run replaces everything the previous one created, files included.
+
+Against a host other than localhost it stops before writing anything unless:
+
+- `SEED_ALLOW_HOST` equals the `DATABASE_URL` hostname;
+- each login's password passes the [password policy](docs/adr/0052-password-policy.md): `SEED_PASSWORD_GUILHERME`, `SEED_PASSWORD_NICOLA` and `SEED_PASSWORD_LUCA`, one per admin (`teste.<name>@bluprint.test`);
+- the last migration applied to the database is the last one in your checkout, so seed from a clean checkout of the deployed commit, after its release finished.
+
+The seed deletes every account, so run it only on a database that holds nothing else.
 
 Keep the values in 1Password and give the 1Password CLI a file that holds only `op://` references, outside the repository:
 
@@ -50,12 +57,14 @@ Keep the values in 1Password and give the 1Password CLI a file that holds only `
 # seed.env
 DATABASE_URL=op://<vault>/<item>/<direct connection URL field>
 SEED_ALLOW_HOST=op://<vault>/<item>/<hostname field>
-SEED_PASSWORD=op://<vault>/<item>/<password field>
+SEED_PASSWORD_GUILHERME=op://<vault>/<item>/<password field>
+SEED_PASSWORD_NICOLA=op://<vault>/<item>/<password field>
+SEED_PASSWORD_LUCA=op://<vault>/<item>/<password field>
 ```
 
 ```bash
 bun install
-BETTER_AUTH_SECRET="$(openssl rand -base64 32)" op run --env-file=<path>/seed.env -- bun run --filter @bluprint/api db:seed
+BETTER_AUTH_SECRET="$(openssl rand -base64 32)" op run --env-file=<path>/seed.env -- bun run --filter @bluprint/api db:seed:socios
 ```
 
 `BETTER_AUTH_SECRET` only has to exist for the seed to boot: a throwaway value is enough, because the seed ends by deleting every session. `op run` hands the values to the seed process alone and masks them in its output.

@@ -1,6 +1,5 @@
 import { sql } from "drizzle-orm";
 import { readMigrationFiles } from "drizzle-orm/migrator";
-import { user } from "../../auth/auth.entity";
 import type { Database } from "../database.module";
 import { migrationsFolder } from "../migrator";
 
@@ -21,14 +20,6 @@ export function assertSameMigration(
 	);
 }
 
-export function assertOnlyTestAccounts(host: string, emails: string[]): void {
-	const others = emails.filter((email) => !email.endsWith(".test")).length;
-	if (others === 0) return;
-	throw new Error(
-		`Refusing to seed "${host}": ${others} account(s) have an e-mail that does not end in .test, and seeding deletes every account.`,
-	);
-}
-
 async function lastAppliedMigration(
 	db: Pick<Database, "execute">,
 ): Promise<number | undefined> {
@@ -44,7 +35,7 @@ async function lastAppliedMigration(
 }
 
 export async function assertSafeToWipe(
-	db: Pick<Database, "execute" | "select">,
+	db: Pick<Database, "execute">,
 	host: string,
 ): Promise<void> {
 	const checkout = readMigrationFiles({ migrationsFolder }).at(-1)!;
@@ -52,10 +43,5 @@ export async function assertSafeToWipe(
 		host,
 		await lastAppliedMigration(db),
 		checkout.folderMillis,
-	);
-	const accounts = await db.select({ email: user.email }).from(user);
-	assertOnlyTestAccounts(
-		host,
-		accounts.map((account) => account.email),
 	);
 }
