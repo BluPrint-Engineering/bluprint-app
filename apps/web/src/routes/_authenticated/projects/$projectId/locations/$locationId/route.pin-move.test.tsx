@@ -266,6 +266,43 @@ describe("#494: the previous revision and Mover", () => {
 		);
 	});
 
+	it("#596: a failed move puts what happened and what to do on separate lines", async () => {
+		const pins = revisionPins();
+		const [first] = pins;
+		if (!first) throw new Error("no pin");
+		openPlanScreen(
+			{
+				plans: [geral, oldGeral, water],
+				pins,
+				summary: OBRA,
+				writes: (url, init) => {
+					if ((init?.method ?? "GET") !== "GET") {
+						return Promise.reject(new TypeError("Failed to fetch"));
+					}
+					const found = pins.find(({ id }) => url.pathname.endsWith(id));
+					return found && json(fullPin(found));
+				},
+			},
+			`${pathOf(unit.id)}?plan=${geral.id}`,
+		);
+		const sheet = await openRevisionSheet();
+		await user.click(
+			await within(sheet).findByRole("button", {
+				name: `Mover pin ${first.number}`,
+			}),
+		);
+		await tapPlan(geral.name, 0.25, 0.5);
+
+		const failure = await screen.findByText(
+			"Não foi possível mover o pin. Confira sua conexão e tente de novo.",
+		);
+		expect(failure.closest("[role=alert]")).not.toBeNull();
+		expect(failure.querySelector("[aria-hidden=true]")).toHaveClass("block");
+		expect(
+			screen.getByRole("heading", { name: `Mover pin ${first.number}` }),
+		).toBeVisible();
+	});
+
 	it("closes the computer dialog with Fechar and changes no pin", async () => {
 		const moves = screenWith(revisionPins());
 		const sheet = await openRevisionSheet();

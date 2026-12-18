@@ -1,6 +1,7 @@
 import { MapPin } from "lucide-react";
 import { BottomBar } from "@/components/BottomBar";
 import { PinMarker } from "@/components/PinMarker";
+import { TextLines } from "@/components/TextLines";
 import { Button } from "@/components/ui/button";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import { MOVE_CANCEL, moveHint, moveHintTouch, movingTitle } from "./moveText";
@@ -48,7 +49,7 @@ export function MoveBar({
 			<p className="text-base leading-snug">{pin.title}</p>
 			{error && (
 				<p role="alert" className="text-sm text-destructive">
-					{error}
+					<TextLines>{error}</TextLines>
 				</p>
 			)}
 			<Button
