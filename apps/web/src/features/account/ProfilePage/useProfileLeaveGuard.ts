@@ -9,7 +9,6 @@ export function useProfileLeaveGuard(dirty: boolean) {
 	);
 	const bypassBlock = useRef(false);
 	const navigation = useBlocker({
-		// the login redirect of an expired session must not wait for an answer
 		shouldBlockFn: ({ current, next }) =>
 			dirty &&
 			!bypassBlock.current &&

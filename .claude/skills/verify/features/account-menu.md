@@ -23,7 +23,7 @@ Preconditions:
 
 - **Open.** `page.getByRole("button", { name: \`Conta de ${accounts.MANAGER_NAME}\` }).click()`. `page.getByRole("menu")` contains `accounts.MANAGER_EMAIL`.
 - **Theme.** `page.getByRole("radio", { name: "Tema escuro" }).click()`, in the menu's `radiogroup` named `Tema`. The page switches to the dark palette; `shot` before and after.
-- **Meu perfil.** `page.getByRole("menuitem", { name: "Meu perfil" }).click()`; fill `page.getByRole("textbox", { name: "Nome" })`, click `Salvar`. Rename an account the journey owns: the seed's names are other recipes' fixtures, and the next device run restores them anyway.
+- **Meu perfil.** `page.getByRole("menuitem", { name: "Meu perfil" }).click()`; fill `page.getByRole("textbox", { name: "Nome" })`, click `Salvar`. `drive.ts` signs in only with seed accounts, so this renames the seed's account: make it the journey's last step, because the next device run reseeds and restores the name.
 - **Sign out.** `page.getByRole("menuitem", { name: "Sair" }).click()`. The URL becomes `/login` and `page.getByLabel("E-mail")` is visible.
 - **Proof.** `await (await page.request.get("/api/auth/get-session")).json()` is `null`.
 

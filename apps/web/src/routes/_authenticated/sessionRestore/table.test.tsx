@@ -27,14 +27,15 @@ describe("the restoration table", () => {
 	});
 
 	test("runs the full sequence on exactly one row of every kind that is kept, a kind whose only entries open by address aside", () => {
-		const plainRows = ROWS.filter(
-			(row) => runsFullSequence(row) && !opensByAddress(row),
+		const kindsOf = (rows: Row[]) => rows.map(([, , , kind]) => kind);
+		const plainKinds = kindsOf(
+			ROWS.filter((row) => runsFullSequence(row) && !opensByAddress(row)),
 		);
-		const plainKinds = plainRows.map(([, , , kind]) => kind);
-		const addressOnlyKinds = new Set(
-			ROWS.filter(opensByAddress)
-				.map(([, , , kind]) => kind)
-				.filter((kind) => !plainKinds.includes(kind)),
+		const kindsWithAnyPlainRow = kindsOf(
+			ROWS.filter((row) => !opensByAddress(row)),
+		);
+		const addressOnlyKinds = kindsOf(ROWS.filter(opensByAddress)).filter(
+			(kind) => !kindsWithAnyPlainRow.includes(kind),
 		);
 		expect([...plainKinds, ...addressOnlyKinds].sort()).toEqual(
 			[...sessionDraftKinds].sort(),

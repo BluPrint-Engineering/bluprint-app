@@ -48,8 +48,7 @@ export function useUpdateProfileMutation() {
 				headers: { "content-type": "application/json" },
 				body: JSON.stringify({ name }),
 			}),
-		// the answer already renewed the session cookies, so this read carries the new name; the router
-		// then rebuilds the context the header reads the name from
+		// the route context holds its own copy of the session and does not follow the query cache
 		onSuccess: async () => {
 			await queryClient.refetchQueries({
 				queryKey: sessionQueryOptions.queryKey,

@@ -21,6 +21,8 @@ test("changes the own name from Meu perfil and sees it on top, also after a relo
 	await expect(save).toBeDisabled();
 
 	const name = page.getByRole("textbox", { name: "Nome" });
+	await name.fill(`  ${account.name}  `);
+	await expect(save).toBeDisabled();
 	await name.fill("Marina Prado Souza");
 	await save.click();
 

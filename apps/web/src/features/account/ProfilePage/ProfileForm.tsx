@@ -36,14 +36,13 @@ export function ProfileForm({ user }: { user: AccountUser }) {
 	const nameId = useId();
 	const restored = useSessionDraft("update-profile", restoredName);
 	const [name, setName] = useState(restored ?? user.name);
-	const [tooShort, setTooShort] = useState(false);
 	const update = useUpdateProfileMutation();
 	const changed = name.trim() !== user.name;
+	const tooShort = changed && name.trim().length < PERSON_NAME_MIN_LENGTH;
 	const guard = useProfileLeaveGuard(changed);
 
 	function submit() {
 		const trimmed = name.trim();
-		if (trimmed.length < PERSON_NAME_MIN_LENGTH) return setTooShort(true);
 		update.mutate(
 			{ name: trimmed },
 			{
@@ -61,14 +60,9 @@ export function ProfileForm({ user }: { user: AccountUser }) {
 			className="grid max-w-md gap-(--form-gap)"
 			onSubmit={(event) => {
 				event.preventDefault();
-				if (changed && !update.isPending) submit();
+				if (changed && !tooShort && !update.isPending) submit();
 			}}
 		>
-			{update.isError && (
-				<Alert variant="destructive">
-					<AlertDescription>{SAVE_FAILED}</AlertDescription>
-				</Alert>
-			)}
 			<Field data-invalid={tooShort}>
 				<FieldLabel htmlFor={nameId}>Nome</FieldLabel>
 				<Input
@@ -80,7 +74,7 @@ export function ProfileForm({ user }: { user: AccountUser }) {
 					disabled={update.isPending}
 					aria-invalid={tooShort}
 					onChange={(event) => {
-						setTooShort(false);
+						update.reset();
 						setName(event.target.value);
 					}}
 				/>
@@ -93,10 +87,16 @@ export function ProfileForm({ user }: { user: AccountUser }) {
 				)}
 			</Field>
 			<LockedEmailField email={user.email} />
+
+			{update.isError && (
+				<Alert variant="destructive">
+					<AlertDescription>{SAVE_FAILED}</AlertDescription>
+				</Alert>
+			)}
 			<Button
 				type="submit"
 				size="lg"
-				disabled={!changed || update.isPending}
+				disabled={!changed || tooShort || update.isPending}
 				className="w-full md:w-fit"
 			>
 				{update.isPending && <Spinner aria-hidden="true" />}

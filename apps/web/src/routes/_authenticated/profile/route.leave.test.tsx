@@ -21,7 +21,12 @@ async function pressSignOut() {
 }
 
 describe("leaving Meu perfil with a change not saved", () => {
-	afterEach(resetStubsAndToasts);
+	afterEach(async () => {
+		await waitFor(() =>
+			expect(document.body).not.toHaveStyle("pointer-events: none"),
+		);
+		resetStubsAndToasts();
+	});
 
 	test.each(
 		(["desktop", "phone"] as const).flatMap((viewport) =>

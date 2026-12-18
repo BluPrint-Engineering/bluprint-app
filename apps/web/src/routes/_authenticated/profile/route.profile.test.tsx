@@ -70,20 +70,21 @@ describe("Meu perfil", () => {
 		expect(await saveButton()).toBeEnabled();
 	});
 
-	test("P6: a name under 3 letters once trimmed shows the rule and sends nothing", async () => {
+	test("P6: a name under 3 letters once trimmed shows the rule while typing and keeps Salvar off", async () => {
 		const { sent } = openProfile();
 
 		await typeName("  ab ");
-		await user.click(await saveButton());
 
 		expect(
 			await screen.findByText("O nome precisa de pelo menos 3 letras."),
 		).toBeInTheDocument();
+		expect(await saveButton()).toBeDisabled();
 		expect(sent).toEqual([]);
 		await typeName("abc");
 		expect(
 			screen.queryByText("O nome precisa de pelo menos 3 letras."),
 		).not.toBeInTheDocument();
+		expect(await saveButton()).toBeEnabled();
 	});
 
 	test("stops typing at 120 characters", async () => {
