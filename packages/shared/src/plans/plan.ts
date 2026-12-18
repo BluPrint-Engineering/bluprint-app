@@ -41,14 +41,10 @@ export const planSchema = z.object({
 			"The image's height in pixels, as a browser shows it; a pin's vertical position is a fraction of it.",
 	}),
 	name: planNameSchema,
-	// Zod 4 compacts a bare nullable string into `type: ["string", "null"]`, which OpenAPI 3.0 rejects; metadata on the string keeps the `anyOf` that nestjs-zod turns into `nullable: true`.
-	uploadedBy: z
-		.string()
-		.meta({
-			description:
-				"The id of the person who saved the plan; `null` when that person no longer exists.",
-		})
-		.nullable(),
+	uploadedBy: z.string().nullable().meta({
+		description:
+			"The id of the person who saved the plan; `null` when that person no longer exists.",
+	}),
 	uploadedAt: z.iso
 		.datetime()
 		.meta({ description: "When the plan was saved." }),
