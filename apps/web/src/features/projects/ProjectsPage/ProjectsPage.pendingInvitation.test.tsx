@@ -6,11 +6,12 @@ import { toast } from "sonner";
 import { afterEach, describe, expect, test } from "vitest";
 import { project, projectsApi, stubProjects } from "@/test/projectsApi";
 import { type ApiHandler, json, problem, renderAt } from "@/test/renderApp";
-import { REPLY_FAILED } from "./InvitationCard";
 
 const ORG = "Construtora Atlas";
 const INVITER = "Rafael Souza";
 const PROJECT = "Residencial Aurora";
+const REPLY_FAILED =
+	"Não foi possível responder ao convite. Confira sua conexão e tente de novo.";
 const JOINED = {
 	id: "0199a1f4-3c2e-7d5a-9b1e-2f4c6a8e0d13",
 	name: ORG,

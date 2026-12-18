@@ -1,5 +1,6 @@
 import { ROOM_NAME_MAX_LENGTH } from "@bluprint/shared";
 import { type Ref, useId } from "react";
+import { TextLines } from "@/components/TextLines";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -118,7 +119,7 @@ export function RoomSuggestField({
 			)}
 			{shownError !== undefined && (
 				<p id={errorId} role="alert" className="text-sm text-destructive">
-					{shownError}
+					<TextLines>{shownError}</TextLines>
 				</p>
 			)}
 		</div>
