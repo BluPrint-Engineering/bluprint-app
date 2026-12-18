@@ -109,11 +109,16 @@ describe("POST /api/invitations", () => {
 				"Ana Lima convidou você para trabalhar no BluPrint.",
 				"Construtora: Construtora Horizonte\nPapel: Gerente\nObras: Edifício Lago Sul, Residencial Aurora",
 				`Aceitar convite: ${link}`,
-				`Vale até ${dayAndMonthInSaoPaulo(expiresAt)} e funciona uma vez. Não esperava este convite? Ignore este e-mail.`,
+				`Vale até ${dayAndMonthInSaoPaulo(expiresAt)}.\nO link funciona uma vez.\nSe não esperava este convite, ignore este e-mail.`,
 			].join("\n\n"),
 		);
 		expect(message!.html).toContain(`href="${link}"`);
 		expect(message!.html).toContain(">AL</td>");
+		expect(message!.html).toContain(">Construtora Horizonte</td>");
+		expect(message!.html).toContain(">Convite para a equipe</td>");
+		expect(message!.html).toContain(
+			`src="${world.appUrl.replace(/\/+$/, "")}/brand/email-band.jpg"`,
+		);
 	});
 
 	test("an admin invitation says every project, and a general one with no project leaves the projects line out", async () => {

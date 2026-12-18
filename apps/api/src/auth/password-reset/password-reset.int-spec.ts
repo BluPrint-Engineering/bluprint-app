@@ -148,20 +148,23 @@ describe("requesting a link", () => {
 		expect(message.template).toBe("password-reset");
 		expect(message.idempotencyKey).toBe(`password-reset/${sha256Prefix(link)}`);
 		expect(message.html).toContain(`href="${link}"`);
-		expect(message.html).toContain(">Senha nova</h1>");
-		expect(message.html).toContain(`>${email}</p>`);
+		expect(message.html).toContain(">Senha nova</td>");
+		expect(message.html).toContain(
+			`Para a conta <strong style="font-weight:600">${email}</strong>.`,
+		);
 		expect(message.html).toContain(">Criar senha nova</a>");
+		for (const line of [
+			"Vale 1 hora.",
+			"Se não pediu, ignore este e-mail.",
+			"A sua senha continua a mesma.",
+		]) {
+			expect(message.html).toContain(`>${line}</td>`);
+		}
 		expect(message.html).toContain(
-			"Vale 1 hora. Não pediu? Ignore este e-mail; a sua senha continua a mesma.",
-		);
-		expect(message.html).toContain(
-			`src="${new URL("/brand/logo-lockup.png", appUrl).href}"`,
-		);
-		expect(message.html).toContain(
-			`src="${new URL("/brand/logo-lockup-white.png", appUrl).href}"`,
+			`src="${new URL("/brand/email-band.jpg", appUrl).href}"`,
 		);
 		expect(message.text).toBe(
-			`Senha nova\n\n${email}\n\nCriar senha nova: ${link}\n\nVale 1 hora. Não pediu? Ignore este e-mail; a sua senha continua a mesma.\n`,
+			`Senha nova\n\nPara a conta ${email}.\n\nCriar senha nova: ${link}\n\nVale 1 hora.\nSe não pediu, ignore este e-mail.\nA sua senha continua a mesma.\n`,
 		);
 	});
 

@@ -32,11 +32,11 @@ export interface InvitationMailData {
 export interface InvitationMailContent {
 	inviterName: string;
 	initials: string;
+	organizationName: string;
 	rows: [label: string, value: string][];
 	link: string;
-	footer: string;
-	logoUrl: string;
-	darkLogoUrl: string;
+	footerLines: string[];
+	appUrl: string;
 }
 
 export function invitationKey(invitationId: string, sendCount: number) {
@@ -63,29 +63,32 @@ function contentOf(
 ): InvitationMailContent {
 	const base = appUrl.replace(/\/+$/, "");
 	const projects = projectsLine(data);
-	const rows: [string, string][] = [
-		["Construtora", data.organizationName],
-		["Papel", ROLE_LABELS[data.role]],
-	];
+	const rows: [string, string][] = [["Papel", ROLE_LABELS[data.role]]];
 	if (projects !== undefined) rows.push(["Obras", projects]);
 
 	return {
 		inviterName: data.inviterName,
 		initials: initialsOf(data.inviterName),
+		organizationName: data.organizationName,
 		rows,
 		link: invitationLink(base, data.token),
-		footer: `Vale até ${VALID_UNTIL.format(data.expiresAt)} e funciona uma vez. Não esperava este convite? Ignore este e-mail.`,
-		logoUrl: `${base}/brand/logo-lockup.png`,
-		darkLogoUrl: `${base}/brand/logo-lockup-white.png`,
+		footerLines: [
+			`Vale até ${VALID_UNTIL.format(data.expiresAt)}.`,
+			"O link funciona uma vez.",
+			"Se não esperava este convite, ignore este e-mail.",
+		],
+		appUrl: base,
 	};
 }
 
 function invitationMailText(content: InvitationMailContent): string {
 	return [
 		`${content.inviterName} convidou você para trabalhar no BluPrint.`,
-		content.rows.map(([label, value]) => `${label}: ${value}`).join("\n"),
+		[["Construtora", content.organizationName], ...content.rows]
+			.map(([label, value]) => `${label}: ${value}`)
+			.join("\n"),
 		`Aceitar convite: ${content.link}`,
-		content.footer,
+		content.footerLines.join("\n"),
 	].join("\n\n");
 }
 
