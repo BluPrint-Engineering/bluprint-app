@@ -47,13 +47,6 @@ function isMissing(error: unknown): boolean {
 	);
 }
 
-function isConflict(error: unknown): boolean {
-	return (
-		error instanceof S3ServiceException &&
-		error.$metadata.httpStatusCode === 409
-	);
-}
-
 export class ObjectStorage {
 	private clients: Promise<Clients> | undefined;
 
@@ -164,14 +157,24 @@ export class ObjectStorage {
 }
 
 async function ensureBucket(client: S3Client, bucket: string): Promise<void> {
+	if (await bucketExists(client, bucket)) return;
+	try {
+		await client.send(new CreateBucketCommand({ Bucket: bucket }));
+	} catch (error) {
+		// SeaweedFS can answer a create that races another one with NoSuchBucket instead of a conflict, so only a bucket still missing is a failure.
+		if (!(await bucketExists(client, bucket))) throw error;
+	}
+}
+
+async function bucketExists(
+	client: S3Client,
+	bucket: string,
+): Promise<boolean> {
 	try {
 		await client.send(new HeadBucketCommand({ Bucket: bucket }));
+		return true;
 	} catch (error) {
-		if (!isMissing(error)) throw error;
-		try {
-			await client.send(new CreateBucketCommand({ Bucket: bucket }));
-		} catch (createError) {
-			if (!isConflict(createError)) throw createError;
-		}
+		if (isMissing(error)) return false;
+		throw error;
 	}
 }
