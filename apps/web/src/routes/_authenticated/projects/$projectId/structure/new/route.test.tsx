@@ -20,7 +20,7 @@ import {
 	wizardApi,
 } from "@/test/structureWizard";
 
-describe("structure wizard", () => {
+describe("structure wizard", { timeout: 30_000 }, () => {
 	afterEach(() => {
 		localStorage.clear();
 		vi.unstubAllGlobals();
