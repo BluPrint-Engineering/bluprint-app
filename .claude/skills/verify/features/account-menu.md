@@ -1,11 +1,12 @@
 # Account menu and sign out
 
-The header of every signed-in screen has an account button named after the user. It opens a menu with the user's e-mail, a light/dark theme choice and `Sair`, which ends the session and returns to `/login`.
+The header of every signed-in screen has an account button named after the user. It opens a menu with the user's e-mail, `Meu perfil` (the page where the person changes their own name, at `/profile`), a light/dark theme choice and `Sair`, which ends the session and returns to `/login`.
 
 ## Sub-features
 
 - `account-menu-open` opens the menu, showing the signed-in e-mail.
 - `account-theme` switches between `Tema claro` and `Tema escuro`.
+- `account-profile` opens `Meu perfil`: the name and the locked e-mail, `Salvar` on only after a real change, `Perfil salvo.` and the new name on the account button at once, and `Sair sem salvar?` when leaving with an unsaved change.
 - `account-sign-out` ends the session server-side and lands on `/login`.
 
 ## How to get to it (user POV)
@@ -22,6 +23,7 @@ Preconditions:
 
 - **Open.** `page.getByRole("button", { name: \`Conta de ${accounts.MANAGER_NAME}\` }).click()`. `page.getByRole("menu")` contains `accounts.MANAGER_EMAIL`.
 - **Theme.** `page.getByRole("radio", { name: "Tema escuro" }).click()`, in the menu's `radiogroup` named `Tema`. The page switches to the dark palette; `shot` before and after.
+- **Meu perfil.** `page.getByRole("menuitem", { name: "Meu perfil" }).click()`; fill `page.getByRole("textbox", { name: "Nome" })`, click `Salvar`. Rename an account the journey owns: the seed's names are other recipes' fixtures, and the next device run restores them anyway.
 - **Sign out.** `page.getByRole("menuitem", { name: "Sair" }).click()`. The URL becomes `/login` and `page.getByLabel("E-mail")` is visible.
 - **Proof.** `await (await page.request.get("/api/auth/get-session")).json()` is `null`.
 

@@ -20,6 +20,7 @@ import { Route as InviteTokenRouteRouteImport } from './routes/invite/$token/rou
 import { Route as ResetPasswordTokenRouteRouteImport } from './routes/reset-password/$token/route'
 import { Route as AuthenticatedPeopleIndexRouteImport } from './routes/_authenticated/people/index'
 import { Route as AuthenticatedPeoplePersonIdRouteRouteImport } from './routes/_authenticated/people/$personId/route'
+import { Route as AuthenticatedProfileIndexRouteImport } from './routes/_authenticated/profile/index'
 import { Route as AuthenticatedProjectsIndexRouteImport } from './routes/_authenticated/projects/index'
 import { Route as AuthenticatedProjectsNewRouteRouteImport } from './routes/_authenticated/projects/new/route'
 import { Route as AuthenticatedProjectsProjectIdIndexRouteImport } from './routes/_authenticated/projects/$projectId/index'
@@ -86,6 +87,12 @@ const AuthenticatedPeoplePersonIdRouteRoute =
     id: '/$personId',
     path: '/$personId',
     getParentRoute: () => AuthenticatedPeopleRouteRoute,
+  } as any)
+const AuthenticatedProfileIndexRoute =
+  AuthenticatedProfileIndexRouteImport.update({
+    id: '/profile/',
+    path: '/profile/',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedProjectsIndexRoute =
   AuthenticatedProjectsIndexRouteImport.update({
@@ -154,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/people/$personId': typeof AuthenticatedPeoplePersonIdRouteRoute
   '/projects/new': typeof AuthenticatedProjectsNewRouteRoute
   '/people/': typeof AuthenticatedPeopleIndexRoute
+  '/profile/': typeof AuthenticatedProfileIndexRoute
   '/projects/': typeof AuthenticatedProjectsIndexRoute
   '/projects/$projectId/configuration': typeof AuthenticatedProjectsProjectIdConfigurationRouteRoute
   '/projects/$projectId/contractors': typeof AuthenticatedProjectsProjectIdContractorsRouteRoute
@@ -174,6 +182,7 @@ export interface FileRoutesByTo {
   '/people/$personId': typeof AuthenticatedPeoplePersonIdRouteRoute
   '/projects/new': typeof AuthenticatedProjectsNewRouteRoute
   '/people': typeof AuthenticatedPeopleIndexRoute
+  '/profile': typeof AuthenticatedProfileIndexRoute
   '/projects': typeof AuthenticatedProjectsIndexRoute
   '/projects/$projectId/configuration': typeof AuthenticatedProjectsProjectIdConfigurationRouteRoute
   '/projects/$projectId/contractors': typeof AuthenticatedProjectsProjectIdContractorsRouteRoute
@@ -197,6 +206,7 @@ export interface FileRoutesById {
   '/_authenticated/people/$personId': typeof AuthenticatedPeoplePersonIdRouteRoute
   '/_authenticated/projects/new': typeof AuthenticatedProjectsNewRouteRoute
   '/_authenticated/people/': typeof AuthenticatedPeopleIndexRoute
+  '/_authenticated/profile/': typeof AuthenticatedProfileIndexRoute
   '/_authenticated/projects/': typeof AuthenticatedProjectsIndexRoute
   '/_authenticated/projects/$projectId/configuration': typeof AuthenticatedProjectsProjectIdConfigurationRouteRoute
   '/_authenticated/projects/$projectId/contractors': typeof AuthenticatedProjectsProjectIdContractorsRouteRoute
@@ -220,6 +230,7 @@ export interface FileRouteTypes {
     | '/people/$personId'
     | '/projects/new'
     | '/people/'
+    | '/profile/'
     | '/projects/'
     | '/projects/$projectId/configuration'
     | '/projects/$projectId/contractors'
@@ -240,6 +251,7 @@ export interface FileRouteTypes {
     | '/people/$personId'
     | '/projects/new'
     | '/people'
+    | '/profile'
     | '/projects'
     | '/projects/$projectId/configuration'
     | '/projects/$projectId/contractors'
@@ -262,6 +274,7 @@ export interface FileRouteTypes {
     | '/_authenticated/people/$personId'
     | '/_authenticated/projects/new'
     | '/_authenticated/people/'
+    | '/_authenticated/profile/'
     | '/_authenticated/projects/'
     | '/_authenticated/projects/$projectId/configuration'
     | '/_authenticated/projects/$projectId/contractors'
@@ -359,6 +372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPeoplePersonIdRouteRouteImport
       parentRoute: typeof AuthenticatedPeopleRouteRoute
     }
+    '/_authenticated/profile/': {
+      id: '/_authenticated/profile/'
+      path: '/profile'
+      fullPath: '/profile/'
+      preLoaderRoute: typeof AuthenticatedProfileIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/projects/': {
       id: '/_authenticated/projects/'
       path: '/projects'
@@ -448,6 +468,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedUnitsRouteRoute: typeof AuthenticatedUnitsRouteRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedProjectsNewRouteRoute: typeof AuthenticatedProjectsNewRouteRoute
+  AuthenticatedProfileIndexRoute: typeof AuthenticatedProfileIndexRoute
   AuthenticatedProjectsIndexRoute: typeof AuthenticatedProjectsIndexRoute
   AuthenticatedProjectsProjectIdConfigurationRouteRoute: typeof AuthenticatedProjectsProjectIdConfigurationRouteRoute
   AuthenticatedProjectsProjectIdContractorsRouteRoute: typeof AuthenticatedProjectsProjectIdContractorsRouteRoute
@@ -464,6 +485,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedUnitsRouteRoute: AuthenticatedUnitsRouteRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedProjectsNewRouteRoute: AuthenticatedProjectsNewRouteRoute,
+  AuthenticatedProfileIndexRoute: AuthenticatedProfileIndexRoute,
   AuthenticatedProjectsIndexRoute: AuthenticatedProjectsIndexRoute,
   AuthenticatedProjectsProjectIdConfigurationRouteRoute:
     AuthenticatedProjectsProjectIdConfigurationRouteRoute,
