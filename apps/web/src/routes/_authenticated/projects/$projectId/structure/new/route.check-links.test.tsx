@@ -101,7 +101,14 @@ function noCheckShown() {
 async function openCheck(facade: string, name: string, at = 0) {
 	const row = await screen.findByRole("list", { name: facade });
 	await user.click(nth(within(row).getAllByRole("button", { name }), at));
-	return checkPanel();
+	return waitFor(() => {
+		const panel = checkPanel();
+		expect(
+			getComputedStyle(panel).pointerEvents,
+			"the check takes taps",
+		).not.toBe("none");
+		return panel;
+	});
 }
 
 function linksOf(panel: HTMLElement) {
