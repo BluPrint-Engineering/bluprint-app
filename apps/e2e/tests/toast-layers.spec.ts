@@ -15,26 +15,29 @@ test.skip(
 );
 
 const PROJECT_MENU = "Ações de Carla Mendes em Residencial Jardins";
+const ROLE_SAVED = "Papel padrão de Carla: Assistente";
 const ACTIVE_TOAST =
 	'[data-sonner-toast][data-mounted="true"][data-visible="true"][data-removed="false"]';
 
-async function openPersonOnAProject(page: Page) {
+async function openCarla(page: Page, { onAProject }: { onAProject: boolean }) {
 	const { organizationId, admin } = await createOrganization();
 	const carla = await addPerson(organizationId, {
 		name: "Carla Mendes",
 		role: "manager",
 	});
 	await signInAs(page, admin);
-	const projectId = randomUUID();
-	const created = await page.request.post("/api/projects", {
-		data: { id: projectId, name: "Residencial Jardins", units: 10 },
-	});
-	expect(created.ok()).toBe(true);
-	const joined = await page.request.put(
-		`/api/projects/${projectId}/team/${carla.userId}`,
-		{ data: { role: "manager" } },
-	);
-	expect(joined.ok()).toBe(true);
+	if (onAProject) {
+		const projectId = randomUUID();
+		const created = await page.request.post("/api/projects", {
+			data: { id: projectId, name: "Residencial Jardins", units: 10 },
+		});
+		expect(created.ok()).toBe(true);
+		const joined = await page.request.put(
+			`/api/projects/${projectId}/team/${carla.userId}`,
+			{ data: { role: "manager" } },
+		);
+		expect(joined.ok()).toBe(true);
+	}
 	await page.goto(`/people/${carla.userId}`);
 	await expect(
 		page.getByRole("heading", { level: 1, name: "Carla Mendes" }),
@@ -86,13 +89,21 @@ function seenAtItsCenterWithoutProbe(toast: Locator) {
 	});
 }
 
+async function changeDefaultRoleToAssistant(page: Page) {
+	await page
+		.getByRole("radiogroup", { name: "Papel padrão" })
+		.getByRole("radio", { name: "Assistente" })
+		.click();
+	await expect(page.getByText(ROLE_SAVED)).toBeVisible();
+}
+
 async function endScreenJustBelowProjectMenu(page: Page) {
 	const opener = page.getByRole("button", { name: PROJECT_MENU });
+	const trigger = await opener.boundingBox();
 	await opener.click();
 	const menu = await page
 		.getByRole("menu", { name: PROJECT_MENU })
 		.boundingBox();
-	const trigger = await opener.boundingBox();
 	await page.keyboard.press("Escape");
 	await expect(page.getByRole("menu")).toHaveCount(0);
 	const screen = page.viewportSize();
@@ -106,36 +117,28 @@ async function endScreenJustBelowProjectMenu(page: Page) {
 test("a menu opened while a toast is up is drawn over the toast", async ({
 	page,
 }) => {
-	await openPersonOnAProject(page);
+	await openCarla(page, { onAProject: true });
 	await endScreenJustBelowProjectMenu(page);
 
-	await page
-		.getByRole("radiogroup", { name: "Papel padrão" })
-		.getByRole("radio", { name: "Assistente" })
-		.click();
-	const roleSaved = "Papel padrão de Carla: Assistente";
-	await expect(page.getByText(roleSaved)).toBeVisible();
+	await changeDefaultRoleToAssistant(page);
 	await page.getByRole("button", { name: PROJECT_MENU }).click();
 	const lastItem = page
 		.getByRole("menu", { name: PROJECT_MENU })
 		.getByRole("menuitem", { name: "Remover da obra" });
 
 	await expect
-		.poll(() => topmostOverActiveToastWithToastHitTestable(lastItem, roleSaved))
+		.poll(() =>
+			topmostOverActiveToastWithToastHitTestable(lastItem, ROLE_SAVED),
+		)
 		.toBe("target");
 });
 
 test("a confirmation drawer opened while a toast is up is drawn over the toast, which shows again once the drawer closes", async ({
 	page,
 }) => {
-	await openPersonOnAProject(page);
-	await page.getByRole("button", { name: PROJECT_MENU }).click();
-	await page
-		.getByRole("menu", { name: PROJECT_MENU })
-		.getByRole("menuitemradio", { name: "Assistente" })
-		.click();
-	const roleChanged = "Carla agora é Assistente em Residencial Jardins";
-	await expect(page.getByText(roleChanged)).toBeVisible();
+	await openCarla(page, { onAProject: false });
+
+	await changeDefaultRoleToAssistant(page);
 	await page.getByRole("button", { name: "Remover da construtora" }).click();
 	const removal = page.getByRole("alertdialog", {
 		name: "Remover Carla Mendes da construtora?",
@@ -143,11 +146,11 @@ test("a confirmation drawer opened while a toast is up is drawn over the toast, 
 	const cancel = removal.getByRole("button", { name: "Cancelar" });
 
 	await expect
-		.poll(() => topmostOverActiveToastWithToastHitTestable(cancel, roleChanged))
+		.poll(() => topmostOverActiveToastWithToastHitTestable(cancel, ROLE_SAVED))
 		.toBe("target");
 
 	await cancel.click();
 	await expect(removal).toHaveCount(0);
-	const toast = page.locator(ACTIVE_TOAST).filter({ hasText: roleChanged });
+	const toast = page.locator(ACTIVE_TOAST).filter({ hasText: ROLE_SAVED });
 	await expect.poll(() => seenAtItsCenterWithoutProbe(toast)).toBe(true);
 });
