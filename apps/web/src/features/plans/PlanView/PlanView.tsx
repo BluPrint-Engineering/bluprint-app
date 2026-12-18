@@ -6,7 +6,14 @@ import { LoadFailure } from "@/components/LoadFailure";
 import { StateBlock } from "@/components/StateBlock";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { PinFilter } from "@/features/pins";
+import {
+	currentPlans,
+	moveTargetsOf,
+	type PinFilter,
+	PinMoveProvider,
+	previousRevisionsOf,
+	useMoveFlow,
+} from "@/features/pins";
 import { disciplinesQueryOptions } from "@/features/structure/api/reads";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { locationPlansQueryOptions } from "../api/plans";
@@ -78,22 +85,32 @@ export function PlanView({
 }) {
 	const plans = useQuery(locationPlansQueryOptions(projectId, location.id));
 	const disciplines = useQuery(disciplinesQueryOptions(projectId));
-	const current =
-		plans.data?.items.filter(({ supersededAt }) => supersededAt === null) ?? [];
-	const selected = current.find(({ id }) => id === planId) ?? current[0];
+	const all = plans.data?.items ?? [];
+	const current = currentPlans(all);
+	const move = useMoveFlow(projectId, (to) => onSelect(to.id));
+	const selected =
+		move.moving?.to ?? current.find(({ id }) => id === planId) ?? current[0];
 	const catalog = disciplines.data?.items;
+	const moveOptions = {
+		targetsOf: (pin: Parameters<typeof moveTargetsOf>[0]) =>
+			moveTargetsOf(pin, all, catalog ?? []),
+		start: move.start,
+	};
 	const state = firstLoadState(plans);
 	const [pinFilter, setPinFilter] = useState<PinFilter>("pending");
 
 	return (
-		<>
+		<PinMoveProvider value={moveOptions}>
 			{plans.data && catalog && (
 				<PlanChips
 					chips={buildChips(catalog, current, location, canEdit)}
 					selectedId={selected?.id}
 					projectId={projectId}
 					locationId={location.id}
-					onSelect={onSelect}
+					onSelect={(id) => {
+						move.cancel();
+						onSelect(id);
+					}}
 				/>
 			)}
 			{plans.data && selected ? (
@@ -109,6 +126,8 @@ export function PlanView({
 					}
 					filter={pinFilter}
 					onFilterChange={setPinFilter}
+					revisions={previousRevisionsOf(selected, all)}
+					move={move}
 				/>
 			) : (
 				<div className="min-w-0 lg:col-span-3 lg:row-start-2">
@@ -131,6 +150,6 @@ export function PlanView({
 					)}
 				</div>
 			)}
-		</>
+		</PinMoveProvider>
 	);
 }

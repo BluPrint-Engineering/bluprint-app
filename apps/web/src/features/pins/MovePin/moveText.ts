@@ -1,0 +1,42 @@
+export const REVISION_ITEM = "Revisão anterior";
+export const REVISION_TITLE = "Revisão anterior";
+export const REVISION_EMPTY = "Nenhum pin pendente ficou na revisão anterior.";
+export const REVISION_LOAD_FAILED =
+	"Não foi possível carregar os pins da revisão anterior.";
+export const MOVE_CANCEL = "Cancelar";
+export const MOVE_UNDO = "Desfazer";
+
+export function pendingText(count: number) {
+	return count === 1 ? "1 pendente" : `${count} pendentes`;
+}
+
+export function revisionIntro(count: number) {
+	return count === 1
+		? "1 pin pendente ficou na revisão anterior. Mova-o para a planta atual."
+		: `${count} pins pendentes ficaram na revisão anterior. Mova cada um para a planta atual.`;
+}
+
+export function moveItem(planName: string) {
+	return `Mover para ${planName}`;
+}
+
+export function moveInstruction(pinNumber: number, planName: string) {
+	return `Toque em ${planName} para mover o pin ${pinNumber}.`;
+}
+
+export function movedText(pinNumber: number, planName: string) {
+	return `Pin ${pinNumber} movido para ${planName}.`;
+}
+
+export function undoneText(pinNumber: number) {
+	return `Pin ${pinNumber} voltou para onde estava.`;
+}
+
+export const MOVE_FAILED =
+	"Não foi possível mover o pin. Confira sua conexão e tente de novo.";
+export const MOVE_DELIVERED =
+	"A obra foi entregue: os pins não podem mais ser alterados.";
+export const MOVE_GONE = "Este pin ou esta planta não está mais no local.";
+export const MOVE_INVALID = "Este pin não pode ir para essa planta.";
+export const UNDO_FAILED =
+	"Não foi possível desfazer. Mova o pin de novo, se precisar.";

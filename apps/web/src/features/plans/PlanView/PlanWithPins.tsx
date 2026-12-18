@@ -1,22 +1,27 @@
 import type { LocationDetail, Plan } from "@bluprint/shared";
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
 import {
 	acceptPinComment,
 	acceptPinEdit,
 	isShown,
+	type MovablePin,
+	MoveBar,
+	type MoveFlow,
 	NewPinForm,
 	newPinBlock,
 	newPinSetup,
 	type PinFilter,
 	PinSide,
 	type PlanPins,
+	type PlanPinsRead,
 	pinColorOf,
 	useIsSavingPin,
 	useNewPinDraft,
 	usePlanPins,
 } from "@/features/pins";
 import { useIsWide } from "@/lib/useIsDesktop";
+import { cn } from "@/lib/utils";
 import type { Fraction, PlanMarker } from "../PlanCanvas/geometry";
 import { PlanImage } from "./PlanImage";
 import { PlanMenu } from "./PlanMenu/PlanMenu";
@@ -88,6 +93,62 @@ function usePinSelection() {
 	};
 }
 
+const planColumn = (moving: boolean) =>
+	cn(
+		"min-w-0 lg:col-span-2 lg:row-start-2",
+		moving && "max-md:pb-(--bottom-bar-height)",
+	);
+
+function useScrollToPlan(
+	plan: RefObject<HTMLElement | null>,
+	picking: boolean,
+	wide: boolean,
+) {
+	useEffect(() => {
+		if (picking && !wide) plan.current?.scrollIntoView();
+	}, [plan, picking, wide]);
+}
+
+function PinsPanel({
+	projectId,
+	plan,
+	rooms,
+	read,
+	filter,
+	onFilterChange,
+	selection,
+	canEdit,
+}: {
+	projectId: string;
+	plan: Plan;
+	rooms: LocationDetail["rooms"];
+	read: PlanPinsRead;
+	filter: PinFilter;
+	onFilterChange: (filter: PinFilter) => void;
+	selection: ReturnType<typeof usePinSelection>;
+	canEdit: boolean;
+}) {
+	return (
+		<PinSide
+			projectId={projectId}
+			plan={plan}
+			rooms={rooms}
+			pins={read.data}
+			read={read}
+			filter={filter}
+			onFilterChange={onFilterChange}
+			selectedId={selection.selectedId}
+			editing={selection.editing}
+			canEdit={canEdit}
+			onOpen={selection.open}
+			onClose={selection.close}
+			onEdit={selection.edit}
+			onLeaveEdit={selection.leaveEdit}
+			className={SIDE_COLUMN}
+		/>
+	);
+}
+
 export function PlanWithPins({
 	projectId,
 	plan,
@@ -96,6 +157,8 @@ export function PlanWithPins({
 	filter,
 	onFilterChange,
 	canEdit,
+	revisions,
+	move,
 }: {
 	projectId: string;
 	plan: Plan;
@@ -104,6 +167,8 @@ export function PlanWithPins({
 	filter: PinFilter;
 	onFilterChange: (filter: PinFilter) => void;
 	canEdit: boolean;
+	revisions: readonly Plan[];
+	move: MoveFlow;
 }) {
 	const read = usePlanPins(projectId, plan.id);
 	const selection = usePinSelection();
@@ -118,13 +183,17 @@ export function PlanWithPins({
 	const blocked = newPinBlock(canEdit, setup);
 	const formOpen = draft !== null;
 
-	useEffect(() => {
-		if (formOpen && !wide) planSection.current?.scrollIntoView();
-	}, [formOpen, wide]);
+	useScrollToPlan(planSection, formOpen || move.moving !== null, wide);
 
 	function place(fraction: Fraction) {
 		selection.close();
 		newPin.place(fraction);
+	}
+
+	function startMove(pin: MovablePin) {
+		selection.close();
+		newPin.close();
+		move.start(pin, plan);
 	}
 
 	function close() {
@@ -134,7 +203,7 @@ export function PlanWithPins({
 
 	return (
 		<>
-			<div className="min-w-0 lg:col-span-2 lg:row-start-2">
+			<div className={planColumn(move.moving !== null)}>
 				<PlanImage
 					ref={planSection}
 					key={plan.id}
@@ -151,18 +220,24 @@ export function PlanWithPins({
 								projectId={projectId}
 								plan={plan}
 								pinCount={read.data?.items.length}
+								revisions={revisions}
+								onMove={startMove}
 							/>
 						)
 					}
-					onMarkerSelect={formOpen ? undefined : selection.open}
+					onMarkerSelect={formOpen || move.moving ? undefined : selection.open}
 					onPlanTap={
-						setup && !blocked && !saving && !selection.editing
-							? place
-							: undefined
+						move.moving
+							? move.place
+							: setup && !blocked && !saving && !selection.editing
+								? place
+								: undefined
 					}
 				/>
 			</div>
-			{draft && setup ? (
+			{move.moving ? (
+				<MoveBar flow={move} moving={move.moving} className={SIDE_COLUMN} />
+			) : draft && setup ? (
 				<NewPinForm
 					projectId={projectId}
 					draft={draft}
@@ -175,22 +250,15 @@ export function PlanWithPins({
 					className={SIDE_COLUMN}
 				/>
 			) : (
-				<PinSide
+				<PinsPanel
 					projectId={projectId}
 					plan={plan}
 					rooms={location.rooms}
-					pins={read.data}
 					read={read}
 					filter={filter}
 					onFilterChange={onFilterChange}
-					selectedId={selectedId}
-					editing={selection.editing}
+					selection={selection}
 					canEdit={canEdit}
-					onOpen={selection.open}
-					onClose={selection.close}
-					onEdit={selection.edit}
-					onLeaveEdit={selection.leaveEdit}
-					className={SIDE_COLUMN}
 				/>
 			)}
 		</>
