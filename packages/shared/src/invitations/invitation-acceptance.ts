@@ -1,8 +1,11 @@
 import { z } from "zod";
+import {
+	PERSON_NAME_MAX_LENGTH,
+	PERSON_NAME_MIN_LENGTH,
+	personNameSchema,
+} from "../people/person-name.js";
 import { defaultRoleSchema, effectiveRoleSchema } from "../roles.js";
 
-export const PERSON_NAME_MIN_LENGTH = 3;
-export const PERSON_NAME_MAX_LENGTH = 120;
 export const INVITATION_TOKEN_MAX_LENGTH = 256;
 
 export const invitationLinkStates = [
@@ -92,15 +95,10 @@ export const invitationLookupSchema = z.object({
 
 export const invitationSignUpSchema = z.object({
 	token: tokenSchema,
-	name: z
-		.string()
-		.trim()
-		.min(PERSON_NAME_MIN_LENGTH)
-		.max(PERSON_NAME_MAX_LENGTH)
-		.meta({
-			description: `The person's full name, as it appears on reports: ${PERSON_NAME_MIN_LENGTH} to ${PERSON_NAME_MAX_LENGTH} characters once surrounding spaces are dropped.`,
-			example: "Maria Souza",
-		}),
+	name: personNameSchema.meta({
+		description: `The person's full name, as it appears on reports: ${PERSON_NAME_MIN_LENGTH} to ${PERSON_NAME_MAX_LENGTH} characters once surrounding spaces are dropped.`,
+		example: "Maria Souza",
+	}),
 	password: z.string().min(1).meta({
 		description:
 			"The new account's password. Its length, guessability and breach checks are the password policy's, with its own error codes.",

@@ -9,7 +9,11 @@ import { betterAuth } from "better-auth";
 import { createAuthMiddleware } from "better-auth/api";
 import { haveIBeenPwned } from "better-auth/plugins";
 import { Database } from "../db/database.module";
-import { SIGN_UP_PATH, VERIFY_PASSWORD_PATH } from "./auth-paths";
+import {
+	SIGN_UP_PATH,
+	UPDATE_USER_PATH,
+	VERIFY_PASSWORD_PATH,
+} from "./auth-paths";
 import { withProblemDetails } from "./auth-problem-details";
 import {
 	changePasswordRateLimitRules,
@@ -42,8 +46,8 @@ export function createAuth(db: Database, options: AuthOptions) {
 		secret: options.secret,
 		baseURL: options.baseURL,
 		trustedOrigins: options.trustedOrigins,
-		// only the HTTP routes close: auth.api.signUpEmail (ADR 0011) and auth.api.verifyPassword (for the account deletion, #585) still work on the server
-		disabledPaths: [SIGN_UP_PATH, VERIFY_PASSWORD_PATH],
+		// only the HTTP routes close: auth.api.signUpEmail (ADR 0011), auth.api.verifyPassword (for the account deletion, #585) and updateUser still work on the server
+		disabledPaths: [SIGN_UP_PATH, VERIFY_PASSWORD_PATH, UPDATE_USER_PATH],
 		advanced: {
 			// pinned: Better Auth disables this itself when NODE_ENV is "test"
 			disableOriginCheck: false,

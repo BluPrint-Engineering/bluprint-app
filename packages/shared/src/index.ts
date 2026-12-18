@@ -9,6 +9,7 @@ export * from "./organizations/index.js";
 export * from "./people/index.js";
 export * from "./pins/index.js";
 export * from "./plans/index.js";
+export * from "./profile/index.js";
 export * from "./project-members/index.js";
 export * from "./projects/index.js";
 export * from "./roles.js";
