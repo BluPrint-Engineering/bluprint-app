@@ -10,6 +10,9 @@ const Toaster = (props: ToasterProps) => {
 		<Sonner
 			// colours come from the tokens, which follow .dark; "system" would read the OS instead of the app's theme
 			theme="light"
+			// sonner's own stylesheet sets z-index 999999999, over every drawer, dialog and menu. 40 keeps toasts
+			// above the page's sticky and fixed bars (z-30) and under those overlays (z-50), which make them inert while open.
+			className="z-40!"
 			position={desktop ? "bottom-right" : "bottom-center"}
 			duration={6000}
 			offset={{ bottom: "calc(var(--bottom-bar-height) + 24px)" }}
