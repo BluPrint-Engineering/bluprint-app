@@ -1,6 +1,10 @@
 import { putProfilePhoto } from "../../../test/profile-photo-support";
 import { deleteAccount } from "../../../test/account-deletion-support";
-import { PASSWORD } from "../../../test/auth-support";
+import {
+	createAccount,
+	organizationOf,
+	PASSWORD,
+} from "../../../test/auth-support";
 import {
 	PIN_COMMENT_MAX_LENGTH,
 	type PinEvent,
@@ -30,7 +34,7 @@ import {
 	lastActivity,
 	setActivityLongAgo,
 } from "../../../test/plans-support";
-import { pinEvent, projectMember } from "../../db/schema";
+import { member, pinEvent, projectMember, user } from "../../db/schema";
 
 const world = useFilesWorld();
 
@@ -363,16 +367,31 @@ describe("#486: pin comments and history", () => {
 
 test("#589: a pin event retains no author name or photo after account deletion", async () => {
 	const { site, created } = await createdPin(world, world.assistant);
-	const image = await putProfilePhoto(world.assistant, "Assistente Vinculado");
-	const posted = await world.assistant.agent
-		.post(commentsPath(site.projectId, created.id))
-		.send({ text: "Verificar vedação" });
-	expect(posted.status).toBe(201);
-	expect(
-		(await history(world.manager, site.projectId, created.id))[0]?.authorImage,
-	).toBe(image);
-	expect((await deleteAccount(world.assistant, PASSWORD)).status).toBe(204);
-	expect(
-		(await history(world.manager, site.projectId, created.id))[0],
-	).toMatchObject({ authorName: null, authorImage: null });
+	const leaving = await createAccount(world.server, "Assistente Que Sai");
+	try {
+		await world.db.insert(member).values({
+			organizationId: await organizationOf(world.db, world.admin.userId),
+			userId: leaving.userId,
+			role: "assistant",
+		});
+		await world.db.insert(projectMember).values({
+			projectId: site.projectId,
+			userId: leaving.userId,
+			role: "assistant",
+		});
+		const image = await putProfilePhoto(leaving, "Assistente Que Sai");
+		const posted = await leaving.agent
+			.post(commentsPath(site.projectId, created.id))
+			.send({ text: "Verificar vedação" });
+		expect(posted.status).toBe(201);
+		expect(
+			(await history(world.manager, site.projectId, created.id))[0],
+		).toMatchObject({ authorName: "Assistente Que Sai", authorImage: image });
+		expect((await deleteAccount(leaving, PASSWORD)).status).toBe(204);
+		expect(
+			(await history(world.manager, site.projectId, created.id))[0],
+		).toMatchObject({ authorName: null, authorImage: null });
+	} finally {
+		await world.db.delete(user).where(eq(user.id, leaving.userId));
+	}
 });
