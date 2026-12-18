@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { SAVE_FAILED } from "./useChangeReservationForm";
 
 const UNITS_FAILED =
-	"Não foi possível carregar as unidades livres. Confira sua conexão e tente de novo.";
+	"Não foi possível carregar as unidades livres.\nConfira sua conexão e tente de novo.";
 
 function Figure({
 	label,

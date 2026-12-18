@@ -81,16 +81,17 @@ export function NewProjectPage() {
 						<Alert variant="destructive">
 							<AlertDescription>
 								{units.data && units.data.reclaimable > 0
-									? "Nenhuma unidade livre para uma obra nova. Baixe a reserva de outra obra ou fale com a BluPrint."
-									: "Nenhuma unidade livre para uma obra nova. Fale com a BluPrint."}
+									? "Nenhuma unidade livre para uma obra nova.\nBaixe a reserva de outra obra ou fale com a BluPrint."
+									: "Nenhuma unidade livre para uma obra nova.\nFale com a BluPrint."}
 							</AlertDescription>
 						</Alert>
 					)}
 					{create.isError && availableUnitsOf(create.error) === undefined && (
 						<Alert variant="destructive">
 							<AlertDescription>
-								Não foi possível criar a obra. Confira sua conexão e tente de
-								novo.
+								{
+									"Não foi possível criar a obra.\nConfira sua conexão e tente de novo."
+								}
 							</AlertDescription>
 						</Alert>
 					)}

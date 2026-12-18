@@ -170,7 +170,7 @@ describe("the Nova disciplina dialog", () => {
 
 		expect(
 			await within(dialog()).findByText(
-				"Não foi possível criar a disciplina. Confira a conexão e tente de novo.",
+				"Não foi possível criar a disciplina. Confira sua conexão e tente de novo.",
 			),
 		).toBeInTheDocument();
 		expect(nameField()).toHaveValue("Gesso");

@@ -3,6 +3,7 @@ import { CircleCheck } from "lucide-react";
 import { useState } from "react";
 import { LockNote } from "@/components/LockNote";
 import { SectionCard } from "@/components/SectionCard";
+import { TextLines } from "@/components/TextLines";
 import { Button } from "@/components/ui/button";
 import { ProjectStatusBadge } from "../components/ProjectStatusBadge";
 import { DeliverProjectDialog } from "./DeliverProject/DeliverProjectDialog";
@@ -12,7 +13,7 @@ const ACTIVE_TEXT = "Entregue quando a obra for passada ao cliente.";
 const ACTIVE_HELP =
 	"Depois da entrega, a obra fica fechada e não pode ser reaberta.";
 const CLOSED_TEXT =
-	"A obra está fechada: nada mais pode ser alterado. Os relatórios continuam disponíveis.";
+	"A obra está fechada: nada mais pode ser alterado.\nOs relatórios continuam disponíveis.";
 
 const dayFormat = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" });
 
@@ -20,7 +21,7 @@ function statusText({ status, delivery }: ProjectSummary) {
 	if (status === "active") return ACTIVE_TEXT;
 	if (!delivery) return CLOSED_TEXT;
 	const when = `Entregue em ${dayFormat.format(new Date(delivery.at))}`;
-	return `${when}${delivery.by ? ` por ${delivery.by}` : ""}. ${CLOSED_TEXT}`;
+	return `${when}${delivery.by ? ` por ${delivery.by}` : ""}.\n${CLOSED_TEXT}`;
 }
 
 export function ProjectStatusSection({ project }: { project: ProjectSummary }) {
@@ -39,7 +40,7 @@ export function ProjectStatusSection({ project }: { project: ProjectSummary }) {
 					<div className="grid min-w-0 flex-[1_1_16rem] justify-items-start gap-(--space-2)">
 						<ProjectStatusBadge status={project.status} />
 						<span className="text-sm text-pretty text-muted-foreground">
-							{statusText(project)}
+							<TextLines>{statusText(project)}</TextLines>
 						</span>
 					</div>
 					{active && !assistant && (

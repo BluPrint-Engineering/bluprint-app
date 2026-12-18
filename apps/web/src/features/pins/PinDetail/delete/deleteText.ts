@@ -1,6 +1,6 @@
 export const DELETE_FORBIDDEN = "Só o autor ou o gerente exclui este pin.";
 export const DELETE_FAILED =
-	"Não foi possível excluir o pin. Confira sua conexão e tente de novo.";
+	"Não foi possível excluir o pin.\nConfira sua conexão e tente de novo.";
 export const COUNT_FAILED = "As fotos e os comentários do pin saem junto.";
 
 function counted(count: number, one: string, many: string) {

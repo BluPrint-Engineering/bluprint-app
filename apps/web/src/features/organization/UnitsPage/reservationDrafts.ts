@@ -32,11 +32,11 @@ export function digitsOnly(typed: string) {
 }
 
 export function belowUsedMessage(used: number) {
-	return `A obra já usa ${used.toLocaleString("pt-BR")} ${plural(used, "unidade", "unidades")}. A reserva não pode ficar abaixo disso.`;
+	return `A obra já usa ${used.toLocaleString("pt-BR")} ${plural(used, "unidade", "unidades")}.\nA reserva não pode ficar abaixo disso.`;
 }
 
 export function overContractedMessage(excess: number) {
-	return `As reservas passam das unidades contratadas em ${excess.toLocaleString("pt-BR")}. Baixe alguma reserva ou fale com a BluPrint.`;
+	return `As reservas passam das unidades contratadas em ${excess.toLocaleString("pt-BR")}.\nBaixe alguma reserva ou fale com a BluPrint.`;
 }
 
 export function deliveredLine(projects: number, used: number) {

@@ -184,7 +184,7 @@ function CommentForm({
 			{failed && (
 				<Alert variant="destructive">
 					<AlertDescription>
-						Não foi possível enviar. Confira sua conexão e tente de novo.
+						{"Não foi possível enviar.\nConfira sua conexão e tente de novo."}
 					</AlertDescription>
 				</Alert>
 			)}

@@ -29,9 +29,9 @@ import { useTypologyFocus } from "./useTypologyFocus";
 
 const LEAD = "Unidades e áreas comuns seguem a sua tipologia.";
 const LEAD_HELP =
-	"O que for mudado num local continua só nele. As disciplinas ficam em cada local, não na tipologia.";
+	"O que for mudado num local continua só nele.\nAs disciplinas ficam em cada local, não na tipologia.";
 const EMPTY =
-	"Nenhuma tipologia. Elas nascem no assistente, junto com a estrutura, ou aqui.";
+	"Nenhuma tipologia.\nElas nascem no assistente, junto com a estrutura, ou aqui.";
 const LOCKED = "Só leitura.";
 const SEARCH_FROM = 7;
 

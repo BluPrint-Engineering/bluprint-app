@@ -3,7 +3,7 @@ import { overContractedMessage } from "./reservationDrafts";
 import type { Failure } from "./useReservationDrafts";
 
 function deliveredMessage(name: string) {
-	return `A obra “${name}” foi entregue enquanto você editava e saiu da lista. As outras reservas continuam aqui: confira e salve de novo.`;
+	return `A obra “${name}” foi entregue enquanto você editava e saiu da lista.\nAs outras reservas continuam aqui: confira e salve de novo.`;
 }
 
 export function ReservationAlert({

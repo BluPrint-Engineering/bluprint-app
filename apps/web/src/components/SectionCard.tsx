@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { HelpTip } from "@/components/HelpTip";
+import { TextLines } from "@/components/TextLines";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function SectionCard({
@@ -42,6 +43,8 @@ export function SectionCard({
 
 export function SectionNote({ children }: { children: ReactNode }) {
 	return (
-		<p className="text-sm text-pretty text-muted-foreground">{children}</p>
+		<p className="text-sm text-pretty text-muted-foreground">
+			<TextLines>{children}</TextLines>
+		</p>
 	);
 }

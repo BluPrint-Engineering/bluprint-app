@@ -193,7 +193,8 @@ async function declineAndCancel({ page, shot, note, expect, ui, invite, leaveOrg
 	await expect(ui.heading("Aceitar o convite?")).toBeVisible();
 	await page.route(DECLINE, (route) => route.abort("failed"), { times: 1 });
 	await ui.button("Recusar").click();
-	await expect(page.getByText("Não foi possível responder ao convite. Confira sua conexão e tente de novo.")).toBeVisible();
+	await expect(page.getByText("Não foi possível responder ao convite.")).toBeVisible();
+	await expect(page.getByText("Confira sua conexão e tente de novo.")).toBeVisible();
 	await expect(ui.button("Aceitar e entrar")).toBeEnabled();
 	await shot("response-failed");
 	await ui.button("Recusar").click();

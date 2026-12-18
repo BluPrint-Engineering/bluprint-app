@@ -23,7 +23,7 @@ describe("disciplinesFailedText", () => {
 		["tower", "Torre A", "As disciplinas da Torre A não mudaram."],
 	] as const)("names a %s", (type, name, start) => {
 		expect(disciplinesFailedText({ type, name })).toBe(
-			`${start} Confira a conexão e tente de novo.`,
+			`${start}\nConfira sua conexão e tente de novo.`,
 		);
 	});
 });
@@ -46,11 +46,11 @@ describe("ownListHelp", () => {
 	test.each([
 		[
 			"tower",
-			"Os andares, unidades e áreas comuns têm suas próprias listas. Geral vale em todo local e não entra na lista.",
+			"Os andares, unidades e áreas comuns têm suas próprias listas.\nGeral vale em todo local e não entra na lista.",
 		],
 		[
 			"floor",
-			"As unidades e áreas comuns têm suas próprias listas. Geral vale em todo local e não entra na lista.",
+			"As unidades e áreas comuns têm suas próprias listas.\nGeral vale em todo local e não entra na lista.",
 		],
 		["unit", "Geral vale em todo local e não entra na lista."],
 		["common_area", "Geral vale em todo local e não entra na lista."],

@@ -94,7 +94,7 @@ export function RenameRoomDialog({
 			description={
 				room.typologyRoomId === null
 					? "O nome novo vale em todo lugar onde o cômodo aparece."
-					: "Muda só nesta unidade. A tipologia continua com o nome dela."
+					: "Muda só nesta unidade.\nA tipologia continua com o nome dela."
 			}
 			submitLabel="Salvar"
 			pendingLabel="Salvando…"
@@ -107,7 +107,9 @@ export function RenameRoomDialog({
 			{failed && (
 				<Alert variant="destructive">
 					<AlertDescription>
-						Não foi possível salvar o nome. Confira sua conexão e tente de novo.
+						{
+							"Não foi possível salvar o nome.\nConfira sua conexão e tente de novo."
+						}
 					</AlertDescription>
 				</Alert>
 			)}

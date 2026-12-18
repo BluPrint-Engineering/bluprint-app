@@ -25,9 +25,9 @@ const schema = newPasswordSchema.safeExtend({
 });
 type Values = z.infer<typeof schema>;
 
-const SAVE_FAILED = "Não foi possível trocar a senha. Tente de novo.";
+const SAVE_FAILED = "Não foi possível trocar a senha.\nTente de novo.";
 const TOO_MANY_ATTEMPTS =
-	"Muitas tentativas seguidas. Espere 1 minuto e tente de novo.";
+	"Muitas tentativas seguidas.\nEspere 1 minuto e tente de novo.";
 
 type Failure =
 	| { field: "currentPassword" | "password"; message: string }
@@ -76,7 +76,7 @@ export function ChangePasswordPage() {
 			queryKey: sessionQueryOptions.queryKey,
 		});
 		await navigate({ to: "/profile" });
-		toast("Senha trocada. Os outros aparelhos saíram da conta.");
+		toast("Senha trocada.\nOs outros aparelhos saíram da conta.");
 	}
 	const { isSubmitting } = form.formState;
 	return (

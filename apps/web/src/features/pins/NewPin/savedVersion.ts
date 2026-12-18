@@ -74,11 +74,11 @@ export function savedNotice(
 ): string {
 	const kept =
 		photos && discipline
-			? " As fotos e a disciplina não mudam num pin salvo e voltaram ao que foi salvo."
+			? "\nAs fotos e a disciplina não mudam num pin salvo e voltaram ao que foi salvo."
 			: photos
-				? " As fotos não mudam num pin salvo e voltaram ao que foi salvo."
+				? "\nAs fotos não mudam num pin salvo e voltaram ao que foi salvo."
 				: discipline
-					? " A disciplina não muda num pin salvo e voltou ao que foi salvo."
+					? "\nA disciplina não muda num pin salvo e voltou ao que foi salvo."
 					: "";
-	return `O pin ${number} já tinha sido salvo, na versão anterior. Toque em Atualizar pin ${number} para gravar as mudanças.${kept}`;
+	return `O pin ${number} já tinha sido salvo, na versão anterior.\nToque em Atualizar pin ${number} para gravar as mudanças.${kept}`;
 }

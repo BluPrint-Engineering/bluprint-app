@@ -219,7 +219,7 @@ describe("the Disciplinas card of a unit", () => {
 
 		expect(
 			await screen.findByText(
-				"As disciplinas da 201 não mudaram. Confira a conexão e tente de novo.",
+				"As disciplinas da 201 não mudaram. Confira sua conexão e tente de novo.",
 			),
 		).toBeInTheDocument();
 		await waitFor(() => expect(box("Pintura")).toBeChecked());
@@ -286,7 +286,7 @@ describe("the Disciplinas card of a unit", () => {
 		expect(await screen.findByText("0 de 3")).toBeInTheDocument();
 		expect(
 			screen.getByText(
-				"Nenhuma disciplina específica ligada. Pin novo aqui, nem na Geral, só depois de ligar uma.",
+				"Nenhuma disciplina específica ligada. Ligue uma para criar pins aqui, inclusive na Geral.",
 			),
 		).toBeInTheDocument();
 		expect(
@@ -311,7 +311,7 @@ describe("the Disciplinas card of the other locations", () => {
 
 		expect(
 			await screen.findByText(
-				"As disciplinas do Hall não mudaram. Confira a conexão e tente de novo.",
+				"As disciplinas do Hall não mudaram. Confira sua conexão e tente de novo.",
 			),
 		).toBeInTheDocument();
 		expect(
@@ -345,7 +345,7 @@ describe("the Disciplinas card of the other locations", () => {
 		await userEvent.click(box("Hidráulica"));
 		expect(
 			await screen.findByText(
-				"As disciplinas do 2º andar não mudaram. Confira a conexão e tente de novo.",
+				"As disciplinas do 2º andar não mudaram. Confira sua conexão e tente de novo.",
 			),
 		).toBeInTheDocument();
 	});
@@ -358,7 +358,7 @@ describe("the Disciplinas card of the other locations", () => {
 
 		expect(
 			await screen.findByText(
-				"Nenhuma disciplina específica ligada. Pin novo aqui, nem na Geral, só depois de ligar uma.",
+				"Nenhuma disciplina específica ligada. Ligue uma para criar pins aqui, inclusive na Geral.",
 			),
 		).toBeInTheDocument();
 		expect(
@@ -380,7 +380,7 @@ describe("the Disciplinas card of the other locations", () => {
 		await userEvent.click(box("Elétrica"));
 		expect(
 			await screen.findByText(
-				"As disciplinas da Torre A não mudaram. Confira a conexão e tente de novo.",
+				"As disciplinas da Torre A não mudaram. Confira sua conexão e tente de novo.",
 			),
 		).toBeInTheDocument();
 	});

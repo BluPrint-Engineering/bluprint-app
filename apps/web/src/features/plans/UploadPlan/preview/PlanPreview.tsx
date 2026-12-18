@@ -1,5 +1,6 @@
 import { CircleAlert } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
+import { TextLines } from "@/components/TextLines";
 import { Spinner } from "@/components/ui/spinner";
 import { START_CROP } from "@/features/files/crop/cropCorners";
 import { cn } from "@/lib/utils";
@@ -123,7 +124,9 @@ export function PlanPreview({
 							className="mt-0.5 size-4 shrink-0"
 							aria-hidden="true"
 						/>
-						Não deu para preparar esta página. Escolha outra.
+						<TextLines>
+							{"Não deu para preparar esta página.\nEscolha outra."}
+						</TextLines>
 					</p>
 				</Placeholder>
 			);

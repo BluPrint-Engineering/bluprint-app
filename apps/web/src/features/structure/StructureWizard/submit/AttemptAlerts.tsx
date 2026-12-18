@@ -1,3 +1,4 @@
+import { TextLines } from "@/components/TextLines";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { CheckAction } from "./attemptCheck";
@@ -28,13 +29,19 @@ export function UncertainAlert({
 			<AlertTitle>Não foi possível confirmar</AlertTitle>
 			<AlertDescription>
 				<p>
-					A conexão caiu antes da resposta. Tente de novo: nada é criado duas
-					vezes.
+					<TextLines>
+						{
+							"A conexão caiu antes da resposta.\nTente de novo: nada é criado duas vezes."
+						}
+					</TextLines>
 				</p>
 				{noConnection && (
 					<p>
-						Ainda sem conexão. Para editar, o app precisa confirmar antes que
-						nada foi criado.
+						<TextLines>
+							{
+								"Ainda sem conexão.\nPara editar, o app precisa confirmar antes que nada foi criado."
+							}
+						</TextLines>
 					</p>
 				)}
 				<div className="flex flex-wrap gap-2">

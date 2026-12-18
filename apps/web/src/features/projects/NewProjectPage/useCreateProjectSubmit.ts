@@ -15,7 +15,7 @@ function availableMessage(available: number) {
 		"Agora só resta 1 unidade livre.",
 		`Agora só restam ${available} unidades livres.`,
 	);
-	return `${left} Ajuste a reserva e tente de novo.`;
+	return `${left}\nAjuste a reserva e tente de novo.`;
 }
 
 export function useCreateProjectSubmit(

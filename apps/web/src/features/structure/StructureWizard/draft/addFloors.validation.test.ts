@@ -54,7 +54,7 @@ describe("validateDraft for added floors", () => {
 		expect(draft.towers[0]?.ranges[0]?.first).toBe("4");
 		expect(validateDraft(draft, extendFacts(withCobertura(), true))).toEqual({
 			[firstFieldOf(draft)]:
-				"A Torre B já tem a unidade 401. Use outro andar ou outros finais.",
+				"A Torre B já tem a unidade 401.\nUse outro andar ou outros finais.",
 		});
 	});
 
@@ -67,7 +67,7 @@ describe("validateDraft for added floors", () => {
 			validateDraft(draft, extendFacts(withCobertura(), false))[
 				firstFieldOf(draft)
 			],
-		).toBe("A obra já tem a unidade 401. Use outro andar ou outros finais.");
+		).toBe("A obra já tem a unidade 401.\nUse outro andar ou outros finais.");
 	});
 
 	test("accepts floors above the units of a renamed top floor", () => {

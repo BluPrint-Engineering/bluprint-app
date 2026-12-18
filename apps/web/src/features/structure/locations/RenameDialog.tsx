@@ -31,7 +31,7 @@ export interface RenameTarget {
 }
 
 const RENAME_FAILED =
-	"Não foi possível renomear. Confira sua conexão e tente de novo.";
+	"Não foi possível renomear.\nConfira sua conexão e tente de novo.";
 
 interface RenameDialogProps {
 	projectId: string;

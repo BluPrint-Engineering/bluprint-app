@@ -126,8 +126,9 @@ export function NewDisciplineDialog({
 			{failed && (
 				<Alert variant="destructive">
 					<AlertDescription>
-						Não foi possível criar a disciplina. Confira a conexão e tente de
-						novo.
+						{
+							"Não foi possível criar a disciplina.\nConfira sua conexão e tente de novo."
+						}
 					</AlertDescription>
 				</Alert>
 			)}

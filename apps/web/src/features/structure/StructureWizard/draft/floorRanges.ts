@@ -170,7 +170,7 @@ export function rangeOverlap(
 			Math.max(span.first, earlier.first) <= Math.min(span.last, earlier.last)
 		) {
 			const shared = Math.max(span.first, earlier.first);
-			return `O ${shared}º andar já está na faixa ${at + 1}. Cada andar fica numa faixa só.`;
+			return `O ${shared}º andar já está na faixa ${at + 1}.\nCada andar fica numa faixa só.`;
 		}
 	}
 	return undefined;

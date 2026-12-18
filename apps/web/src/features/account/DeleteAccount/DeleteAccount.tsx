@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { LogOut, Trash2, UserRound } from "lucide-react";
 import { useRef, useState } from "react";
 import { ConfirmSheet } from "@/components/ConfirmSheet";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,31 @@ import { DeletePasswordField } from "./DeletePasswordField";
 import { OnlyAdminDialog } from "./OnlyAdminDialog";
 import { useDeleteAccount } from "./useDeleteAccount";
 import { useSoleAdmin } from "./useSoleAdmin";
+
+function Consequences({ company }: { company: string | undefined }) {
+	const rows = [
+		...(company
+			? [{ Icon: LogOut, text: `Você sai da ${company} e de todas as obras.` }]
+			: []),
+		{
+			Icon: UserRound,
+			text: "Nos pins e comentários, seu nome vira Ex-integrante.",
+		},
+	];
+	return (
+		<ul className="grid gap-(--space-3)">
+			{rows.map(({ Icon, text }) => (
+				<li
+					key={text}
+					className="grid grid-cols-[18px_minmax(0,1fr)] items-start gap-(--space-3)"
+				>
+					<Icon className="mt-px size-4.5 text-muted-foreground" aria-hidden />
+					<span className="text-pretty">{text}</span>
+				</li>
+			))}
+		</ul>
+	);
+}
 
 export function DeleteAccount() {
 	const [dialog, setDialog] = useState<"delete" | "admin" | null>(null);
@@ -42,11 +67,9 @@ export function DeleteAccount() {
 				<ConfirmSheet
 					title="Excluir sua conta?"
 					description={
-						<p className="text-pretty">
-							{organization?.name &&
-								`Você sai da ${organization.name} e de todas as obras. `}
-							Nos pins e comentários, seu nome vira Ex-integrante.
-						</p>
+						<div>
+							<Consequences company={organization?.name} />
+						</div>
 					}
 					body={
 						<DeletePasswordField

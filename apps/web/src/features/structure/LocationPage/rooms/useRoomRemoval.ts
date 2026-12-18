@@ -26,7 +26,7 @@ export function useRoomRemoval(
 				isRoomGone(failure)
 					? toast(text.roomGone(room.name))
 					: toast.error(
-							`Não foi possível remover o cômodo ${room.name}. Confira sua conexão e tente de novo.`,
+							`Não foi possível remover o cômodo ${room.name}.\nConfira sua conexão e tente de novo.`,
 						),
 		});
 	}
@@ -52,8 +52,8 @@ export function useRoomRemoval(
 				} else {
 					toast.error(
 						isRoomNameTaken(failure)
-							? `Não foi possível devolver o cômodo ${dropped.name}. ${roomNameTakenText(holder)}`
-							: `Não foi possível devolver o cômodo ${dropped.name}. Confira sua conexão e tente de novo.`,
+							? `Não foi possível devolver o cômodo ${dropped.name}.\n${roomNameTakenText(holder)}`
+							: `Não foi possível devolver o cômodo ${dropped.name}.\nConfira sua conexão e tente de novo.`,
 					);
 				}
 			},

@@ -82,7 +82,7 @@ function extendProblem(
 	const clash = clashingUnit(range, facts.numbering, facts.takenUnits);
 	return clash === undefined
 		? undefined
-		: `${label} já tem a unidade ${clash}. Use outro andar ou outros finais.`;
+		: `${label} já tem a unidade ${clash}.\nUse outro andar ou outros finais.`;
 }
 
 export function extendConflicts(

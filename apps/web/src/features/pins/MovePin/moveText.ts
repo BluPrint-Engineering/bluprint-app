@@ -45,10 +45,10 @@ export function undoneText(pinNumber: number) {
 }
 
 export const MOVE_FAILED =
-	"Não foi possível mover o pin. Confira sua conexão e tente de novo.";
+	"Não foi possível mover o pin.\nConfira sua conexão e tente de novo.";
 export const MOVE_DELIVERED =
 	"A obra foi entregue: os pins não podem mais ser alterados.";
 export const MOVE_GONE = "Este pin ou esta planta não está mais no local.";
 export const MOVE_INVALID = "Este pin não pode ir para essa planta.";
 export const UNDO_FAILED =
-	"Não foi possível desfazer. Mova o pin de novo, se precisar.";
+	"Não foi possível desfazer.\nMova o pin de novo, se precisar.";

@@ -1,4 +1,5 @@
 import { CircleAlert } from "lucide-react";
+import { TextLines } from "@/components/TextLines";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import type { DisciplineDefaults } from "../draft/disciplineAdjustments";
@@ -9,6 +10,9 @@ import { DISCIPLINE_ALERT_ID } from "../draft/wizardDraftValidation";
 import { AdjustmentList } from "./AdjustmentList";
 import { type CatalogLoad, DisciplineList } from "./DisciplineList";
 import { FOCUS_BLOCK } from "./fieldStyles";
+
+const AFTER_CREATE_NOTE =
+	"Depois de criar, ligue ou desligue disciplinas em cada local ou em lote.\nA escolha de onde uma disciplina vale fica definida na criação.\nCor e planta própria se ajustam na configuração.";
 
 export const DISCIPLINES_ID = "wizard-disciplines";
 
@@ -59,9 +63,7 @@ export function DisciplinesStep({
 			/>
 			{extending && (
 				<p className="text-sm text-muted-foreground">
-					Depois de criar, ligue ou desligue disciplinas em cada local ou em
-					lote. A escolha de onde uma disciplina vale fica definida na criação.
-					Cor e planta própria se ajustam na configuração.
+					<TextLines>{AFTER_CREATE_NOTE}</TextLines>
 				</p>
 			)}
 		</div>

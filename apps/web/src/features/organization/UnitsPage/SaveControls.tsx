@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { changedLine, signedUnits } from "./reservationDrafts";
 
 export const SAVE_FAILED =
-	"Não foi possível salvar as reservas. Confira sua conexão e tente de novo.";
+	"Não foi possível salvar as reservas.\nConfira sua conexão e tente de novo.";
 
 interface SaveControlsProps {
 	changed: number;

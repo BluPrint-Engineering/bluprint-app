@@ -2,9 +2,9 @@ export const PLAN_DELIVERED =
 	"A obra foi entregue: as plantas não podem mais ser alteradas.";
 export const PLAN_GONE = "Esta planta não está mais no local.";
 export const RENAME_FAILED =
-	"Não foi possível salvar o nome. Confira sua conexão e tente de novo.";
+	"Não foi possível salvar o nome.\nConfira sua conexão e tente de novo.";
 export const DELETE_FAILED =
-	"Não foi possível apagar a planta. Confira sua conexão e tente de novo.";
+	"Não foi possível apagar a planta.\nConfira sua conexão e tente de novo.";
 export const DELETE_FORBIDDEN = "Só o gerente apaga uma planta que tem pins.";
 export const LOCKED_ITEM = "Só o gerente apaga planta com pin";
 

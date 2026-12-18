@@ -1,6 +1,7 @@
 import type { Pin } from "@bluprint/shared";
 import { Camera } from "lucide-react";
 import { useRef, useState } from "react";
+import { TextLines } from "@/components/TextLines";
 import { Button } from "@/components/ui/button";
 import { fileUrl } from "@/features/files/fileUrl";
 import { MAX_PHOTOS } from "../PhotoField/PhotoField";
@@ -86,7 +87,7 @@ export function PinPhotos({
 			/>
 			{error && (
 				<p role="alert" className="text-sm text-destructive">
-					{error}
+					<TextLines>{error}</TextLines>
 				</p>
 			)}
 			{viewing && (

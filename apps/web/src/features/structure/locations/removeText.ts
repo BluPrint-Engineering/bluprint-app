@@ -52,13 +52,15 @@ const withArticle = (type: LocationType, name: string) =>
 
 export function removedText(type: LocationType, name: string): string {
 	const deleted = `${capitalize(bare(type, name))} ${FEMININE[type] ? "excluída" : "excluído"}.`;
-	return type === "common_area" ? `${deleted} ${RESERVE_COMMON_AREA}` : deleted;
+	return type === "common_area"
+		? `${deleted}\n${RESERVE_COMMON_AREA}`
+		: deleted;
 }
 
 const RETRY = "Confira sua conexão e tente de novo.";
 
 export function removeFailedText(type: LocationType, name: string): string {
-	return `Não foi possível remover ${withArticle(type, name)}. ${RETRY}`;
+	return `Não foi possível remover ${withArticle(type, name)}.\n${RETRY}`;
 }
 
 export type UndoFailure = "reserve" | "name" | "other";
@@ -71,10 +73,10 @@ export function undoFailedText(
 	const subject = `Não foi possível trazer ${withArticle(type, name)} de volta`;
 	if (failure === "reserve") return `${subject}: a reserva da obra acabou.`;
 	if (failure === "name") return `${subject}: o nome já está em uso.`;
-	return `${subject}. ${RETRY}`;
+	return `${subject}.\n${RETRY}`;
 }
 
-export const moveFailedText = `Não foi possível mover. ${RETRY}`;
+export const moveFailedText = `Não foi possível mover.\n${RETRY}`;
 
 export const confirmTitle = (type: LocationType, name: string) =>
 	`Excluir ${withArticle(type, name)}?`;

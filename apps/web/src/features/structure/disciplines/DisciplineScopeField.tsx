@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { TextLines } from "@/components/TextLines";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const SCOPES = [
@@ -12,7 +13,7 @@ const SCOPES = [
 		label: "Só onde for ligada",
 		description: "Desligada até você ligar em cada local ou em lote.",
 		descriptionHere:
-			"Já nasce ligada aqui. Nos outros locais, só quando você ligar.",
+			"Já nasce ligada aqui.\nNos outros locais, só quando você ligar.",
 	},
 ] as const;
 
@@ -66,9 +67,11 @@ export function DisciplineScopeField({
 								id={`${formId}-${option.value}-description`}
 								className="text-sm text-muted-foreground"
 							>
-								{turnedOnHere && "descriptionHere" in option
-									? option.descriptionHere
-									: option.description}
+								<TextLines>
+									{turnedOnHere && "descriptionHere" in option
+										? option.descriptionHere
+										: option.description}
+								</TextLines>
 							</span>
 						</span>
 					</RadioGroupItem>

@@ -1,7 +1,7 @@
 import { XIcon } from "lucide-react";
 import type * as React from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
-
+import { TextLines } from "@/components/TextLines";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -151,6 +151,7 @@ function DrawerTitle({
 
 function DrawerDescription({
 	className,
+	children,
 	...props
 }: React.ComponentProps<typeof DrawerPrimitive.Description>) {
 	return (
@@ -158,7 +159,9 @@ function DrawerDescription({
 			data-slot="drawer-description"
 			className={cn("text-sm text-muted-foreground", className)}
 			{...props}
-		/>
+		>
+			{props.asChild ? children : <TextLines>{children}</TextLines>}
+		</DrawerPrimitive.Description>
 	);
 }
 

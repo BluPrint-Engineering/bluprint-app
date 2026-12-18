@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { TextLines } from "@/components/TextLines";
 import { useIsDesktop } from "@/lib/useIsDesktop";
 import type { ProfilePhotoChange } from "../api";
 import { PhotoCircle } from "../photo/PhotoCircle";
@@ -9,7 +10,7 @@ import {
 import { PhotoEditor } from "./PhotoEditor";
 import { PhotoOptions } from "./PhotoOptions";
 
-const UNREADABLE = "Não foi possível abrir essa foto. Escolha outra.";
+const UNREADABLE = "Não foi possível abrir essa foto.\nEscolha outra.";
 
 export function ProfilePhoto({
 	name,
@@ -98,7 +99,7 @@ export function ProfilePhoto({
 					role="alert"
 					className="text-center text-sm text-destructive md:text-start"
 				>
-					{UNREADABLE}
+					<TextLines>{UNREADABLE}</TextLines>
 				</p>
 			)}
 			{opened && (

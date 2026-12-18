@@ -6,8 +6,8 @@ import { ApiError } from "@/lib/api";
 import { deleteAccount } from "../api";
 
 const TOO_MANY_ATTEMPTS =
-	"Muitas tentativas seguidas. Espere 1 minuto e tente de novo.";
-const DELETE_FAILED = "Não foi possível excluir a conta. Tente de novo.";
+	"Muitas tentativas seguidas.\nEspere 1 minuto e tente de novo.";
+const DELETE_FAILED = "Não foi possível excluir a conta.\nTente de novo.";
 
 export function useDeleteAccount(onOnlyAdmin: () => void) {
 	const router = useRouter();

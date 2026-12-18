@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import type * as React from "react";
+import { TextLines } from "@/components/TextLines";
 
 interface StateBlockProps {
 	icon: LucideIcon;
@@ -27,7 +28,9 @@ export function StateBlock({
 					{title}
 				</h2>
 				{description && (
-					<p className="text-sm leading-normal text-pretty">{description}</p>
+					<p className="text-sm leading-normal text-pretty">
+						<TextLines>{description}</TextLines>
+					</p>
 				)}
 			</div>
 			{children}

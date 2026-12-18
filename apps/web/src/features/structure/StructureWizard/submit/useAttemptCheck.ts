@@ -121,8 +121,8 @@ export function useAttemptCheck({
 		if (!gone) return;
 		toast.info(
 			extend
-				? "A torre não existe mais. O rascunho foi descartado."
-				: "Esta obra já tem estrutura. O rascunho foi descartado.",
+				? "A torre não existe mais.\nO rascunho foi descartado."
+				: "Esta obra já tem estrutura.\nO rascunho foi descartado.",
 		);
 		void navigate({
 			to: "/projects/$projectId",

@@ -41,7 +41,7 @@ describe("what the batch tells when the locations cannot be read again (ADR 0099
 
 		expect(
 			await inside().findByText(
-				"Não deu para ler as disciplinas destes locais. Confira a conexão e tente de novo.",
+				"Não deu para ler as disciplinas destes locais. Confira sua conexão e tente de novo.",
 			),
 		).toBeVisible();
 		expect(applyButton()).toBeDisabled();

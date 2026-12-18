@@ -109,7 +109,7 @@ test("describes a unit and the destinations for every editable row", () => {
 			},
 		},
 		disciplines: {
-			value: "Hidráulica, Elétrica e Pintura. Geral vale sempre.",
+			value: "Hidráulica, Elétrica e Pintura.\nGeral vale sempre.",
 			link: {
 				text: "Mudar em Disciplinas",
 				target: { section: "disciplines", kind: "step" },
@@ -126,7 +126,7 @@ test.each([
 	const result = check(address);
 	expect(result?.subtitle).toBe("Área comum · só leitura, nada aqui é salvo");
 	expect(result?.reservation.value).toBe(
-		"Usa 1 da reserva. É área comum: não tem número de apartamento nem status de venda.",
+		"Usa 1 da reserva.\nÉ área comum: não tem número de apartamento nem status de venda.",
 	);
 	expect(result?.path).toEqual({
 		value: path,

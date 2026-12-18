@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import type { Ref } from "react";
 import { CheckRow } from "@/components/CheckRow";
+import { TextLines } from "@/components/TextLines";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -54,7 +55,7 @@ export function DisciplineChecklist({
 		return (
 			<div className="grid gap-(--space-3)">
 				<p className="text-sm text-pretty text-muted-foreground">
-					{BATCH_READ_FAILED}
+					<TextLines>{BATCH_READ_FAILED}</TextLines>
 				</p>
 				<Button
 					type="button"

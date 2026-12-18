@@ -32,7 +32,7 @@ import {
 } from "./useAdding";
 
 const ADD_FAILED =
-	"Não foi possível adicionar. Confira sua conexão e tente de novo.";
+	"Não foi possível adicionar.\nConfira sua conexão e tente de novo.";
 const RESERVE_OVER = "A reserva da obra acabou.";
 
 export interface AddRowProps {

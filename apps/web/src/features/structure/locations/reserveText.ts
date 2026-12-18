@@ -46,10 +46,10 @@ export function reserveLine(
 	}.`;
 	if (used > remaining) return ofReserved;
 	const after = `Depois de ${mode === "create" ? "criar" : "adicionar"}, ${sobram(remaining - used)}.`;
-	if (mode === "create") return `${ofReserved} ${after}`;
+	if (mode === "create") return `${ofReserved}\n${after}`;
 	const left =
 		remaining === 1 ? "da 1 que resta" : `das ${remaining} que restam`;
-	return `${usesOf(used, mode)} ${left} na reserva. ${after}`;
+	return `${usesOf(used, mode)} ${left} na reserva.\n${after}`;
 }
 
 export function reserveDetail(parts: ReserveParts): string {
@@ -97,7 +97,7 @@ export function listOfNames(names: string[]): string {
 
 export function nameTakenText(names: string[]): string {
 	const many = names.length > 1;
-	return `Já existe um local com ${many ? "os nomes" : "o nome"} ${listOfNames(names)}. Troque ${many ? "esses nomes" : "esse nome"} e tente de novo.`;
+	return `Já existe um local com ${many ? "os nomes" : "o nome"} ${listOfNames(names)}.\nTroque ${many ? "esses nomes" : "esse nome"} e tente de novo.`;
 }
 
 export function duplicateLine(units: number, remaining: number): string {
@@ -105,7 +105,7 @@ export function duplicateLine(units: number, remaining: number): string {
 		remaining === 1
 			? "Usa 1 da única unidade que resta nesta obra."
 			: `Usa ${units} das ${remaining} unidades que restam nesta obra.`;
-	return `${uses} Depois, ${sobram(remaining - units)}.`;
+	return `${uses}\nDepois, ${sobram(remaining - units)}.`;
 }
 
 export function duplicateOverText(

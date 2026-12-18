@@ -70,7 +70,7 @@ export function UserMenu({ user }: { user: AccountUser }) {
 			setSigningOut(false);
 			setOpen(false);
 			toast.error(
-				"Não foi possível sair. Confira sua conexão e tente de novo.",
+				"Não foi possível sair.\nConfira sua conexão e tente de novo.",
 			);
 			return;
 		}

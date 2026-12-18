@@ -17,7 +17,7 @@ describe("removedText", () => {
 		[
 			"common_area",
 			"Guarita",
-			"Área comum Guarita excluída. A área comum volta para a reserva da obra.",
+			"Área comum Guarita excluída.\nA área comum volta para a reserva da obra.",
 		],
 		["floor", "9º andar", "9º andar excluído."],
 		["tower", "Torre B", "Torre B excluída."],
@@ -34,7 +34,7 @@ describe("removeFailedText", () => {
 		["tower", "Torre B", "a Torre B"],
 	] as const)("names the %s with its article", (type, name, subject) => {
 		expect(removeFailedText(type, name)).toBe(
-			`Não foi possível remover ${subject}. Confira sua conexão e tente de novo.`,
+			`Não foi possível remover ${subject}.\nConfira sua conexão e tente de novo.`,
 		);
 	});
 });
@@ -54,7 +54,7 @@ describe("undoFailedText", () => {
 
 	test("asks to check the connection for any other failure", () => {
 		expect(undoFailedText("floor", "9º andar", "other")).toBe(
-			"Não foi possível trazer o 9º andar de volta. Confira sua conexão e tente de novo.",
+			"Não foi possível trazer o 9º andar de volta.\nConfira sua conexão e tente de novo.",
 		);
 	});
 });
@@ -69,7 +69,7 @@ describe("confirmTitle", () => {
 describe("moveFailedText", () => {
 	test("asks to check the connection", () => {
 		expect(moveFailedText).toBe(
-			"Não foi possível mover. Confira sua conexão e tente de novo.",
+			"Não foi possível mover.\nConfira sua conexão e tente de novo.",
 		);
 	});
 });

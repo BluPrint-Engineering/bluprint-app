@@ -13,7 +13,7 @@ export function useDeleteTypology(projectId: string) {
 				toast.error(
 					isTypologyInUse(failure)
 						? deleteInUseText(typology)
-						: `Não foi possível excluir a ${typology.name}. Confira sua conexão e tente de novo.`,
+						: `Não foi possível excluir a ${typology.name}.\nConfira sua conexão e tente de novo.`,
 				),
 		});
 }

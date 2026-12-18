@@ -15,8 +15,8 @@ export const FAILURE_TEXT: Record<
 > = {
 	gone: "Esta pessoa não está mais na construtora.",
 	delivered: "Esta obra já foi entregue.",
-	changed: "Os dados mudaram. Confira a página.",
-	failed: "Não foi possível salvar. Confira sua conexão e tente de novo.",
+	changed: "Os dados mudaram.\nConfira a página.",
+	failed: "Não foi possível salvar.\nConfira sua conexão e tente de novo.",
 };
 
 export function projectCountText(count: number): string {

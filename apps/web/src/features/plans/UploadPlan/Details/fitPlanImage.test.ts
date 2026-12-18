@@ -27,7 +27,7 @@ describe("image to save (#480)", () => {
 			imageToSave(untyped, async () => over, signal),
 		).rejects.toBeInstanceOf(PlanImageTooLarge);
 		expect(planSaveFailure(new PlanImageTooLarge())).toEqual({
-			message: "Imagem muito grande. Recorte a planta.",
+			message: "Imagem muito grande.\nRecorte a planta.",
 			retry: false,
 		});
 	});

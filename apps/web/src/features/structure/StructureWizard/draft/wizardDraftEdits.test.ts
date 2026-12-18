@@ -222,7 +222,7 @@ describe("withNumbering", () => {
 
 		expect(withNumbering(draft, "letters")).toEqual({
 			refusal:
-				"A faixa 2 da Torre A tem 28 finais. Com letras, o máximo é 26, de A a Z.",
+				"A faixa 2 da Torre A tem 28 finais.\nCom letras, o máximo é 26, de A a Z.",
 		});
 	});
 
@@ -230,7 +230,7 @@ describe("withNumbering", () => {
 		expect(
 			withNumbering(draftOf({ name: "", finals: "01, 30" }), "letters").refusal,
 		).toBe(
-			"A faixa 1 da Torre A tem 30 finais. Com letras, o máximo é 26, de A a Z.",
+			"A faixa 1 da Torre A tem 30 finais.\nCom letras, o máximo é 26, de A a Z.",
 		);
 	});
 
@@ -246,7 +246,7 @@ describe("withNumbering", () => {
 			);
 
 			expect(withNumbering(draft, "letters")).toEqual({
-				refusal: `A faixa 2 da Torre A vai até o final ${highest}. Com letras, o máximo é 26, de A a Z.`,
+				refusal: `A faixa 2 da Torre A vai até o final ${highest}.\nCom letras, o máximo é 26, de A a Z.`,
 			});
 		},
 	);
@@ -337,7 +337,7 @@ describe("the team's hostile sequence", () => {
 			finals: "01, 28",
 		});
 		expect(withNumbering(draft, "letters").refusal).toBe(
-			"A faixa 3 da Torre A tem 28 finais. Com letras, o máximo é 26, de A a Z.",
+			"A faixa 3 da Torre A tem 28 finais.\nCom letras, o máximo é 26, de A a Z.",
 		);
 	});
 });

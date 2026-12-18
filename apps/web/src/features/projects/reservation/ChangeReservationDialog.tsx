@@ -1,5 +1,6 @@
 import type { ProjectSummary } from "@bluprint/shared";
 import { type RefObject, useId } from "react";
+import { TextLines } from "@/components/TextLines";
 import {
 	Dialog,
 	DialogContent,
@@ -59,7 +60,7 @@ export function ChangeReservationDialog({
 	const context =
 		free === undefined
 			? !form.unitsFailed && <Skeleton aria-hidden className="h-4 w-4/5" />
-			: `A obra usa ${used} ${plural(used, "unidade", "unidades")}. A construtora tem ${free} ${plural(free, "livre", "livres")}.`;
+			: `A obra usa ${used} ${plural(used, "unidade", "unidades")}.\nA construtora tem ${free} ${plural(free, "livre", "livres")}.`;
 
 	const body = (
 		<ReservationForm
@@ -93,7 +94,9 @@ export function ChangeReservationDialog({
 					<DialogHeader>
 						<DialogTitle>Alterar reserva</DialogTitle>
 						<DialogDescription asChild>
-							<div>{context}</div>
+							<div>
+								<TextLines>{context}</TextLines>
+							</div>
 						</DialogDescription>
 					</DialogHeader>
 					{body}
@@ -115,7 +118,9 @@ export function ChangeReservationDialog({
 				<DrawerHeader>
 					<DrawerTitle>Alterar reserva</DrawerTitle>
 					<DrawerDescription asChild>
-						<div>{context}</div>
+						<div>
+							<TextLines>{context}</TextLines>
+						</div>
 					</DrawerDescription>
 				</DrawerHeader>
 				<div className="grid px-(--page-pad) pt-(--space-2) pb-(--space-5)">

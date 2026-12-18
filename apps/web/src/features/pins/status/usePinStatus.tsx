@@ -7,7 +7,7 @@ import { PIN_DELIVERED, PIN_GONE } from "../pinText";
 
 function failureText({ pin, status }: StatusChange) {
 	const verb = status === "completed" ? "concluir" : "reabrir";
-	return `Não foi possível ${verb} o pin ${pin.number}. Confira sua conexão e tente de novo.`;
+	return `Não foi possível ${verb} o pin ${pin.number}.\nConfira sua conexão e tente de novo.`;
 }
 
 export function statusToastId(pinId: string) {

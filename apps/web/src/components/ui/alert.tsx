@@ -1,5 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
+import { TextLines } from "@/components/TextLines";
 import { cn } from "@/lib/utils";
 
 const alertVariants = cva(
@@ -48,6 +49,7 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
 
 function AlertDescription({
 	className,
+	children,
 	...props
 }: React.ComponentProps<"div">) {
 	return (
@@ -58,7 +60,9 @@ function AlertDescription({
 				className,
 			)}
 			{...props}
-		/>
+		>
+			<TextLines>{children}</TextLines>
+		</div>
 	);
 }
 

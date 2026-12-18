@@ -1,5 +1,6 @@
 import { Check, RotateCw } from "lucide-react";
 import { useRef, useState } from "react";
+import { TextLines } from "@/components/TextLines";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -102,7 +103,7 @@ export function PhotoViewer({
 				<div className="grid gap-(--space-3)">
 					{error && (
 						<p role="alert" className="text-sm text-destructive">
-							{error}
+							<TextLines>{error}</TextLines>
 						</p>
 					)}
 					{unsaved && !busy && (

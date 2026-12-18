@@ -7,11 +7,11 @@ describe("passwordMessage", () => {
 		["PASSWORD_TOO_LONG", "A senha pode ter no máximo 64 caracteres."],
 		[
 			"PASSWORD_TOO_GUESSABLE",
-			"Essa senha é fácil de adivinhar. Evite senhas comuns, sequências e o seu nome ou e-mail.",
+			"Essa senha é fácil de adivinhar.\nEvite senhas comuns, sequências e o seu nome ou e-mail.",
 		],
 		[
 			"PASSWORD_COMPROMISED",
-			"Essa senha já apareceu em vazamentos de outros sites. Escolha outra.",
+			"Essa senha já apareceu em vazamentos de outros sites.\nEscolha outra.",
 		],
 	])("gives %s its sentence in Portuguese", (code, sentence) => {
 		expect(passwordMessage(code)).toBe(sentence);

@@ -50,9 +50,10 @@ describe("DeleteAccount (#592)", () => {
 		setup(() => problem(500, "INTERNAL_ERROR"));
 		const dialog = await open();
 		expect(
-			dialog.getByText(
-				`Você sai da ${organization.name} e de todas as obras. Nos pins e comentários, seu nome vira Ex-integrante.`,
-			),
+			dialog.getByText(`Você sai da ${organization.name} e de todas as obras.`),
+		).toBeInTheDocument();
+		expect(
+			dialog.getByText("Nos pins e comentários, seu nome vira Ex-integrante."),
 		).toBeInTheDocument();
 		expect(
 			dialog.getByRole("button", { name: "Excluir conta" }),
