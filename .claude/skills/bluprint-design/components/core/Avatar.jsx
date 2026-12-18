@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "./Icon.jsx";
 
 /** Initials from a full name: first and last word. "Guilherme Lopes da Silva" -> "GS". */
 export function initialsOf(name = "") {
@@ -8,9 +9,12 @@ export function initialsOf(name = "") {
 }
 
 export function Avatar({ name = "", src = null, size = "md", className = "", ...rest }) {
+  const [failed, setFailed] = React.useState(false);
+  React.useEffect(() => setFailed(false), [src]);
+  const deleted = name === null;
   return (
-    <span className={`bp-avatar bp-avatar--${size} ${className}`} aria-hidden="true" {...rest}>
-      {src ? <img src={src} alt="" /> : initialsOf(name)}
+    <span className={`bp-avatar bp-avatar--${size} ${deleted ? "bp-avatar--deleted" : ""} ${className}`} aria-hidden="true" {...rest}>
+      {deleted ? <Icon name="user" style={{ width: "50%", height: "50%" }} /> : src && !failed ? <img src={src} alt="" onError={() => setFailed(true)} /> : initialsOf(name)}
     </span>
   );
 }

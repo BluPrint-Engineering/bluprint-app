@@ -19,7 +19,7 @@ Router + Tailwind v4 + shadcn (radix-nova), `lucide-react`, `@fontsource-variabl
 | Transfers as-is | Rebuild in the app's stack |
 | --- | --- |
 | `tokens/*.css`: the CSS custom properties, both themes | `components/**/*.jsx`: rebuild as shadcn components |
-| `assets/`: logos, wordmarks, the 41 lucide glyphs | `css/components.css`: Tailwind classes instead |
+| `assets/`: logos, wordmarks, the 48 lucide glyphs | `css/components.css`: Tailwind classes instead |
 | `css/base.css`: resets, body, headings, link colors | |
 | `readme.md`: the rules themselves | |
 
@@ -40,6 +40,8 @@ apps/web/public/brand/            ← assets/logo-*.svg, wordmark*.svg
 | Alert, Spinner, Skeleton | `alert`, `spinner`, `skeleton` |
 | Toast (Toaster) | `sonner` |
 | Avatar, Badge | `avatar`, `badge` |
+| PhotoCircle, PhotoCrop | `avatar` + `button`, written by hand; the crop has no library |
+| Slider | `slider` |
 | DropdownMenu | `dropdown-menu` |
 | Sheet | `drawer` (bottom sheet on mobile) |
 | AlertDialog | `alert-dialog`; below 768px the `drawer` |
