@@ -126,6 +126,20 @@ describe("Meu perfil", () => {
 			expect(await nameField()).toHaveValue("Ana Souza");
 			expect(await saveButton()).toBeEnabled();
 			expect(screen.queryByText("Perfil salvo.")).not.toBeInTheDocument();
+			const alertBox = screen.getByRole("alert");
+			expect(
+				screen
+					.getByRole("textbox", { name: "E-mail" })
+					.compareDocumentPosition(alertBox) & Node.DOCUMENT_POSITION_FOLLOWING,
+			).toBeTruthy();
+			expect(
+				alertBox.compareDocumentPosition(await saveButton()) &
+					Node.DOCUMENT_POSITION_FOLLOWING,
+			).toBeTruthy();
+
+			await user.type(await nameField(), "x");
+
+			expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 		},
 	);
 
