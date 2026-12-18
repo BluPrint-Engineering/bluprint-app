@@ -13,10 +13,9 @@ test.use({
 test("changes password and signs other devices out (#591)", async ({
 	page,
 	browser,
-	baseURL,
 }) => {
 	const account = await createAccount();
-	const other = await browser.newContext({ baseURL });
+	const other = await browser.newContext();
 	try {
 		const otherPage = await other.newPage();
 		await signInAs(page, account);
