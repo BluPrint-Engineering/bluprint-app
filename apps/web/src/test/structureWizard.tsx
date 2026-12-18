@@ -197,7 +197,7 @@ export const commonAreasStep = () =>
 	within(nth(screen.getAllByRole("region", { name: "Áreas comuns" }), 0));
 export const floorAreaForm = () =>
 	within(screen.getByRole("form", { name: "Área comum num andar" }));
-const typologiesStep = () =>
+export const typologiesStep = () =>
 	within(screen.getByRole("region", { name: "Tipologias" }));
 
 export async function addFloorArea(name: string, floor: string) {

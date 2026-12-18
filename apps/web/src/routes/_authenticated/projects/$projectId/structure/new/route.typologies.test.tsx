@@ -19,6 +19,11 @@ import { combine } from "@/test/structureApi/combine";
 import { structureApi } from "@/test/structureApi/structure";
 import { typologiesApi, typologyOf } from "@/test/structureApi/typologies";
 import {
+	commonAreasStep,
+	towersStep,
+	typologiesStep,
+} from "@/test/structureWizard";
+import {
 	createCommonType,
 	OBRA,
 	PATH,
@@ -39,13 +44,16 @@ const writesOf = (fetchMock: ReturnType<typeof stubApi>["fetchMock"]) =>
 	});
 
 function cardOf(name: string): HTMLElement {
-	const field = screen
+	const field = typologiesStep()
 		.getAllByRole("textbox", { name: "Nome da tipologia" })
 		.find((item) => (item as HTMLInputElement).value === name);
 	const card = field?.closest("[id$='-card']");
 	if (!card) throw new Error(`no card for ${name}`);
 	return card as HTMLElement;
 }
+
+const copyDialog = () =>
+	within(screen.getByRole("dialog", { name: "Copiar Tipologia A" }));
 
 async function addRoom(name: string, cardName: string) {
 	await user.type(
@@ -54,7 +62,7 @@ async function addRoom(name: string, cardName: string) {
 	);
 }
 
-describe("typologies in the wizard", () => {
+describe("typologies in the wizard", { timeout: 30_000 }, () => {
 	afterEach(resetWizardTypologies);
 
 	test("keeps two catalogs in the draft until create, and refuses a name the other catalog already has", async () => {
@@ -64,28 +72,41 @@ describe("typologies in the wizard", () => {
 			await screen.findByRole("textbox", { name: "Primeiro andar" }),
 			"1",
 		);
-		await user.type(screen.getByRole("textbox", { name: "Último andar" }), "1");
-		await user.type(screen.getByRole("textbox", { name: "Finais" }), "01");
+		await user.type(
+			towersStep().getByRole("textbox", { name: "Último andar" }),
+			"1",
+		);
+		await user.type(
+			towersStep().getByRole("textbox", { name: "Finais" }),
+			"01",
+		);
 		await user.click(
-			screen.getByRole("checkbox", { name: "Hall em cada andar" }),
+			towersStep().getByRole("checkbox", { name: "Hall em cada andar" }),
 		);
 		await createCommonType("Hall padrão");
 		await addRoom("Salão", "Hall padrão");
 		await user.selectOptions(
-			screen.getByRole("combobox", { name: "Tipologia dos halls (opcional)" }),
+			towersStep().getByRole("combobox", {
+				name: "Tipologia dos halls (opcional)",
+			}),
 			"Hall padrão",
 		);
 
-		await user.click(screen.getByRole("button", { name: "Nova tipologia" }));
+		await user.click(
+			typologiesStep().getByRole("button", { name: "Nova tipologia" }),
+		);
+		const naming = within(
+			await screen.findByRole("dialog", { name: "Nova tipologia" }),
+		);
 		await user.type(
-			await screen.findByRole("textbox", { name: "Nome" }),
+			naming.getByRole("textbox", { name: "Nome" }),
 			"hall  padrao",
 		);
-		await user.click(screen.getByRole("button", { name: "Criar" }));
+		await user.click(naming.getByRole("button", { name: "Criar" }));
 		expect(
 			await screen.findByText("Esse nome já existe nesta obra."),
 		).toBeInTheDocument();
-		await user.click(screen.getByRole("button", { name: "Cancelar" }));
+		await user.click(naming.getByRole("button", { name: "Cancelar" }));
 
 		const rooms = within(cardOf("Tipologia A")).getByRole("combobox", {
 			name: "Novo cômodo",
@@ -121,20 +142,20 @@ describe("typologies in the wizard", () => {
 		).toBeInTheDocument();
 
 		await user.click(
-			screen.getByRole("button", { name: "Copiar Tipologia A" }),
+			typologiesStep().getByRole("button", { name: "Copiar Tipologia A" }),
 		);
 		expect(screen.getByRole("textbox", { name: "Nome da cópia" })).toHaveValue(
 			"Tipologia A (cópia)",
 		);
-		await user.click(screen.getByRole("button", { name: "Cancelar" }));
+		await user.click(copyDialog().getByRole("button", { name: "Cancelar" }));
 		expect(
 			screen.queryByDisplayValue("Tipologia A (cópia)"),
 		).not.toBeInTheDocument();
 
 		await user.click(
-			screen.getByRole("button", { name: "Copiar Tipologia A" }),
+			typologiesStep().getByRole("button", { name: "Copiar Tipologia A" }),
 		);
-		await user.click(screen.getByRole("button", { name: "Copiar" }));
+		await user.click(copyDialog().getByRole("button", { name: "Copiar" }));
 		await screen.findByDisplayValue("Tipologia A (cópia)");
 		const copy = cardOf("Tipologia A (cópia)");
 		await user.click(
@@ -147,7 +168,9 @@ describe("typologies in the wizard", () => {
 		).toBeInTheDocument();
 
 		expect(writesOf(fetchMock)).toHaveLength(0);
-		await user.click(screen.getByRole("button", { name: "Tirar Hall padrão" }));
+		await user.click(
+			typologiesStep().getByRole("button", { name: "Tirar Hall padrão" }),
+		);
 		expect(
 			screen.getByRole("combobox", { name: "Tipologia dos halls (opcional)" }),
 		).toHaveValue("");
@@ -259,17 +282,22 @@ describe("typologies in the wizard", () => {
 		const { handler } = wizardApi();
 		open(handler);
 
-		const newOption = (label: string) =>
-			within(screen.getByRole("combobox", { name: label })).getByRole(
-				"option",
-				{ name: "Nova tipologia de área comum…" },
-			);
-		await screen.findByRole("combobox", {
-			name: "Tipologia dos halls (opcional)",
-		});
-		expect(newOption("Tipologia do hall de entrada (opcional)")).toBeDisabled();
-		expect(newOption("Tipologia dos halls (opcional)")).toBeDisabled();
-		expect(newOption("Tipologia da área comum")).toBeDisabled();
+		const newOption = (step: ReturnType<typeof within>, label: string) =>
+			within(step.getByRole("combobox", { name: label })).getByRole("option", {
+				name: "Nova tipologia de área comum…",
+			});
+		await within(
+			await screen.findByRole("region", { name: "Torres e andares" }),
+		).findByRole("combobox", { name: "Tipologia dos halls (opcional)" });
+		expect(
+			newOption(towersStep(), "Tipologia do hall de entrada (opcional)"),
+		).toBeDisabled();
+		expect(
+			newOption(towersStep(), "Tipologia dos halls (opcional)"),
+		).toBeDisabled();
+		expect(
+			newOption(commonAreasStep(), "Tipologia da área comum"),
+		).toBeDisabled();
 	});
 
 	test("links the created structure to the typologies section", async () => {

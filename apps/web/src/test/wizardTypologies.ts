@@ -1,5 +1,5 @@
 import type { CreateStructure } from "@bluprint/shared";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { vi } from "vitest";
@@ -9,6 +9,7 @@ import { emptyStructure } from "@/test/structureApi/builders";
 import { combine } from "@/test/structureApi/combine";
 import { structureApi } from "@/test/structureApi/structure";
 import { typologiesApi } from "@/test/structureApi/typologies";
+import { typologiesStep } from "@/test/structureWizard";
 
 export const user = userEvent.setup({ delay: null });
 
@@ -52,10 +53,15 @@ export function wizardApi(
 
 export async function createCommonType(name: string) {
 	await user.click(
-		screen.getByRole("button", { name: "Nova tipologia de área comum" }),
+		typologiesStep().getByRole("button", {
+			name: "Nova tipologia de área comum",
+		}),
 	);
-	await user.type(await screen.findByRole("textbox", { name: "Nome" }), name);
-	await user.click(screen.getByRole("button", { name: "Criar" }));
+	const dialog = within(
+		await screen.findByRole("dialog", { name: "Nova tipologia de área comum" }),
+	);
+	await user.type(dialog.getByRole("textbox", { name: "Nome" }), name);
+	await user.click(dialog.getByRole("button", { name: "Criar" }));
 	await screen.findByDisplayValue(name);
 }
 
