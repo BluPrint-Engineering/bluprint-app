@@ -88,7 +88,7 @@ export function PlanMenu({
 						<Ellipsis aria-hidden="true" />
 					</Button>
 				</DropdownMenuTrigger>
-				<DropdownMenuContent align="start" className="min-w-56">
+				<DropdownMenuContent align="start" className="min-w-72">
 					<DropdownMenuItem asChild>
 						<PlanUploadLink
 							projectId={projectId}
@@ -99,11 +99,14 @@ export function PlanMenu({
 							Subir revisão
 						</PlanUploadLink>
 					</DropdownMenuItem>
-					{revisions.length > 0 && (
-						<DropdownMenuItem onSelect={() => setViewingRevision(true)}>
+					{pendingBefore > 0 && (
+						<DropdownMenuItem
+							className="whitespace-nowrap"
+							onSelect={() => setViewingRevision(true)}
+						>
 							<History aria-hidden="true" />
 							{REVISION_ITEM}
-							<span className="ml-auto text-sm text-muted-foreground tabular-nums">
+							<span className="ml-auto whitespace-nowrap text-sm text-muted-foreground tabular-nums">
 								{pendingText(pendingBefore)}
 							</span>
 						</DropdownMenuItem>

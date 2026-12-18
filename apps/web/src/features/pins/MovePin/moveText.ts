@@ -17,7 +17,7 @@ export function revisionRowText(count: number) {
 }
 
 export function savedOn(isoDate: string) {
-	return `Guardada em ${new Date(isoDate).toLocaleDateString("pt-BR", { timeZone: "UTC" })}`;
+	return `Guardada em ${new Date(isoDate).toLocaleDateString("pt-BR")}`;
 }
 
 export function moveItem(planName: string) {

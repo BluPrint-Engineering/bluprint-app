@@ -2,7 +2,7 @@ import type { MovePin, Pin } from "@bluprint/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { pathOf } from "@/test/locationPage";
+import { OBRA, pathOf } from "@/test/locationPage";
 import {
 	general,
 	geral,
@@ -19,6 +19,7 @@ import {
 } from "@/test/planPins";
 import { json } from "@/test/renderApp";
 import { resetStubsAndToasts } from "@/test/resetStubsAndToasts";
+import { setViewport } from "@/test/viewport";
 
 const user = userEvent.setup({ delay: null });
 const AT = "2026-12-17T11:20:00Z";
@@ -47,12 +48,17 @@ function fullPin(item: PinItem): Pin {
 	};
 }
 
-function screenWith(pins: PinItem[], plans = [geral, oldGeral, water]) {
+function screenWith(
+	pins: PinItem[],
+	plans = [geral, oldGeral, water],
+	summary = OBRA,
+) {
 	const moves: { pinId: string; body: MovePin }[] = [];
 	openPlanScreen(
 		{
 			plans,
 			pins,
+			summary,
 			writes: (url, init) => {
 				const method = init?.method ?? "GET";
 				const pinId = /\/pins\/([^/]+)(\/move)?$/.exec(url.pathname)?.[1];
@@ -153,6 +159,57 @@ describe("#494: the previous revision and Mover", () => {
 		expect(
 			within(sheet).getByText("Mover leva o pin para a planta atual."),
 		).toBeVisible();
+	});
+
+	it("shows the day the revision was saved in the viewer's own time zone", async () => {
+		const evening = new Date(2026, 11, 17, 22, 23);
+		const late = { ...oldGeral, supersededAt: evening.toISOString() };
+		screenWith(revisionPins(), [geral, late, water]);
+		await user.click(await screen.findByRole("button", { name: "Ver" }));
+		expect(await screen.findByText("Guardada em 17/12/2026")).toBeVisible();
+	});
+
+	it("offers no row and no menu item when the previous revision has nothing pending", async () => {
+		const done = { ...oldGeral, pendingPins: 0 };
+		screenWith([], [geral, done, water]);
+		await screen.findByRole("heading", { name: "Pins" });
+		expect(screen.queryByText(/na revisão anterior/)).toBeNull();
+		await user.click(
+			await screen.findByRole("button", {
+				name: `Ações da planta ${geral.name}`,
+			}),
+		);
+		await screen.findByRole("menuitem", { name: "Renomear" });
+		expect(
+			screen.queryByRole("menuitem", { name: /Revisão anterior/ }),
+		).toBeNull();
+	});
+
+	it("offers no row in a delivered project", async () => {
+		screenWith(revisionPins(), undefined, {
+			...OBRA,
+			status: "delivered",
+		});
+		await screen.findByRole("heading", { name: "Pins" });
+		await screen.findByText("Tomada solta").catch(() => undefined);
+		expect(screen.queryByRole("button", { name: "Ver" })).toBeNull();
+	});
+
+	it("opens the sheet as a centered dialog on a computer and as a drawer on a phone", async () => {
+		screenWith(revisionPins());
+		await user.click(await screen.findByRole("button", { name: "Ver" }));
+		await screen.findByRole("dialog");
+		expect(document.querySelector('[data-slot="drawer-content"]')).toBeNull();
+	});
+
+	it("opens the sheet as a drawer on a phone", async () => {
+		setViewport("phone");
+		screenWith(revisionPins());
+		await user.click(await screen.findByRole("button", { name: "Ver" }));
+		await screen.findByRole("dialog");
+		expect(
+			document.querySelector('[data-slot="drawer-content"]'),
+		).not.toBeNull();
 	});
 
 	it("hides the item when the plan has no previous revision", async () => {

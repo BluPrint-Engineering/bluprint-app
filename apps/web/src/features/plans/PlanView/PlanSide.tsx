@@ -74,12 +74,14 @@ export function PlanSide({
 			onEdit={selection.edit}
 			onLeaveEdit={selection.leaveEdit}
 			aboveList={
-				<RevisionRow
-					projectId={projectId}
-					revisions={revisions}
-					rooms={rooms}
-					onMove={onStartMove}
-				/>
+				canEdit && (
+					<RevisionRow
+						projectId={projectId}
+						revisions={revisions}
+						rooms={rooms}
+						onMove={onStartMove}
+					/>
+				)
 			}
 			className={SIDE_COLUMN}
 		/>
