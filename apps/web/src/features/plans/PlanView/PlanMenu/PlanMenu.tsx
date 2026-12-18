@@ -60,13 +60,13 @@ export function PlanMenu({
 						type="button"
 						variant="ghost"
 						size="icon"
-						className="pointer-events-auto -mr-2 size-(--tap-min)"
+						className="pointer-events-auto -mr-1 size-(--tap-min) rounded-full"
 						aria-label={`Ações da planta ${plan.name}`}
 					>
 						<Ellipsis aria-hidden="true" />
 					</Button>
 				</DropdownMenuTrigger>
-				<DropdownMenuContent align="start">
+				<DropdownMenuContent align="start" className="min-w-56">
 					<DropdownMenuItem asChild>
 						<PlanUploadLink
 							projectId={projectId}
