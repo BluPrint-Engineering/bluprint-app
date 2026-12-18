@@ -8,6 +8,8 @@ Development, the integration tests and CI use **SeaweedFS** (`chrislusf/seaweedf
 
 Without the variables the API boots and the piece fails, naming what is missing, so production keeps running until its bucket exists. `bun run files:check` uploads, reads and deletes a sample file in whatever storage the environment names.
 
+The profile photo uses the same storage and the same links, outside any project: see [0104](0104-the-profile-photo-lives-on-the-account-outside-stored-file.md).
+
 ## Consequences
 
 - **Free egress and no São Paulo region.** R2 charges no egress, which keeps photo cost predictable (RNF-15), but its closest jurisdiction is the EU, so the first byte of a plan opens farther away than from a São Paulo bucket. Opening a plan on 4G is measured against RNF-11 when production is wired.

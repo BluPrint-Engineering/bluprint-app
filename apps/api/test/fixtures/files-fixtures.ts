@@ -11,3 +11,15 @@ export const FIXTURES = {
 export function fixtureBytes(name: string): Buffer {
 	return readFileSync(join(__dirname, "files", name));
 }
+
+export const PROFILE_PHOTO_FIXTURES = {
+	square512: { name: "photo-512.jpg", side: 512 },
+	square256: { name: "photo-256.jpg", side: 256 },
+	rectangle: { name: "photo-512x400.jpg" },
+	tooBig: { name: "photo-600.jpg" },
+	png: { name: "photo-512.png" },
+} as const;
+
+export function profilePhotoBytes(name: string): Buffer {
+	return readFileSync(join(__dirname, "profile-photos", name));
+}
