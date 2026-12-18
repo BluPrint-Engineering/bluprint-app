@@ -113,6 +113,10 @@ describe("Desativar asks first, one fact per line (E5)", () => {
 			await screen.findByText("Luz Forte Elétrica desativada."),
 		).toBeVisible();
 		expect(screen.queryByRole("alertdialog")).toBeNull();
+		expect(rowNames("Desativadas")).toEqual([
+			"Fiorini Elétrica",
+			"Luz Forte Elétrica",
+		]);
 	});
 
 	test("keeps the confirmation open with the failure when the deactivation fails", async () => {
@@ -172,6 +176,8 @@ describe("Reativar does not ask", () => {
 				"Fiorini Elétrica voltou para a lista de pin novo.",
 			),
 		).toBeVisible();
+		expect(rowNames("Ativas")).toContain("Fiorini Elétrica");
+		expect(screen.queryByRole("region", { name: "Desativadas" })).toBeNull();
 	});
 });
 

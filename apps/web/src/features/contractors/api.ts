@@ -2,6 +2,8 @@ import {
 	CONTRACTOR_NAME_TAKEN,
 	CONTRACTOR_NOT_FOUND,
 	type Contractor,
+	type ContractorList,
+	comparableRoomName,
 	contractorListSchema,
 	contractorSchema,
 } from "@bluprint/shared";
@@ -72,6 +74,18 @@ function patchContractor(
 	});
 }
 
+function listedBefore(a: Contractor, b: Contractor) {
+	return (
+		Number(b.active) - Number(a.active) ||
+		comparableRoomName(a.name).localeCompare(comparableRoomName(b.name))
+	);
+}
+
+function withSaved(list: ContractorList, saved: Contractor): ContractorList {
+	const others = list.items.filter(({ id }) => id !== saved.id);
+	return { ...list, items: [...others, saved].sort(listedBefore) };
+}
+
 function useContractorMutation<Variables>(
 	projectId: string,
 	send: (variables: Variables) => Promise<Contractor>,
@@ -81,6 +95,12 @@ function useContractorMutation<Variables>(
 	return useMutation({
 		...(kind && { meta: { sessionDraft: kind } }),
 		mutationFn: send,
+		onSuccess: (saved) => {
+			queryClient.setQueryData(
+				contractorsQueryOptions(projectId).queryKey,
+				(list) => list && withSaved(list, saved),
+			);
+		},
 		onSettled: () => {
 			// not awaited: TanStack Query settles a mutation only after onSettled resolves, so the dialog and its toast would wait for this read and its retries
 			void queryClient.invalidateQueries({
