@@ -11,6 +11,8 @@ import { isAPIError } from "better-auth/api";
 import type { createAuth } from "../auth/auth";
 import { ProblemException } from "../common/problems/problem.exception";
 import { MembersRepository } from "../members/members.repository";
+import { ProfilePhotoService } from "../profile/photo/profile-photo.service";
+import { ProfileRepository } from "../profile/profile.repository";
 import { AccountDeletionRepository } from "./account-deletion.repository";
 import { PasswordAttempts } from "./password-attempts";
 
@@ -25,6 +27,8 @@ export class AccountDeletionService {
 		private readonly members: MembersRepository,
 		private readonly accounts: AccountDeletionRepository,
 		private readonly attempts: PasswordAttempts,
+		private readonly photos: ProfilePhotoService,
+		private readonly profiles: ProfileRepository,
 	) {}
 
 	async delete(
@@ -70,6 +74,7 @@ export class AccountDeletionService {
 			}
 		}
 
+		await this.photos.removeAllOf(userId, await this.profiles.imageOf(userId));
 		await this.accounts.deleteVerifications(userId);
 		await this.accounts.deleteUser(userId);
 	}

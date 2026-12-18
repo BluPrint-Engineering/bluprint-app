@@ -157,7 +157,7 @@ There is no default per unit and discipline ([0101](adr/0101-a-contractor-serves
 
 ## 7. Files
 
-`stored_file` is migrated: one row per image in object storage, a plan, a pin photo or a photo's thumbnail, before anything points at it. The API never carries the bytes ([0100](adr/0100-object-storage-r2-direct-upload-and-seaweedfs-emulator.md)): it records the file and hands the browser an upload link, then reads the stored file back to check it.
+`stored_file` is migrated: one row per image in object storage, a plan, a pin photo or a photo's thumbnail, before anything points at it. The API never carries the bytes ([0100](adr/0100-object-storage-r2-direct-upload-and-seaweedfs-emulator.md)): it records the file and hands the browser an upload link, then reads the stored file back to check it. The profile photo is not a row here: it lives on the account ([0104](adr/0104-the-profile-photo-lives-on-the-account-outside-stored-file.md)).
 
 | Column | Role |
 | --- | --- |
