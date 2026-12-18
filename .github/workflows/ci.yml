@@ -122,13 +122,46 @@ jobs:
       - name: Test
         run: bun run --filter @bluprint/shared build && bun run --filter @bluprint/web test --shard=${{ matrix.shard }}/3
 
+  e2e-shards:
+    runs-on: ubuntu-latest
+    outputs:
+      total: ${{ steps.size.outputs.total }}
+      shards: ${{ steps.size.outputs.shards }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: Size the e2e matrix from the test count
+        id: size
+        working-directory: apps/e2e
+        env:
+          TESTS_PER_SHARD: 60
+          # GitHub's Free plan runs 20 jobs at once across the organization; a run at this cap still fits in them.
+          MAX_SHARDS: 8
+        run: |
+          bunx playwright test --list > "$RUNNER_TEMP/e2e-list.txt"
+          TESTS=$(sed -n 's/^Total: \([0-9][0-9]*\) tests* in .*/\1/p' "$RUNNER_TEMP/e2e-list.txt")
+          test -n "$TESTS" || { tail -n 20 "$RUNNER_TEMP/e2e-list.txt"; echo "::error::No 'Total: N tests' line in playwright test --list" >&2; exit 1; }
+          TOTAL=$(( (TESTS + TESTS_PER_SHARD - 1) / TESTS_PER_SHARD ))
+          if [ "$TOTAL" -gt "$MAX_SHARDS" ]; then
+            echo "::warning::$TESTS e2e tests need $TOTAL shards of $TESTS_PER_SHARD; capped at MAX_SHARDS=$MAX_SHARDS, so each shard runs more than $TESTS_PER_SHARD"
+            TOTAL=$MAX_SHARDS
+          fi
+          echo "$TESTS e2e tests in $TOTAL shards"
+          echo "total=$TOTAL" >> "$GITHUB_OUTPUT"
+          echo "shards=[$(seq 1 "$TOTAL" | paste -sd, -)]" >> "$GITHUB_OUTPUT"
+
   e2e:
-    name: e2e (${{ matrix.shard }}/3)
+    name: e2e (${{ matrix.shard }}/${{ needs.e2e-shards.outputs.total }})
+    needs: e2e-shards
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: ${{ fromJSON(needs.e2e-shards.outputs.shards) }}
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       options: --ipc=host
@@ -193,7 +226,7 @@ jobs:
       - name: E2E
         env:
           DEBUG: pw:browser
-        run: bun run e2e --shard=${{ matrix.shard }}/3
+        run: bun run e2e --shard=${{ matrix.shard }}/${{ needs.e2e-shards.outputs.total }}
 
       - name: Upload Playwright report
         if: always()
@@ -208,7 +241,7 @@ jobs:
   ci:
     # A required check that is skipped counts as passing, so without always() a failed needed job would read as green.
     if: always()
-    needs: [static, test-api, test-web, e2e]
+    needs: [static, test-api, test-web, e2e-shards, e2e]
     runs-on: ubuntu-latest
     steps:
       - name: Require every job to have succeeded
