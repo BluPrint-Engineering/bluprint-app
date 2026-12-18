@@ -1,6 +1,6 @@
 import type { Plan, Room } from "@bluprint/shared";
 import { MapPin } from "lucide-react";
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import { LoadFailure } from "@/components/LoadFailure";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -88,6 +88,7 @@ export function PinList({
 	canComplete,
 	onFilterChange,
 	onOpen,
+	aboveList,
 	className,
 }: {
 	projectId: string;
@@ -98,6 +99,7 @@ export function PinList({
 	canComplete: boolean;
 	onFilterChange: (filter: PinFilter) => void;
 	onOpen: (pinId: string) => void;
+	aboveList?: ReactNode;
 	className?: string;
 }) {
 	const headingId = useId();
@@ -172,7 +174,10 @@ export function PinList({
 					</ToggleGroup>
 				)}
 			</div>
-			<div className="min-w-0">{body()}</div>
+			<div className="grid min-w-0 content-start gap-(--space-3)">
+				{aboveList}
+				{body()}
+			</div>
 		</section>
 	);
 }

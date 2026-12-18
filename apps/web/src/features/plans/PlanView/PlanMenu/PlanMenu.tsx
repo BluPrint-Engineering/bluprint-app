@@ -1,6 +1,13 @@
-import type { Plan } from "@bluprint/shared";
+import type { Plan, Room } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
-import { Ellipsis, FilePlus2, Lock, Pencil, Trash2 } from "lucide-react";
+import {
+	Ellipsis,
+	FilePlus2,
+	History,
+	Lock,
+	Pencil,
+	Trash2,
+} from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +18,13 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useSessionDraft } from "@/features/auth";
+import {
+	type MovablePin,
+	PreviousRevisionSheet,
+	pendingInRevisions,
+	pendingText,
+	REVISION_ITEM,
+} from "@/features/pins";
 import { projectQueryOptions } from "@/features/projects/api";
 import { PlanUploadLink } from "../PlanUploadLink";
 import { DeletePlanDialog } from "./DeletePlanDialog";
@@ -36,10 +50,16 @@ export function PlanMenu({
 	projectId,
 	plan,
 	pinCount,
+	revisions,
+	rooms,
+	onMove,
 }: {
 	projectId: string;
 	plan: Plan;
 	pinCount: number | undefined;
+	revisions: readonly Plan[];
+	rooms: readonly Room[];
+	onMove: (pin: MovablePin) => void;
 }) {
 	const trigger = useRef<HTMLButtonElement>(null);
 	const restored = useSessionDraft("rename-plan", restoredRename);
@@ -47,6 +67,8 @@ export function PlanMenu({
 		restored?.planId === plan.id ? { restoredName: restored.name } : null,
 	);
 	const [deleting, setDeleting] = useState(false);
+	const [viewingRevision, setViewingRevision] = useState(false);
+	const pendingBefore = pendingInRevisions(revisions);
 	const role = useRole(projectId);
 	const mayHavePins = pinCount === undefined || pinCount > 0;
 	const lockedForRole = role === "assistant" && mayHavePins;
@@ -66,7 +88,7 @@ export function PlanMenu({
 						<Ellipsis aria-hidden="true" />
 					</Button>
 				</DropdownMenuTrigger>
-				<DropdownMenuContent align="start" className="min-w-56">
+				<DropdownMenuContent align="start" className="min-w-72">
 					<DropdownMenuItem asChild>
 						<PlanUploadLink
 							projectId={projectId}
@@ -77,6 +99,18 @@ export function PlanMenu({
 							Subir revisão
 						</PlanUploadLink>
 					</DropdownMenuItem>
+					{pendingBefore > 0 && (
+						<DropdownMenuItem
+							className="whitespace-nowrap"
+							onSelect={() => setViewingRevision(true)}
+						>
+							<History aria-hidden="true" />
+							{REVISION_ITEM}
+							<span className="ml-auto whitespace-nowrap text-sm text-muted-foreground tabular-nums">
+								{pendingText(pendingBefore)}
+							</span>
+						</DropdownMenuItem>
+					)}
 					<DropdownMenuItem onSelect={() => setRenaming({})}>
 						<Pencil aria-hidden="true" />
 						Renomear
@@ -98,6 +132,17 @@ export function PlanMenu({
 					)}
 				</DropdownMenuContent>
 			</DropdownMenu>
+			<PreviousRevisionSheet
+				projectId={projectId}
+				revisions={revisions}
+				rooms={rooms}
+				open={viewingRevision}
+				onOpenChange={setViewingRevision}
+				onMove={(pin) => {
+					setViewingRevision(false);
+					onMove(pin);
+				}}
+			/>
 			{renaming && (
 				<RenamePlanDialog
 					projectId={projectId}

@@ -1,15 +1,13 @@
 import type { LocationDetail, Plan } from "@bluprint/shared";
-import { useEffect, useRef, useState } from "react";
-import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
+import { type RefObject, useEffect, useRef } from "react";
 import {
-	acceptPinComment,
-	acceptPinEdit,
 	isShown,
-	NewPinForm,
+	type MovablePin,
+	type MoveFlow,
+	MoveHint,
 	newPinBlock,
 	newPinSetup,
 	type PinFilter,
-	PinSide,
 	type PlanPins,
 	pinColorOf,
 	useIsSavingPin,
@@ -17,12 +15,14 @@ import {
 	usePlanPins,
 } from "@/features/pins";
 import { useIsWide } from "@/lib/useIsDesktop";
+import { cn } from "@/lib/utils";
 import type { Fraction, PlanMarker } from "../PlanCanvas/geometry";
 import { PlanImage } from "./PlanImage";
 import { PlanMenu } from "./PlanMenu/PlanMenu";
+import { PlanSide } from "./PlanSide";
+import { usePinSelection } from "./usePinSelection";
 
 const NEW_PIN = "new-pin";
-const SIDE_COLUMN = "lg:col-start-3 lg:row-span-2 lg:row-start-1";
 
 function markersOf(
 	{ items, catalog }: PlanPins,
@@ -56,36 +56,20 @@ function draftMarker(
 	};
 }
 
-function usePinSelection() {
-	const editDraft = useSessionDraft("update-pin", acceptPinEdit);
-	const commentDraft = useSessionDraft("comment-pin", acceptPinComment);
-	const clearComment = useClearSessionDraft("comment-pin");
-	const clearEdit = useClearSessionDraft("update-pin");
-	const [selectedId, setSelectedId] = useState<string | null>(
-		editDraft?.pinId ?? commentDraft?.pinId ?? null,
+const planColumn = (moving: boolean) =>
+	cn(
+		"min-w-0 lg:col-span-2 lg:row-start-2",
+		moving && "max-md:pb-(--bottom-bar-height)",
 	);
-	const [editing, setEditing] = useState(editDraft !== undefined);
-	return {
-		selectedId,
-		editing,
-		open(id: string) {
-			if (id !== selectedId) clearComment();
-			clearEdit();
-			setSelectedId(id);
-			setEditing(false);
-		},
-		close() {
-			clearComment();
-			clearEdit();
-			setSelectedId(null);
-			setEditing(false);
-		},
-		edit: () => setEditing(true),
-		leaveEdit() {
-			clearEdit();
-			setEditing(false);
-		},
-	};
+
+function useScrollToPlan(
+	plan: RefObject<HTMLElement | null>,
+	picking: boolean,
+	wide: boolean,
+) {
+	useEffect(() => {
+		if (picking && !wide) plan.current?.scrollIntoView();
+	}, [plan, picking, wide]);
 }
 
 export function PlanWithPins({
@@ -96,6 +80,8 @@ export function PlanWithPins({
 	filter,
 	onFilterChange,
 	canEdit,
+	revisions,
+	move,
 }: {
 	projectId: string;
 	plan: Plan;
@@ -104,6 +90,8 @@ export function PlanWithPins({
 	filter: PinFilter;
 	onFilterChange: (filter: PinFilter) => void;
 	canEdit: boolean;
+	revisions: readonly Plan[];
+	move: MoveFlow;
 }) {
 	const read = usePlanPins(projectId, plan.id);
 	const selection = usePinSelection();
@@ -118,13 +106,17 @@ export function PlanWithPins({
 	const blocked = newPinBlock(canEdit, setup);
 	const formOpen = draft !== null;
 
-	useEffect(() => {
-		if (formOpen && !wide) planSection.current?.scrollIntoView();
-	}, [formOpen, wide]);
+	useScrollToPlan(planSection, formOpen || move.moving !== null, wide);
 
 	function place(fraction: Fraction) {
 		selection.close();
 		newPin.place(fraction);
+	}
+
+	function startMove(pin: MovablePin) {
+		selection.close();
+		newPin.close();
+		move.start(pin, plan);
 	}
 
 	function close() {
@@ -134,7 +126,7 @@ export function PlanWithPins({
 
 	return (
 		<>
-			<div className="min-w-0 lg:col-span-2 lg:row-start-2">
+			<div className={planColumn(move.moving !== null)}>
 				<PlanImage
 					ref={planSection}
 					key={plan.id}
@@ -145,54 +137,56 @@ export function PlanWithPins({
 					draft={draft && setup ? draftMarker(draft, setup) : undefined}
 					compact={formOpen || selectedId !== null}
 					short={formOpen && !wide}
+					hint={move.moving && <MoveHint number={move.moving.pin.number} />}
 					menu={
 						canEdit && (
 							<PlanMenu
 								projectId={projectId}
 								plan={plan}
 								pinCount={read.data?.items.length}
+								revisions={revisions}
+								rooms={location.rooms}
+								onMove={startMove}
 							/>
 						)
 					}
-					onMarkerSelect={formOpen ? undefined : selection.open}
+					onMarkerSelect={formOpen || move.moving ? undefined : selection.open}
 					onPlanTap={
-						setup && !blocked && !saving && !selection.editing
-							? place
-							: undefined
+						move.moving
+							? move.place
+							: setup && !blocked && !saving && !selection.editing
+								? place
+								: undefined
 					}
 				/>
 			</div>
-			{draft && setup ? (
-				<NewPinForm
-					projectId={projectId}
-					draft={draft}
-					setup={setup}
-					restored={newPin.restored}
-					blocked={blocked}
-					onDisciplineChange={newPin.pickDiscipline}
-					onCancel={close}
-					onSaved={close}
-					className={SIDE_COLUMN}
-				/>
-			) : (
-				<PinSide
-					projectId={projectId}
-					plan={plan}
-					rooms={location.rooms}
-					pins={read.data}
-					read={read}
-					filter={filter}
-					onFilterChange={onFilterChange}
-					selectedId={selectedId}
-					editing={selection.editing}
-					canEdit={canEdit}
-					onOpen={selection.open}
-					onClose={selection.close}
-					onEdit={selection.edit}
-					onLeaveEdit={selection.leaveEdit}
-					className={SIDE_COLUMN}
-				/>
-			)}
+			<PlanSide
+				projectId={projectId}
+				plan={plan}
+				rooms={location.rooms}
+				read={read}
+				filter={filter}
+				onFilterChange={onFilterChange}
+				selection={selection}
+				canEdit={canEdit}
+				revisions={revisions}
+				move={move}
+				newPin={
+					draft && setup
+						? {
+								projectId,
+								draft,
+								setup,
+								restored: newPin.restored,
+								blocked,
+								onDisciplineChange: newPin.pickDiscipline,
+								onCancel: close,
+								onSaved: close,
+							}
+						: null
+				}
+				onStartMove={startMove}
+			/>
 		</>
 	);
 }

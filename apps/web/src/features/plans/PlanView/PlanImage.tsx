@@ -17,6 +17,7 @@ export function PlanImage({
 	short = false,
 	onPlanTap,
 	menu,
+	hint,
 	ref,
 }: {
 	plan: Plan;
@@ -29,6 +30,7 @@ export function PlanImage({
 	short?: boolean;
 	onPlanTap?: ((fraction: Fraction) => void) | undefined;
 	menu?: ReactNode;
+	hint?: ReactNode;
 	ref?: Ref<HTMLElement>;
 }) {
 	const [failed, setFailed] = useState(false);
@@ -71,6 +73,7 @@ export function PlanImage({
 				}
 				className="bg-field-surface"
 			/>
+			{!short && hint}
 			{!short && (
 				<div
 					className={cn(

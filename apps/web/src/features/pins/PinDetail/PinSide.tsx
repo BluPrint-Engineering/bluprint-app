@@ -26,6 +26,7 @@ export function PinSide({
 	onClose,
 	onEdit,
 	onLeaveEdit,
+	aboveList,
 	className,
 }: {
 	projectId: string;
@@ -42,6 +43,7 @@ export function PinSide({
 	onClose: () => void;
 	onEdit: () => void;
 	onLeaveEdit: () => void;
+	aboveList?: ReactNode;
 	className?: string;
 }) {
 	const editRef = useRef<HTMLButtonElement>(null);
@@ -69,6 +71,7 @@ export function PinSide({
 				canComplete={canEdit}
 				onFilterChange={onFilterChange}
 				onOpen={onOpen}
+				aboveList={aboveList}
 				{...(className === undefined ? {} : { className })}
 			/>
 		);
