@@ -228,11 +228,15 @@ describe("#622: a plan image that does not open", () => {
 		notifyManager.setScheduler(defaultScheduler);
 	});
 
-	function openCounting(listed: () => ListedPlan) {
+	function openCounting(
+		listed: () => ListedPlan,
+		answered: () => Promise<void> = () => Promise.resolve(),
+	) {
 		const reads = { count: 0 };
 		open(pathOf(unit.id), {
-			plans: () => {
+			plans: async () => {
 				reads.count += 1;
+				await answered();
 				return json({ items: [listed()] });
 			},
 		});
@@ -308,9 +312,14 @@ describe("#622: a plan image that does not open", () => {
 		expect(screen.queryByText(failure)).not.toBeInTheDocument();
 	});
 
-	it("shows the failure once the retried image fails too, and Tentar de novo reads and tries once more", async () => {
+	it("shows the failure once the retried image fails too, and Tentar de novo reads the plans before it tries the image once more", async () => {
 		const current = plan("Planta baixa 901", general.id, 0);
-		const reads = openCounting(() => current);
+		let listed = current;
+		let answered = () => Promise.resolve();
+		const reads = openCounting(
+			() => listed,
+			() => answered(),
+		);
 		const first = await screen.findByRole("img", { name });
 		const before = reads.count;
 
@@ -322,10 +331,25 @@ describe("#622: a plan image that does not open", () => {
 
 		expect(await screen.findByText(failure)).toBeVisible();
 		expect(reads.count).toBe(before + 1);
+		let answer = () => {};
+		answered = () => new Promise((resolve) => (answer = resolve));
+		listed = {
+			...current,
+			imageUrl: planImageLink(current.fileId, "20261214T180000Z"),
+		};
 		await userEvent.click(
 			screen.getByRole("button", { name: "Tentar de novo" }),
 		);
-		fireEvent.error(await screen.findByRole("img", { name }));
+
+		await waitFor(() => expect(reads.count).toBe(before + 2));
+		expect(screen.queryByRole("img", { name })).not.toBeInTheDocument();
+		expect(
+			screen.getByRole("status", { name: "Carregando a planta" }),
+		).toBeVisible();
+		answer();
+		const again = await screen.findByRole("img", { name });
+		expect(again).toHaveAttribute("src", listed.imageUrl);
+		fireEvent.error(again);
 		expect(await screen.findByText(failure)).toBeVisible();
 		expect(reads.count).toBe(before + 2);
 	});

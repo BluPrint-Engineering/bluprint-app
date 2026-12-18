@@ -2,6 +2,7 @@ import type { ListedPlan } from "@bluprint/shared";
 import type { CSSProperties, ReactNode, Ref } from "react";
 import { DisciplineDot } from "@/components/DisciplineDot";
 import { LoadFailure } from "@/components/LoadFailure";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type { Fraction, PlanMarker } from "../PlanCanvas/geometry";
 import { PlanCanvas } from "../PlanCanvas/PlanCanvas";
@@ -44,6 +45,13 @@ export function PlanImage({
 				title="Não foi possível abrir a imagem da planta"
 				onRetry={image.retry}
 			/>
+		);
+	}
+	if (image.phase === "retrying") {
+		return (
+			<div role="status" aria-busy="true" aria-label="Carregando a planta">
+				<Skeleton className="h-48 w-full max-w-2xl" />
+			</div>
 		);
 	}
 	const side = `max(0px, (100% - 60dvh * ${plan.width / plan.height}) / 2)`;

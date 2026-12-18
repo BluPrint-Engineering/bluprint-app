@@ -2,7 +2,7 @@ import type { ListedPlan } from "@bluprint/shared";
 import { useRef, useState } from "react";
 import { useRereadLocationPlans } from "../api/plans";
 
-type ImagePhase = "showing" | "rereading" | "failed";
+type ImagePhase = "showing" | "rereading" | "retrying" | "failed";
 
 interface Reread {
 	failed: string;
@@ -25,9 +25,9 @@ export function usePlanImageRetry(
 			? reread.link
 			: plan.imageUrl;
 
-	function rereadAndRetry() {
+	function rereadAndRetry(waiting: "rereading" | "retrying") {
 		retried.current = true;
-		setPhase("rereading");
+		setPhase(waiting);
 		const failed = plan.imageUrl;
 		const retry = (link?: string) => {
 			setReread({ failed, link });
@@ -49,12 +49,12 @@ export function usePlanImageRetry(
 			if (phase !== "showing") return;
 			setDrawn(false);
 			if (retried.current) setPhase("failed");
-			else rereadAndRetry();
+			else rereadAndRetry("rereading");
 		},
 		onImageLoad() {
 			retried.current = false;
 			setDrawn(true);
 		},
-		retry: rereadAndRetry,
+		retry: () => rereadAndRetry("retrying"),
 	};
 }
