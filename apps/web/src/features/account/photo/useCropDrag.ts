@@ -5,6 +5,7 @@ interface Drag {
 	pointerId: number;
 	x: number;
 	y: number;
+	from: Crop;
 }
 
 export function useCropDrag(
@@ -12,6 +13,7 @@ export function useCropDrag(
 	image: ImageSize | null,
 	crop: Crop | null,
 	setCrop: (crop: Crop) => void,
+	onStart: () => void,
 ) {
 	const drag = useRef<Drag | null>(null);
 
@@ -21,29 +23,26 @@ export function useCropDrag(
 
 	return {
 		onPointerDown(event: PointerEvent<HTMLDivElement>) {
+			if (!crop) return;
+			// Moves are measured from where the drag began, so two moves handled before a redraw lose nothing.
 			drag.current = {
 				pointerId: event.pointerId,
 				x: event.clientX,
 				y: event.clientY,
+				from: crop,
 			};
+			onStart();
 			event.currentTarget.setPointerCapture?.(event.pointerId);
 		},
 		onPointerMove(event: PointerEvent) {
 			const start = drag.current;
-			if (!start || start.pointerId !== event.pointerId || !image || !crop) {
-				return;
-			}
+			if (!start || start.pointerId !== event.pointerId || !image) return;
 			const holePixels = hole.current?.getBoundingClientRect().width ?? 0;
 			if (holePixels <= 0) return;
-			drag.current = {
-				pointerId: start.pointerId,
-				x: event.clientX,
-				y: event.clientY,
-			};
 			setCrop(
 				panCrop(
 					image,
-					crop,
+					start.from,
 					event.clientX - start.x,
 					event.clientY - start.y,
 					holePixels,

@@ -52,9 +52,10 @@ describe("PersonAvatar", () => {
 	it("shows the grey person circle for a deleted account", () => {
 		const { container } = render(<PersonAvatar name={null} image={PHOTO} />);
 
-		expect(screen.getByTestId("deleted-account-icon")).toBeInTheDocument();
-		expect(container.firstElementChild).toHaveClass(
+		expect(screen.getByTestId("deleted-account")).toHaveClass(
+			"rounded-full",
 			"bg-secondary",
+			"text-muted-foreground",
 			"ring-input",
 		);
 		expect(container.querySelector("img")).toBeNull();

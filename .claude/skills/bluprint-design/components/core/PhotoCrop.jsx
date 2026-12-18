@@ -3,7 +3,7 @@ import { Icon } from "./Icon.jsx";
 import { Slider } from "../forms/Slider.jsx";
 
 const MIN_ZOOM = 1;
-const MAX_ZOOM = 4;
+const MAX_ZOOM = 3;
 const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 
 function clampCrop(img, c) {
@@ -15,6 +15,7 @@ export function PhotoCrop({ src, onChange, className = "", ...rest }) {
   const drag = React.useRef(null);
   const [img, setImg] = React.useState(null);
   const [crop, setCrop] = React.useState(null);
+  const [hinted, setHinted] = React.useState(true);
   const base = img ? Math.min(img.width, img.height) : 1;
 
   React.useEffect(() => {
@@ -30,10 +31,9 @@ export function PhotoCrop({ src, onChange, className = "", ...rest }) {
   const move = (e) => {
     const d = drag.current;
     const px = hole.current ? hole.current.getBoundingClientRect().width : 0;
-    if (!d || d.id !== e.pointerId || !crop || px <= 0) return;
-    const k = crop.size / px;
-    drag.current = { id: d.id, x: e.clientX, y: e.clientY };
-    setCrop(clampCrop(img, { size: crop.size, x: crop.x - (e.clientX - d.x) * k, y: crop.y - (e.clientY - d.y) * k }));
+    if (!d || d.id !== e.pointerId || px <= 0) return;
+    const k = d.from.size / px;
+    setCrop(clampCrop(img, { size: d.from.size, x: d.from.x - (e.clientX - d.x) * k, y: d.from.y - (e.clientY - d.y) * k }));
   };
   const zoom = (z) => {
     const size = base / clamp(z, MIN_ZOOM, MAX_ZOOM);
@@ -46,10 +46,11 @@ export function PhotoCrop({ src, onChange, className = "", ...rest }) {
   return (
     <div className={`bp-photo-crop ${className}`} {...rest}>
       <div
-        ref={hole}
         className="bp-photo-crop__area"
         onPointerDown={(e) => {
-          drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+          if (!crop) return;
+          drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, from: crop };
+          setHinted(false);
           if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId);
         }}
         onPointerMove={move}
@@ -62,12 +63,16 @@ export function PhotoCrop({ src, onChange, className = "", ...rest }) {
           draggable={false}
           onLoad={load}
           style={img && crop
-            ? { width: `${(img.width / crop.size) * 100}%`, left: `${(-crop.x / crop.size) * 100}%`, top: `${(-crop.y / crop.size) * 100}%` }
+            ? {
+                width: `calc(var(--hole) * ${(img.width / crop.size) * 100}%)`,
+                left: `calc((1 - var(--hole)) / 2 * 100% - var(--hole) * ${(crop.x / crop.size) * 100}%)`,
+                top: `calc((1 - var(--hole)) / 2 * 100% - var(--hole) * ${(crop.y / crop.size) * 100}%)`,
+              }
             : { visibility: "hidden" }}
         />
-        <div className="bp-photo-crop__hole" aria-hidden="true" />
+        <div ref={hole} className="bp-photo-crop__hole" aria-hidden="true" />
+        <span className="bp-photo-crop__hint" data-hidden={!hinted}>Arraste para posicionar</span>
       </div>
-      <p className="bp-photo-crop__hint">Arraste para posicionar</p>
       <div className="bp-photo-crop__zoom">
         <Icon name="minus" size={20} />
         <Slider

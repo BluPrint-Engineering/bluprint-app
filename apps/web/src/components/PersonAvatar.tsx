@@ -1,6 +1,5 @@
-import { UserRound } from "lucide-react";
+import { User } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { cn } from "@/lib/utils";
 import { initialsOf } from "@/utils/initialsOf";
 
 export type PersonAvatarSize = "sm" | "default" | "lg" | "xl";
@@ -22,17 +21,12 @@ export function PersonAvatar({
 }: PersonAvatarProps) {
 	if (name === null) {
 		return (
-			<Avatar
-				size={size}
-				aria-hidden="true"
-				className={cn("bg-secondary ring-1 ring-input ring-inset", className)}
-			>
-				<AvatarFallback className="bg-secondary text-muted-foreground">
-					<UserRound
-						data-testid="deleted-account-icon"
-						className="size-1/2"
-						aria-hidden="true"
-					/>
+			<Avatar size={size} aria-hidden="true" className={className}>
+				<AvatarFallback
+					data-testid="deleted-account"
+					className="rounded-full bg-secondary text-muted-foreground ring-1 ring-input ring-inset"
+				>
+					<User className="size-1/2" aria-hidden="true" />
 				</AvatarFallback>
 			</Avatar>
 		);

@@ -75,4 +75,13 @@ describe("PhotoCircle", () => {
 
 		expect(onClick).toHaveBeenCalledTimes(1);
 	});
+
+	it("does not darken for a focus that is not keyboard focus, as after a click", () => {
+		const { button } = setup(PHOTO);
+		vi.spyOn(button, "matches").mockReturnValue(false);
+
+		fireEvent.focus(button);
+
+		expect(button).toHaveAttribute("data-active", "false");
+	});
 });

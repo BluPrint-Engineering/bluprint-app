@@ -40,6 +40,8 @@ apps/web/public/brand/            ← assets/logo-*.svg, wordmark*.svg
 | Alert, Spinner, Skeleton | `alert`, `spinner`, `skeleton` |
 | Toast (Toaster) | `sonner` |
 | Avatar, Badge | `avatar`, `badge` |
+| PhotoCircle, PhotoCrop | `avatar` + `button`, written by hand; the crop has no library |
+| Slider | `slider` |
 | DropdownMenu | `dropdown-menu` |
 | Sheet | `drawer` (bottom sheet on mobile) |
 | AlertDialog | `alert-dialog`; below 768px the `drawer` |

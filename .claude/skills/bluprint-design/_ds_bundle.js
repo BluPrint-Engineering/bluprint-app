@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"BluPrintDesignSystem_d4fa62","components":[{"name":"Logo","sourcePath":"components/brand/Logo.jsx"},{"name":"Icon","sourcePath":"components/core/Icon.jsx"},{"name":"Avatar","sourcePath":"components/core/Avatar.jsx"},{"name":"Badge","sourcePath":"components/core/Badge.jsx"},{"name":"Button","sourcePath":"components/core/Button.jsx"},{"name":"Card","sourcePath":"components/core/Card.jsx"},{"name":"CardHeader","sourcePath":"components/core/Card.jsx"},{"name":"CardTitle","sourcePath":"components/core/Card.jsx"},{"name":"CardDescription","sourcePath":"components/core/Card.jsx"},{"name":"CardContent","sourcePath":"components/core/Card.jsx"},{"name":"CardFooter","sourcePath":"components/core/Card.jsx"},{"name":"PhotoCircle","sourcePath":"components/core/PhotoCircle.jsx"},{"name":"Slider","sourcePath":"components/forms/Slider.jsx"},{"name":"PhotoCrop","sourcePath":"components/core/PhotoCrop.jsx"},{"name":"Alert","sourcePath":"components/feedback/Alert.jsx"},{"name":"Skeleton","sourcePath":"components/feedback/Skeleton.jsx"},{"name":"Spinner","sourcePath":"components/feedback/Spinner.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"Toaster","sourcePath":"components/feedback/Toast.jsx"},{"name":"Checkbox","sourcePath":"components/forms/Checkbox.jsx"},{"name":"Label","sourcePath":"components/forms/Label.jsx"},{"name":"Field","sourcePath":"components/forms/Field.jsx"},{"name":"Input","sourcePath":"components/forms/Input.jsx"},{"name":"SearchInput","sourcePath":"components/forms/SearchInput.jsx"},{"name":"Pagination","sourcePath":"components/navigation/Pagination.jsx"},{"name":"SegmentedControl","sourcePath":"components/navigation/SegmentedControl.jsx"},{"name":"AlertDialog","sourcePath":"components/overlay/AlertDialog.jsx"},{"name":"DropdownMenu","sourcePath":"components/overlay/DropdownMenu.jsx"},{"name":"DropdownMenuItem","sourcePath":"components/overlay/DropdownMenu.jsx"},{"name":"DropdownMenuLabel","sourcePath":"components/overlay/DropdownMenu.jsx"},{"name":"DropdownMenuSeparator","sourcePath":"components/overlay/DropdownMenu.jsx"},{"name":"Sheet","sourcePath":"components/overlay/Sheet.jsx"}],"sourceHashes":{"components/brand/Logo.jsx":"fe667f6b47d1","components/core/Avatar.jsx":"3c6f66481d0a","components/core/Badge.jsx":"04e0c76ce005","components/core/Button.jsx":"35515bb15167","components/core/Card.jsx":"77b0a85aa121","components/core/Icon.jsx":"75d932021559","components/core/PhotoCircle.jsx":"0e11ce38698b","components/core/PhotoCrop.jsx":"05b48e90374a","components/feedback/Alert.jsx":"2b61c1484f45","components/feedback/Skeleton.jsx":"bc0c8035ba33","components/feedback/Spinner.jsx":"f487984cabe4","components/feedback/Toast.jsx":"d65607897a21","components/forms/Checkbox.jsx":"772c9a861f74","components/forms/Field.jsx":"ce08676a3c7a","components/forms/Input.jsx":"09a4bcb10891","components/forms/Label.jsx":"887ef842b370","components/forms/SearchInput.jsx":"c23ab0d4d2c7","components/forms/Slider.jsx":"4ca5d29861be","components/navigation/Pagination.jsx":"9e2f9a91b056","components/navigation/SegmentedControl.jsx":"9add88646477","components/overlay/AlertDialog.jsx":"d1b1c40a9bdd","components/overlay/DropdownMenu.jsx":"ea0a717c3114","components/overlay/Sheet.jsx":"0af711b30beb"},"inlinedExternals":[],"unexposedExports":[{"name":"initialsOf","sourcePath":"components/core/Avatar.jsx"},{"name":"pageItems","sourcePath":"components/navigation/Pagination.jsx"}]} */
+/* @ds-bundle: {"format":4,"namespace":"BluPrintDesignSystem_d4fa62","components":[{"name":"Logo","sourcePath":"components/brand/Logo.jsx"},{"name":"Icon","sourcePath":"components/core/Icon.jsx"},{"name":"Avatar","sourcePath":"components/core/Avatar.jsx"},{"name":"Badge","sourcePath":"components/core/Badge.jsx"},{"name":"Button","sourcePath":"components/core/Button.jsx"},{"name":"Card","sourcePath":"components/core/Card.jsx"},{"name":"CardHeader","sourcePath":"components/core/Card.jsx"},{"name":"CardTitle","sourcePath":"components/core/Card.jsx"},{"name":"CardDescription","sourcePath":"components/core/Card.jsx"},{"name":"CardContent","sourcePath":"components/core/Card.jsx"},{"name":"CardFooter","sourcePath":"components/core/Card.jsx"},{"name":"PhotoCircle","sourcePath":"components/core/PhotoCircle.jsx"},{"name":"Slider","sourcePath":"components/forms/Slider.jsx"},{"name":"PhotoCrop","sourcePath":"components/core/PhotoCrop.jsx"},{"name":"Alert","sourcePath":"components/feedback/Alert.jsx"},{"name":"Skeleton","sourcePath":"components/feedback/Skeleton.jsx"},{"name":"Spinner","sourcePath":"components/feedback/Spinner.jsx"},{"name":"Toast","sourcePath":"components/feedback/Toast.jsx"},{"name":"Toaster","sourcePath":"components/feedback/Toast.jsx"},{"name":"Checkbox","sourcePath":"components/forms/Checkbox.jsx"},{"name":"Label","sourcePath":"components/forms/Label.jsx"},{"name":"Field","sourcePath":"components/forms/Field.jsx"},{"name":"Input","sourcePath":"components/forms/Input.jsx"},{"name":"SearchInput","sourcePath":"components/forms/SearchInput.jsx"},{"name":"Pagination","sourcePath":"components/navigation/Pagination.jsx"},{"name":"SegmentedControl","sourcePath":"components/navigation/SegmentedControl.jsx"},{"name":"AlertDialog","sourcePath":"components/overlay/AlertDialog.jsx"},{"name":"DropdownMenu","sourcePath":"components/overlay/DropdownMenu.jsx"},{"name":"DropdownMenuItem","sourcePath":"components/overlay/DropdownMenu.jsx"},{"name":"DropdownMenuLabel","sourcePath":"components/overlay/DropdownMenu.jsx"},{"name":"DropdownMenuSeparator","sourcePath":"components/overlay/DropdownMenu.jsx"},{"name":"Sheet","sourcePath":"components/overlay/Sheet.jsx"}],"sourceHashes":{"components/brand/Logo.jsx":"fe667f6b47d1","components/core/Avatar.jsx":"3c6f66481d0a","components/core/Badge.jsx":"04e0c76ce005","components/core/Button.jsx":"35515bb15167","components/core/Card.jsx":"77b0a85aa121","components/core/Icon.jsx":"75d932021559","components/core/PhotoCircle.jsx":"5be26cbcdb75","components/core/PhotoCrop.jsx":"4e30b889bf1e","components/feedback/Alert.jsx":"2b61c1484f45","components/feedback/Skeleton.jsx":"bc0c8035ba33","components/feedback/Spinner.jsx":"f487984cabe4","components/feedback/Toast.jsx":"d65607897a21","components/forms/Checkbox.jsx":"772c9a861f74","components/forms/Field.jsx":"ce08676a3c7a","components/forms/Input.jsx":"09a4bcb10891","components/forms/Label.jsx":"887ef842b370","components/forms/SearchInput.jsx":"c23ab0d4d2c7","components/forms/Slider.jsx":"4ca5d29861be","components/navigation/Pagination.jsx":"9e2f9a91b056","components/navigation/SegmentedControl.jsx":"9add88646477","components/overlay/AlertDialog.jsx":"d1b1c40a9bdd","components/overlay/DropdownMenu.jsx":"ea0a717c3114","components/overlay/Sheet.jsx":"0af711b30beb"},"inlinedExternals":[],"unexposedExports":[{"name":"initialsOf","sourcePath":"components/core/Avatar.jsx"},{"name":"pageItems","sourcePath":"components/navigation/Pagination.jsx"}]} */
 
 (() => {
 
@@ -249,26 +249,13 @@ try { (() => {
 const { Avatar } = __ds_scope;
 const { Icon } = __ds_scope;
 function PhotoCircle({ name, src = null, onClick, className = "", ...rest }) {
-  const [hovered, setHovered] = React.useState(false);
-  const [focused, setFocused] = React.useState(false);
-  const [pressed, setPressed] = React.useState(false);
   const hasPhoto = Boolean(src);
+  const glyph = hasPhoto ? "ellipsis" : "camera";
   return React.createElement("button", {
     type: "button",
     className: `bp-photo-circle ${className}`,
     "aria-label": hasPhoto ? "Foto de perfil: trocar ou remover" : "Adicionar foto",
-    "data-active": hovered || focused || pressed,
     onClick,
-    onPointerEnter: () => setHovered(true),
-    onPointerLeave: () => {
-      setHovered(false);
-      setPressed(false);
-    },
-    onPointerDown: () => setPressed(true),
-    onPointerUp: () => setPressed(false),
-    onPointerCancel: () => setPressed(false),
-    onFocus: () => setFocused(true),
-    onBlur: () => setFocused(false),
     ...rest
   }, React.createElement(Avatar, {
     name,
@@ -277,11 +264,14 @@ function PhotoCircle({ name, src = null, onClick, className = "", ...rest }) {
   }), React.createElement("span", {
     className: "bp-photo-circle__veil",
     "aria-hidden": "true"
-  }, hasPhoto ? "Trocar ou remover" : "Adicionar foto"), React.createElement("span", {
+  }, React.createElement(Icon, {
+    name: glyph,
+    size: 24
+  }), hasPhoto ? "Trocar ou remover" : "Adicionar foto"), React.createElement("span", {
     className: "bp-photo-circle__badge",
     "aria-hidden": "true"
   }, React.createElement(Icon, {
-    name: hasPhoto ? "ellipsis" : "camera",
+    name: glyph,
     size: 20
   })));
 }
@@ -305,7 +295,7 @@ try { (() => {
 const { Icon } = __ds_scope;
 const { Slider } = __ds_scope;
 const MIN_ZOOM = 1;
-const MAX_ZOOM = 4;
+const MAX_ZOOM = 3;
 const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 function clampCrop(img, c) {
   return { size: c.size, x: clamp(c.x, 0, img.width - c.size), y: clamp(c.y, 0, img.height - c.size) };
@@ -315,6 +305,7 @@ function PhotoCrop({ src, onChange, className = "", ...rest }) {
   const drag = React.useRef(null);
   const [img, setImg] = React.useState(null);
   const [crop, setCrop] = React.useState(null);
+  const [hinted, setHinted] = React.useState(true);
   const base = img ? Math.min(img.width, img.height) : 1;
   React.useEffect(() => {
     if (crop && onChange)
@@ -329,11 +320,10 @@ function PhotoCrop({ src, onChange, className = "", ...rest }) {
   const move = (e) => {
     const d = drag.current;
     const px = hole.current ? hole.current.getBoundingClientRect().width : 0;
-    if (!d || d.id !== e.pointerId || !crop || px <= 0)
+    if (!d || d.id !== e.pointerId || px <= 0)
       return;
-    const k = crop.size / px;
-    drag.current = { id: d.id, x: e.clientX, y: e.clientY };
-    setCrop(clampCrop(img, { size: crop.size, x: crop.x - (e.clientX - d.x) * k, y: crop.y - (e.clientY - d.y) * k }));
+    const k = d.from.size / px;
+    setCrop(clampCrop(img, { size: d.from.size, x: d.from.x - (e.clientX - d.x) * k, y: d.from.y - (e.clientY - d.y) * k }));
   };
   const zoom = (z) => {
     const size = base / clamp(z, MIN_ZOOM, MAX_ZOOM);
@@ -349,10 +339,12 @@ function PhotoCrop({ src, onChange, className = "", ...rest }) {
     className: `bp-photo-crop ${className}`,
     ...rest
   }, React.createElement("div", {
-    ref: hole,
     className: "bp-photo-crop__area",
     onPointerDown: (e) => {
-      drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      if (!crop)
+        return;
+      drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, from: crop };
+      setHinted(false);
       if (e.currentTarget.setPointerCapture)
         e.currentTarget.setPointerCapture(e.pointerId);
     },
@@ -364,13 +356,19 @@ function PhotoCrop({ src, onChange, className = "", ...rest }) {
     alt: "",
     draggable: false,
     onLoad: load,
-    style: img && crop ? { width: `${img.width / crop.size * 100}%`, left: `${-crop.x / crop.size * 100}%`, top: `${-crop.y / crop.size * 100}%` } : { visibility: "hidden" }
+    style: img && crop ? {
+      width: `calc(var(--hole) * ${img.width / crop.size * 100}%)`,
+      left: `calc((1 - var(--hole)) / 2 * 100% - var(--hole) * ${crop.x / crop.size * 100}%)`,
+      top: `calc((1 - var(--hole)) / 2 * 100% - var(--hole) * ${crop.y / crop.size * 100}%)`
+    } : { visibility: "hidden" }
   }), React.createElement("div", {
+    ref: hole,
     className: "bp-photo-crop__hole",
     "aria-hidden": "true"
-  })), React.createElement("p", {
-    className: "bp-photo-crop__hint"
-  }, "Arraste para posicionar"), React.createElement("div", {
+  }), React.createElement("span", {
+    className: "bp-photo-crop__hint",
+    "data-hidden": !hinted
+  }, "Arraste para posicionar")), React.createElement("div", {
     className: "bp-photo-crop__zoom"
   }, React.createElement(Icon, {
     name: "minus",

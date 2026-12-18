@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PhotoCrop } from "./PhotoCrop";
@@ -9,7 +9,7 @@ function setup(width: number, height: number) {
 	const onChange = vi.fn();
 	render(<PhotoCrop src="blob:site-photo" onChange={onChange} />);
 	const area = screen.getByTestId("crop-area");
-	area.getBoundingClientRect = () =>
+	screen.getByTestId("crop-hole").getBoundingClientRect = () =>
 		({ width: HOLE_PIXELS, height: HOLE_PIXELS }) as DOMRect;
 	const image = area.querySelector("img") as HTMLImageElement;
 	Object.defineProperty(image, "naturalWidth", { value: width });
@@ -69,7 +69,7 @@ describe("PhotoCrop", () => {
 		slider.focus();
 		fireEvent.keyDown(slider, { key: "End" });
 
-		expect(last(onChange)).toEqual({ x: 425, y: 225, size: 150 });
+		expect(last(onChange)).toEqual({ x: 400, y: 200, size: 200 });
 	});
 
 	it("never zooms out past the image's shorter side", () => {
@@ -98,6 +98,27 @@ describe("PhotoCrop", () => {
 		fireEvent.keyDown(slider, { key: "End" });
 		drag(area, -100000, 100000);
 
-		expect(last(onChange)).toEqual({ x: 850, y: 0, size: 150 });
+		expect(last(onChange)).toEqual({ x: 800, y: 0, size: 200 });
+	});
+
+	it("measures a drag from where it began when moves arrive before a redraw", () => {
+		const { area, onChange } = setup(1000, 600);
+
+		fireEvent.pointerDown(area, { pointerId: 1, clientX: 100, clientY: 100 });
+		act(() => {
+			fireEvent.pointerMove(area, { pointerId: 1, clientX: 110, clientY: 100 });
+			fireEvent.pointerMove(area, { pointerId: 1, clientX: 120, clientY: 100 });
+		});
+
+		expect(last(onChange)).toEqual({ x: 140, y: 0, size: 600 });
+	});
+
+	it("shows the hint until the first drag, then hides it", () => {
+		const { area } = setup(1000, 600);
+		const hint = screen.getByText("Arraste para posicionar");
+
+		expect(hint).toHaveAttribute("data-hidden", "false");
+		fireEvent.pointerDown(area, { pointerId: 1, clientX: 100, clientY: 100 });
+		expect(hint).toHaveAttribute("data-hidden", "true");
 	});
 });
