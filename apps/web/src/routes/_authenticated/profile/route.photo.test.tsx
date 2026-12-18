@@ -64,6 +64,7 @@ describe("#590: the profile photo in Meu perfil", () => {
 		);
 		resetStubsAndToasts();
 		vi.clearAllMocks();
+		vi.useRealTimers();
 	});
 
 	test.each(["phone", "desktop"] as const)(
@@ -141,6 +142,29 @@ describe("#590: the profile photo in Meu perfil", () => {
 		expect(photoReading.reduceProfilePhoto).toHaveBeenCalledWith(
 			opened.source,
 			{ x: 140, y: 0, size: 600 },
+		);
+	});
+
+	test("P4b on phone: an up-and-down drag on the photo moves the photo and leaves the sheet open", async () => {
+		openProfileWithPhoto({ viewport: "phone" });
+		await chooseFile();
+		const editor = await loadCrop(600, 1000);
+		within(editor).getByTestId("crop-hole").getBoundingClientRect = () =>
+			({ width: 200, height: 200 }) as DOMRect;
+		// vaul ignores drags in the first 500 ms after the sheet opens, and a person looks at the photo first.
+		vi.setSystemTime(Date.now() + 1000);
+		const area = within(editor).getByTestId("crop-area");
+		fireEvent.pointerDown(area, { pointerId: 1, clientX: 100, clientY: 100 });
+		fireEvent.pointerMove(area, { pointerId: 1, clientX: 100, clientY: 160 });
+		fireEvent.pointerUp(area, { pointerId: 1 });
+
+		expect(editor.style.transform).toBe("");
+		await user.click(within(editor).getByRole("button", { name: "Usar foto" }));
+
+		const opened = await photoReading.openProfilePhoto.mock.results[0]?.value;
+		expect(photoReading.reduceProfilePhoto).toHaveBeenCalledWith(
+			opened.source,
+			{ x: 0, y: 20, size: 600 },
 		);
 	});
 
