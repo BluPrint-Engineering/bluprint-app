@@ -33,7 +33,7 @@ export default async function structureHelpTexts({ page, shot, expect, query, de
 		await expect(page.getByText(text, { exact: true })).toBeHidden();
 	};
 
-	const TORRES_HELP = "Uma torre nova começa igual à anterior, sem o Hall em cada andar. Com uma torre só, ela não aparece na navegação: a obra abre direto na fachada. Depois de criar, qualquer nome se troca na própria unidade.";
+	const TORRES_HELP = "Uma torre nova começa igual à anterior, sem o Hall em cada andar. Com uma torre só, a obra abre direto na fachada. Depois de criar, qualquer nome se troca na própria unidade.";
 	const AREAS_HELP = "O hall de entrada e o Hall em cada andar estão no passo 1.";
 	const NOVOS_HELP_TORRE_B = "Use andares que ela ainda não tem. Os andares novos entram na Torre B pela ordem do número, com as suas faixas e finais.";
 	const NOVOS_HELP_OBRA = "Use andares que ela ainda não tem. Os andares novos entram na obra pela ordem do número, com as suas faixas e finais.";
@@ -48,7 +48,7 @@ export default async function structureHelpTexts({ page, shot, expect, query, de
 	await viewLine("Andar fora de uma faixa não existe.");
 	await viewLine("Cada um usa 1 da reserva.");
 	await viewLine("Vale para a obra toda.");
-	await noLine("Com uma torre só, ela não aparece na navegação: a obra abre direto na fachada.");
+	await noLine("Com uma torre só, a obra abre direto na fachada.");
 	await checkHelp("Torres e andares", TORRES_HELP);
 	await shot("t4-montar-uma-torre");
 

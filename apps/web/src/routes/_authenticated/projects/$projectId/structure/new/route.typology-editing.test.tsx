@@ -207,7 +207,7 @@ describe("structure wizard", () => {
 
 			expect(
 				await screen.findByText(
-					"1 unidade fica sem tipologia. Os cômodos delas se cadastram em cada uma.",
+					"1 unidade fica sem tipologia. Os cômodos dela se cadastram nela.",
 				),
 			).toBeInTheDocument();
 
@@ -216,7 +216,7 @@ describe("structure wizard", () => {
 
 			await waitFor(() => {
 				expect(
-					screen.queryByText(/Os cômodos delas se cadastram/),
+					screen.queryByText(/unidades? ficam? sem tipologia/),
 				).not.toBeInTheDocument();
 			});
 		});

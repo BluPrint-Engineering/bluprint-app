@@ -1,6 +1,7 @@
 import { LogOut, Trash2, UserRound } from "lucide-react";
 import { useRef, useState } from "react";
 import { ConfirmSheet } from "@/components/ConfirmSheet";
+import { IconList } from "@/components/IconList";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { DeletePasswordField } from "./DeletePasswordField";
@@ -9,27 +10,23 @@ import { useDeleteAccount } from "./useDeleteAccount";
 import { useSoleAdmin } from "./useSoleAdmin";
 
 function Consequences({ company }: { company: string | undefined }) {
-	const rows = [
-		...(company
-			? [{ Icon: LogOut, text: `Você sai da ${company} e de todas as obras.` }]
-			: []),
-		{
-			Icon: UserRound,
-			text: "Nos pins e comentários, seu nome vira Ex-integrante.",
-		},
-	];
 	return (
-		<ul className="grid gap-(--space-3)">
-			{rows.map(({ Icon, text }) => (
-				<li
-					key={text}
-					className="grid grid-cols-[18px_minmax(0,1fr)] items-start gap-(--space-3)"
-				>
-					<Icon className="mt-px size-4.5 text-muted-foreground" aria-hidden />
-					<span className="text-pretty">{text}</span>
-				</li>
-			))}
-		</ul>
+		<IconList
+			lines={[
+				...(company
+					? [
+							{
+								Icon: LogOut,
+								text: `Você sai da ${company} e de todas as obras.`,
+							},
+						]
+					: []),
+				{
+					Icon: UserRound,
+					text: "Nos pins e comentários, seu nome vira Ex-integrante.",
+				},
+			]}
+		/>
 	);
 }
 
