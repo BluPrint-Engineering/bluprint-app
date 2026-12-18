@@ -20,6 +20,7 @@ import { locationPlansQueryOptions } from "../api/plans";
 import { type PlanChip, PlanChips } from "./PlanChips";
 import { PlanUploadLink } from "./PlanUploadLink";
 import { PlanWithPins } from "./PlanWithPins";
+import { shownPlan } from "./shownPlan";
 
 type PlanLocation = Pick<LocationDetail, "id" | "disciplines" | "rooms">;
 
@@ -88,7 +89,7 @@ export function PlanView({
 	const all = plans.data?.items ?? [];
 	const current = currentPlans(all);
 	const move = useMoveFlow(projectId, (to) => onSelect(to.id));
-	const fromRoute = current.find(({ id }) => id === planId) ?? current[0];
+	const fromRoute = shownPlan(current, planId);
 	const selected = move.moving?.to ?? move.landedOn ?? fromRoute;
 	const { landedOn, release } = move;
 	useEffect(() => {

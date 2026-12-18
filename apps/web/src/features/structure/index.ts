@@ -7,6 +7,7 @@ export {
 export { TypologiesSection } from "./ConfigurationSections/Typologies/TypologiesSection";
 export { LocationPage } from "./LocationPage/LocationPage";
 export { type LocationSearch, readLocationSearch } from "./LocationPage/origin";
+export { preloadLocationPage } from "./LocationPage/preloadLocationPage";
 export { STRUCTURE_LOCKED } from "./lockedText";
 export { ProjectHomeSkeleton } from "./ProjectStructure/ProjectHomeSkeleton";
 export { ProjectStructure } from "./ProjectStructure/ProjectStructure";

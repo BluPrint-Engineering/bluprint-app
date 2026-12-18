@@ -1,8 +1,7 @@
-import {
-	type LocationDetail,
-	locationParamsSchema,
-	type ProjectSummary,
-	type Structure,
+import type {
+	LocationDetail,
+	ProjectSummary,
+	Structure,
 } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -27,11 +26,7 @@ import { LocationPageMenu } from "./LocationPageMenu";
 import { LocationPanels } from "./LocationPanels";
 import { describeLocation } from "./locationBand";
 import { locationPlace } from "./locationPlace";
-import type { LocationSearch } from "./origin";
-
-function isLocationId(id: string) {
-	return locationParamsSchema.shape.locationId.safeParse(id).success;
-}
+import { isLocationId, type LocationSearch } from "./origin";
 
 function LocationNotFound({ projectId }: { projectId: string }) {
 	return (

@@ -5,6 +5,7 @@ import { LoadFailure } from "@/components/LoadFailure";
 import { cn } from "@/lib/utils";
 import type { Fraction, PlanMarker } from "../PlanCanvas/geometry";
 import { PlanCanvas } from "../PlanCanvas/PlanCanvas";
+import { planImageUrl } from "./shownPlan";
 
 export function PlanImage({
 	plan,
@@ -57,7 +58,7 @@ export function PlanImage({
 			style={{ "--plan-side": side } as CSSProperties}
 		>
 			<PlanCanvas
-				imageUrl={`/api/files/${plan.fileId}`}
+				imageUrl={planImageUrl(plan)}
 				imageAlt={`Planta: ${plan.name}`}
 				imageSize={plan}
 				onImageError={() => setFailed(true)}
