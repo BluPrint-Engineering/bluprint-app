@@ -36,7 +36,7 @@ export function PlanImage({
 	hint?: ReactNode;
 	ref?: Ref<HTMLElement>;
 }) {
-	const image = usePlanImageRetry(projectId, plan.locationId);
+	const image = usePlanImageRetry(projectId, plan);
 	if (image.phase === "failed") {
 		return (
 			<LoadFailure
@@ -61,7 +61,7 @@ export function PlanImage({
 		>
 			<PlanCanvas
 				key={image.attempt}
-				imageUrl={plan.imageUrl}
+				imageUrl={image.src}
 				imageAlt={`Planta: ${plan.name}`}
 				imageSize={plan}
 				onImageError={image.onImageError}

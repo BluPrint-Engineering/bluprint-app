@@ -1,5 +1,10 @@
 import type { ListedPlan } from "@bluprint/shared";
-import { focusManager, onlineManager } from "@tanstack/react-query";
+import {
+	defaultScheduler,
+	focusManager,
+	notifyManager,
+	onlineManager,
+} from "@tanstack/react-query";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
@@ -220,6 +225,7 @@ describe("#622: a plan image that does not open", () => {
 	afterEach(() => {
 		onlineManager.setOnline(true);
 		focusManager.setFocused(undefined);
+		notifyManager.setScheduler(defaultScheduler);
 	});
 
 	function openCounting(listed: () => ListedPlan) {
@@ -258,6 +264,22 @@ describe("#622: a plan image that does not open", () => {
 		expect(await nextDrawing(first)).toHaveAttribute("src", listed.imageUrl);
 		expect(reads.count).toBe(before + 1);
 		expect(screen.queryByText(failure)).not.toBeInTheDocument();
+	});
+
+	it("opens the image from the link read even while the screen has not heard of that read yet", async () => {
+		const current = plan("Planta baixa 901", general.id, 0);
+		let listed = current;
+		openCounting(() => listed);
+		const first = await screen.findByRole("img", { name });
+		notifyManager.setScheduler((notify) => setTimeout(notify, 200));
+
+		listed = {
+			...current,
+			imageUrl: planImageLink(current.fileId, "20261214T180000Z"),
+		};
+		fireEvent.error(first);
+
+		expect(await nextDrawing(first)).toHaveAttribute("src", listed.imageUrl);
 	});
 
 	it("reads the plans again while a read paused for the connection waits, and opens the image from the link read", async () => {

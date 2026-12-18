@@ -1,13 +1,19 @@
-import type { Discipline, LocationDetail, Plan } from "@bluprint/shared";
+import type {
+	Discipline,
+	ListedPlan,
+	LocationDetail,
+	Plan,
+} from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
 import { LayoutTemplate, Upload } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { LoadFailure } from "@/components/LoadFailure";
 import { StateBlock } from "@/components/StateBlock";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
 	currentPlans,
+	type MoveFlow,
 	moveTargetsOf,
 	type PinFilter,
 	PinMoveProvider,
@@ -70,6 +76,24 @@ function EmptyPlans({
 	);
 }
 
+function useShownPlan(
+	move: MoveFlow,
+	all: ListedPlan[],
+	fromRoute: ListedPlan | undefined,
+) {
+	const { moving, landedOn, release, lose } = move;
+	const lost = moving !== null && !all.some(({ id }) => id === moving.to.id);
+	useEffect(() => {
+		if (landedOn && fromRoute?.id === landedOn.id) release();
+	}, [landedOn, fromRoute?.id, release]);
+	// A layout effect ends the move before the screen paints, so no tap on the other plan drawn in its place reaches move.place
+	useLayoutEffect(() => {
+		if (lost) lose();
+	}, [lost, lose]);
+	const target = moving?.to ?? landedOn;
+	return (target && all.find(({ id }) => id === target.id)) ?? fromRoute;
+}
+
 export function PlanView({
 	projectId,
 	location,
@@ -89,13 +113,7 @@ export function PlanView({
 	const current = currentPlans(all);
 	const move = useMoveFlow(projectId, (to) => onSelect(to.id));
 	const fromRoute = current.find(({ id }) => id === planId) ?? current[0];
-	const moveTarget = move.moving?.to ?? move.landedOn;
-	const selected =
-		(moveTarget && all.find(({ id }) => id === moveTarget.id)) ?? fromRoute;
-	const { landedOn, release } = move;
-	useEffect(() => {
-		if (landedOn && fromRoute?.id === landedOn.id) release();
-	}, [landedOn, fromRoute?.id, release]);
+	const selected = useShownPlan(move, all, fromRoute);
 	const catalog = disciplines.data?.items;
 	const moveOptions = {
 		targetsOf: (pin: Parameters<typeof moveTargetsOf>[0]) =>

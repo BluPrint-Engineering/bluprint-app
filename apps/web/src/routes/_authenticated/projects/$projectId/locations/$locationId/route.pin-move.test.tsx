@@ -1,4 +1,5 @@
 import type { MovePin, Pin } from "@bluprint/shared";
+import { defaultScheduler, notifyManager } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -34,6 +35,7 @@ const oldGeral = {
 afterEach(() => {
 	resetStubsAndToasts();
 	vi.restoreAllMocks();
+	notifyManager.setScheduler(defaultScheduler);
 });
 
 function fullPin(item: PinItem): Pin {
@@ -410,7 +412,7 @@ describe("#622: the image of the plan a pin moves to", () => {
 		});
 	}
 
-	it("draws it again from the link the plans read again hand out, and still moves the pin there", async () => {
+	it("draws it again from the link the plans read again hand out, before the screen hears of that read, and still moves the pin there", async () => {
 		const moving = onGeneral();
 		const plans = [geral, oldGeral, water];
 		const moves = screenWith([moving], plans);
@@ -422,6 +424,7 @@ describe("#622: the image of the plan a pin moves to", () => {
 			imageUrl: planImageLink(water.fileId, "20261214T180000Z"),
 		};
 		plans[2] = renewed;
+		notifyManager.setScheduler((notify) => setTimeout(notify, 200));
 		fireEvent.error(first);
 		const second = await redrawn(first);
 		expect(second).toHaveAttribute("src", renewed.imageUrl);
@@ -433,6 +436,27 @@ describe("#622: the image of the plan a pin moves to", () => {
 				{ pinId: moving.id, body: { planId: water.id, x: 0.6, y: 0.4 } },
 			]),
 		);
+	});
+
+	it("ends the move with the notice when the plans read again no longer hold its plan", async () => {
+		const moving = onGeneral();
+		const plans = [geral, oldGeral, water];
+		const moves = screenWith([moving], plans);
+		const first = await moveToWater(moving);
+
+		plans.splice(2, 1);
+		fireEvent.error(first);
+
+		expect(
+			await screen.findByText(
+				"Este pin ou esta planta não está mais no local.",
+			),
+		).toBeVisible();
+		expect(
+			screen.queryByRole("heading", { name: `Mover pin ${moving.number}` }),
+		).not.toBeInTheDocument();
+		await tapPlan(geral.name, 0.6, 0.4);
+		expect(moves).toEqual([]);
 	});
 
 	it("takes no tap as the pin's new point until the image is drawn again", async () => {

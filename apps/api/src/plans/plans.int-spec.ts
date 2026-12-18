@@ -325,11 +325,13 @@ describe("GET /api/projects/:id/locations/:locationId/plans", () => {
 			};
 		}
 
-		test("is the link the file route redirects to in the same hour, and it opens the image", async () => {
+		test("is the link the file route redirects to all through one hour, and it opens the image", async () => {
 			const listed = await onePlanListed();
-			freezeDate(Date.now());
-
+			const hour = Math.floor(Date.now() / HOUR_MS) * HOUR_MS;
+			freezeDate(hour + 1000);
 			const link = await listed.link();
+
+			jest.setSystemTime(hour + HOUR_MS - 1000);
 
 			expect(await listed.redirect()).toBe(link);
 			expect(await listed.link()).toBe(link);
