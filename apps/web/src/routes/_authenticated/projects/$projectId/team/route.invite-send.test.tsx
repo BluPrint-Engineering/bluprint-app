@@ -1,6 +1,6 @@
 import { PROJECT_DELIVERED, PROJECT_NOT_FOUND } from "@bluprint/shared";
 import { screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import {
 	auroraTeam,
 	choose,
@@ -49,6 +49,15 @@ const formClosed = () =>
 const invitesOnTeam = async () =>
 	within(await screen.findByRole("region", { name: "Convites" }));
 
+function watchScrolling() {
+	const scrollIntoView = vi.spyOn(Element.prototype, "scrollIntoView");
+	onTestFinished(() => scrollIntoView.mockRestore());
+	return (element: Element) =>
+		scrollIntoView.mock.contexts
+			.filter((each): each is Element => each instanceof Element)
+			.some((each) => each.contains(element));
+}
+
 describe("sending invites from Adicionar pessoas (issue #463)", () => {
 	test("a mixed batch adds the member, then invites the e-mail, and confirms both", async () => {
 		const { additions, invitations } = await openAddPeople();
@@ -86,14 +95,18 @@ describe("sending invites from Adicionar pessoas (issue #463)", () => {
 		});
 		await choose("gui", "Guilherme Moura");
 		await invite(BRUNO);
+		const broughtIntoView = watchScrolling();
 
 		await user.click(submitButton("Adicionar 2 pessoas"));
 
 		const alert = await dialog().findByRole("alert");
 		expect(alert).toHaveTextContent("Não foi possível adicionar");
 		expect(alert).toHaveTextContent("Confira sua conexão e tente de novo.");
-		expect(await dialog().findByText("1 pessoa adicionada")).toBeVisible();
+		const summary = await dialog().findByText("1 pessoa adicionada");
+		expect(summary).toBeVisible();
 		expect(screen.getAllByText("1 pessoa adicionada")).toHaveLength(1);
+		await waitFor(() => expect(broughtIntoView(summary)).toBe(true));
+		expect(broughtIntoView(alert)).toBe(true);
 		expect(chosenNames()).toEqual([BRUNO]);
 
 		await user.click(submitButton("Tentar de novo"));
@@ -127,11 +140,14 @@ describe("sending invites from Adicionar pessoas (issue #463)", () => {
 		await openAddPeople({ invitations: { members: [LUCIA] } });
 		await invite(BRUNO);
 		await invite(LUCIA);
+		const broughtIntoView = watchScrolling();
 
 		await user.click(submitButton("Adicionar 2 pessoas"));
 
-		expect(await dialog().findByText("1 convite enviado")).toBeVisible();
+		const summary = await dialog().findByText("1 convite enviado");
+		expect(summary).toBeVisible();
 		expect(screen.getAllByText("1 convite enviado")).toHaveLength(1);
+		await waitFor(() => expect(broughtIntoView(summary)).toBe(true));
 		expect(chosenNames()).toEqual([LUCIA]);
 		expect(
 			chosenRow(LUCIA).getByText("Já é da construtora. Busque pelo nome."),
