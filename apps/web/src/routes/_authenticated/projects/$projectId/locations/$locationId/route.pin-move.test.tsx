@@ -266,6 +266,14 @@ describe("#494: the previous revision and Mover", () => {
 		);
 	});
 
+	it("closes the computer dialog with Fechar and changes no pin", async () => {
+		const moves = screenWith(revisionPins());
+		const sheet = await openRevisionSheet();
+		await user.click(within(sheet).getByRole("button", { name: "Fechar" }));
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		expect(moves).toEqual([]);
+	});
+
 	it("leaves a move with Cancelar and writes nothing", async () => {
 		const pins = revisionPins();
 		const [first] = pins;

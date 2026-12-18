@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import {
 	Dialog,
 	DialogContent,
+	DialogFooter,
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
@@ -168,6 +169,15 @@ export function PreviousRevisionSheet({
 						<DialogTitle>{REVISION_TITLE}</DialogTitle>
 					</DialogHeader>
 					{pins}
+					<DialogFooter>
+						<Button
+							type="button"
+							variant="outline"
+							onClick={() => onOpenChange(false)}
+						>
+							Fechar
+						</Button>
+					</DialogFooter>
 				</DialogContent>
 			</Dialog>
 		);
