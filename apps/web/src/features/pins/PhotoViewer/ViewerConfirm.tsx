@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-export type Question = "replace" | "delete";
+export type Question = "replace" | "delete" | "leave";
 
 const TEXT: Record<Question, { title: string; body: string; confirm: string }> =
 	{
@@ -16,6 +16,11 @@ const TEXT: Record<Question, { title: string; body: string; confirm: string }> =
 			title: "Apagar esta foto?",
 			body: "A foto sai do pin.",
 			confirm: "Apagar",
+		},
+		leave: {
+			title: "Sair sem salvar?",
+			body: "A foto editada ainda não foi salva e vai se perder.",
+			confirm: "Sair sem salvar",
 		},
 		replace: {
 			title: "Trocar esta foto?",
@@ -51,7 +56,11 @@ export function ViewerConfirm({
 					<Button
 						type="button"
 						size="lg"
-						variant={question === "delete" ? "destructive" : "default"}
+						variant={
+							question === "delete" || question === "leave"
+								? "destructive"
+								: "default"
+						}
 						onClick={() => question && onConfirm(question)}
 					>
 						{text?.confirm}

@@ -1,5 +1,5 @@
 import type { Pin } from "@bluprint/shared";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
 	ImageUnreadableError,
 	reduceImage,
@@ -12,6 +12,12 @@ export const ADD_FAILED =
 	"Não foi possível incluir a foto. Ela continua aqui: toque em Tentar de novo.";
 export const ADD_UNREADABLE = "Não consegui abrir a foto. Escolha outra.";
 
+const unsavedByPin = new Map<string, PinPhoto[]>();
+
+export function forgetUnsavedPhotos(): void {
+	unsavedByPin.clear();
+}
+
 export function useAddPhotos(
 	projectId: string,
 	pin: Pin,
@@ -20,7 +26,13 @@ export function useAddPhotos(
 	const { add } = usePinPhotoMutations(projectId, pin.id);
 	const [adding, setAdding] = useState(false);
 	const [error, setError] = useState<string | null>(null);
-	const [unsaved, setUnsaved] = useState<PinPhoto[]>([]);
+	const [unsaved, setUnsaved] = useState<PinPhoto[]>(
+		() => unsavedByPin.get(pin.id) ?? [],
+	);
+	useEffect(() => {
+		if (unsaved.length) unsavedByPin.set(pin.id, unsaved);
+		else unsavedByPin.delete(pin.id);
+	}, [pin.id, unsaved]);
 
 	async function save(photo: PinPhoto) {
 		try {
@@ -50,8 +62,7 @@ export function useAddPhotos(
 					thumbnailId: uuidV7(),
 					image: await reduceImage(file),
 				};
-				if (!(await save(photo))) return;
-				first ??= photo.id;
+				if (await save(photo)) first ??= photo.id;
 			}
 			if (first) onAdded(first);
 		} catch (err) {

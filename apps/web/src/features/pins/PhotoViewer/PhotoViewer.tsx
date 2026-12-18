@@ -62,14 +62,17 @@ export function PhotoViewer({
 		if (stillOpen()) setCropping(false);
 	}
 
+	const leave = () => (unsaved ? setAsking("leave") : onDone());
+
 	function answer(question: Question) {
 		setAsking(null);
-		if (question === "replace") input.current?.click();
+		if (question === "leave") onDone();
+		else if (question === "replace") input.current?.click();
 		else if (onDelete) void run(onDelete);
 	}
 
 	return (
-		<Dialog open onOpenChange={(open) => !open && !busy && onDone()}>
+		<Dialog open onOpenChange={(open) => !open && !busy && leave()}>
 			<DialogContent className="max-md:top-0 max-md:left-0 max-md:h-dvh max-md:max-h-none max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:p-(--space-4) md:max-w-2xl grid-rows-[auto_1fr_auto]">
 				<div className="flex items-center justify-between gap-(--space-3)">
 					<DialogTitle>
@@ -80,7 +83,7 @@ export function PhotoViewer({
 						variant="secondary"
 						size="lg"
 						disabled={busy}
-						onClick={onDone}
+						onClick={leave}
 					>
 						<Check aria-hidden />
 						Concluir

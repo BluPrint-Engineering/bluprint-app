@@ -28,7 +28,7 @@ export function UnsavedPhoto({
 				size="icon"
 				aria-label="Tentar de novo"
 				disabled={disabled}
-				className="absolute inset-0 m-auto"
+				className="absolute bottom-0 left-1/2 -translate-x-1/2"
 				onClick={onRetry}
 			>
 				<RotateCw aria-hidden />
@@ -39,7 +39,7 @@ export function UnsavedPhoto({
 				variant="ghost"
 				aria-label="Descartar foto não salva"
 				disabled={disabled}
-				className="absolute top-0.5 right-0.5 size-7 rounded-full bg-black/60 text-white after:absolute after:-inset-2 hover:bg-black/70 hover:text-white"
+				className="absolute top-0.5 right-0.5 size-7 rounded-full bg-black/60 text-white after:absolute after:-inset-1 hover:bg-black/70 hover:text-white"
 				onClick={onDiscard}
 			>
 				<X aria-hidden />

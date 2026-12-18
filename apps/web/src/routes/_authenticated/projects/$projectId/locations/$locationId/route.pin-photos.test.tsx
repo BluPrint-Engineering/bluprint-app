@@ -2,6 +2,7 @@ import type { Pin, Plan, ProjectSummary, Room } from "@bluprint/shared";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { forgetUnsavedPhotos } from "@/features/pins/PinDetail/useAddPhotos";
 import { api, ninth, OBRA, pathOf, several } from "@/test/locationPage";
 import { nth } from "@/test/nth";
 import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
@@ -100,6 +101,13 @@ function summaryOf(pin: Pin) {
 	};
 }
 
+const reduced = {
+	photo: new Blob(["p"], { type: "image/jpeg" }),
+	thumbnail: new Blob(["t"], { type: "image/jpeg" }),
+	width: 800,
+	height: 600,
+};
+
 type Call = { method: string; path: string; body: unknown };
 
 function open(pin: Pin, summary: ProjectSummary = OBRA) {
@@ -166,6 +174,7 @@ async function openPhoto(pin: Pin, position = 1) {
 
 afterEach(() => {
 	cleanup();
+	forgetUnsavedPhotos();
 	vi.unstubAllGlobals();
 	vi.clearAllMocks();
 	localStorage.clear();
@@ -388,5 +397,79 @@ describe("#600: photos of a saved pin", () => {
 		for (const name of ["Girar", "Recortar", "Trocar", "Apagar"]) {
 			expect(within(viewer).queryByRole("button", { name })).toBeNull();
 		}
+	});
+
+	it("keeps an unsaved added photo when the person leaves the pin and comes back", async () => {
+		reduceImage.mockResolvedValue(reduced);
+		uploadPhoto.mockRejectedValue(new Error("offline"));
+		open(pinOf(1));
+		const user = userEvent.setup({ delay: null });
+		const title = { name: /Registro pingando/ };
+		await user.click(await screen.findByRole("button", title));
+		await user.upload(
+			await screen.findByTestId("photo-input"),
+			new File(["x"], "a.jpg", { type: "image/jpeg" }),
+		);
+		expect(await screen.findByAltText("Foto ainda não salva")).toBeVisible();
+		await user.click(screen.getByRole("button", { name: "Pins" }));
+		await user.click(await screen.findByRole("button", title));
+		expect(await screen.findByAltText("Foto ainda não salva")).toBeVisible();
+	});
+
+	it("keeps every chosen photo in the row when the first one fails to save", async () => {
+		reduceImage.mockResolvedValue(reduced);
+		uploadPhoto.mockRejectedValue(new Error("offline"));
+		open(pinOf(0));
+		const user = userEvent.setup({ delay: null });
+		await user.click(
+			await screen.findByRole("button", { name: /Registro pingando/ }),
+		);
+		await user.upload(
+			await screen.findByTestId("photo-input"),
+			["a", "b"].map(
+				(n) => new File(["x"], `${n}.jpg`, { type: "image/jpeg" }),
+			),
+		);
+		await waitFor(() =>
+			expect(screen.getAllByAltText("Foto ainda não salva")).toHaveLength(2),
+		);
+	});
+
+	it("counts an unsaved photo toward the three-photo limit", async () => {
+		reduceImage.mockResolvedValue(reduced);
+		uploadPhoto.mockRejectedValue(new Error("offline"));
+		open(pinOf(2));
+		const user = userEvent.setup({ delay: null });
+		await user.click(
+			await screen.findByRole("button", { name: /Registro pingando/ }),
+		);
+		await user.upload(
+			await screen.findByTestId("photo-input"),
+			new File(["x"], "a.jpg", { type: "image/jpeg" }),
+		);
+		expect(await screen.findByAltText("Foto ainda não salva")).toBeVisible();
+		expect(screen.queryByRole("button", { name: "Foto" })).toBeNull();
+	});
+
+	it("asks before leaving the viewer with an edit that was not saved", async () => {
+		rotateImage.mockResolvedValue(reduced);
+		uploadPhoto.mockRejectedValue(new Error("offline"));
+		open(pinOf(1));
+		const { user, viewer } = await openPhoto(pinOf(1));
+		await user.click(within(viewer).getByRole("button", { name: "Girar" }));
+		await within(viewer).findByRole("button", { name: "Tentar de novo" });
+		await user.click(within(viewer).getByRole("button", { name: "Concluir" }));
+		const ask = await screen.findByRole("alertdialog");
+		await user.click(within(ask).getByRole("button", { name: "Cancelar" }));
+		expect(
+			await within(viewer).findByRole("button", { name: "Tentar de novo" }),
+		).toBeVisible();
+		await user.click(within(viewer).getByRole("button", { name: "Concluir" }));
+		await user.click(
+			within(await screen.findByRole("alertdialog")).getByRole("button", {
+				name: "Sair sem salvar",
+			}),
+		);
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 	});
 });
