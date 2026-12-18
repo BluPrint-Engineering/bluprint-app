@@ -123,17 +123,29 @@ ask() {
   printf -v "$key" '%s' "$input"
 }
 
-# ask_secret KEY "Prompt" is like ask, but input is hidden.
+# ask_secret KEY "Prompt" is like ask, but input is hidden. Fails without
+# asking when the terminal can't hide input, and when it can't restore it.
 ask_secret() {
   local key="$1" prompt="$2" current input rc=0
+  local cannot_hide="This terminal can't hide what you type, so $key isn't asked here."
   current=$(_existing "$key" || true)
+  _SECRET_TTY=$(stty -g 2>/dev/null) || { warn "$cannot_hide"; return 1; }
+  trap 'stty "$_SECRET_TTY" 2>/dev/null; printf "\n"; exit 130' INT TERM
+  # read -s turns echo off only once it starts reading, after the prompt shows, so a paste in between would show.
+  stty -echo 2>/dev/null || { trap - INT TERM; warn "$cannot_hide"; return 1; }
   if [[ -n "$current" ]]; then
     printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
   else
     printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
   fi
-  read -rs input || rc=1
+  read -r input || rc=1
   printf '\n'
+  if ! stty "$_SECRET_TTY" 2>/dev/null; then
+    trap - INT TERM
+    warn "The terminal couldn't be restored after $key: run stty sane before typing anything else."
+    return 1
+  fi
+  trap - INT TERM
   if (( rc )) && [[ -z "$input" ]]; then return 1; fi
   [[ -z "$input" && -n "$current" ]] && input="$current"
   printf -v "$key" '%s' "$input"
@@ -207,9 +219,9 @@ finish() {
 ok() { printf '  %s✓%s %s\n' "$GREEN" "$RESET" "$1"; }
 
 # ask_key KEY "Prompt" REGEX "what it should look like" reads a secret with echo off before the prompt is
-# printed, because the library's ask_secret prints first and a paste landing in between would show. The
-# Ctrl-C restore is in place before echo changes; the wizard refuses to ask when echo can't be turned off and
-# stops when the terminal can't be restored. It asks until the answer matches, so a paste slip stops here.
+# printed, so a paste landing the moment it shows stays hidden. The Ctrl-C restore is in place before echo
+# changes; the wizard refuses to ask when echo can't be turned off and stops when the terminal can't be
+# restored. It asks until the answer matches, so a paste slip stops here.
 ask_key() {
   local key="$1" prompt="$2" pattern="$3" shape="$4" input read_ok=1
   local hide_failed="This terminal can't hide what you type, so the key would show."
