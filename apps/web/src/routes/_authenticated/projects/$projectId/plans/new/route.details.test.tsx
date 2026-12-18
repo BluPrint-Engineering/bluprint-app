@@ -1,6 +1,8 @@
+import type { ListedPlan, Plan } from "@bluprint/shared";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { planImageLink } from "@/test/planImageLink";
 import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
 import { floor, structureOf, tower } from "@/test/structureApi/builders";
 import { combine } from "@/test/structureApi/combine";
@@ -16,14 +18,15 @@ const catalog = [
 	catalogDiscipline("Hidráulica", { type: "base" }),
 	catalogDiscipline("Paisagismo", { type: "extra" }),
 ];
+const PLAN_FILE = "0190b100-0000-7000-8000-000000000013";
 const fileIds: string[] = [];
 
-function plan(locationId: string, name: string) {
+function plan(locationId: string, name: string): Plan {
 	return {
 		id: "0190b100-0000-7000-8000-000000000012",
 		locationId,
 		disciplineId: GERAL,
-		fileId: "0190b100-0000-7000-8000-000000000013",
+		fileId: PLAN_FILE,
 		width: 8,
 		height: 8,
 		name,
@@ -46,7 +49,11 @@ function api(
 			if (url.pathname === `${base}/disciplines`)
 				return json({ items: catalog });
 			if (url.pathname === `${base}/locations/${origin}/plans`) {
-				return json({ items: [plan(origin, "Térreo")] });
+				const listed: ListedPlan = {
+					...plan(origin, "Térreo"),
+					imageUrl: planImageLink(PLAN_FILE),
+				};
+				return json({ items: [listed] });
 			}
 			if (url.pathname === `${base}/files` && init?.method === "POST") {
 				if (failUploads.left > 0) {
