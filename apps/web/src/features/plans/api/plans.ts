@@ -19,11 +19,17 @@ export function locationPlansQueryOptions(
 
 export function useRereadLocationPlans(projectId: string, locationId: string) {
 	const queryClient = useQueryClient();
-	return () =>
-		queryClient.fetchQuery({
-			...locationPlansQueryOptions(projectId, locationId),
+	return async () => {
+		const options = locationPlansQueryOptions(projectId, locationId);
+		// TanStack Query joins a read already running, and one the connection paused waits for it to return; the image retry needs a read that settles now
+		await queryClient.cancelQueries({
+			queryKey: options.queryKey,
+			exact: true,
+		});
+		return queryClient.query({
+			...options,
 			retry: false,
-			// TanStack Query holds an offline read until the connection returns; the image retry must not wait on it
 			networkMode: "always",
 		});
+	};
 }

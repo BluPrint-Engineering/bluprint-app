@@ -32,10 +32,6 @@ export const planSchema = z.object({
 		description:
 			"The plan's image, a confirmed `plan` file of the project; `GET /api/files/{fileId}` opens it. Plans saved together at several locations share it.",
 	}),
-	imageUrl: z.url().meta({
-		description:
-			"A signed link that opens the plan's image straight from storage: the one `GET /api/files/{fileId}` redirects to. It keeps one address until the hour turns, so a browser reuses the image it already downloaded, and it opens the image until 5 minutes past that turn; reading the plans again gives a fresh one.",
-	}),
 	width: z.int().positive().meta({
 		description:
 			"The image's width in pixels, as a browser shows it; a pin's horizontal position is a fraction of it.",
@@ -62,8 +58,15 @@ export const planSchema = z.object({
 	}),
 });
 
+export const listedPlanSchema = planSchema.extend({
+	imageUrl: z.url().meta({
+		description:
+			"A signed link that opens the plan's image straight from storage: the one `GET /api/files/{fileId}` redirects to. It keeps one address until the hour turns, so a browser reuses the image it already downloaded, and it opens the image until 5 minutes past that turn; reading the plans again gives a fresh one.",
+	}),
+});
+
 export const planListSchema = z.object({
-	items: z.array(planSchema).meta({
+	items: z.array(listedPlanSchema).meta({
 		description:
 			"The location's plans, current ones and previous revisions, grouped by discipline in the order the disciplines are listed; in each discipline the current plan comes first, then the previous revisions, newest first.",
 	}),
@@ -105,6 +108,7 @@ export const planParamsSchema = projectParamsSchema.extend({
 });
 
 export type Plan = z.infer<typeof planSchema>;
+export type ListedPlan = z.infer<typeof listedPlanSchema>;
 export type PlanList = z.infer<typeof planListSchema>;
 export type SavedPlans = z.infer<typeof savedPlansSchema>;
 export type CreatePlan = z.infer<typeof createPlanSchema>;

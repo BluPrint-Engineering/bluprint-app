@@ -1,4 +1,4 @@
-import type { Plan } from "@bluprint/shared";
+import type { ListedPlan } from "@bluprint/shared";
 import type { CSSProperties, ReactNode, Ref } from "react";
 import { DisciplineDot } from "@/components/DisciplineDot";
 import { LoadFailure } from "@/components/LoadFailure";
@@ -23,7 +23,7 @@ export function PlanImage({
 	ref,
 }: {
 	projectId: string;
-	plan: Plan;
+	plan: ListedPlan;
 	color: string | null;
 	markers: readonly PlanMarker[];
 	selectedId?: string | null;
@@ -70,7 +70,7 @@ export function PlanImage({
 				selectedId={selectedId}
 				{...(onMarkerSelect && { onMarkerSelect })}
 				draft={draft}
-				{...(onPlanTap && { onPlanTap })}
+				{...(onPlanTap && image.drawn && { onPlanTap })}
 				padding={
 					short
 						? `var(--space-2) ${sides}`

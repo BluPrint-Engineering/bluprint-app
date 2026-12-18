@@ -1,4 +1,4 @@
-import type { Pin, Plan } from "@bluprint/shared";
+import type { ListedPlan, Pin } from "@bluprint/shared";
 import { screen } from "@testing-library/react";
 import { api, ninth, OBRA, pathOf, several } from "@/test/locationPage";
 import { nth } from "@/test/nth";
@@ -53,7 +53,7 @@ export function pinsPage(): Page {
 			},
 		],
 	};
-	const plan: Plan = {
+	const plan: ListedPlan = {
 		id: planId,
 		locationId: unit.id,
 		disciplineId: general.id,

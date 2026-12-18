@@ -1,4 +1,4 @@
-import type { CreatePin, Pin } from "@bluprint/shared";
+import type { CreatePin, Pin, Plan } from "@bluprint/shared";
 import { eq } from "drizzle-orm";
 import request from "supertest";
 import type { Person } from "../../test/auth-support";
@@ -16,7 +16,6 @@ import {
 	FILE_KEPT,
 	LONG_AGO,
 	lastActivity,
-	type PlanFields,
 	planFile,
 	planRows,
 	plansAt,
@@ -32,7 +31,7 @@ const world = useFilesWorld();
 
 async function pinned(
 	site: Site,
-	plan: PlanFields,
+	plan: Plan,
 	extraPhotos = 0,
 ): Promise<CreatePin> {
 	const input = await pinInput(world, site.projectId, plan.id, site.hidraulica);
@@ -64,8 +63,8 @@ async function revisions(
 	names: string[],
 	locationId = site.unit901,
 	disciplineId = site.hidraulica,
-): Promise<PlanFields[]> {
-	const plans: PlanFields[] = [];
+): Promise<Plan[]> {
+	const plans: Plan[] = [];
 	for (const name of names) {
 		plans.push(await savePinPlan(world, site, locationId, disciplineId, name));
 	}

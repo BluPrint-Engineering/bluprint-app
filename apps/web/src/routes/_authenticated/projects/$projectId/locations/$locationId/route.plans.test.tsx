@@ -1,7 +1,8 @@
-import type { Plan } from "@bluprint/shared";
+import type { ListedPlan } from "@bluprint/shared";
+import { focusManager, onlineManager } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { api, ninth, OBRA, pathOf, several } from "@/test/locationPage";
 import { nth } from "@/test/nth";
 import { planFile, planImageLink } from "@/test/planImageLink";
@@ -24,7 +25,11 @@ const catalog = [general, plumbing, electric, painting, pool];
 const unit = nth(ninth.units, 0);
 const hall = nth(ninth.commonAreas, 0);
 
-function plan(name: string, disciplineId: string, pendingPins: number): Plan {
+function plan(
+	name: string,
+	disciplineId: string,
+	pendingPins: number,
+): ListedPlan {
 	return {
 		id: nextId(),
 		locationId: unit.id,
@@ -48,7 +53,7 @@ function open(
 		disciplines = () => json({ items: catalog }),
 		plans = () => json({ items }),
 	}: {
-		items?: Plan[];
+		items?: ListedPlan[];
 		status?: "active" | "delivered";
 		disciplines?: () => Promise<Response>;
 		plans?: () => Promise<Response>;
@@ -212,7 +217,12 @@ describe("#622: a plan image that does not open", () => {
 	const name = "Planta: Planta baixa 901";
 	const failure = "Não foi possível abrir a imagem da planta";
 
-	function openCounting(listed: () => Plan) {
+	afterEach(() => {
+		onlineManager.setOnline(true);
+		focusManager.setFocused(undefined);
+	});
+
+	function openCounting(listed: () => ListedPlan) {
 		const reads = { count: 0 };
 		open(pathOf(unit.id), {
 			plans: () => {
@@ -247,6 +257,32 @@ describe("#622: a plan image that does not open", () => {
 
 		expect(await nextDrawing(first)).toHaveAttribute("src", listed.imageUrl);
 		expect(reads.count).toBe(before + 1);
+		expect(screen.queryByText(failure)).not.toBeInTheDocument();
+	});
+
+	it("reads the plans again while a read paused for the connection waits, and opens the image from the link read", async () => {
+		const current = plan("Planta baixa 901", general.id, 0);
+		let listed = current;
+		const { queryClient } = open(pathOf(unit.id), {
+			plans: () => json({ items: [listed] }),
+		});
+		const first = await screen.findByRole("img", { name });
+		onlineManager.setOnline(false);
+		focusManager.setFocused(true);
+		await waitFor(() =>
+			expect(
+				queryClient.getQueryCache().find({ queryKey: ["plans"], exact: false })
+					?.state.fetchStatus,
+			).toBe("paused"),
+		);
+
+		listed = {
+			...current,
+			imageUrl: planImageLink(current.fileId, "20261214T180000Z"),
+		};
+		fireEvent.error(first);
+
+		expect(await nextDrawing(first)).toHaveAttribute("src", listed.imageUrl);
 		expect(screen.queryByText(failure)).not.toBeInTheDocument();
 	});
 

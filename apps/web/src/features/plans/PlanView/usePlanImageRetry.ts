@@ -7,6 +7,7 @@ export function usePlanImageRetry(projectId: string, locationId: string) {
 	const rereadPlans = useRereadLocationPlans(projectId, locationId);
 	const [phase, setPhase] = useState<ImagePhase>("showing");
 	const [attempt, setAttempt] = useState(0);
+	const [drawn, setDrawn] = useState(true);
 	const retried = useRef(false);
 
 	function rereadAndRetry() {
@@ -22,13 +23,16 @@ export function usePlanImageRetry(projectId: string, locationId: string) {
 	return {
 		phase,
 		attempt,
+		drawn,
 		onImageError() {
 			if (phase !== "showing") return;
+			setDrawn(false);
 			if (retried.current) setPhase("failed");
 			else rereadAndRetry();
 		},
 		onImageLoad() {
 			retried.current = false;
+			setDrawn(true);
 		},
 		retry: rereadAndRetry,
 	};

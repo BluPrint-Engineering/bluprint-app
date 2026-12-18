@@ -1,8 +1,8 @@
 import {
+	type ListedPlan,
 	PIN_NOT_FOUND,
 	type Pin,
 	type PinEvent,
-	type Plan,
 	PROJECT_DELIVERED,
 	type ProjectAccessRole,
 	type Room,
@@ -39,7 +39,7 @@ const bathroom: Room = {
 	typologyRoomId: null,
 	renamed: false,
 };
-const plan: Plan = {
+const plan: ListedPlan = {
 	id: nextId(),
 	locationId: unit.id,
 	disciplineId: general.id,

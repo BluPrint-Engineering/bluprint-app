@@ -1,4 +1,4 @@
-import type { Pin, Plan, ProjectSummary, Room } from "@bluprint/shared";
+import type { ListedPlan, Pin, ProjectSummary, Room } from "@bluprint/shared";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -41,7 +41,7 @@ const sala: Room = {
 	typologyRoomId: null,
 	renamed: false,
 };
-const plan: Plan = {
+const plan: ListedPlan = {
 	id: nextId(),
 	locationId: unit.id,
 	disciplineId: general.id,

@@ -8,6 +8,7 @@ import {
 	PASSWORD,
 	Person,
 } from "../../test/auth-support";
+import { freezeDate } from "../../test/fake-date";
 import {
 	db,
 	defaultRoleOf,
@@ -25,22 +26,6 @@ import {
 const SESSION_TOKEN = "better-auth.session_token";
 const SESSION_DATA = "better-auth.session_data";
 const COOKIE_CACHE_EXPIRED_MS = 5 * 60 * 1000 + 1000;
-const REAL_TIMERS_EXCEPT_DATE = [
-	"hrtime",
-	"nextTick",
-	"performance",
-	"queueMicrotask",
-	"requestAnimationFrame",
-	"cancelAnimationFrame",
-	"requestIdleCallback",
-	"cancelIdleCallback",
-	"setImmediate",
-	"clearImmediate",
-	"setInterval",
-	"clearInterval",
-	"setTimeout",
-	"clearTimeout",
-] as const;
 
 let admin: Person;
 let manager: Person;
@@ -119,8 +104,7 @@ describe("DELETE /api/organization/people/:userId", () => {
 		expectProblem(await organization(), 404, "ORGANIZATION_NOT_FOUND");
 		expectProblem(await project(), 404, "PROJECT_NOT_FOUND");
 
-		jest.useFakeTimers({ doNotFake: [...REAL_TIMERS_EXCEPT_DATE] });
-		jest.setSystemTime(Date.now() + COOKIE_CACHE_EXPIRED_MS);
+		freezeDate(Date.now() + COOKIE_CACHE_EXPIRED_MS);
 
 		expectProblem(await organization(), 401, "UNAUTHORIZED");
 		expectProblem(await project(), 401, "UNAUTHORIZED");

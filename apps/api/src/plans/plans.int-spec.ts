@@ -1,4 +1,5 @@
 import type { Plan, PlanList } from "@bluprint/shared";
+import { freezeDate } from "../../test/fake-date";
 import { FIXTURES, fixtureBytes } from "../../test/fixtures/files-fixtures";
 import { bytesBehind, useFilesWorld } from "../../test/files-support";
 import {
@@ -7,7 +8,6 @@ import {
 	LONG_AGO,
 	lastActivity,
 	locationPlansPath,
-	type PlanFields,
 	planFile,
 	planRows,
 	plansAt,
@@ -15,7 +15,6 @@ import {
 	save,
 	saved,
 	setActivityLongAgo,
-	withoutLink,
 } from "../../test/plans-support";
 
 const world = useFilesWorld();
@@ -270,34 +269,6 @@ describe("GET /api/projects/:id/locations/:locationId/plans", () => {
 		]);
 	});
 
-	test("#622: hands each plan the link the file route redirects to, which opens the image", async () => {
-		const site = await createSite(world);
-		const fileId = await planFile(world, site.projectId);
-		await saved(world.manager, site.projectId, {
-			fileId,
-			name: "Planta R00",
-			disciplineId: site.geral,
-			locationIds: [site.unit901],
-		});
-		const linkListed = async () => {
-			const res = await world.assistant.agent.get(
-				locationPlansPath(site.projectId, site.unit901),
-			);
-			expect(res.status).toBe(200);
-			return (res.body as PlanList).items[0]!.imageUrl;
-		};
-
-		const before = await linkListed();
-		const redirect = await world.assistant.agent.get(`/api/files/${fileId}`);
-		const after = await linkListed();
-
-		expect(redirect.status).toBe(302);
-		expect([before, after]).toContain(redirect.headers.location);
-		expect(await bytesBehind(before)).toEqual(
-			fixtureBytes(FIXTURES.planPng.name),
-		);
-	});
-
 	test("answers an empty list for a tower and for a location without plans", async () => {
 		const site = await createSite(world);
 
@@ -320,10 +291,70 @@ describe("GET /api/projects/:id/locations/:locationId/plans", () => {
 		expect(res.status).toBe(404);
 		expect(res.body).toMatchObject({ code: "LOCATION_NOT_FOUND" });
 	});
+
+	describe("#622: the signed link to each plan's image", () => {
+		const HOUR_MS = 60 * 60 * 1000;
+
+		afterEach(() => {
+			jest.useRealTimers();
+		});
+
+		async function onePlanListed() {
+			const site = await createSite(world);
+			const fileId = await planFile(world, site.projectId);
+			await saved(world.manager, site.projectId, {
+				fileId,
+				name: "Planta R00",
+				disciplineId: site.geral,
+				locationIds: [site.unit901],
+			});
+			return {
+				fileId,
+				link: async () => {
+					const res = await world.assistant.agent.get(
+						locationPlansPath(site.projectId, site.unit901),
+					);
+					expect(res.status).toBe(200);
+					return (res.body as PlanList).items[0]!.imageUrl;
+				},
+				redirect: async () => {
+					const res = await world.assistant.agent.get(`/api/files/${fileId}`);
+					expect(res.status).toBe(302);
+					return res.headers.location;
+				},
+			};
+		}
+
+		test("is the link the file route redirects to in the same hour, and it opens the image", async () => {
+			const listed = await onePlanListed();
+			freezeDate(Date.now());
+
+			const link = await listed.link();
+
+			expect(await listed.redirect()).toBe(link);
+			expect(await listed.link()).toBe(link);
+			expect(await bytesBehind(link)).toEqual(
+				fixtureBytes(FIXTURES.planPng.name),
+			);
+		});
+
+		test("is a new link once the hour turns, the one the file route then redirects to", async () => {
+			const listed = await onePlanListed();
+			const now = Date.now();
+			freezeDate(now);
+			const before = await listed.link();
+
+			jest.setSystemTime(Math.floor(now / HOUR_MS) * HOUR_MS + HOUR_MS);
+			const after = await listed.link();
+
+			expect(after).not.toBe(before);
+			expect(await listed.redirect()).toBe(after);
+		});
+	});
 });
 
 describe("PATCH /api/projects/:id/plans/:planId", () => {
-	async function onePlan(): Promise<{ projectId: string; plan: PlanFields }> {
+	async function onePlan(): Promise<{ projectId: string; plan: Plan }> {
 		const site = await createSite(world);
 		const fileId = await planFile(world, site.projectId);
 		const [plan] = await saved(world.manager, site.projectId, {
@@ -342,7 +373,7 @@ describe("PATCH /api/projects/:id/plans/:planId", () => {
 		const res = await rename(world.assistant, projectId, plan.id, "  Térreo  ");
 
 		expect(res.status).toBe(200);
-		expect(withoutLink(res.body as Plan)).toEqual({ ...plan, name: "Térreo" });
+		expect(res.body).toEqual({ ...plan, name: "Térreo" });
 		expect(await plansAt(world.manager, projectId, plan.locationId)).toEqual([
 			{ ...plan, name: "Térreo" },
 		]);

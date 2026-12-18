@@ -89,7 +89,9 @@ export function PlanView({
 	const current = currentPlans(all);
 	const move = useMoveFlow(projectId, (to) => onSelect(to.id));
 	const fromRoute = current.find(({ id }) => id === planId) ?? current[0];
-	const selected = move.moving?.to ?? move.landedOn ?? fromRoute;
+	const moveTarget = move.moving?.to ?? move.landedOn;
+	const selected =
+		(moveTarget && all.find(({ id }) => id === moveTarget.id)) ?? fromRoute;
 	const { landedOn, release } = move;
 	useEffect(() => {
 		if (landedOn && fromRoute?.id === landedOn.id) release();

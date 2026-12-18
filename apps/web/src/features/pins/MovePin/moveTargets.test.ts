@@ -1,6 +1,5 @@
 import type { Plan } from "@bluprint/shared";
 import { describe, expect, it } from "vitest";
-import { planFile } from "@/test/planImageLink";
 import {
 	moveTargetsOf,
 	pendingInRevisions,
@@ -23,7 +22,7 @@ function plan(
 		id,
 		locationId: "u901",
 		disciplineId,
-		...planFile(`file-${id}`),
+		fileId: `file-${id}`,
 		width: 1600,
 		height: 1131,
 		name: id,

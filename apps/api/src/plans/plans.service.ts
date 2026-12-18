@@ -27,13 +27,12 @@ import {
 	PlansRepository,
 } from "./plans.repository";
 
-function toPlan(row: PlanRow, pendingPins: number, imageUrl: string): Plan {
+function toPlan(row: PlanRow, pendingPins: number): Plan {
 	return {
 		id: row.id,
 		locationId: row.locationId,
 		disciplineId: row.disciplineId,
 		fileId: row.fileId,
-		imageUrl,
 		width: row.width,
 		height: row.height,
 		name: row.name,
@@ -107,7 +106,10 @@ export class PlansService {
 			[...kept, ...saved].map((row) => [row.locationId, row]),
 		);
 		const rows = locationIds.map((id) => byLocation.get(id)!);
-		return { items: await this.present(projectId, rows) };
+		const pending = await this.pendingOf(projectId, rows);
+		return {
+			items: rows.map((row) => toPlan(row, pending.get(row.id) ?? 0)),
+		};
 	}
 
 	async list(
@@ -120,7 +122,15 @@ export class PlansService {
 		if (!found) throw locationNotFound();
 
 		const rows = await this.plans.listAt(projectId, locationId);
-		return { items: await this.present(projectId, rows) };
+		const pending = await this.pendingOf(projectId, rows);
+		return {
+			items: await Promise.all(
+				rows.map(async (row) => ({
+					...toPlan(row, pending.get(row.id) ?? 0),
+					imageUrl: await this.files.readUrl(row.storageKey),
+				})),
+			),
+		};
 	}
 
 	@Transactional()
@@ -136,24 +146,14 @@ export class PlansService {
 		const renamed = await this.plans.rename(projectId, planId, name);
 		if (!renamed) throw planNotFound();
 
-		const [plan] = await this.present(projectId, [renamed]);
-		return plan!;
+		const pending = await this.pendingOf(projectId, [renamed]);
+		return toPlan(renamed, pending.get(renamed.id) ?? 0);
 	}
 
-	private async present(
-		projectId: string,
-		rows: readonly PlanRow[],
-	): Promise<Plan[]> {
-		const pending = await this.counts.byPlan(
+	private pendingOf(projectId: string, rows: readonly PlanRow[]) {
+		return this.counts.byPlan(
 			projectId,
 			rows.map(({ id }) => id),
-		);
-		const imageUrls = await this.files.readUrls(
-			projectId,
-			rows.map(({ fileId }) => fileId),
-		);
-		return rows.map((row) =>
-			toPlan(row, pending.get(row.id) ?? 0, imageUrls.get(row.fileId)!),
 		);
 	}
 

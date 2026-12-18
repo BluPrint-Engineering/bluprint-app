@@ -2,7 +2,9 @@ import type {
 	CreatePlan,
 	FileContentType,
 	FilePurpose,
+	ListedPlan,
 	Plan,
+	PlanList,
 } from "@bluprint/shared";
 import { eq, inArray } from "drizzle-orm";
 import {
@@ -120,9 +122,7 @@ export const rename = (
 export const removePlan = (person: Person, projectId: string, planId: string) =>
 	person.agent.delete(plansPath(projectId, `/${planId}`));
 
-export type PlanFields = Omit<Plan, "imageUrl">;
-
-export function withoutLink(plan: Plan): PlanFields {
+export function withoutLink(plan: ListedPlan): Plan {
 	const { imageUrl, ...fields } = plan;
 	return fields;
 }
@@ -131,20 +131,20 @@ export async function saved(
 	person: Person,
 	projectId: string,
 	body: CreatePlan,
-): Promise<PlanFields[]> {
+): Promise<Plan[]> {
 	const res = await save(person, projectId, body);
 	expect(res.status).toBe(201);
-	return (res.body as { items: Plan[] }).items.map(withoutLink);
+	return (res.body as { items: Plan[] }).items;
 }
 
 export async function plansAt(
 	person: Person,
 	projectId: string,
 	locationId: string,
-): Promise<PlanFields[]> {
+): Promise<Plan[]> {
 	const res = await person.agent.get(locationPlansPath(projectId, locationId));
 	expect(res.status).toBe(200);
-	return (res.body as { items: Plan[] }).items.map(withoutLink);
+	return (res.body as PlanList).items.map(withoutLink);
 }
 
 export async function planRows(world: FilesWorld, projectId: string) {
