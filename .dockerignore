@@ -12,3 +12,4 @@ scripts
 **/.playwright-mcp
 apps/web
 apps/e2e
+apps/api/seed-assets

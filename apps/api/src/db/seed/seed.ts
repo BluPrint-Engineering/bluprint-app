@@ -13,8 +13,6 @@ import { ProjectsRepository } from "../../projects/projects.repository";
 import { DATABASE, Database, DatabaseAdapter } from "../database.module";
 import { session, user } from "../schema";
 import { organizations, people, platformAdmin } from "./fixture";
-import { describeAccountRoles } from "./seed-summary";
-import { assertSafeToWipe } from "./seed-guards";
 import { seedOrganizations } from "./seed-organizations";
 import { assertReservationsFit } from "./seed-units";
 import { resolveSeedTarget } from "./seed-target";
@@ -50,29 +48,16 @@ async function signUpPeople(
 }
 
 function reportSeed(target: ReturnType<typeof resolveSeedTarget>): void {
-	if (target.kind === "local") {
-		console.log(
-			`Seeded ${people.length} accounts, password "${target.password}":`,
-		);
-		for (const person of people) {
-			console.log(`  ${person.email}`);
-		}
-		return;
-	}
 	console.log(
-		`Seeded ${people.length} accounts on ${target.host}, all with SEED_PASSWORD:`,
+		`Seeded ${people.length} accounts, password "${target.password}":`,
 	);
-	for (const { email, roles } of describeAccountRoles(
-		people,
-		organizations,
-		platformAdmin,
-	)) {
-		console.log(`  ${email}  ${roles}`);
+	for (const person of people) {
+		console.log(`  ${person.email}`);
 	}
 }
 
 async function main(): Promise<void> {
-	const target = resolveSeedTarget(env.DATABASE_URL, process.env, people);
+	const target = resolveSeedTarget(env.DATABASE_URL, process.env);
 	organizations.forEach(assertReservationsFit);
 	const app = await openSeedApp();
 	const db = app.get<Database>(DATABASE);
@@ -81,7 +66,6 @@ async function main(): Promise<void> {
 
 	try {
 		await app.get(ClsService).run(async () => {
-			if (target.kind === "remote") await assertSafeToWipe(db, target.host);
 			// organization cascades to member/license/project/project_member; user cascades to session/account
 			await db.execute(
 				sql`TRUNCATE TABLE "user", "verification", "organization" CASCADE`,

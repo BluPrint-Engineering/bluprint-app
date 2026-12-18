@@ -49,6 +49,7 @@ export interface SeedTower {
 export interface SeedDiscipline {
 	name: string;
 	appliesEverywhere: boolean;
+	hasOwnPlan?: boolean;
 	turnedOn?: SeedAreaRef[];
 	turnedOff?: SeedAreaRef[];
 }
