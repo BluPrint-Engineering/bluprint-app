@@ -13,7 +13,7 @@ import {
 import { withNewTypology } from "../../draft/wizardDraftEdits";
 import type { WizardDraft } from "../../draft/wizardDraftFormat";
 import type { DraftErrors } from "../../draft/wizardDraftValidation";
-import { FOCUS_BLOCK } from "../useGoToField";
+import { FOCUS_BLOCK } from "../fieldStyles";
 import { AreaGroup } from "./AreaGroup";
 import { FloorAreaForm } from "./FloorAreaForm";
 import { FloorAreaList } from "./FloorAreaList";

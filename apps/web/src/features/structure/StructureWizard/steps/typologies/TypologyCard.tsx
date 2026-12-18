@@ -15,7 +15,7 @@ import {
 	type DraftErrors,
 	typologyFieldId,
 } from "../../draft/wizardDraftValidation";
-import { FOCUS_CARD } from "../useGoToField";
+import { FOCUS_CARD } from "../fieldStyles";
 
 export const typologyCardId = (key: string) => `${key}-card`;
 
