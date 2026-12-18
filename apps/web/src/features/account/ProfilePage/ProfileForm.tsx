@@ -94,6 +94,7 @@ export function ProfileForm({
 			<ProfilePhoto
 				name={user.name}
 				image={photo === "removed" ? null : (photo?.dataUrl ?? user.image)}
+				disabled={update.isPending}
 				onChange={(next) => {
 					update.reset();
 					setPhoto(next);

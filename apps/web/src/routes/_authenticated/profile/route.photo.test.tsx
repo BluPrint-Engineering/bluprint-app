@@ -39,6 +39,7 @@ vi.mock("@/features/account/photo/reduceProfilePhoto", async (original) => ({
 	...(await import("@/test/profilePhotoReading")).photoReading,
 }));
 
+const VAUL_IGNORES_DRAGS_AFTER_OPENING_MS = 500;
 const WITH_PHOTO = "Foto de perfil: trocar ou remover";
 const WITHOUT_PHOTO = "Adicionar foto";
 const NAME = signedIn.user.name;
@@ -151,8 +152,7 @@ describe("#590: the profile photo in Meu perfil", () => {
 		const editor = await loadCrop(600, 1000);
 		within(editor).getByTestId("crop-hole").getBoundingClientRect = () =>
 			({ width: 200, height: 200 }) as DOMRect;
-		// vaul ignores drags in the first 500 ms after the sheet opens, and a person looks at the photo first.
-		vi.setSystemTime(Date.now() + 1000);
+		vi.setSystemTime(Date.now() + 2 * VAUL_IGNORES_DRAGS_AFTER_OPENING_MS);
 		const area = within(editor).getByTestId("crop-area");
 		fireEvent.pointerDown(area, { pointerId: 1, clientX: 100, clientY: 100 });
 		fireEvent.pointerMove(area, { pointerId: 1, clientX: 100, clientY: 160 });
@@ -292,6 +292,51 @@ describe("#590: the profile photo in Meu perfil", () => {
 		expect(sent.map(({ url, body }) => [url, body])).toEqual([
 			["/api/me/profile", { name: "Ana Souza" }],
 		]);
+	});
+
+	function heldSave() {
+		let release: (image: string | null) => void = () => {};
+		const answered = new Promise<Response>((resolve) => {
+			release = (image) =>
+				resolve(new Response(JSON.stringify({ name: "Ana Souza", image })));
+		});
+		const answer: PhotoAnswer = (request) =>
+			request.method === "PATCH" ? answered : undefined;
+		return { answer, release: (image: string | null) => release(image) };
+	}
+
+	test.each(["phone", "desktop"] as const)(
+		"while Salvar is in flight on %s, a tap on the photo opens nothing and Perfil salvo. still shows",
+		async (viewport) => {
+			const save = heldSave();
+			openProfileWithPhoto({
+				viewport,
+				image: SAVED_PHOTO,
+				answer: save.answer,
+			});
+			await typeName("Ana Souza");
+			await user.click(await saveButton());
+
+			await user.click(await photoCircle(WITH_PHOTO));
+
+			expect(screen.queryByRole("menu")).toBeNull();
+			save.release(SAVED_PHOTO);
+			expect(await screen.findByText("Perfil salvo.")).toBeInTheDocument();
+		},
+	);
+
+	test("while a removed photo is saving, a tap on the circle does not open the picker", async () => {
+		const save = heldSave();
+		openProfileWithPhoto({ image: SAVED_PHOTO, answer: save.answer });
+		await removePhoto();
+		await user.click(await saveButton());
+		const picker = vi.spyOn(photoInput(), "click");
+
+		await user.click(await photoCircle(WITHOUT_PHOTO));
+
+		expect(picker).not.toHaveBeenCalled();
+		save.release(null);
+		expect(await screen.findByText("Perfil salvo.")).toBeInTheDocument();
 	});
 
 	const failures: [string, PhotoAnswer][] = [

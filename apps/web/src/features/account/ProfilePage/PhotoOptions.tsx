@@ -19,6 +19,7 @@ const TITLE = "Foto de perfil";
 
 interface PhotoOptionsProps {
 	desktop: boolean;
+	disabled: boolean;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	onReplace: () => void;
@@ -72,7 +73,7 @@ export function PhotoOptions(props: PhotoOptionsProps) {
 	if (!props.desktop) return <PhoneOptions {...props} />;
 	return (
 		<DropdownMenu open={props.open} onOpenChange={props.onOpenChange}>
-			<DropdownMenuTrigger asChild>
+			<DropdownMenuTrigger asChild disabled={props.disabled}>
 				<span className="inline-flex rounded-full">{props.children}</span>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent

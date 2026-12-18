@@ -14,10 +14,12 @@ const UNREADABLE = "Não foi possível abrir essa foto. Escolha outra.";
 export function ProfilePhoto({
 	name,
 	image,
+	disabled,
 	onChange,
 }: {
 	name: string;
 	image: string | null | undefined;
+	disabled: boolean;
 	onChange: (photo: ProfilePhotoChange) => void;
 }) {
 	const desktop = useIsDesktop();
@@ -49,6 +51,7 @@ export function ProfilePhoto({
 			name={name}
 			image={image}
 			onClick={() => {
+				if (disabled) return;
 				if (!image) choose();
 				else if (!desktop) setOptions(true);
 			}}
@@ -74,6 +77,7 @@ export function ProfilePhoto({
 			{image ? (
 				<PhotoOptions
 					desktop={desktop}
+					disabled={disabled}
 					open={options}
 					onOpenChange={setOptions}
 					onReplace={choose}
