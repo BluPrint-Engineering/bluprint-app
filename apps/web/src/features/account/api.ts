@@ -1,4 +1,5 @@
 import {
+	type DeleteAccount,
 	organizationSchema,
 	organizationUnitsSchema,
 	profileSchema,
@@ -12,11 +13,11 @@ import { useRouter } from "@tanstack/react-router";
 import { sessionQueryOptions } from "@/features/auth";
 import { ApiError, apiFetch, apiSend } from "@/lib/api";
 
-export function deleteAccount(password: string) {
+export function deleteAccount(body: DeleteAccount) {
 	return apiSend("/me/deletion", {
 		method: "POST",
 		headers: { "content-type": "application/json" },
-		body: JSON.stringify({ password }),
+		body: JSON.stringify(body),
 	});
 }
 

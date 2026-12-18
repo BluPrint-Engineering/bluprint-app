@@ -66,7 +66,7 @@ export function DeleteAccount() {
 							size={size}
 							className={className}
 							disabled={!password || mutation.isPending}
-							onClick={() => mutation.mutate(password)}
+							onClick={() => mutation.mutate({ password })}
 						>
 							{mutation.isPending && <Spinner aria-hidden="true" />}
 							Excluir conta
