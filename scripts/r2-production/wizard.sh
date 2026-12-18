@@ -123,17 +123,29 @@ ask() {
   printf -v "$key" '%s' "$input"
 }
 
-# ask_secret KEY "Prompt" is like ask, but input is hidden.
+# ask_secret KEY "Prompt" is like ask, but input is hidden. Fails without
+# asking when the terminal can't hide input, and when it can't restore it.
 ask_secret() {
   local key="$1" prompt="$2" current input rc=0
+  local cannot_hide="This terminal can't hide what you type, so $key isn't asked here."
   current=$(_existing "$key" || true)
+  _SECRET_TTY=$(stty -g 2>/dev/null) || { warn "$cannot_hide"; return 1; }
+  trap 'stty "$_SECRET_TTY" 2>/dev/null; printf "\n"; exit 130' INT TERM
+  # read -s turns echo off only once it starts reading, after the prompt shows, so a paste in between would show.
+  stty -echo 2>/dev/null || { trap - INT TERM; warn "$cannot_hide"; return 1; }
   if [[ -n "$current" ]]; then
     printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
   else
     printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
   fi
-  read -rs input || rc=1
+  read -r input || rc=1
   printf '\n'
+  if ! stty "$_SECRET_TTY" 2>/dev/null; then
+    trap - INT TERM
+    warn "The terminal couldn't be restored after $key: run stty sane before typing anything else."
+    return 1
+  fi
+  trap - INT TERM
   if (( rc )) && [[ -z "$input" ]]; then return 1; fi
   [[ -z "$input" && -n "$current" ]] && input="$current"
   printf -v "$key" '%s' "$input"
