@@ -15,6 +15,7 @@ import { project } from "../projects/project.entity";
 export type PersonRow = {
 	userId: string;
 	name: string;
+	image: string | null;
 	email: string;
 	role: DefaultRole;
 };
@@ -36,6 +37,7 @@ export class PeopleRepository {
 			.select({
 				userId: user.id,
 				name: user.name,
+				image: user.image,
 				email: user.email,
 				role: member.role,
 			})

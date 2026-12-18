@@ -1,4 +1,8 @@
 import {
+	putProfilePhoto,
+	removeProfilePhoto,
+} from "../../test/profile-photo-support";
+import {
 	createProject,
 	link,
 	membershipsOf,
@@ -14,6 +18,35 @@ const world = useTeamWorld({
 	davi: { name: "davi Costa", seat: "assistant" },
 });
 
+test("#589: team members and admins include their photo or null", async () => {
+	const { bruno, angela, erica, fabio } = world.people;
+	const projectId = await createProject(bruno);
+	await link(world.db, projectId, [
+		[erica, "manager"],
+		[fabio, "assistant"],
+	]);
+	const adminImage = await putProfilePhoto(bruno, "Bruno Almeida");
+	const memberImage = await putProfilePhoto(erica, "Érica Lima");
+	try {
+		const team = await teamOf(bruno, projectId);
+		expect(team.admins.find((p) => p.userId === bruno.userId)?.image).toBe(
+			adminImage,
+		);
+		expect(
+			team.admins.find((p) => p.userId === angela.userId)?.image,
+		).toBeNull();
+		expect(team.members.find((p) => p.userId === erica.userId)?.image).toBe(
+			memberImage,
+		);
+		expect(
+			team.members.find((p) => p.userId === fabio.userId)?.image,
+		).toBeNull();
+	} finally {
+		await removeProfilePhoto(bruno, "Bruno Almeida");
+		await removeProfilePhoto(erica, "Érica Lima");
+	}
+});
+
 describe("GET /api/projects/:id/team", () => {
 	test("lists the managers first, by name in pt-BR order, then the assistants", async () => {
 		const { bruno, erica, fabio, davi } = world.people;
@@ -27,9 +60,24 @@ describe("GET /api/projects/:id/team", () => {
 		const { members } = await teamOf(bruno, projectId);
 
 		expect(members).toEqual([
-			{ userId: erica.userId, name: "Érica Lima", role: "manager" },
-			{ userId: fabio.userId, name: "Fábio Rocha", role: "manager" },
-			{ userId: davi.userId, name: "davi Costa", role: "assistant" },
+			{
+				userId: erica.userId,
+				name: "Érica Lima",
+				image: null,
+				role: "manager",
+			},
+			{
+				userId: fabio.userId,
+				name: "Fábio Rocha",
+				image: null,
+				role: "manager",
+			},
+			{
+				userId: davi.userId,
+				name: "davi Costa",
+				image: null,
+				role: "assistant",
+			},
 		]);
 	});
 
@@ -59,8 +107,8 @@ describe("GET /api/projects/:id/team", () => {
 		const { admins } = await teamOf(bruno, projectId);
 
 		expect(admins).toEqual([
-			{ userId: angela.userId, name: "Ângela Souza" },
-			{ userId: bruno.userId, name: "Bruno Almeida" },
+			{ userId: angela.userId, name: "Ângela Souza", image: null },
+			{ userId: bruno.userId, name: "Bruno Almeida", image: null },
 		]);
 		expect(await membershipsOf(world.db, projectId)).toEqual([
 			{ userId: erica.userId, role: "manager" },

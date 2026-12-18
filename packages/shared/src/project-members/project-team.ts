@@ -10,6 +10,11 @@ const personNameSchema = z.string().meta({
 	example: "Carla Mendes",
 });
 
+const personImageSchema = z
+	.string()
+	.meta({ description: "The person’s profile photo address, or null." })
+	.nullable();
+
 const teamRoleSchema = z.enum(effectiveRoles).meta({
 	description: "The person's effective role on this project.",
 });
@@ -17,12 +22,14 @@ const teamRoleSchema = z.enum(effectiveRoles).meta({
 export const teamMemberSchema = z.object({
 	userId: userIdSchema,
 	name: personNameSchema,
+	image: personImageSchema,
 	role: teamRoleSchema,
 });
 
 export const teamAdminSchema = z.object({
 	userId: userIdSchema,
 	name: personNameSchema,
+	image: personImageSchema,
 });
 
 export const projectTeamSchema = z.object({

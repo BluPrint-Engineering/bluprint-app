@@ -33,6 +33,7 @@ describe("PUT /api/projects/:id/team/:userId", () => {
 		expect(teamMemberSchema.parse(res.body)).toEqual({
 			userId: carla.userId,
 			name: "Carla Mendes",
+			image: null,
 			role: "manager",
 		});
 		expect(await membershipsOf(world.db, projectId)).toEqual([
@@ -66,8 +67,18 @@ describe("PUT /api/projects/:id/team/:userId", () => {
 
 		expect(res.status).toBe(200);
 		expect((await teamOf(carla, projectId)).members).toEqual([
-			{ userId: carla.userId, name: "Carla Mendes", role: "manager" },
-			{ userId: elisa.userId, name: "Elisa Ramos", role: "assistant" },
+			{
+				userId: carla.userId,
+				name: "Carla Mendes",
+				image: null,
+				role: "manager",
+			},
+			{
+				userId: elisa.userId,
+				name: "Elisa Ramos",
+				image: null,
+				role: "assistant",
+			},
 		]);
 	});
 
@@ -139,9 +150,14 @@ describe("DELETE /api/projects/:id/team/:userId", () => {
 		expect(res.status).toBe(204);
 		expect(await teamOf(rafael, projectId)).toEqual({
 			members: [
-				{ userId: elisa.userId, name: "Elisa Ramos", role: "assistant" },
+				{
+					userId: elisa.userId,
+					name: "Elisa Ramos",
+					image: null,
+					role: "assistant",
+				},
 			],
-			admins: [{ userId: rafael.userId, name: "Rafael Souza" }],
+			admins: [{ userId: rafael.userId, name: "Rafael Souza", image: null }],
 		});
 	});
 

@@ -58,7 +58,7 @@ export class ProjectMembersService {
 
 		await this.team.setRole(projectId, personId, role);
 
-		return { userId: personId, name: person.name, role };
+		return { userId: personId, name: person.name, image: person.image, role };
 	}
 
 	@Transactional()

@@ -15,6 +15,7 @@ import { projectMember } from "./project-member.entity";
 
 export interface Person {
 	name: string;
+	image: string | null;
 	defaultRole: DefaultRole;
 	projectRole: EffectiveRole | null;
 }
@@ -30,6 +31,7 @@ export class ProjectMembersRepository {
 			.select({
 				userId: projectMember.userId,
 				name: user.name,
+				image: user.image,
 				role: projectMember.role,
 			})
 			.from(projectMember)
@@ -52,7 +54,7 @@ export class ProjectMembersRepository {
 
 	listAdmins(projectId: string): Promise<TeamAdmin[]> {
 		return this.txHost.tx
-			.select({ userId: user.id, name: user.name })
+			.select({ userId: user.id, name: user.name, image: user.image })
 			.from(project)
 			.innerJoin(member, eq(member.organizationId, project.organizationId))
 			.innerJoin(user, eq(user.id, member.userId))
@@ -67,6 +69,7 @@ export class ProjectMembersRepository {
 		const [found] = await this.txHost.tx
 			.select({
 				name: user.name,
+				image: user.image,
 				defaultRole: member.role,
 				projectRole: projectMember.role,
 			})
