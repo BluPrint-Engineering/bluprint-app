@@ -209,7 +209,9 @@ describe("#600: photos of a saved pin", () => {
 		expect(await within(viewer).findByRole("alert")).toHaveTextContent(
 			"Foto não apagada.",
 		);
-		expect(pin.photos).toHaveLength(2);
+		expect(
+			screen.getByRole("dialog", { name: "Foto 2 de 2" }),
+		).toBeInTheDocument();
 		expect(
 			within(viewer).queryByRole("button", { name: "Tentar de novo" }),
 		).toBeNull();
