@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { plural } from "../../../plural";
 import { RoomList } from "../../../rooms/RoomList";
 import type { CatalogTypology } from "../../draft/typologyCatalog";
-import { FOCUS_CARD } from "../useGoToField";
+import { FOCUS_CARD } from "../fieldStyles";
 import { typologyCardId } from "./TypologyCard";
 
 export function ExistingTypologyCard({

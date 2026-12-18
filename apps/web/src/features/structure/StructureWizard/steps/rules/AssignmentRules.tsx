@@ -8,7 +8,7 @@ import type { CatalogTypology } from "../../draft/typologyCatalog";
 import type { Edit } from "../../draft/useWizardDraft";
 import type { WizardDraft } from "../../draft/wizardDraftFormat";
 import { withNewRule } from "../../draft/wizardDraftRules";
-import { FOCUS_BLOCK } from "../useGoToField";
+import { FOCUS_BLOCK } from "../fieldStyles";
 import { conflictText } from "./conflictText";
 import { RuleCard } from "./RuleCard";
 

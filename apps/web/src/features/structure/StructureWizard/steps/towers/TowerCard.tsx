@@ -16,7 +16,7 @@ import {
 	type DraftErrors,
 	towerFieldId,
 } from "../../draft/wizardDraftValidation";
-import { FOCUS_CARD } from "../useGoToField";
+import { FOCUS_CARD } from "../fieldStyles";
 import { BasementsField } from "./BasementsField";
 import { RangeCard } from "./RangeCard";
 import {

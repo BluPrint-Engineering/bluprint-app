@@ -4,9 +4,6 @@ import { stepOfSection, type WizardStep } from "./wizardSteps";
 
 export const HIGHLIGHT_ATTRIBUTE = "data-highlight";
 export const HIGHLIGHT_MS = 1500;
-export const FOCUS_CARD =
-	"outline-none focus-visible:shadow-(--shadow-focus) transition-[box-shadow,background-color] duration-(--duration-slow) ease-standard data-highlight:bg-accent data-highlight:ring-2 data-highlight:ring-primary";
-export const FOCUS_BLOCK = `-m-(--space-2) rounded-lg p-(--space-2) ${FOCUS_CARD}`;
 
 export type GoToField = (
 	section: DraftSection,

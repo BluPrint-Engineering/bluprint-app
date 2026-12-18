@@ -13,9 +13,8 @@ import {
 	ruleErrors,
 	ruleFieldId,
 } from "../../draft/wizardDraftValidation";
-import { SELECT } from "../fieldStyles";
+import { FOCUS_CARD, SELECT } from "../fieldStyles";
 import { TowersMenu } from "../TowersMenu";
-import { FOCUS_CARD } from "../useGoToField";
 import { FinalsMenu } from "./FinalsMenu";
 import { FloorSelect } from "./FloorSelect";
 

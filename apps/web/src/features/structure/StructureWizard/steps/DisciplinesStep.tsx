@@ -8,7 +8,7 @@ import type { DraftErrors } from "../draft/wizardDraftValidation";
 import { DISCIPLINE_ALERT_ID } from "../draft/wizardDraftValidation";
 import { AdjustmentList } from "./AdjustmentList";
 import { type CatalogLoad, DisciplineList } from "./DisciplineList";
-import { FOCUS_BLOCK } from "./useGoToField";
+import { FOCUS_BLOCK } from "./fieldStyles";
 
 export const DISCIPLINES_ID = "wizard-disciplines";
 

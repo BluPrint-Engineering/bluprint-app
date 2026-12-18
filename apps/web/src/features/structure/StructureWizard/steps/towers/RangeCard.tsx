@@ -15,7 +15,7 @@ import {
 	rangeFieldId,
 	rangeOverlapId,
 } from "../../draft/wizardDraftValidation";
-import { FOCUS_CARD } from "../useGoToField";
+import { FOCUS_CARD } from "../fieldStyles";
 import { CheckField } from "./CheckField";
 import { RangeInput } from "./RangeInput";
 import { rangeLine } from "./rangeLine";
