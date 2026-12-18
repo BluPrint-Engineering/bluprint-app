@@ -19,7 +19,7 @@ const TEXT: Record<Question, { title: string; body: string; confirm: string }> =
 		},
 		leave: {
 			title: "Sair sem salvar?",
-			body: "A foto editada ainda não foi salva e vai se perder.",
+			body: "A edição se perde.",
 			confirm: "Sair sem salvar",
 		},
 		replace: {

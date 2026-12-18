@@ -13,8 +13,7 @@ import {
 	useUnsavedPhotos,
 } from "./unsavedPhotos";
 
-export const ADD_FAILED =
-	"Não foi possível incluir a foto. Ela continua aqui: toque em Tentar de novo.";
+export const ADD_FAILED = "Foto não salva.";
 export const ADD_UNREADABLE = "Não consegui abrir a foto. Escolha outra.";
 
 export function useAddPhotos(

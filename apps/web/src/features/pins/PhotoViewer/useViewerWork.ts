@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ImageUnreadableError } from "@/features/files/reduceImage";
 
-export const VIEWER_FAILED = "Não foi possível salvar a foto. Tente de novo.";
+export const VIEWER_FAILED = "Foto não salva.";
 export const VIEWER_UNREADABLE = "Não consegui abrir a foto. Escolha outra.";
 
 export function useViewerWork() {
