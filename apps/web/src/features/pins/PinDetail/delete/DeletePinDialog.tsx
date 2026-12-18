@@ -79,7 +79,7 @@ export function DeletePinDialog({
 	const parts: ConfirmParts = {
 		title: `Excluir o pin ${pin.number}?`,
 		description: <p className="text-pretty">{leaves}</p>,
-		failure: failed && (
+		body: failed && (
 			<Alert variant="destructive">
 				<AlertDescription>{DELETE_FAILED}</AlertDescription>
 			</Alert>

@@ -90,7 +90,7 @@ export function DeletePlanDialog({
 					<LeavesWith pinCount={pinCount} />
 				</div>
 			}
-			failure={
+			body={
 				failed && (
 					<Alert variant="destructive">
 						<AlertDescription>{DELETE_FAILED}</AlertDescription>

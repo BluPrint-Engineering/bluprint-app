@@ -1,4 +1,5 @@
 import {
+	type DeleteAccount,
 	organizationSchema,
 	organizationUnitsSchema,
 	profileSchema,
@@ -10,7 +11,15 @@ import {
 } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { sessionQueryOptions } from "@/features/auth";
-import { ApiError, apiFetch } from "@/lib/api";
+import { ApiError, apiFetch, apiSend } from "@/lib/api";
+
+export function deleteAccount(body: DeleteAccount) {
+	return apiSend("/me/deletion", {
+		method: "POST",
+		headers: { "content-type": "application/json" },
+		body: JSON.stringify(body),
+	});
+}
 
 export const organizationQueryOptions = queryOptions({
 	queryKey: ["organization"],

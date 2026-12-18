@@ -1,0 +1,91 @@
+import { Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { ConfirmSheet } from "@/components/ConfirmSheet";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { DeletePasswordField } from "./DeletePasswordField";
+import { OnlyAdminDialog } from "./OnlyAdminDialog";
+import { useDeleteAccount } from "./useDeleteAccount";
+import { useSoleAdmin } from "./useSoleAdmin";
+
+export function DeleteAccount() {
+	const [dialog, setDialog] = useState<"delete" | "admin" | null>(null);
+	const [password, setPassword] = useState("");
+	const row = useRef<HTMLButtonElement>(null);
+	const { organization, soleAdmin } = useSoleAdmin();
+	const mutation = useDeleteAccount(() => {
+		setPassword("");
+		setDialog("admin");
+	});
+	function close() {
+		if (mutation.isPending) return;
+		setDialog(null);
+		setPassword("");
+		mutation.reset();
+	}
+	function returnFocus(event: Event) {
+		event.preventDefault();
+		row.current?.focus();
+	}
+	return (
+		<>
+			<button
+				ref={row}
+				type="button"
+				className="flex min-h-14 w-full items-center gap-3 pr-3 pl-4 text-left text-destructive transition-colors duration-(--duration-fast) ease-standard outline-none hover:bg-destructive/10 focus-visible:shadow-[inset_0_0_0_2px_var(--ring)]"
+				onClick={() => setDialog(soleAdmin ? "admin" : "delete")}
+			>
+				<Trash2 className="size-5" aria-hidden="true" />
+				<span className="flex-1">Excluir minha conta</span>
+			</button>
+			{dialog === "delete" && (
+				<ConfirmSheet
+					title="Excluir sua conta?"
+					description={
+						<p className="text-pretty">
+							{organization?.name &&
+								`Você sai da ${organization.name} e de todas as obras. `}
+							Nos pins e comentários, seu nome vira Ex-integrante.
+						</p>
+					}
+					body={
+						<DeletePasswordField
+							password={password}
+							wrongPassword={mutation.wrongPassword}
+							error={mutation.message}
+							setPassword={(value) => {
+								setPassword(value);
+								mutation.reset();
+							}}
+						/>
+					}
+					action={(size, className) => (
+						<Button
+							type="button"
+							variant="destructive"
+							size={size}
+							className={className}
+							disabled={!password || mutation.isPending}
+							onClick={() => mutation.mutate({ password })}
+						>
+							{mutation.isPending && <Spinner aria-hidden="true" />}
+							Excluir conta
+						</Button>
+					)}
+					pending={mutation.isPending}
+					onOpenChange={(open) => {
+						if (!open) close();
+					}}
+					onCloseAutoFocus={returnFocus}
+				/>
+			)}
+			{dialog === "admin" && (
+				<OnlyAdminDialog
+					company={organization?.name}
+					onClose={close}
+					onCloseAutoFocus={returnFocus}
+				/>
+			)}
+		</>
+	);
+}

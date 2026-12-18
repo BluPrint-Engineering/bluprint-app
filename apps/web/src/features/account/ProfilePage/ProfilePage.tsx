@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { firstLoadState } from "@/lib/firstLoadState";
 import type { AccountUser } from "../AppLayout/UserMenu";
 import { organizationQueryOptions } from "../api";
+import { DeleteAccount } from "../DeleteAccount/DeleteAccount";
 import { ProfileForm } from "./ProfileForm";
 
 export function ProfilePage({ user }: { user: AccountUser }) {
@@ -44,6 +45,9 @@ export function ProfilePage({ user }: { user: AccountUser }) {
 									aria-hidden="true"
 								/>
 							</Link>
+						</li>
+						<li className="border-t border-border first:border-t-0">
+							<DeleteAccount />
 						</li>
 					</ul>
 				</Card>
