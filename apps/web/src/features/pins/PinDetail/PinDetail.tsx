@@ -180,7 +180,7 @@ function PinBody({
 			{pin.description && (
 				<p className="text-base text-muted-foreground">{pin.description}</p>
 			)}
-			<PinPhotos photos={pin.photos} />
+			<PinPhotos projectId={projectId} pin={pin} canEdit={canEdit} />
 			<PinFacts
 				room={names.room}
 				disciplineName={names.disciplineName}

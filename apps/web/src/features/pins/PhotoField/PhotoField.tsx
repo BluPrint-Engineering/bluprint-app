@@ -1,4 +1,4 @@
-import { Camera, X } from "lucide-react";
+import { Camera } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -9,6 +9,8 @@ import {
 	reduceImage,
 } from "@/features/files/reduceImage";
 import { uuidV7 } from "@/lib/uuidV7";
+import { DraftViewer } from "./DraftViewer";
+import { PhotoThumb } from "./PhotoThumb";
 
 export const MAX_PHOTOS = 3;
 export const PHOTO_MISSING = "Uma foto não chegou ao servidor. Tire de novo.";
@@ -63,6 +65,8 @@ export function PhotoField({
 		onBusyChange?.(next);
 	};
 	const [error, setError] = useState<string | null>(null);
+	const [opened, setOpened] = useState<string | null>(null);
+	const viewing = value.find(({ id }) => id === opened);
 	const thumbnailOf = useThumbnailUrls(value);
 
 	async function pick(files: File[]) {
@@ -91,6 +95,7 @@ export function PhotoField({
 		if (!added.length) return;
 		onChange([...latest.current, ...added].slice(0, max));
 		onAdd?.(added);
+		setOpened(added[0]?.id ?? null);
 	}
 
 	function lose(photoId: string) {
@@ -108,25 +113,15 @@ export function PhotoField({
 			</div>
 			<div className="flex gap-(--space-2)">
 				{value.map((photo, i) => (
-					<div key={photo.id} className="relative size-19 shrink-0">
-						<img
-							src={thumbnailOf(photo)}
-							alt={`Foto ${i + 1}`}
-							className="size-full rounded-lg object-cover"
-							{...(!photo.image && { onError: () => lose(photo.id) })}
-						/>
-						<Button
-							type="button"
-							size="icon"
-							variant="ghost"
-							aria-label={`Tirar foto ${i + 1}`}
-							disabled={disabled}
-							className="absolute top-0.5 right-0.5 size-7 rounded-full bg-black/60 after:absolute after:-inset-2 text-white hover:bg-black/70 hover:text-white"
-							onClick={() => onChange(value.filter((p) => p.id !== photo.id))}
-						>
-							<X aria-hidden />
-						</Button>
-					</div>
+					<PhotoThumb
+						key={photo.id}
+						src={thumbnailOf(photo)}
+						position={i + 1}
+						disabled={disabled}
+						onOpen={() => setOpened(photo.id)}
+						onRemove={() => onChange(value.filter((p) => p.id !== photo.id))}
+						{...(!photo.image && { onMissing: () => lose(photo.id) })}
+					/>
 				))}
 				{value.length < max && (
 					<Button
@@ -155,6 +150,15 @@ export function PhotoField({
 					void pick(files);
 				}}
 			/>
+			{viewing && (
+				<DraftViewer
+					photo={viewing}
+					getPhotos={() => latest.current}
+					onChange={onChange}
+					onAdd={onAdd}
+					onOpen={setOpened}
+				/>
+			)}
 			{error && (
 				<p role="alert" className="text-sm text-destructive">
 					{error}

@@ -73,7 +73,6 @@ test("opens a pin from the plan and the list, then saves a new title without mov
 	await expect(detail.getByText("Goteira no registro")).toBeVisible();
 	const photo = detail.getByRole("img", { name: "Foto 1" });
 	await expect(photo).toBeVisible();
-	expect(await photo.evaluate((el) => el.closest("button, a"))).toBeNull();
 	await expect(detail.getByText("Não se aplica")).toBeVisible();
 	await expect(detail.getByText("Hidráulica", { exact: true })).toBeVisible();
 	await expect(detail.getByText("Sem empresa")).toBeVisible();

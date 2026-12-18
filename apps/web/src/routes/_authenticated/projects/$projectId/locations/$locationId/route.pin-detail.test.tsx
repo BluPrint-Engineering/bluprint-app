@@ -196,9 +196,6 @@ describe("#491: pin detail and edit", () => {
 		const detail = screen.getByRole("region", { name: `Pin ${pin.number}` });
 		expect(within(detail).getByText(pin.description ?? "")).toBeVisible();
 		expect(within(detail).getByRole("img", { name: "Foto 1" })).toBeVisible();
-		expect(
-			within(detail).getByRole("img", { name: "Foto 1" }).closest("button, a"),
-		).toBeNull();
 		expect(within(detail).getByText("Sala")).toBeVisible();
 		expect(within(detail).getByText("Hidráulica")).toBeVisible();
 		expect(within(detail).getByText("Sem empresa")).toBeVisible();

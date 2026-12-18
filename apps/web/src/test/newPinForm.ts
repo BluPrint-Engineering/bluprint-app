@@ -35,12 +35,17 @@ export function openNewPinScreen(screenState: Omit<PlanScreen, "writes">) {
 
 export const pinForm = () => screen.findByRole("form", { name: "Pin novo" });
 
+export async function concludePhoto() {
+	await user.click(await screen.findByRole("button", { name: "Concluir" }));
+	await screen.findByRole("img", { name: "Foto 1" });
+}
+
 export async function attachPhoto() {
 	await user.upload(
 		screen.getByTestId("photo-input"),
 		new File(["jpeg"], "vazamento.jpg", { type: "image/jpeg" }),
 	);
-	await screen.findByRole("img", { name: "Foto 1" });
+	await concludePhoto();
 }
 
 export async function fillOnGeral() {

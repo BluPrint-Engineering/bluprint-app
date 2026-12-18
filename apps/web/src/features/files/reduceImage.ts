@@ -50,22 +50,33 @@ function toJpeg(
 	});
 }
 
+export async function reduceSource(
+	source: CanvasImageSource,
+	width: number,
+	height: number,
+): Promise<ReducedImage> {
+	const size = fitWithin(width, height, PHOTO_MAX_SIDE);
+	const photo = await toJpeg(source, size);
+	const thumbnail = await toJpeg(
+		source,
+		fitWithin(width, height, THUMBNAIL_MAX_SIDE),
+	);
+	return { photo, thumbnail, ...size };
+}
+
 // Redrawing on a canvas drops EXIF (GPS, date); `from-image` applies the EXIF rotation first.
-export async function reduceImage(file: Blob): Promise<ReducedImage> {
-	let bitmap: ImageBitmap;
+export async function openBitmap(file: Blob): Promise<ImageBitmap> {
 	try {
-		bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+		return await createImageBitmap(file, { imageOrientation: "from-image" });
 	} catch {
 		throw new ImageUnreadableError();
 	}
+}
+
+export async function reduceImage(file: Blob): Promise<ReducedImage> {
+	const bitmap = await openBitmap(file);
 	try {
-		const size = fitWithin(bitmap.width, bitmap.height, PHOTO_MAX_SIDE);
-		const photo = await toJpeg(bitmap, size);
-		const thumbnail = await toJpeg(
-			bitmap,
-			fitWithin(bitmap.width, bitmap.height, THUMBNAIL_MAX_SIDE),
-		);
-		return { photo, thumbnail, ...size };
+		return await reduceSource(bitmap, bitmap.width, bitmap.height);
 	} finally {
 		bitmap.close();
 	}

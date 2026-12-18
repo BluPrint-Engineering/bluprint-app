@@ -38,6 +38,7 @@ function createPinEntry(
 				screen.getByTestId("photo-input"),
 				new File(["jpeg"], "vazamento.jpg", { type: "image/jpeg" }),
 			);
+			await user.click(await screen.findByRole("button", { name: "Concluir" }));
 			await screen.findByRole("img", { name: "Foto 1" });
 			await user.type(await title(), "Registro pingando");
 			await user.selectOptions(await room(), kitchen.name);
