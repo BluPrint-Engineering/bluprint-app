@@ -58,7 +58,7 @@ app.ts           configureApp(app) + nestApplicationOptions: prefix, helmet, COR
 app.module.ts    root module: ConfigModule (env validated at boot), ClsModule (transactions) and domain modules
 openapi.ts       builds and serves the OpenAPI document at /api/docs, merging auth/openapi/auth.openapi.ts by hand
 auth/            Better Auth instance, the module that mounts it, its hand-written OpenAPI paths in openapi/, its generated tables;
-                 password-policy/ and password-reset/ (the reset link's Better Auth options and its email) beside them
+                 password-policy/, password-reset/ (the reset link's Better Auth options and its email) and change-password/ (the Better Auth options for changing the password) beside them
 <domain>/        one module per domain: controller, service, repository, module, entity, dto/
 common/          cross-cutting filters, pipes, guards, interceptors; problems/ holds the error contract
 proxy-gate/      the Express middleware that refuses anything not sent by the Pages proxy ([0066](adr/0066-api-only-answers-the-pages-proxy.md))

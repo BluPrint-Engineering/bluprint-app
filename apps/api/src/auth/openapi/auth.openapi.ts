@@ -4,6 +4,10 @@ import type {
 	SchemaObject,
 } from "@nestjs/swagger";
 import {
+	CHANGE_PASSWORD,
+	changePasswordPath,
+} from "./auth-change-password.openapi";
+import {
 	REQUEST_PASSWORD_RESET,
 	RESET_PASSWORD,
 	requestPasswordResetPath,
@@ -54,4 +58,5 @@ export const authPaths: PathsObject = {
 	[SESSION_PATH]: sessionPath,
 	[REQUEST_PASSWORD_RESET]: requestPasswordResetPath,
 	[RESET_PASSWORD]: resetPasswordPath,
+	[CHANGE_PASSWORD]: changePasswordPath,
 };
