@@ -2,9 +2,11 @@ import type { Plan } from "@bluprint/shared";
 import { screen, waitFor } from "@testing-library/react";
 import type { Mock } from "vitest";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { locationQueryOptions } from "@/features/structure/api/reads";
 import { ninth, OBRA, pathOf } from "@/test/locationPage";
 import {
 	geral,
+	pinsReadIn,
 	plan,
 	planPinsApi,
 	planRegion,
@@ -24,13 +26,14 @@ import { combine } from "@/test/structureApi/combine";
 const base = `/api/projects/${OBRA.id}`;
 const reads = {
 	project: base,
+	structure: `${base}/structure`,
 	disciplines: `${base}/disciplines`,
 	location: `${base}/locations/${unit.id}`,
 	plans: `${base}/locations/${unit.id}/plans`,
 };
 
 function held() {
-	let answer: (response: Promise<Response>) => void = () => {};
+	let answer: (response: Promise<Response> | Response) => void = () => {};
 	const response = new Promise<Response>((resolve) => {
 		answer = resolve;
 	});
@@ -42,13 +45,29 @@ function open(path: string, plans: Plan[], first?: ApiHandler) {
 	const { fetchMock } = stubApi(signedIn, {
 		api: first ? combine(first, screenApi) : screenApi,
 	});
-	renderAt(path);
-	return { fetchMock };
+	const { router, queryClient } = renderAt(path);
+	const answerFor = (readPath: string) => {
+		const answer = screenApi(new URL(readPath, "http://localhost"));
+		if (!answer)
+			throw new Error(`The screen API has no answer for ${readPath}`);
+		return answer;
+	};
+	return { fetchMock, router, queryClient, answerFor };
 }
 
 function requested(fetchMock: Mock) {
 	return fetchMock.mock.calls.map(
 		([input]) => new URL(String(input), "http://localhost").pathname,
+	);
+}
+
+function timesRead(fetchMock: Mock) {
+	const paths = requested(fetchMock);
+	return Object.fromEntries(
+		Object.entries(reads).map(([read, path]) => [
+			read,
+			paths.filter((requestedPath) => requestedPath === path).length,
+		]),
 	);
 }
 
@@ -80,11 +99,13 @@ describe("#620: the location route reads the plan before the screen asks", () =>
 		).toBeVisible();
 	});
 
-	it("asks for the chosen plan's image while the screen still waits for the project", async () => {
+	it("asks for the chosen plan's image while the screen still waits for the project, and reads nothing twice once it answers", async () => {
 		const project = held();
 		const planImages = watchPlanImages();
-		open(`${pathOf(unit.id)}?plan=${water.id}`, [geral, water], (url) =>
-			url.pathname === reads.project ? project.response : undefined,
+		const { fetchMock } = open(
+			`${pathOf(unit.id)}?plan=${water.id}`,
+			[geral, water],
+			(url) => (url.pathname === reads.project ? project.response : undefined),
 		);
 		await waitFor(() =>
 			expect(planImages()).toEqual([`/api/files/${water.fileId}`]),
@@ -92,6 +113,44 @@ describe("#620: the location route reads the plan before the screen asks", () =>
 		expect(
 			screen.getByRole("status", { name: "Carregando local" }),
 		).toBeVisible();
+
+		project.answer(json(OBRA));
+		expect(await planRegion(water.name)).toBeVisible();
+		await pinsReadIn();
+		expect(timesRead(fetchMock)).toEqual({
+			project: 1,
+			structure: 1,
+			disciplines: 1,
+			location: 1,
+			plans: 1,
+		});
+	});
+
+	it("asks for no image of a unit the person left before it answered", async () => {
+		const location = held();
+		const planImages = watchPlanImages();
+		const { fetchMock, router, queryClient, answerFor } = open(
+			pathOf(unit.id),
+			[geral],
+			(url) =>
+				url.pathname === reads.location ? location.response : undefined,
+		);
+		await waitFor(() => expect(requested(fetchMock)).toContain(reads.plans));
+
+		await router.navigate({
+			to: "/projects/$projectId",
+			params: { projectId: OBRA.id },
+		});
+		location.answer(answerFor(reads.location));
+		// the route's image callback runs in the same microtasks that store this answer, before waitFor polls again
+		await waitFor(() =>
+			expect(
+				queryClient.getQueryState(
+					locationQueryOptions(OBRA.id, unit.id).queryKey,
+				)?.status,
+			).toBe("success"),
+		);
+		expect(planImages()).not.toContain(`/api/files/${geral.fileId}`);
 	});
 
 	it("asks for no image for a floor, which opens on Local", async () => {

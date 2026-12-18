@@ -13,10 +13,10 @@ import {
 	type QueryKey,
 	queryOptions,
 } from "@tanstack/react-query";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, refetchUnlessJustRead } from "@/lib/api";
 import { isNotFound } from "./errors";
 
-function retryUnlessNotFound(failures: number, error: unknown) {
+export function retryUnlessNotFound(failures: number, error: unknown) {
 	return !isNotFound(error) && failures < 3;
 }
 
@@ -26,6 +26,7 @@ export function structureQueryOptions(projectId: string) {
 		queryFn: () =>
 			apiFetch(`/projects/${projectId}/structure`, structureSchema),
 		retry: retryUnlessNotFound,
+		refetchOnMount: refetchUnlessJustRead,
 	});
 }
 
@@ -38,6 +39,7 @@ export function locationQueryOptions(projectId: string, locationId: string) {
 				locationDetailSchema,
 			),
 		retry: retryUnlessNotFound,
+		refetchOnMount: refetchUnlessJustRead,
 	});
 }
 
@@ -127,6 +129,7 @@ export function disciplinesQueryOptions(projectId: string) {
 		queryFn: () =>
 			apiFetch(`/projects/${projectId}/disciplines`, disciplineListSchema),
 		retry: retryUnlessNotFound,
+		refetchOnMount: refetchUnlessJustRead,
 	});
 }
 

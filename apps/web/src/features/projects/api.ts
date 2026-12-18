@@ -18,7 +18,7 @@ import {
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
-import { ApiError, apiFetch } from "@/lib/api";
+import { ApiError, apiFetch, refetchUnlessJustRead } from "@/lib/api";
 import { organizationUnitsQueryOptions } from "../account/api";
 import type { ProjectsFilters } from "./filters";
 import { newProjectsQueryKey } from "./newProjectsApi";
@@ -128,6 +128,7 @@ export function projectQueryOptions(id: string) {
 			return project;
 		},
 		retry: retryUnlessNotFound,
+		refetchOnMount: refetchUnlessJustRead,
 	});
 }
 

@@ -2,6 +2,18 @@ import { type ProblemDetails, problemDetailsSchema } from "@bluprint/shared";
 
 export const API_PREFIX = "/api";
 
+// A page's route asks for its reads while its screen code still downloads, so on a slow phone network the answers land seconds before the screen mounts. A screen mounting within this window uses that answer instead of asking again; focus, reconnect and an invalidation still read again.
+export const PAGE_OPENING_MS = 30_000;
+
+export function refetchUnlessJustRead(query: {
+	state: { dataUpdatedAt: number; isInvalidated: boolean };
+}): boolean {
+	return (
+		query.state.isInvalidated ||
+		Date.now() - query.state.dataUpdatedAt >= PAGE_OPENING_MS
+	);
+}
+
 /** `problem` is undefined when something in front of the API (a proxy, a gateway) answered instead. */
 export class ApiError extends Error {
 	constructor(
