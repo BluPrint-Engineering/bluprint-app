@@ -34,9 +34,9 @@ describe("the restoration table", () => {
 		const kindsWithAnyPlainRow = kindsOf(
 			ROWS.filter((row) => !opensByAddress(row)),
 		);
-		const addressOnlyKinds = kindsOf(ROWS.filter(opensByAddress)).filter(
-			(kind) => !kindsWithAnyPlainRow.includes(kind),
-		);
+		const addressOnlyKinds = [
+			...new Set(kindsOf(ROWS.filter(opensByAddress))),
+		].filter((kind) => !kindsWithAnyPlainRow.includes(kind));
 		expect([...plainKinds, ...addressOnlyKinds].sort()).toEqual(
 			[...sessionDraftKinds].sort(),
 		);

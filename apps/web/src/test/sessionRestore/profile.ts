@@ -1,5 +1,5 @@
 import { screen, waitFor } from "@testing-library/react";
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 import {
 	chooseAndUsePhoto,
 	circleImage,
@@ -8,7 +8,7 @@ import {
 	SAVED_PHOTO,
 } from "@/test/profilePhoto";
 import { json, signedIn } from "@/test/renderApp";
-import { expiringServer } from "@/test/sessionExpiry";
+import { expiringServer, otherAccount } from "@/test/sessionExpiry";
 import { SAVE } from "./entries";
 import { type Entry, type Page, pick, textField, user } from "./entry";
 
@@ -38,6 +38,19 @@ async function sessionName() {
 async function expectCircle(name: string, image: string | undefined) {
 	const circle = await screen.findByRole("button", { name });
 	await waitFor(() => expect(circleImage(circle)).toBe(image));
+}
+
+async function expectSavedPhoto() {
+	const own = (await sessionName()) === signedIn.user.name;
+	const saved = own ? SAVED_PHOTO : otherAccount.user.image;
+	await expectCircle(saved ? WITH_PHOTO : WITHOUT_PHOTO, saved ?? undefined);
+}
+
+function sentProfiles() {
+	return vi
+		.mocked(fetch)
+		.mock.calls.filter(([, init]) => init?.method === "PATCH")
+		.map(([, init]) => JSON.parse(String(init?.body)));
 }
 
 const name = textField("Nome", "Ana Souza", signedIn.user.name);
@@ -78,7 +91,7 @@ const editProfile: Entry = {
 	],
 };
 
-export const removePhoto: Entry = {
+const removePhoto: Entry = {
 	...common,
 	open: () => expectCircle(WITH_PHOTO, SAVED_PHOTO),
 	fill: () => pick(WITH_PHOTO, "Remover foto"),
@@ -86,7 +99,14 @@ export const removePhoto: Entry = {
 		await expectCircle(WITHOUT_PHOTO, undefined);
 		expect(await save()).toBeEnabled();
 	},
-	expectCurrent: () => expectCircle(WITH_PHOTO, SAVED_PHOTO),
+	expectCurrent: expectSavedPhoto,
+	afterSave: async () => {
+		await screen.findByText("Perfil salvo.");
+		expect(sentProfiles().at(-1)).toEqual({
+			name: signedIn.user.name,
+			photo: "removed",
+		});
+	},
 	request: "PATCH /api/me/profile",
 };
 
@@ -112,3 +132,5 @@ export function profilePage(image: string | null = null): Page {
 		),
 	};
 }
+
+export const profileWithPhotoPage = () => profilePage(SAVED_PHOTO);
