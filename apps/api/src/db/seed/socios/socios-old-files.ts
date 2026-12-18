@@ -1,5 +1,5 @@
 import { user } from "../../../auth/auth.entity";
-import { confirmedKey } from "../../../files/file-keys";
+import { uploadKey as uploadKeyOf } from "../../../files/file-keys";
 import { storedFile } from "../../../files/stored-file.entity";
 import {
 	photoIdOf,
@@ -22,7 +22,7 @@ export async function collectStoredKeys(
 		.select({ id: user.id, image: user.image })
 		.from(user);
 	return [
-		...files.flatMap((file) => [file.storageKey, confirmedKey(file)]),
+		...files.flatMap((file) => [file.storageKey, uploadKeyOf(file)]),
 		...accounts.flatMap((account) => {
 			const photoId = photoIdOf(account.image);
 			return [

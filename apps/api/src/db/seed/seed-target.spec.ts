@@ -25,6 +25,26 @@ describe("resolveSeedTarget, the local fixture", () => {
 	});
 });
 
+describe("resolveSeedTarget, CI's throwaway database service", () => {
+	test("seeds the one host SEED_LOCAL_FIXTURE_HOST names, once SEED_ALLOW_HOST confirms it", () => {
+		expect(
+			resolveSeedTarget(url("postgres"), {
+				SEED_ALLOW_HOST: "postgres",
+				SEED_LOCAL_FIXTURE_HOST: "postgres",
+			}),
+		).toEqual({ password: FIXTURE_PASSWORD });
+	});
+
+	test("still refuses any other remote host", () => {
+		expect(() =>
+			resolveSeedTarget(url(remote), {
+				SEED_ALLOW_HOST: remote,
+				SEED_LOCAL_FIXTURE_HOST: "postgres",
+			}),
+		).toThrow(/db:seed:socios/);
+	});
+});
+
 describe("resolveSeedHost", () => {
 	test("refuses a remote host without SEED_ALLOW_HOST", () => {
 		expect(() => resolveSeedHost(url(remote), {})).toThrow(/SEED_ALLOW_HOST/);

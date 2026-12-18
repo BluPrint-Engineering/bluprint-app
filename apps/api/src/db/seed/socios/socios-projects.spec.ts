@@ -5,6 +5,7 @@ import { countUnits } from "../seed-structure";
 import { contractorPool } from "./socios-contractors";
 import { LICENSE_UNITS } from "./socios-directory";
 import { layouts } from "./socios-layouts";
+import { PHOTO_VARIANTS, pinTemplates } from "./socios-pin-catalog";
 import { buildPins } from "./socios-pins";
 import {
 	auroraProject,
@@ -173,13 +174,28 @@ describe("the pins of each obra", () => {
 		},
 	);
 
-	test("about half of Aurora's pins carry one to three photos and about 12 carry comments", () => {
+	test("every photo of a pin shows the defect the pin names, and a defect without a photo has none", () => {
+		for (const project of sociosProjects) {
+			for (const pin of buildPins(project, now)) {
+				const template = pinTemplates.find((t) => t.title === pin.title)!;
+
+				for (const photo of pin.photos) {
+					expect(photo.replace(/-[23]$/, "")).toBe(template.photo);
+				}
+				if (!template.photo) expect(pin.photos).toEqual([]);
+			}
+		}
+	});
+
+	test("some of Aurora's pins carry one to three distinct photos, and 10 to 14 carry comments", () => {
 		const pins = buildPins(auroraProject, now);
 		const withPhotos = pins.filter((pin) => pin.photos.length > 0);
 
-		expect(withPhotos).toHaveLength(15);
+		expect(withPhotos.length).toBeGreaterThanOrEqual(8);
+		expect(withPhotos.some((pin) => pin.photos.length === PHOTO_VARIANTS)).toBe(
+			true,
+		);
 		for (const pin of withPhotos) {
-			expect(pin.photos.length).toBeGreaterThanOrEqual(1);
 			expect(pin.photos.length).toBeLessThanOrEqual(PIN_PHOTO_LIMIT);
 			expect(new Set(pin.photos).size).toBe(pin.photos.length);
 		}

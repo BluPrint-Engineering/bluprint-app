@@ -73,4 +73,27 @@ describe("resolveSociosTarget", () => {
 		expect(attempt).toThrow(/SEED_PASSWORD_NICOLA/);
 		expect(attempt).not.toThrow("senha123");
 	});
+
+	test.each([["http://localhost:8333"], ["http://127.0.0.1:8333"]])(
+		"refuses a remote database while S3_ENDPOINT is %s, so files cannot land in the local emulator",
+		(endpoint) => {
+			expect(() =>
+				resolveSociosTarget(url(remote), {
+					SEED_ALLOW_HOST: remote,
+					S3_ENDPOINT: endpoint,
+					...passwords,
+				}),
+			).toThrow(/S3_ENDPOINT/);
+		},
+	);
+
+	test("lets a remote database through with the remote bucket's endpoint", () => {
+		const target = resolveSociosTarget(url(remote), {
+			SEED_ALLOW_HOST: remote,
+			S3_ENDPOINT: "https://abc123.r2.cloudflarestorage.com",
+			...passwords,
+		});
+
+		expect(target.kind).toBe("remote");
+	});
 });

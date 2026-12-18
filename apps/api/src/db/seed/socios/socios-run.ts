@@ -49,35 +49,50 @@ async function signUp(
 	return userIdByEmail;
 }
 
-async function giveFaces(
-	db: Database,
-	storage: SeedStorage,
-	accounts: SociosAccount[],
-	userIdByEmail: Map<string, string>,
-): Promise<void> {
-	const photos = accounts.flatMap((account) =>
-		account.face
-			? [
-					{
-						userId: userIdByEmail.get(account.email)!,
-						photoId: uuidV7(),
-						asset: faceAsset(account.face),
-					},
-				]
-			: [],
+interface Face {
+	photoId: string;
+	asset: ReturnType<typeof faceAsset>;
+}
+
+function planFaces(accounts: SociosAccount[]): Map<string, Face> {
+	return new Map(
+		accounts.flatMap((account) =>
+			account.face
+				? [
+						[
+							account.email,
+							{ photoId: uuidV7(), asset: faceAsset(account.face) },
+						],
+					]
+				: [],
+		),
 	);
+}
+
+// Faces go up before the wipe: their keys depend on no row, so a wrong bucket or key fails here, with the database untouched.
+async function uploadFaces(
+	storage: SeedStorage,
+	faces: Map<string, Face>,
+): Promise<void> {
 	await storage.putAll(
-		photos.map(({ photoId, asset }) => ({
+		[...faces.values()].map(({ photoId, asset }) => ({
 			key: photoKey(photoId),
 			contentType: asset.contentType,
 			bytes: asset.bytes,
 		})),
 	);
-	for (const { userId, photoId } of photos) {
+}
+
+async function setFaceImages(
+	db: Database,
+	faces: Map<string, Face>,
+	userIdByEmail: Map<string, string>,
+): Promise<void> {
+	for (const [email, { photoId }] of faces) {
 		await db
 			.update(user)
 			.set({ image: imageOf(photoId) })
-			.where(eq(user.id, userId));
+			.where(eq(user.id, userIdByEmail.get(email)!));
 	}
 }
 
@@ -102,16 +117,16 @@ export function runSocios(
 	return app.get(ClsService).run(async () => {
 		if (target.kind === "remote") await assertSafeToWipe(db, target.host);
 		const oldKeys = await collectStoredKeys(db);
-		let wiped = false;
 		try {
+			const faces = planFaces(accounts);
+			await uploadFaces(storage, faces);
 			// organization cascades to member/license/project/project_member; user cascades to session/account
 			await db.execute(
 				sql`TRUNCATE TABLE "user", "verification", "organization" CASCADE`,
 			);
-			wiped = true;
 			const auth = app.get<AuthService<Auth>>(AuthService).instance;
 			const userIdByEmail = await signUp(auth, accounts);
-			await giveFaces(db, storage, accounts, userIdByEmail);
+			await setFaceImages(db, faces, userIdByEmail);
 			const written = await txHost.withTransaction(() =>
 				writeSociosOrganizations(writers(userIdByEmail)),
 			);
@@ -120,7 +135,6 @@ export function runSocios(
 			return { written, ...stale };
 		} catch (error) {
 			await storage.removeAll(storage.written);
-			if (wiped) await removeStale(storage, oldKeys);
 			throw error;
 		}
 	});

@@ -12,6 +12,11 @@ export type SeedHost = { kind: "local" } | { kind: "remote"; host: string };
 
 export interface SeedEnv {
 	SEED_ALLOW_HOST?: string | undefined;
+	SEED_LOCAL_FIXTURE_HOST?: string | undefined;
+}
+
+export function isLocalHostname(hostname: string): boolean {
+	return LOCAL_HOSTNAMES.has(hostname);
 }
 
 export function resolveSeedHost(databaseUrl: string, env: SeedEnv): SeedHost {
@@ -21,7 +26,7 @@ export function resolveSeedHost(databaseUrl: string, env: SeedEnv): SeedHost {
 			"Refusing to seed: DATABASE_URL must not override its host with ?host or ?hostaddr.",
 		);
 	}
-	if (LOCAL_HOSTNAMES.has(hostname)) return { kind: "local" };
+	if (isLocalHostname(hostname)) return { kind: "local" };
 	if (!env.SEED_ALLOW_HOST) {
 		throw new Error(
 			`Refusing to seed "${hostname}": set SEED_ALLOW_HOST=${hostname} to confirm the remote target.`,
@@ -40,12 +45,24 @@ export function resolveSeedTarget(
 	env: SeedEnv,
 ): { password: string } {
 	const target = resolveSeedHost(databaseUrl, env);
-	if (target.kind === "remote") {
+	// CI seeds its own throwaway database service, which has a hostname but is not a remote database.
+	if (target.kind === "remote" && env.SEED_LOCAL_FIXTURE_HOST !== target.host) {
 		throw new Error(
 			`Refusing to seed "${target.host}" with the local fixture: a remote database takes only db:seed:socios.`,
 		);
 	}
 	return { password: FIXTURE_PASSWORD };
+}
+
+export function assertRemoteStorage(
+	host: string,
+	endpoint: string | undefined,
+): void {
+	if (endpoint && isLocalHostname(new URL(endpoint).hostname)) {
+		throw new Error(
+			`Refusing to seed "${host}": S3_ENDPOINT points at this computer, so the files would not reach the remote storage. Pass the S3_* variables of the remote bucket.`,
+		);
+	}
 }
 
 export function checkRemotePassword(

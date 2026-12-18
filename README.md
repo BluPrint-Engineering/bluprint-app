@@ -47,6 +47,7 @@ Against a host other than localhost it stops before writing anything unless:
 
 - `SEED_ALLOW_HOST` equals the `DATABASE_URL` hostname;
 - each login's password passes the [password policy](docs/adr/0052-password-policy.md): `SEED_PASSWORD_GUILHERME`, `SEED_PASSWORD_NICOLA` and `SEED_PASSWORD_LUCA`, one per admin (`teste.<name>@bluprint.test`);
+- `S3_ENDPOINT` is not this computer: the seed refuses it, so the files cannot land in the local emulator;
 - the last migration applied to the database is the last one in your checkout, so seed from a clean checkout of the deployed commit, after its release finished.
 
 The seed deletes every account, so run it only on a database that holds nothing else.
@@ -60,6 +61,10 @@ SEED_ALLOW_HOST=op://<vault>/<item>/<hostname field>
 SEED_PASSWORD_GUILHERME=op://<vault>/<item>/<password field>
 SEED_PASSWORD_NICOLA=op://<vault>/<item>/<password field>
 SEED_PASSWORD_LUCA=op://<vault>/<item>/<password field>
+S3_ENDPOINT=op://<vault>/<item>/<endpoint field>
+S3_BUCKET=op://<vault>/<item>/<bucket field>
+S3_ACCESS_KEY_ID=op://<vault>/<item>/<access key field>
+S3_SECRET_ACCESS_KEY=op://<vault>/<item>/<secret key field>
 ```
 
 ```bash

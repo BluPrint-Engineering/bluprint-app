@@ -1,5 +1,6 @@
 import { FIXTURE_PASSWORD } from "../fixture";
 import {
+	assertRemoteStorage,
 	checkRemotePassword,
 	resolveSeedHost,
 	type SeedEnv,
@@ -29,6 +30,7 @@ export function resolveSociosTarget(
 			),
 		};
 	}
+	assertRemoteStorage(host.host, env.S3_ENDPOINT);
 	return {
 		kind: "remote",
 		host: host.host,

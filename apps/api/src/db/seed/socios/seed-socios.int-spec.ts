@@ -4,7 +4,9 @@ import type { INestApplicationContext } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { count, eq } from "drizzle-orm";
 import { Client } from "pg";
+import { uploadKey } from "../../../files/file-keys";
 import { ObjectStorage } from "../../../files/storage/object-storage";
+import { photoIdOf, photoKey } from "../../../profile/photo/profile-photo-keys";
 import { DATABASE, type Database } from "../../database.module";
 import { applyMigrations } from "../../migrator";
 import { member, organization, project, storedFile, user } from "../../schema";
@@ -52,6 +54,11 @@ describe("the sócios fixture on a scratch database", () => {
 	}, SEED_TIMEOUT_MS);
 
 	afterAll(async () => {
+		if (db) {
+			for (const key of [...(await fileKeys()), ...(await profileKeys())]) {
+				await storage.remove(key);
+			}
+		}
 		await app?.close();
 		await admin((client) =>
 			client.query(`DROP DATABASE IF EXISTS "${scratchDatabase}" WITH (FORCE)`),
@@ -62,12 +69,30 @@ describe("the sócios fixture on a scratch database", () => {
 		(await db.select({ key: storedFile.storageKey }).from(storedFile)).map(
 			(row) => row.key,
 		);
+	const profileKeys = async () =>
+		(await db.select({ image: user.image }).from(user)).flatMap((row) => {
+			const photoId = photoIdOf(row.image);
+			return photoId === null ? [] : [photoKey(photoId)];
+		});
 
 	test(
-		"a run writes three construtoras with four obras each, and the next run replaces the first one's files",
+		"a run writes three construtoras with four obras each, and the next run replaces the first one's files and profile photos",
 		async () => {
 			const first = await runSocios(app, target, accounts);
-			const firstKeys = await fileKeys();
+			const [pending] = await db
+				.select({ id: storedFile.id, projectId: storedFile.projectId })
+				.from(storedFile);
+			const pendingKey = uploadKey(pending!);
+			await fetch(await storage.createUploadUrl(pendingKey, "image/png"), {
+				method: "PUT",
+				headers: { "Content-Type": "image/png" },
+				body: new Uint8Array([1]),
+			});
+			const firstKeys = [
+				...(await fileKeys()),
+				...(await profileKeys()),
+				pendingKey,
+			];
 
 			expect(await db.select({ n: count() }).from(organization)).toEqual([
 				{ n: 3 },
@@ -80,15 +105,32 @@ describe("the sócios fixture on a scratch database", () => {
 			]);
 			expect(first.removedFiles).toBe(0);
 			expect(firstKeys.length).toBeGreaterThan(0);
+			expect(await profileKeys()).toHaveLength(
+				accounts.filter((account) => account.face).length,
+			);
 			for (const key of firstKeys) {
 				expect(await storage.getSize(key)).not.toBeNull();
 			}
 
+			for (const { name, admin: adminAccount } of sociosOrganizations) {
+				const [org] = await db
+					.select({ id: organization.id })
+					.from(organization)
+					.where(eq(organization.name, name));
+				const members = await db
+					.select({ email: user.email })
+					.from(member)
+					.innerJoin(user, eq(user.id, member.userId))
+					.where(eq(member.organizationId, org!.id));
+
+				expect(members.map((row) => row.email)).toContain(adminAccount.email);
+				expect(members).toHaveLength(7);
+			}
+
 			const second = await runSocios(app, target, accounts);
-			const secondKeys = await fileKeys();
+			const secondKeys = [...(await fileKeys()), ...(await profileKeys())];
 
 			expect(second.keptFiles).toBe(0);
-			expect(second.removedFiles).toBeGreaterThanOrEqual(firstKeys.length);
 			expect(new Set(secondKeys).size).toBe(secondKeys.length);
 			for (const key of firstKeys) {
 				expect(await storage.getSize(key)).toBeNull();
@@ -103,21 +145,30 @@ describe("the sócios fixture on a scratch database", () => {
 		SEED_TIMEOUT_MS,
 	);
 
-	test.each(sociosOrganizations)(
-		"$name has its admin and the employees' team",
-		async ({ name, admin: adminAccount }) => {
-			const [org] = await db
-				.select({ id: organization.id })
-				.from(organization)
-				.where(eq(organization.name, name));
-			const members = await db
-				.select({ email: user.email })
-				.from(member)
-				.innerJoin(user, eq(user.id, member.userId))
-				.where(eq(member.organizationId, org!.id));
+	test(
+		"a run that fails after the wipe keeps the previous files and leaves no new ones behind",
+		async () => {
+			await runSocios(app, target, accounts);
+			const keptKeys = [...(await fileKeys()), ...(await profileKeys())];
+			const stored = new Set(keptKeys);
+			const written = jest.spyOn(storage, "createUploadUrl");
 
-			expect(members.map((row) => row.email)).toContain(adminAccount.email);
-			expect(members).toHaveLength(7);
+			await expect(
+				runSocios(app, target, [...accounts, accounts[0]!]),
+			).rejects.toThrow();
+
+			for (const key of keptKeys) {
+				expect(await storage.getSize(key)).not.toBeNull();
+			}
+			const faceKeys = await Promise.all(
+				written.mock.calls
+					.map(([key]) => key)
+					.filter((key) => !stored.has(key))
+					.map((key) => storage.getSize(key)),
+			);
+			expect(faceKeys.filter((size) => size !== null)).toEqual([]);
+			written.mockRestore();
 		},
+		SEED_TIMEOUT_MS,
 	);
 });

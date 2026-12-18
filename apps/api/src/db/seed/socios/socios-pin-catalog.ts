@@ -1,6 +1,6 @@
 import { FINISHING, WATERPROOFING } from "./socios-structures";
 
-export const photoKeys = [
+export const defectPhotos = [
 	"trinca",
 	"infiltracao",
 	"tomada",
@@ -10,14 +10,18 @@ export const photoKeys = [
 	"porta",
 	"pintura",
 ] as const;
-export type PhotoKey = (typeof photoKeys)[number];
+export type DefectPhoto = (typeof defectPhotos)[number];
+
+// A pin with several photos shows crops of its defect's photo, so every image matches the pin.
+export const PHOTO_VARIANTS = 3;
+export type PhotoKey = DefectPhoto | `${DefectPhoto}-${2 | 3}`;
 
 export interface PinTemplate {
 	title: string;
 	description: string;
 	discipline: string;
 	rooms: string[];
-	photo?: PhotoKey;
+	photo?: DefectPhoto;
 }
 
 const HYDRAULIC = "Hidráulica";
@@ -124,7 +128,6 @@ export const pinTemplates: PinTemplate[] = [
 		description: "Água aparecendo por baixo do revestimento da borda.",
 		discipline: WATERPROOFING,
 		rooms: ["Área da piscina", "Deck"],
-		photo: "infiltracao",
 	},
 	{
 		title: "Manta com bolha no deck",

@@ -1,4 +1,4 @@
-import { contractorPool, type ContractorKey } from "./socios-contractors";
+import type { ContractorKey } from "./socios-contractors";
 import type { LayoutName } from "./socios-layouts";
 import type { PlanFileDiscipline } from "./socios-plan-files";
 import {
@@ -307,6 +307,3 @@ export const sociosProjects = [
 	jardimProject,
 	belaVistaProject,
 ];
-
-export const contractorsOf = (project: SociosProject) =>
-	project.contractors.map((key) => contractorPool[key]);

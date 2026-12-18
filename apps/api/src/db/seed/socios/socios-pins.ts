@@ -5,7 +5,7 @@ import { layouts, roomNames, type LayoutName } from "./socios-layouts";
 import {
 	commentTexts,
 	type PhotoKey,
-	photoKeys,
+	PHOTO_VARIANTS,
 	type PinTemplate,
 	pinTemplates,
 } from "./socios-pin-catalog";
@@ -76,15 +76,10 @@ function pointIn(layout: LayoutName, room: string, index: number) {
 }
 
 function photosFor(template: PinTemplate, index: number): PhotoKey[] {
-	if (index % 2 !== 0) return [];
-	const count = 1 + (index % 3);
-	const first = template.photo ?? photoKeys[index % photoKeys.length]!;
-	const picked: PhotoKey[] = [first];
-	for (let step = 1; picked.length < count; step++) {
-		const next = photoKeys[(index + step * 3) % photoKeys.length]!;
-		if (!picked.includes(next)) picked.push(next);
-	}
-	return picked;
+	const base = template.photo;
+	if (!base || index % 2 !== 0) return [];
+	const extra = index % PHOTO_VARIANTS;
+	return [base, `${base}-2` as const, `${base}-3` as const].slice(0, 1 + extra);
 }
 
 function contractorFor(

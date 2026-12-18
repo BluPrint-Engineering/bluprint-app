@@ -169,6 +169,7 @@ jobs:
       # Inside a job container the service is reached by its name, not on the runner's localhost.
       DATABASE_URL_E2E: postgresql://bluprint:bluprint@postgres:5432/bluprint
       SEED_ALLOW_HOST: postgres
+      SEED_LOCAL_FIXTURE_HOST: postgres
       S3_ENDPOINT: http://seaweedfs:8333
       MAILPIT_URL: http://mailpit:8025
     services:
