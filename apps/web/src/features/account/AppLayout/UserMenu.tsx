@@ -3,7 +3,7 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { ChevronDown, LogOut, Moon, Sun, UserRound } from "lucide-react";
 import { useId, useState } from "react";
 import { toast } from "sonner";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PersonAvatar } from "@/components/PersonAvatar";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -19,7 +19,6 @@ import { discardSession, sessionQueryOptions, signOut } from "@/features/auth";
 import { forgetUnsavedPhotos } from "@/features/pins";
 import { requestDraftSignOut } from "@/features/structure";
 import { useTheme } from "@/lib/useTheme";
-import { initialsOf } from "@/utils/initialsOf";
 import { organizationQueryOptions } from "../api";
 
 export interface AccountUser {
@@ -36,10 +35,12 @@ function UserAvatar({
 	size: "default" | "lg";
 }) {
 	return (
-		<Avatar size={size} aria-hidden="true">
-			{user.image && <AvatarImage src={user.image} alt="" />}
-			<AvatarFallback>{initialsOf(user.name)}</AvatarFallback>
-		</Avatar>
+		<PersonAvatar
+			name={user.name}
+			image={user.image}
+			size={size}
+			loading="lazy"
+		/>
 	);
 }
 

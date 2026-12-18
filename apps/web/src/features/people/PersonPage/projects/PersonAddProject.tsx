@@ -9,7 +9,8 @@ export function PersonAddProject({
 	userId,
 	name,
 	role,
-}: Pick<Person, "userId" | "name"> & { role: EffectiveRole }) {
+	image,
+}: Pick<Person, "userId" | "name" | "image"> & { role: EffectiveRole }) {
 	const { session } = useRouteContext({ from: "/_authenticated" });
 	const add = useAddPeople("person");
 	const refresh = useRefreshPeople();
@@ -26,7 +27,7 @@ export function PersonAddProject({
 			</Button>
 			{add.open && (
 				<AddPeopleDialog
-					source={{ kind: "person", person: { userId, name, role } }}
+					source={{ kind: "person", person: { userId, name, role, image } }}
 					viewerId={session.user.id}
 					restored={add.restored}
 					onClose={() => {

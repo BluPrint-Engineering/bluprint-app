@@ -35,6 +35,7 @@ export async function lookupInvitation(token: string, signal: AbortSignal) {
 	return {
 		kind: "open",
 		invitedBy: lookup.invitedBy,
+		invitedByImage: lookup.invitedByImage,
 		invitation: lookup.invitation,
 		viewer: lookup.viewer,
 	} as const;

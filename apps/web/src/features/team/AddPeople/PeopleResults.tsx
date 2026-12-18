@@ -1,7 +1,6 @@
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { PersonAvatar } from "@/components/PersonAvatar";
 import { MailAvatar } from "@/features/invitations";
 import { cn } from "@/lib/utils";
-import { initialsOf } from "@/utils/initialsOf";
 import { ROLE_NAMES } from "../TeamPage/teamText";
 import {
 	inviteOptionText,
@@ -70,9 +69,13 @@ function PersonResult({
 					: "cursor-pointer aria-selected:bg-accent",
 			)}
 		>
-			<Avatar size="sm" aria-hidden="true" className={cn(off && "opacity-60")}>
-				<AvatarFallback>{initialsOf(option.name)}</AvatarFallback>
-			</Avatar>
+			<PersonAvatar
+				name={option.name}
+				image={option.image}
+				size="sm"
+				loading="lazy"
+				className={cn(off && "opacity-60")}
+			/>
 			<span
 				className={cn(
 					"min-w-0 flex-1 text-base [overflow-wrap:anywhere]",

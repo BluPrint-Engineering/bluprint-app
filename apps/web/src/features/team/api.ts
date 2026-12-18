@@ -152,6 +152,7 @@ export const teamAdditionDraftSchema = z
 				userId: z.string(),
 				name: z.string(),
 				role: effectiveRoleSchema,
+				image: z.string().nullable().optional(),
 			}),
 		),
 		invitations: z

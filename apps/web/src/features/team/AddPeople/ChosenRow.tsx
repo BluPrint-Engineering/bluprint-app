@@ -1,7 +1,7 @@
 import { type DefaultRole, defaultRoleSchema } from "@bluprint/shared";
 import { ChevronDown, Mail, X } from "lucide-react";
 import { useId } from "react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { PersonAvatar } from "@/components/PersonAvatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -11,7 +11,6 @@ import {
 	MailAvatar,
 	ROLE_NAMES,
 } from "@/features/invitations";
-import { initialsOf } from "@/utils/initialsOf";
 import { ALREADY_MEMBER, removeLabel, roleOfLabel } from "./addPeopleText";
 import { type ChosenRow as Row, rolesOf, rowName } from "./chosenRows";
 import { FormFieldError } from "./FormFieldError";
@@ -116,9 +115,7 @@ export function ChosenRow({
 		>
 			<div className="flex items-center gap-(--space-3)">
 				{row.kind === "member" ? (
-					<Avatar aria-hidden="true">
-						<AvatarFallback>{initialsOf(row.name)}</AvatarFallback>
-					</Avatar>
+					<PersonAvatar name={row.name} image={row.image} loading="lazy" />
 				) : (
 					<MailAvatar />
 				)}

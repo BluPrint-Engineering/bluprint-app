@@ -1,9 +1,8 @@
 import type { PersonListItem } from "@bluprint/shared";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { PersonAvatar } from "@/components/PersonAvatar";
 import { Badge } from "@/components/ui/badge";
-import { initialsOf } from "@/utils/initialsOf";
 import { ALL_PROJECTS, projectCountText, ROLE_LABELS } from "../peopleText";
 
 const ROW =
@@ -34,9 +33,7 @@ export function PersonRow({
 		: `${ROLE_LABELS[person.role]} · ${projectsText(person.projects, desktop)}`;
 	const content = (
 		<>
-			<Avatar>
-				<AvatarFallback>{initialsOf(person.name)}</AvatarFallback>
-			</Avatar>
+			<PersonAvatar name={person.name} image={person.image} loading="lazy" />
 			<span className="grid min-w-0 flex-1 gap-0.5">
 				<span className="flex flex-wrap items-center gap-x-(--space-2) gap-y-0.5">
 					<span className="text-base font-medium [overflow-wrap:anywhere]">

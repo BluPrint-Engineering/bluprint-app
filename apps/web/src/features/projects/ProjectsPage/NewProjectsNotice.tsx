@@ -2,10 +2,9 @@ import type { NewProject } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Building2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { PersonAvatar } from "@/components/PersonAvatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { initialsOf } from "@/utils/initialsOf";
 import {
 	newProjectsQueryOptions,
 	useDismissNewProjects,
@@ -42,12 +41,17 @@ function NoticeMark({ projects }: { projects: readonly NewProject[] }) {
 	const adders = uniqueAdders(projects);
 	if (adders.length === 1) {
 		const name = adders[0] ?? "";
+		const image = projects.find(
+			(project) => project.addedBy === name,
+		)?.addedByImage;
 		return (
-			<Avatar size="sm" className="bg-card text-primary">
-				<AvatarFallback className="bg-card text-primary">
-					{initialsOf(name)}
-				</AvatarFallback>
-			</Avatar>
+			<PersonAvatar
+				name={name}
+				image={image}
+				size="sm"
+				loading="lazy"
+				className="bg-card text-primary [&_[data-slot=avatar-fallback]]:bg-card [&_[data-slot=avatar-fallback]]:text-primary"
+			/>
 		);
 	}
 	return (

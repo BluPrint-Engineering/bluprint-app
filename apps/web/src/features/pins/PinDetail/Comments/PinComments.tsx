@@ -4,6 +4,7 @@ import { Send } from "lucide-react";
 import { type KeyboardEvent, useState } from "react";
 import { toast } from "sonner";
 import { LoadFailure } from "@/components/LoadFailure";
+import { PersonAvatar } from "@/components/PersonAvatar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError } from "@/components/ui/field";
@@ -67,11 +68,18 @@ function History({ items }: { items: readonly PinEvent[] }) {
 function HistoryItem({ event }: { event: PinEvent }) {
 	if (event.type === "comment") {
 		return (
-			<li className="grid gap-0.5">
-				<span className="text-sm font-semibold">
-					{authorOf(event.authorName)}
+			<li className="flex items-start gap-(--space-3)">
+				<PersonAvatar
+					name={event.authorName}
+					image={event.authorImage}
+					loading="lazy"
+				/>
+				<span className="grid min-w-0 gap-0.5">
+					<span className="text-sm font-semibold">
+						{authorOf(event.authorName)}
+					</span>
+					<span className="text-base">{event.text}</span>
 				</span>
-				<span className="text-base">{event.text}</span>
 			</li>
 		);
 	}

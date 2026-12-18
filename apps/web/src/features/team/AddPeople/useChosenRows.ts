@@ -34,11 +34,13 @@ export function useChosenRows(
 			userId,
 			name,
 			role,
+			image,
 		}: {
 			userId: string;
 			name: string;
 			role: EffectiveRole;
-		}) => pick({ kind: "member", userId, name, role }),
+			image?: string | null;
+		}) => pick({ kind: "member", userId, name, role, image }),
 		pickInvite: (email: string) =>
 			pick({ kind: "invite", email, role: "assistant" }),
 		setRole: (key: string, role: DefaultRole) =>

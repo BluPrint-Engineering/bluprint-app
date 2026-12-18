@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PersonAvatar } from "./PersonAvatar";
 
@@ -65,5 +65,21 @@ describe("PersonAvatar", () => {
 		const { container } = render(<PersonAvatar name="Ana Souza" />);
 
 		expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");
+	});
+
+	it("defers a lazy photo until the img is in the document, and returns to the initials if it fails (#593)", () => {
+		const { container } = render(
+			<PersonAvatar name="Ana Beatriz Souza" image={PHOTO} loading="lazy" />,
+		);
+		const img = container.querySelector("img");
+
+		expect(img).toHaveAttribute("src", PHOTO);
+		expect(img).toHaveAttribute("loading", "lazy");
+		expect(screen.getByText("AS")).toBeInTheDocument();
+
+		if (!img) throw new Error("lazy photo missing");
+		fireEvent.error(img);
+		expect(screen.getByText("AS")).toBeInTheDocument();
+		expect(container.querySelector("img")).toBeNull();
 	});
 });

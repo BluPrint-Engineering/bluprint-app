@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { PersonAvatar } from "@/components/PersonAvatar";
 import { teamQueryOptions } from "@/features/team/api";
 import { cn } from "@/lib/utils";
-import { initialsOf } from "@/utils/initialsOf";
 import { peopleCountText } from "@/utils/peopleCountText";
 
 const MAX_FACES = 3;
@@ -26,13 +25,14 @@ export function TeamFaces({ projectId }: { projectId: string }) {
 		>
 			<span aria-hidden="true" className="inline-flex">
 				{faces.map((person, index) => (
-					<Avatar
+					<PersonAvatar
 						key={person.userId}
+						name={person.name}
+						image={person.image}
 						size="sm"
+						loading="lazy"
 						className={cn(RING, index > 0 && "-ml-1")}
-					>
-						<AvatarFallback>{initialsOf(person.name)}</AvatarFallback>
-					</Avatar>
+					/>
 				))}
 				{rest > 0 && (
 					<span
