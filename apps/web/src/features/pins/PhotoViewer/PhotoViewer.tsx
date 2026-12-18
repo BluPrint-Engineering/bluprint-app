@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, RotateCw } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -7,28 +7,25 @@ import {
 	DialogDescription,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { Spinner } from "@/components/ui/spinner";
+import { START_CROP } from "@/features/files/crop/cropCorners";
 import {
 	type CropRect,
 	cropImage,
 	rotateImage,
 } from "@/features/files/editImage";
 import { type ReducedImage, reduceImage } from "@/features/files/reduceImage";
-import { CropFrame } from "./CropFrame";
-import { START_CROP } from "./cropRect";
+import { useBlobUrl } from "./useBlobUrl";
 import { useViewerWork } from "./useViewerWork";
 import { CropBar, ViewerBar } from "./ViewerBar";
 import { type Question, ViewerConfirm } from "./ViewerConfirm";
+import { ViewerStage } from "./ViewerStage";
 
 export type PhotoViewerProps = {
 	position: number;
 	total: number;
 	src: string;
-	/** The current photo's pixels, to turn or crop. */
 	loadSource: () => Promise<Blob>;
-	/** Persists a turned, cropped or swapped photo; without it the viewer only shows. */
 	onEdited?: (image: ReducedImage) => Promise<void>;
-	/** Persists the removal; the viewer only offers Apagar when this is set. */
 	onDelete?: () => Promise<void>;
 	onDone: () => void;
 };
@@ -45,15 +42,24 @@ export function PhotoViewer({
 	const [cropping, setCropping] = useState(false);
 	const [crop, setCrop] = useState<CropRect>(START_CROP);
 	const [asking, setAsking] = useState<Question | null>(null);
+	const [unsaved, setUnsaved] = useState<ReducedImage | null>(null);
+	const unsavedUrl = useBlobUrl(unsaved?.photo);
 	const input = useRef<HTMLInputElement>(null);
 	const { busy, error, run, stillOpen } = useViewerWork();
 
+	const persist = async (image: ReducedImage) => {
+		setUnsaved(image);
+		await onEdited?.(image);
+		if (stillOpen()) setUnsaved(null);
+	};
 	const edit = (make: () => Promise<ReducedImage>) =>
-		run(async () => void (await onEdited?.(await make())));
+		run(async () => persist(await make()));
+	const source = () =>
+		unsaved ? Promise.resolve(unsaved.photo) : loadSource();
 
 	async function confirmCrop() {
-		const saved = await edit(async () => cropImage(await loadSource(), crop));
-		if (saved && stillOpen()) setCropping(false);
+		await edit(async () => cropImage(await source(), crop));
+		if (stillOpen()) setCropping(false);
 	}
 
 	function answer(question: Question) {
@@ -83,30 +89,28 @@ export function PhotoViewer({
 				<DialogDescription className="sr-only">
 					Gire, recorte, troque ou apague a foto. Toque em Concluir para sair.
 				</DialogDescription>
-				<div className="flex min-h-0 items-center justify-center">
-					<div className="relative w-fit">
-						<img
-							src={src}
-							alt="Imagem ampliada"
-							className="block max-h-[60dvh] max-w-full object-contain"
-						/>
-						{cropping && <CropFrame rect={crop} onChange={setCrop} />}
-						{busy && (
-							<div
-								role="status"
-								aria-label="Salvando a foto"
-								className="absolute inset-0 flex items-center justify-center bg-overlay"
-							>
-								<Spinner />
-							</div>
-						)}
-					</div>
-				</div>
+				<ViewerStage
+					src={unsavedUrl ?? src}
+					cropping={cropping}
+					crop={crop}
+					busy={busy}
+					onCrop={setCrop}
+				/>
 				<div className="grid gap-(--space-3)">
 					{error && (
 						<p role="alert" className="text-sm text-destructive">
 							{error}
 						</p>
+					)}
+					{unsaved && !busy && (
+						<Button
+							type="button"
+							size="lg"
+							onClick={() => void run(() => persist(unsaved))}
+						>
+							<RotateCw aria-hidden />
+							Tentar de novo
+						</Button>
 					)}
 					{cropping ? (
 						<CropBar
@@ -120,7 +124,7 @@ export function PhotoViewer({
 							canEdit={onEdited !== undefined}
 							canDelete={onDelete !== undefined}
 							onRotate={() =>
-								void edit(async () => rotateImage(await loadSource()))
+								void edit(async () => rotateImage(await source()))
 							}
 							onCrop={() => {
 								setCrop(START_CROP);

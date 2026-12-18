@@ -8,8 +8,18 @@ import {
 import { apiFetch } from "@/lib/api";
 import { uuidV7 } from "@/lib/uuidV7";
 import type { PinPhoto } from "../PhotoField/PhotoField";
-import { sendPhotoFiles, uploadPhoto } from "./photoUploads";
+import { uploadPhoto } from "./photoUploads";
 import { pinQueryOptions } from "./pins";
+
+const attempts = new WeakMap<ReducedImage, PinPhoto>();
+
+function attemptOf(image: ReducedImage): PinPhoto {
+	const known = attempts.get(image);
+	if (known) return known;
+	const made = { id: uuidV7(), fileId: uuidV7(), thumbnailId: uuidV7(), image };
+	attempts.set(image, made);
+	return made;
+}
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
@@ -17,7 +27,6 @@ function photosUrl(projectId: string, pinId: string) {
 	return `/projects/${projectId}/pins/${pinId}/photos`;
 }
 
-/** Saved files are never overwritten: a changed photo gets new file ids, which also frees the browser's cached copy of the old one. */
 export function usePinPhotoMutations(projectId: string, pinId: string) {
 	const queryClient = useQueryClient();
 	const settle = {
@@ -60,13 +69,8 @@ export function usePinPhotoMutations(projectId: string, pinId: string) {
 			photoId: string;
 			image: ReducedImage;
 		}) => {
-			const next: PinPhoto = {
-				id: photoId,
-				fileId: uuidV7(),
-				thumbnailId: uuidV7(),
-				image,
-			};
-			await sendPhotoFiles(projectId, next);
+			const next = attemptOf(image);
+			await uploadPhoto(projectId, next);
 			return apiFetch(
 				`${photosUrl(projectId, pinId)}/${photoId}/replace`,
 				pinSchema,

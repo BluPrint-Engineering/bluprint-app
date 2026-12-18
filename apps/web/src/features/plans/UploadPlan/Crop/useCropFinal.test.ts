@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { START_CROP } from "@/features/files/crop/cropCorners";
 import type { PageArea } from "../../pdf/pageArea";
-import { START_CROP } from "./cropCorners";
 import { CROP_SETTLE_MS, type DrawCrop, useCropFinal } from "./useCropFinal";
 
 const page = { blob: new Blob(["png"]), width: 3277, height: 2317 };

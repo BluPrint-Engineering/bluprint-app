@@ -1,6 +1,6 @@
-import type { PageArea } from "../../pdf/pageArea";
+import type { CropRect } from "../editImage";
 
-export const START_CROP: PageArea = { x: 0.1, y: 0.1, width: 0.8, height: 0.8 };
+export const START_CROP: CropRect = { x: 0.1, y: 0.1, width: 0.8, height: 0.8 };
 export const MIN_CROP_SIDE = 0.08;
 
 export const CORNERS = [
@@ -16,11 +16,11 @@ function clamp(value: number, low: number, high: number): number {
 }
 
 export function dragCorner(
-	start: PageArea,
+	start: CropRect,
 	corner: Corner,
 	dx: number,
 	dy: number,
-): PageArea {
+): CropRect {
 	const right = start.x + start.width;
 	const bottom = start.y + start.height;
 	const movesLeft = corner === "top-left" || corner === "bottom-left";

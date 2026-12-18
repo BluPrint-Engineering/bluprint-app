@@ -1,6 +1,6 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { type Mock, vi } from "vitest";
+import { expect, type Mock, vi } from "vitest";
 import { pinServer } from "@/test/pinServer";
 import { openPlanScreen, type PlanScreen } from "@/test/planPins";
 
@@ -35,8 +35,16 @@ export function openNewPinScreen(screenState: Omit<PlanScreen, "writes">) {
 
 export const pinForm = () => screen.findByRole("form", { name: "Pin novo" });
 
+export async function clickConcluir() {
+	const button = await screen.findByRole("button", { name: "Concluir" });
+	await waitFor(() =>
+		expect(getComputedStyle(button).pointerEvents).not.toBe("none"),
+	);
+	await user.click(button);
+}
+
 export async function concludePhoto() {
-	await user.click(await screen.findByRole("button", { name: "Concluir" }));
+	await clickConcluir();
 	await screen.findByRole("img", { name: "Foto 1" });
 }
 

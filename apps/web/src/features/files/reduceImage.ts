@@ -30,6 +30,12 @@ export function fitWithin(
 	};
 }
 
+// iOS Safari keeps a canvas's pixels until collected; a zero size frees them now.
+export function releaseCanvas(canvas: HTMLCanvasElement) {
+	canvas.width = 0;
+	canvas.height = 0;
+}
+
 function toJpeg(
 	source: CanvasImageSource,
 	size: { width: number; height: number },
@@ -38,12 +44,19 @@ function toJpeg(
 	canvas.width = size.width;
 	canvas.height = size.height;
 	const context = canvas.getContext("2d");
-	if (!context) return Promise.reject(new ImageUnreadableError());
+	if (!context) {
+		releaseCanvas(canvas);
+		return Promise.reject(new ImageUnreadableError());
+	}
 	context.imageSmoothingQuality = "high";
 	context.drawImage(source, 0, 0, size.width, size.height);
 	return new Promise((resolve, reject) => {
 		canvas.toBlob(
-			(blob) => (blob ? resolve(blob) : reject(new ImageUnreadableError())),
+			(blob) => {
+				releaseCanvas(canvas);
+				if (blob) resolve(blob);
+				else reject(new ImageUnreadableError());
+			},
 			"image/jpeg",
 			JPEG_QUALITY,
 		);

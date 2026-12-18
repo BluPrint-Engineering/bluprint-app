@@ -1,8 +1,8 @@
 import { useRef } from "react";
+import { CORNERS, type Corner } from "@/features/files/crop/cropCorners";
+import { useCropDrag } from "@/features/files/crop/useCropDrag";
 import { NO_PAN_CLASS } from "../../PlanCanvas/PlanCanvas";
 import type { PageArea } from "../../pdf/pageArea";
-import { CORNERS, type Corner } from "./cropCorners";
-import { useCropDrag } from "./useCropDrag";
 
 const CORNER_POINT: Record<Corner, { x: 0 | 1; y: 0 | 1 }> = {
 	"top-left": { x: 0, y: 0 },

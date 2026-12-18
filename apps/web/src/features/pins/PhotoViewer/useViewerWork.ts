@@ -4,7 +4,6 @@ import { ImageUnreadableError } from "@/features/files/reduceImage";
 export const VIEWER_FAILED = "Não foi possível salvar a foto. Tente de novo.";
 export const VIEWER_UNREADABLE = "Não consegui abrir a foto. Escolha outra.";
 
-/** Runs one viewer action at a time; the result says whether it worked, so the caller can stay on a failure. */
 export function useViewerWork() {
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);

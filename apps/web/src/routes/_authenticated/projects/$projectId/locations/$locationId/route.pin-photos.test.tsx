@@ -9,15 +9,22 @@ import { combine } from "@/test/structureApi/combine";
 import { catalogDiscipline } from "@/test/structureApi/disciplines";
 import { nextId } from "@/test/structureApi/ids";
 
-const sendPhotoFiles = vi.hoisted(() => vi.fn());
+const uploadPhoto = vi.hoisted(() => vi.fn());
+const reduceImage = vi.hoisted(() => vi.fn());
 const rotateImage = vi.hoisted(() => vi.fn());
+const cropImage = vi.hoisted(() => vi.fn());
 vi.mock("@/features/pins/api/photoUploads", async (original) => ({
 	...(await original<typeof import("@/features/pins/api/photoUploads")>()),
-	sendPhotoFiles,
+	uploadPhoto,
+}));
+vi.mock("@/features/files/reduceImage", async (original) => ({
+	...(await original<typeof import("@/features/files/reduceImage")>()),
+	reduceImage,
 }));
 vi.mock("@/features/files/editImage", async (original) => ({
 	...(await original<typeof import("@/features/files/editImage")>()),
 	rotateImage,
+	cropImage,
 }));
 
 const plumbing = {
@@ -209,7 +216,7 @@ describe("#600: photos of a saved pin", () => {
 			height: 800,
 		};
 		rotateImage.mockResolvedValue(image);
-		sendPhotoFiles.mockResolvedValue(undefined);
+		uploadPhoto.mockResolvedValue(undefined);
 		const pin = pinOf(1);
 		const [photo] = pin.photos;
 		const calls = open(pin);
@@ -220,12 +227,137 @@ describe("#600: photos of a saved pin", () => {
 			method: "POST",
 			path: `/pins/${pin.id}/photos/${photo?.id}/replace`,
 		});
-		expect(calls[0]?.body).not.toMatchObject({ fileId: photo?.fileId });
-		expect(sendPhotoFiles).toHaveBeenCalledOnce();
-		expect(sendPhotoFiles.mock.calls[0]?.[1]).toMatchObject({
-			id: photo?.id,
-			image,
+		expect(uploadPhoto).toHaveBeenCalledOnce();
+		const sent = uploadPhoto.mock.calls[0]?.[1];
+		expect(sent.image).toBe(image);
+		expect(sent.fileId).not.toBe(photo?.fileId);
+		expect(calls[0]?.body).toEqual({
+			fileId: sent.fileId,
+			thumbnailId: sent.thumbnailId,
 		});
+	});
+
+	it("crops only after Confirmar, and Cancelar leaves the saved photo untouched", async () => {
+		const image = {
+			photo: new Blob(["p"], { type: "image/jpeg" }),
+			thumbnail: new Blob(["t"], { type: "image/jpeg" }),
+			width: 800,
+			height: 600,
+		};
+		cropImage.mockResolvedValue(image);
+		uploadPhoto.mockResolvedValue(undefined);
+		const pin = pinOf(1);
+		const calls = open(pin);
+		const { user, viewer } = await openPhoto(pin);
+		await user.click(within(viewer).getByRole("button", { name: "Recortar" }));
+		await user.click(within(viewer).getByRole("button", { name: "Cancelar" }));
+		expect(
+			within(viewer).getByRole("button", { name: "Recortar" }),
+		).toBeVisible();
+		expect(cropImage).not.toHaveBeenCalled();
+		expect(calls).toEqual([]);
+
+		await user.click(within(viewer).getByRole("button", { name: "Recortar" }));
+		await user.click(within(viewer).getByRole("button", { name: "Confirmar" }));
+		await waitFor(() => expect(calls).toHaveLength(1));
+		expect(cropImage.mock.calls[0]?.[1]).toEqual({
+			x: 0.1,
+			y: 0.1,
+			width: 0.8,
+			height: 0.8,
+		});
+		expect(calls[0]?.path).toBe(
+			`/pins/${pin.id}/photos/${pin.photos[0]?.id}/replace`,
+		);
+	});
+
+	it("tells the person when more photos were chosen than fit, and adds only what fits", async () => {
+		reduceImage.mockResolvedValue({
+			photo: new Blob(["p"], { type: "image/jpeg" }),
+			thumbnail: new Blob(["t"], { type: "image/jpeg" }),
+			width: 800,
+			height: 600,
+		});
+		uploadPhoto.mockResolvedValue(undefined);
+		const pin = pinOf(1);
+		const calls = open(pin);
+		const user = userEvent.setup({ delay: null });
+		await user.click(
+			await screen.findByRole("button", { name: /Registro pingando/ }),
+		);
+		const files = ["a", "b", "c"].map(
+			(name) => new File(["x"], `${name}.jpg`, { type: "image/jpeg" }),
+		);
+		await user.upload(await screen.findByTestId("photo-input"), files);
+		await waitFor(() => expect(calls).toHaveLength(2));
+		expect(await screen.findByText("Cabem só 3 fotos.")).toBeVisible();
+	});
+
+	it("keeps an added photo in the row when saving fails and resends the same ids on Tentar de novo", async () => {
+		reduceImage.mockResolvedValue({
+			photo: new Blob(["p"], { type: "image/jpeg" }),
+			thumbnail: new Blob(["t"], { type: "image/jpeg" }),
+			width: 800,
+			height: 600,
+		});
+		uploadPhoto
+			.mockRejectedValueOnce(new Error("offline"))
+			.mockResolvedValue(undefined);
+		const pin = pinOf(1);
+		const calls = open(pin);
+		const user = userEvent.setup({ delay: null });
+		await user.click(
+			await screen.findByRole("button", { name: /Registro pingando/ }),
+		);
+		await user.upload(
+			await screen.findByTestId("photo-input"),
+			new File(["x"], "a.jpg", { type: "image/jpeg" }),
+		);
+		expect(await screen.findByAltText("Foto ainda não salva")).toBeVisible();
+		expect(calls).toEqual([]);
+		await user.click(screen.getByRole("button", { name: "Tentar de novo" }));
+		await waitFor(() => expect(calls).toHaveLength(1));
+		expect(uploadPhoto).toHaveBeenCalledTimes(2);
+		expect(uploadPhoto.mock.calls[1]?.[1]).toBe(uploadPhoto.mock.calls[0]?.[1]);
+		const [attempt] = uploadPhoto.mock.calls.map((call) => call[1]);
+		const { id, fileId, thumbnailId } = attempt;
+		expect(calls[0]?.body).toEqual({ id, fileId, thumbnailId });
+		await waitFor(() =>
+			expect(screen.queryByAltText("Foto ainda não salva")).toBeNull(),
+		);
+	});
+
+	it("keeps an edited photo in the viewer when saving fails and resends the same files on Tentar de novo", async () => {
+		const image = {
+			photo: new Blob(["p"], { type: "image/jpeg" }),
+			thumbnail: new Blob(["t"], { type: "image/jpeg" }),
+			width: 600,
+			height: 800,
+		};
+		rotateImage.mockResolvedValue(image);
+		uploadPhoto
+			.mockRejectedValueOnce(new Error("offline"))
+			.mockResolvedValue(undefined);
+		const pin = pinOf(1);
+		const calls = open(pin);
+		const { user, viewer } = await openPhoto(pin);
+		await user.click(within(viewer).getByRole("button", { name: "Girar" }));
+		await user.click(
+			await within(viewer).findByRole("button", { name: "Tentar de novo" }),
+		);
+		await waitFor(() => expect(calls).toHaveLength(1));
+		expect(rotateImage).toHaveBeenCalledOnce();
+		const [first, second] = uploadPhoto.mock.calls.map((call) => call[1]);
+		expect(second).toBe(first);
+		expect(calls[0]?.body).toEqual({
+			fileId: first.fileId,
+			thumbnailId: first.thumbnailId,
+		});
+		await waitFor(() =>
+			expect(
+				within(viewer).queryByRole("button", { name: "Tentar de novo" }),
+			).toBeNull(),
+		);
 	});
 
 	it("hides the add button once the pin has three photos", async () => {
@@ -238,7 +370,7 @@ describe("#600: photos of a saved pin", () => {
 		expect(screen.queryByRole("button", { name: "Foto" })).toBeNull();
 	});
 
-	it("offers an assistant who did not create the pin no Apagar, and no edit in a delivered obra", async () => {
+	it("offers an assistant who did not create the pin Girar but no Apagar", async () => {
 		const pin = pinOf(2, nextId());
 		open(pin, { ...OBRA, role: "assistant" });
 		const { viewer } = await openPhoto(pin);

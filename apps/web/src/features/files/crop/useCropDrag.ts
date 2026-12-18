@@ -1,11 +1,11 @@
 import { type PointerEvent, type RefObject, useEffect, useRef } from "react";
-import type { PageArea } from "../../pdf/pageArea";
+import type { CropRect } from "../editImage";
 import { type Corner, dragCorner } from "./cropCorners";
 
 export function useCropDrag(
 	frame: RefObject<HTMLElement | null>,
-	area: PageArea,
-	onChange: (area: PageArea) => void,
+	area: CropRect,
+	onChange: (area: CropRect) => void,
 ) {
 	const stop = useRef<(() => void) | null>(null);
 	useEffect(() => () => stop.current?.(), []);

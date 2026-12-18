@@ -6,7 +6,6 @@ import { PhotoViewer } from "../PhotoViewer/PhotoViewer";
 import { useBlobUrl } from "../PhotoViewer/useBlobUrl";
 import type { PinPhoto } from "./PhotoField";
 
-/** An edit gets new ids: files already sent under the old ones never change, and the send cache is keyed by photo id. */
 export function editedPhoto(image: ReducedImage): PinPhoto {
 	return {
 		id: uuidV7(),

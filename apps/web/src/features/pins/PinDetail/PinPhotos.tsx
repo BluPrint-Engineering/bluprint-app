@@ -3,19 +3,10 @@ import { Camera } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { fileUrl } from "@/features/files/fileUrl";
-import {
-	ImageUnreadableError,
-	reduceImage,
-} from "@/features/files/reduceImage";
-import { uuidV7 } from "@/lib/uuidV7";
-import { usePinPhotoMutations } from "../api/pinPhotos";
 import { MAX_PHOTOS } from "../PhotoField/PhotoField";
-import { loadPhoto } from "../PhotoViewer/loadPhoto";
-import { PhotoViewer } from "../PhotoViewer/PhotoViewer";
-import { useCanDeletePin } from "./delete/useCanDeletePin";
-
-export const ADD_FAILED = "Não foi possível incluir a foto. Tente de novo.";
-export const ADD_UNREADABLE = "Não consegui abrir a foto. Escolha outra.";
+import { SavedPhotoViewer } from "./SavedPhotoViewer";
+import { UnsavedPhoto } from "./UnsavedPhoto";
+import { useAddPhotos } from "./useAddPhotos";
 
 export function PinPhotos({
 	projectId,
@@ -28,39 +19,13 @@ export function PinPhotos({
 }) {
 	const input = useRef<HTMLInputElement>(null);
 	const [opened, setOpened] = useState<string | null>(null);
-	const [error, setError] = useState<string | null>(null);
-	const [adding, setAdding] = useState(false);
-	const { add, replace, remove } = usePinPhotoMutations(projectId, pin.id);
-	const canDelete = useCanDeletePin(projectId, pin);
+	const { adding, error, unsaved, pick, retry, discard } = useAddPhotos(
+		projectId,
+		pin,
+		setOpened,
+	);
 	const ordered = [...pin.photos].sort((a, b) => a.position - b.position);
 	const viewing = ordered.find(({ id }) => id === opened);
-
-	async function pick(files: File[]) {
-		setError(null);
-		setAdding(true);
-		try {
-			const room = MAX_PHOTOS - pin.photos.length;
-			let first: string | undefined;
-			for (const file of files.slice(0, Math.max(room, 0))) {
-				const image = await reduceImage(file);
-				const id = uuidV7();
-				await add.mutateAsync({
-					id,
-					fileId: uuidV7(),
-					thumbnailId: uuidV7(),
-					image,
-				});
-				first ??= id;
-			}
-			if (first) setOpened(first);
-		} catch (err) {
-			setError(
-				err instanceof ImageUnreadableError ? ADD_UNREADABLE : ADD_FAILED,
-			);
-		} finally {
-			setAdding(false);
-		}
-	}
 
 	if (!ordered.length && !canEdit) return null;
 	return (
@@ -81,7 +46,17 @@ export function PinPhotos({
 						</button>
 					</li>
 				))}
-				{canEdit && ordered.length < MAX_PHOTOS && (
+				{unsaved.map((photo) => (
+					<li key={photo.id}>
+						<UnsavedPhoto
+							photo={photo}
+							disabled={adding}
+							onRetry={() => retry(photo)}
+							onDiscard={() => discard(photo.id)}
+						/>
+					</li>
+				))}
+				{canEdit && ordered.length + unsaved.length < MAX_PHOTOS && (
 					<li>
 						<Button
 							type="button"
@@ -115,25 +90,12 @@ export function PinPhotos({
 				</p>
 			)}
 			{viewing && (
-				<PhotoViewer
-					position={viewing.position + 1}
-					total={ordered.length}
-					src={fileUrl(viewing.fileId)}
-					loadSource={() => loadPhoto(viewing.fileId)}
+				<SavedPhotoViewer
+					projectId={projectId}
+					pin={pin}
+					photo={viewing}
+					canEdit={canEdit}
 					onDone={() => setOpened(null)}
-					{...(canEdit && {
-						onEdited: async (image) => {
-							await replace.mutateAsync({ photoId: viewing.id, image });
-						},
-					})}
-					{...(canEdit &&
-						canDelete &&
-						ordered.length > 1 && {
-							onDelete: async () => {
-								await remove.mutateAsync(viewing.id);
-								setOpened(null);
-							},
-						})}
 				/>
 			)}
 		</div>
