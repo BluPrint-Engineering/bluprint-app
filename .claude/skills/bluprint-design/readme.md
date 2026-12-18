@@ -32,9 +32,9 @@ This skill holds the design system; screen prototypes live in bluprint-prototype
 | `styles.css` | The single entry point. Nothing but `@import` lines |
 | `tokens/` | `colors.css` (brand + light/dark UI), `domain-palettes.css` (unit status, discipline), `typography.css`, `spacing.css`, `radius.css`, `elevation.css`, `motion.css`, `fonts.css` |
 | `css/` | `base.css` (resets, body, headings, links), `components.css` (the `.bp-*` classes the components use) |
-| `assets/` | Vector logos (`logo-mark*.svg`, `wordmark*.svg`, `logo-lockup*.svg`, `logo-stacked*.svg`), the two raster originals, `icons/` (41 lucide glyphs). The glyphs and logo SVGs are also embedded in `Icon` and `Logo`, so screens render them without this folder; `assets/` is the source for the repo (`public/brand/`) and for regenerating those components |
-| `components/core/` | **Button**, **Card** (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`), **Icon**, **Avatar**, **Badge** |
-| `components/forms/` | **Field**, **Input**, **Label**, **Checkbox**, **SearchInput** |
+| `assets/` | Vector logos (`logo-mark*.svg`, `wordmark*.svg`, `logo-lockup*.svg`, `logo-stacked*.svg`), the two raster originals, `icons/` (48 lucide glyphs). The glyphs and logo SVGs are also embedded in `Icon` and `Logo`, so screens render them without this folder; `assets/` is the source for the repo (`public/brand/`) and for regenerating those components |
+| `components/core/` | **Button**, **Card** (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`), **Icon**, **Avatar**, **Badge**, **PhotoCircle**, **PhotoCrop** |
+| `components/forms/` | **Field**, **Input**, **Label**, **Checkbox**, **SearchInput**, **Slider** |
 | `components/feedback/` | **Alert**, **Spinner**, **Skeleton**, **Toast** (+ `Toaster`) |
 | `components/overlay/` | **DropdownMenu** (+ `DropdownMenuItem`, `DropdownMenuLabel`, `DropdownMenuSeparator`), **Sheet**, **AlertDialog** |
 | `components/navigation/` | **Pagination**, **SegmentedControl** |
@@ -57,6 +57,8 @@ This skill holds the design system; screen prototypes live in bluprint-prototype
 - **Logo** — the brand mark, so no screen retypes or redraws it.
 
 **Added for the obra list ([#45](https://github.com/BluPrint-Engineering/bluprint-app/issues/45))** — `Avatar`, `Badge`, `Skeleton`, `Toast`, `DropdownMenu`, `Sheet`, `Pagination`, `SegmentedControl`, `SearchInput`. Each maps to a shadcn primitive (`avatar`, `badge`, `skeleton`, `sonner`, `dropdown-menu`, `drawer`, `pagination`, `toggle-group`, `input`), and six more lucide glyphs came with them: `search`, `sliders-horizontal`, `x`, `chevron-left`, `chevron-down`, `check`.
+
+**Added for the profile photo ([#586](https://github.com/BluPrint-Engineering/bluprint-app/issues/586))** — `Avatar` size `xl` (144px on a phone, 160px from tablet up) and `name={null}`, the grey circle of a deleted account; `PhotoCircle`, the large circle as a button (camera badge without a photo, three dots with one); `PhotoCrop`, the "Ajustar foto" area with a round hole, drag to position and the `Slider` ("Aproximar", shadcn `slider`) to zoom; and the lucide glyphs `camera`, `key-round`, `image`, `folder` and `minus`. Hand-written instead of a crop library because it is one drag and one zoom, and the look has to be the design system's.
 
 **Added for the obra screen ([#46](https://github.com/BluPrint-Engineering/bluprint-app/issues/46))** — `AlertDialog` (shadcn `alert-dialog`), the confirmation for an action that cannot be undone, first used to deliver an obra; the `--badge-primary` tokens, which lift the "Em andamento" badge in dark mode; and six lucide glyphs: `settings`, `pencil`, `layers`, `users`, `wrench`, `map-pin-off`. `_ds_bundle.js` carries them.
 
@@ -129,7 +131,7 @@ Nothing else was invented. There is no Tabs or Table here, because no screen ask
 
 ## Iconography
 
-**Lucide**, at its default 24px box and 1.5px stroke — the app declares `iconLibrary: "lucide"` in `components.json` and imports `lucide-react`. The 43 glyphs the screens here need were copied from the [lucide repository](https://github.com/lucide-icons/lucide) into `assets/icons/`: `eye`, `eye-off`, `mail`, `lock`, `user`, `circle-alert`, `circle-check`, `map-pin`, `chevron-right`, `log-out`, `plus`, `arrow-left`, `sun`, `moon`, `hard-hat`, `refresh-cw`, `wifi-off`, `building`, `search`, `sliders-horizontal`, `x`, `chevron-left`, `chevron-down`, `check`, `settings`, `pencil`, `layers`, `users`, `wrench`, `map-pin-off`, `ellipsis`, `trash-2`, `archive`, `archive-restore`, `arrow-up`, `arrow-down`, `copy`, `undo-2`, `building-2`, `layout-grid`, `list-plus`, `circle-help`, `graduation-cap`. Need another? Copy the SVG from lucide by its kebab-case name; do not draw one.
+**Lucide**, at its default 24px box and 1.5px stroke — the app declares `iconLibrary: "lucide"` in `components.json` and imports `lucide-react`. The 48 glyphs the screens here need were copied from the [lucide repository](https://github.com/lucide-icons/lucide) into `assets/icons/`: `eye`, `eye-off`, `mail`, `lock`, `user`, `circle-alert`, `circle-check`, `map-pin`, `chevron-right`, `log-out`, `plus`, `arrow-left`, `sun`, `moon`, `hard-hat`, `refresh-cw`, `wifi-off`, `building`, `search`, `sliders-horizontal`, `x`, `chevron-left`, `chevron-down`, `check`, `settings`, `pencil`, `layers`, `users`, `wrench`, `map-pin-off`, `ellipsis`, `trash-2`, `archive`, `archive-restore`, `arrow-up`, `arrow-down`, `copy`, `undo-2`, `building-2`, `layout-grid`, `list-plus`, `circle-help`, `graduation-cap`. Need another? Copy the SVG from lucide by its kebab-case name; do not draw one.
 
 Rules: icons are 20px inline and 24px inside a 44px tap target; they inherit `currentColor` (the `Icon` component uses a CSS mask to keep that behavior); an icon never stands alone as the only signal of state; **no emoji and no unicode glyphs as icons**, anywhere, including the report. There is no icon font and no sprite sheet in the repo.
 

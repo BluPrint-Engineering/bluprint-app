@@ -8,14 +8,14 @@ function Avatar({
 	size = "default",
 	...props
 }: React.ComponentProps<typeof AvatarPrimitive.Root> & {
-	size?: "default" | "sm" | "lg";
+	size?: "default" | "sm" | "lg" | "xl";
 }) {
 	return (
 		<AvatarPrimitive.Root
 			data-slot="avatar"
 			data-size={size}
 			className={cn(
-				"group/avatar relative flex size-9 shrink-0 overflow-hidden rounded-full select-none data-[size=lg]:size-12 data-[size=sm]:size-7",
+				"group/avatar relative flex size-9 shrink-0 overflow-hidden rounded-full select-none data-[size=lg]:size-12 data-[size=sm]:size-7 data-[size=xl]:size-36 md:data-[size=xl]:size-40",
 				className,
 			)}
 			{...props}
@@ -44,7 +44,7 @@ function AvatarFallback({
 		<AvatarPrimitive.Fallback
 			data-slot="avatar-fallback"
 			className={cn(
-				"flex size-full items-center justify-center bg-accent text-sm leading-none font-semibold tracking-normal text-accent-foreground group-data-[size=lg]/avatar:text-lg group-data-[size=sm]/avatar:text-xs",
+				"flex size-full items-center justify-center bg-accent text-sm leading-none font-semibold tracking-normal text-accent-foreground group-data-[size=lg]/avatar:text-lg group-data-[size=sm]/avatar:text-xs group-data-[size=xl]/avatar:text-5xl",
 				className,
 			)}
 			{...props}
