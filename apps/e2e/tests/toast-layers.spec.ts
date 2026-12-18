@@ -9,8 +9,14 @@ test.use({
 	},
 });
 test.describe.configure({ retries: 0 });
+test.skip(
+	({ isMobile }) => !isMobile,
+	"only the phone lays the toast across the bottom",
+);
 
 const PROJECT_MENU = "Ações de Carla Mendes em Residencial Jardins";
+const ACTIVE_TOAST =
+	'[data-sonner-toast][data-mounted="true"][data-visible="true"][data-removed="false"]';
 
 async function openPersonOnAProject(page: Page) {
 	const { organizationId, admin } = await createOrganization();
@@ -35,51 +41,52 @@ async function openPersonOnAProject(page: Page) {
 	).toBeVisible();
 }
 
-async function centerOnToast(page: Page, toastText: string, target: Locator) {
-	const toast = await page
-		.locator("[data-sonner-toast]")
-		.filter({ hasText: toastText })
-		.boundingBox();
-	const box = await target.boundingBox();
-	if (!toast || !box) return false;
-	const x = box.x + box.width / 2;
-	const y = box.y + box.height / 2;
-	return (
-		x > toast.x &&
-		x < toast.x + toast.width &&
-		y > toast.y &&
-		y < toast.y + toast.height
+function topmostOverActiveToastWithToastHitTestable(
+	target: Locator,
+	toastText: string,
+) {
+	return target.evaluate(
+		(element, { selector, text }) => {
+			const { ownerDocument } = element;
+			const toast = [...ownerDocument.querySelectorAll(selector)].find((each) =>
+				each.textContent?.includes(text),
+			);
+			if (!toast) return "no active toast";
+			const area = toast.getBoundingClientRect();
+			const box = element.getBoundingClientRect();
+			const x = box.x + box.width / 2;
+			const y = box.y + box.height / 2;
+			const inside =
+				x > area.left && x < area.right && y > area.top && y < area.bottom;
+			if (!inside) return "target center outside the toast";
+			const probe = ownerDocument.createElement("style");
+			probe.textContent =
+				"[data-sonner-toast] { pointer-events: auto !important; }";
+			ownerDocument.head.append(probe);
+			const hit = ownerDocument.elementFromPoint(x, y);
+			probe.remove();
+			if (hit && toast.contains(hit)) return "toast";
+			return hit && element.contains(hit) ? "target" : "something else";
+		},
+		{ selector: ACTIVE_TOAST, text: toastText },
 	);
 }
 
-// While a drawer or a menu is open, Radix sets pointer-events: none on <body>
-// and the toast inherits it, so hit testing skips the toast whatever its paint
-// order. The probe makes the toast hit-testable, so elementFromPoint names
-// what is drawn on top.
-function drawnOnTop(target: Locator) {
-	return target.evaluate((element) => {
+function seenAtItsCenterWithoutProbe(toast: Locator) {
+	return toast.evaluate((element) => {
 		const { ownerDocument } = element;
-		const probe = ownerDocument.createElement("style");
-		probe.textContent =
-			"[data-sonner-toast] { pointer-events: auto !important; }";
-		ownerDocument.head.append(probe);
-		const { x, y, width, height } = element.getBoundingClientRect();
-		const hit = ownerDocument.elementFromPoint(x + width / 2, y + height / 2);
-		probe.remove();
-		return hit !== null && element.contains(hit);
+		const box = element.getBoundingClientRect();
+		const hit = ownerDocument.elementFromPoint(
+			box.x + box.width / 2,
+			box.y + box.height / 2,
+		);
+		const opacity =
+			ownerDocument.defaultView?.getComputedStyle(element).opacity;
+		return hit !== null && element.contains(hit) && opacity === "1";
 	});
 }
 
-async function expectDrawnOverToast(
-	page: Page,
-	toastText: string,
-	target: Locator,
-) {
-	await expect.poll(() => centerOnToast(page, toastText, target)).toBe(true);
-	expect(await drawnOnTop(target)).toBe(true);
-}
-
-async function endScreenUnderProjectMenu(page: Page) {
+async function endScreenJustBelowProjectMenu(page: Page) {
 	const opener = page.getByRole("button", { name: PROJECT_MENU });
 	await opener.click();
 	const menu = await page
@@ -90,21 +97,17 @@ async function endScreenUnderProjectMenu(page: Page) {
 	await expect(page.getByRole("menu")).toHaveCount(0);
 	const screen = page.viewportSize();
 	if (!menu || !trigger || !screen) throw new Error("the menu did not open");
-	// The menu opens under its trigger, so its last item reaches the toast only
-	// when the screen ends just below it, whatever the page above measures.
 	await page.setViewportSize({
 		width: screen.width,
 		height: Math.ceil(trigger.y + trigger.height + menu.height + 24),
 	});
 }
 
-test("an open toast stays under a menu and a confirmation drawer", async ({
+test("a menu opened while a toast is up is drawn over the toast", async ({
 	page,
-	isMobile,
 }) => {
-	test.skip(!isMobile, "only the phone lays the toast across the bottom");
 	await openPersonOnAProject(page);
-	await endScreenUnderProjectMenu(page);
+	await endScreenJustBelowProjectMenu(page);
 
 	await page
 		.getByRole("radiogroup", { name: "Papel padrão" })
@@ -113,14 +116,24 @@ test("an open toast stays under a menu and a confirmation drawer", async ({
 	const roleSaved = "Papel padrão de Carla: Assistente";
 	await expect(page.getByText(roleSaved)).toBeVisible();
 	await page.getByRole("button", { name: PROJECT_MENU }).click();
-	const menu = page.getByRole("menu", { name: PROJECT_MENU });
-	await expectDrawnOverToast(
-		page,
-		roleSaved,
-		menu.getByRole("menuitem", { name: "Remover da obra" }),
-	);
+	const lastItem = page
+		.getByRole("menu", { name: PROJECT_MENU })
+		.getByRole("menuitem", { name: "Remover da obra" });
 
-	await menu.getByRole("menuitemradio", { name: "Assistente" }).click();
+	await expect
+		.poll(() => topmostOverActiveToastWithToastHitTestable(lastItem, roleSaved))
+		.toBe("target");
+});
+
+test("a confirmation drawer opened while a toast is up is drawn over the toast, which shows again once the drawer closes", async ({
+	page,
+}) => {
+	await openPersonOnAProject(page);
+	await page.getByRole("button", { name: PROJECT_MENU }).click();
+	await page
+		.getByRole("menu", { name: PROJECT_MENU })
+		.getByRole("menuitemradio", { name: "Assistente" })
+		.click();
 	const roleChanged = "Carla agora é Assistente em Residencial Jardins";
 	await expect(page.getByText(roleChanged)).toBeVisible();
 	await page.getByRole("button", { name: "Remover da construtora" }).click();
@@ -128,13 +141,13 @@ test("an open toast stays under a menu and a confirmation drawer", async ({
 		name: "Remover Carla Mendes da construtora?",
 	});
 	const cancel = removal.getByRole("button", { name: "Cancelar" });
-	await expectDrawnOverToast(page, roleChanged, cancel);
+
+	await expect
+		.poll(() => topmostOverActiveToastWithToastHitTestable(cancel, roleChanged))
+		.toBe("target");
 
 	await cancel.click();
 	await expect(removal).toHaveCount(0);
-	expect(
-		await drawnOnTop(
-			page.locator("[data-sonner-toast]").filter({ hasText: roleChanged }),
-		),
-	).toBe(true);
+	const toast = page.locator(ACTIVE_TOAST).filter({ hasText: roleChanged });
+	await expect.poll(() => seenAtItsCenterWithoutProbe(toast)).toBe(true);
 });
