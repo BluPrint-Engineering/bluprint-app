@@ -1,5 +1,7 @@
+import type { SavedPlans } from "@bluprint/shared";
 import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import { expect } from "vitest";
+import { planFile } from "@/test/planImageLink";
 import { json, renderAt } from "@/test/renderApp";
 import { expiringServer } from "@/test/sessionExpiry";
 import { floor, structureOf, tower } from "@/test/structureApi/builders";
@@ -25,13 +27,13 @@ function savedPlan(body: {
 	disciplineId: string;
 	locationIds: string[];
 	fileId: string;
-}) {
+}): SavedPlans {
 	return {
 		items: body.locationIds.map((locationId) => ({
 			id: "0190b100-0000-7000-8000-000000000099",
 			locationId,
 			disciplineId: body.disciplineId,
-			fileId: body.fileId,
+			...planFile(body.fileId),
 			width: 8,
 			height: 8,
 			name: body.name,

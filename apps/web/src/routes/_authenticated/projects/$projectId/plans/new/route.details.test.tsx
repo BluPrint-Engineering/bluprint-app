@@ -1,6 +1,8 @@
+import type { Plan } from "@bluprint/shared";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { planFile } from "@/test/planImageLink";
 import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
 import { floor, structureOf, tower } from "@/test/structureApi/builders";
 import { combine } from "@/test/structureApi/combine";
@@ -18,12 +20,12 @@ const catalog = [
 ];
 const fileIds: string[] = [];
 
-function plan(locationId: string, name: string) {
+function plan(locationId: string, name: string): Plan {
 	return {
 		id: "0190b100-0000-7000-8000-000000000012",
 		locationId,
 		disciplineId: GERAL,
-		fileId: "0190b100-0000-7000-8000-000000000013",
+		...planFile("0190b100-0000-7000-8000-000000000013"),
 		width: 8,
 		height: 8,
 		name,

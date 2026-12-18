@@ -1,7 +1,8 @@
-import type { Pin } from "@bluprint/shared";
+import type { Pin, Plan } from "@bluprint/shared";
 import { screen } from "@testing-library/react";
 import { api, ninth, OBRA, pathOf, several } from "@/test/locationPage";
 import { nth } from "@/test/nth";
+import { planFile } from "@/test/planImageLink";
 import { json, signedIn } from "@/test/renderApp";
 import { expiringServer } from "@/test/sessionExpiry";
 import { room } from "@/test/structureApi/builders";
@@ -52,11 +53,11 @@ export function pinsPage(): Page {
 			},
 		],
 	};
-	const plan = {
+	const plan: Plan = {
 		id: planId,
 		locationId: unit.id,
 		disciplineId: general.id,
-		fileId: nextId(),
+		...planFile(),
 		width: 800,
 		height: 600,
 		name: "Planta baixa",
