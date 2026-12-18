@@ -74,7 +74,6 @@ export class AccountDeletionService {
 			}
 		}
 
-		// a storage failure here rolls the deletion back, so no photo outlives its account
 		await this.photos.removeAllOf(userId, await this.profiles.imageOf(userId));
 		await this.accounts.deleteVerifications(userId);
 		await this.accounts.deleteUser(userId);

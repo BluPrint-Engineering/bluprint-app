@@ -21,6 +21,14 @@ function notUploaded(): ProblemException {
 	});
 }
 
+function invalid(detail: string): ProblemException {
+	return new ProblemException({
+		status: 400,
+		code: PHOTO_INVALID,
+		detail: `${detail} The photo was deleted.`,
+	});
+}
+
 @Injectable()
 export class ProfilePhotoService {
 	private readonly logger = new Logger(ProfilePhotoService.name);
@@ -88,16 +96,13 @@ export class ProfilePhotoService {
 
 	private async check(key: string): Promise<void> {
 		const size = await this.storage.getSize(key);
+		if (size === null) throw notUploaded();
+		const oversize = checkPhotoSize(size);
+		if (oversize) throw invalid(oversize);
 		const firstBytes = await this.storage.getFirstBytes(key, HEADER_BYTES);
-		if (size === null || firstBytes === null) throw notUploaded();
-		const detail = checkPhotoSize(size) ?? checkPhotoImage(firstBytes);
-		if (detail) {
-			throw new ProblemException({
-				status: 400,
-				code: PHOTO_INVALID,
-				detail: `${detail} The photo was deleted.`,
-			});
-		}
+		if (firstBytes === null) throw notUploaded();
+		const unreadable = checkPhotoImage(firstBytes);
+		if (unreadable) throw invalid(unreadable);
 	}
 
 	private async removeQuietly(key: string, label: string): Promise<void> {

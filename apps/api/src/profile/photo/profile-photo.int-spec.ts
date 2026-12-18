@@ -29,7 +29,6 @@ const sessionSchema = z.object({
 let signUps: SignUps | undefined;
 let maria: Person;
 
-// registered before the world's own afterAll, which closes the database the removal needs
 afterAll(async () => {
 	await signUps?.removeAll();
 });
@@ -171,6 +170,7 @@ describe("what the photo check refuses", () => {
 		Buffer.alloc(1_048_576),
 	]);
 	const REFUSED = [
+		["an empty file", Buffer.alloc(0)],
 		["a PNG", profilePhotoBytes(PHOTOS.png.name)],
 		["a JPEG of 512 x 400", profilePhotoBytes(PHOTOS.rectangle.name)],
 		["a JPEG of 600 px a side", profilePhotoBytes(PHOTOS.tooBig.name)],
