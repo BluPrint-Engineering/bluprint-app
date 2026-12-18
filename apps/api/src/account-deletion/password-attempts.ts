@@ -1,33 +1,33 @@
 import { Injectable } from "@nestjs/common";
 
-export const MAX_WRONG_PASSWORDS = 5;
-export const WRONG_PASSWORD_WINDOW_MS = 60_000;
+const MAX_WRONG_PASSWORDS = 5;
+const WINDOW_MS = 60_000;
 
-/** In memory like Better Auth's own limiter: it resets when the API restarts and is not shared between instances. */
 @Injectable()
 export class PasswordAttempts {
-	private readonly wrongAt = new Map<string, number[]>();
+	private readonly attemptsAt = new Map<string, number[]>();
 
-	isBlocked(userId: string, now = Date.now()): boolean {
-		return this.recent(userId, now).length >= MAX_WRONG_PASSWORDS;
+	/** Counts the attempt in the same tick as the check, so parallel requests cannot all pass it. */
+	reserve(userId: string): boolean {
+		const now = Date.now();
+		this.dropExpired(now);
+		const recent = this.attemptsAt.get(userId) ?? [];
+		if (recent.length >= MAX_WRONG_PASSWORDS) return false;
+		this.attemptsAt.set(userId, [...recent, now]);
+		return true;
 	}
 
-	recordWrong(userId: string, now = Date.now()): void {
-		this.sweep(now);
-		this.wrongAt.set(userId, [...this.recent(userId, now), now]);
+	release(userId: string): void {
+		const recent = this.attemptsAt.get(userId) ?? [];
+		if (recent.length <= 1) this.attemptsAt.delete(userId);
+		else this.attemptsAt.set(userId, recent.slice(0, -1));
 	}
 
-	private recent(userId: string, now: number): number[] {
-		return (this.wrongAt.get(userId) ?? []).filter(
-			(at) => now - at < WRONG_PASSWORD_WINDOW_MS,
-		);
-	}
-
-	// without it an account that never retries would stay in the map until the process restarts
-	private sweep(now: number): void {
-		for (const userId of this.wrongAt.keys()) {
-			const recent = this.recent(userId, now);
-			if (recent.length === 0) this.wrongAt.delete(userId);
+	private dropExpired(now: number): void {
+		for (const [userId, times] of this.attemptsAt) {
+			const recent = times.filter((at) => now - at < WINDOW_MS);
+			if (recent.length === 0) this.attemptsAt.delete(userId);
+			else this.attemptsAt.set(userId, recent);
 		}
 	}
 }

@@ -1,6 +1,11 @@
 import { INVALID_PASSWORD, ONLY_ADMIN } from "@bluprint/shared";
 import { Transactional } from "@nestjs-cls/transactional";
-import { ForbiddenException, Injectable, Logger } from "@nestjs/common";
+import {
+	ForbiddenException,
+	Injectable,
+	Logger,
+	UnauthorizedException,
+} from "@nestjs/common";
 import { AuthService } from "@thallesp/nestjs-better-auth";
 import { isAPIError } from "better-auth/api";
 import type { createAuth } from "../auth/auth";
@@ -22,16 +27,15 @@ export class AccountDeletionService {
 		private readonly attempts: PasswordAttempts,
 	) {}
 
-	/** Returns the `Set-Cookie` lines that end the caller's session on this device. */
 	async delete(
 		userId: string,
 		password: string,
 		headers: Headers,
 	): Promise<string[]> {
-		if ((await this.accounts.isPlatformAdmin(userId)) !== false) {
-			throw new ForbiddenException();
-		}
-		if (this.attempts.isBlocked(userId)) {
+		const isPlatformAdmin = await this.accounts.isPlatformAdmin(userId);
+		if (isPlatformAdmin === undefined) throw new UnauthorizedException();
+		if (isPlatformAdmin) throw new ForbiddenException();
+		if (!this.attempts.reserve(userId)) {
 			throw new ProblemException({
 				status: 429,
 				code: "TOO_MANY_REQUESTS",
@@ -39,6 +43,7 @@ export class AccountDeletionService {
 			});
 		}
 		await this.checkPassword(userId, password, headers);
+		this.attempts.release(userId);
 		await this.remove(userId);
 		this.logger.log(`Account ${userId} deleted by its owner`);
 
@@ -80,14 +85,18 @@ export class AccountDeletionService {
 				headers,
 			});
 		} catch (error) {
+			if (isAPIError(error) && error.status === "UNAUTHORIZED") {
+				this.attempts.release(userId);
+				throw new UnauthorizedException();
+			}
 			if (isAPIError(error) && error.body?.code === INVALID_PASSWORD) {
-				this.attempts.recordWrong(userId);
 				throw new ProblemException({
 					status: 400,
 					code: INVALID_PASSWORD,
 					detail: "The password is wrong.",
 				});
 			}
+			this.attempts.release(userId);
 			throw error;
 		}
 	}

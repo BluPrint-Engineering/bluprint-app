@@ -3,7 +3,6 @@ import { eq } from "drizzle-orm";
 import request from "supertest";
 import {
 	accountExists,
-	addAdminTo,
 	deleteAccount,
 	DELETION,
 	expectProblem,
@@ -36,7 +35,6 @@ import { MemoryMailTransport } from "../mail/transports/memory-mail-transport";
 
 let signUps: SignUps | undefined;
 
-// registered before the world's own afterAll, which closes the pool this one still needs
 afterAll(async () => {
 	await signUps?.removeAll();
 });
@@ -51,12 +49,21 @@ describe("POST /api/me/deletion", () => {
 	test("deletes the account at once, keeps its pins and comments without an author, and ends the session", async () => {
 		const { site, input } = await pinSite(world);
 		const organizationId = await organizationOf(world.db, world.admin.userId);
-		const leaving = await addAdminTo(
-			world.server,
-			world.db,
-			organizationId,
-			"Admin Que Sai",
-		);
+		const leaving = await createAccount(world.server, "Gerente Que Sai");
+		await world.db
+			.insert(member)
+			.values({ organizationId, userId: leaving.userId, role: "manager" });
+		await world.db.insert(projectMember).values({
+			projectId: site.projectId,
+			userId: leaving.userId,
+			role: "manager",
+		});
+		expect(
+			await world.db
+				.select()
+				.from(projectMember)
+				.where(eq(projectMember.userId, leaving.userId)),
+		).toHaveLength(1);
 		await signUps!.record(leaving.userId);
 		expect((await createPin(leaving, site.projectId, input)).status).toBe(201);
 		const comment = await leaving.agent
@@ -64,7 +71,7 @@ describe("POST /api/me/deletion", () => {
 			.send({ text: "Voltei lá e continua molhado." });
 		expect(comment.status).toBe(201);
 		const sent = newEmail();
-		await invite(leaving, sent, "assistant");
+		await invite(leaving, sent, "assistant", [site.projectId]);
 		const token = tokenIn(
 			mailTo({ mail: world.app.get(MemoryMailTransport) }, sent).at(-1)!,
 		);
@@ -171,6 +178,18 @@ describe("POST /api/me/deletion", () => {
 			"VALIDATION_FAILED",
 		);
 		expect(await accountExists(world.db, person.userId)).toBe(true);
+	});
+
+	test("answers 401 when the session is gone but its cookie cache still passes, and on a repeated request", async () => {
+		const person = await createAccount(world.server, "Sessão Velha");
+		await signUps!.record(person.userId);
+		await world.db.delete(session).where(eq(session.userId, person.userId));
+
+		expectProblem(await deleteAccount(person, PASSWORD), 401, "UNAUTHORIZED");
+
+		const twice = await createAccount(world.server, "Toque Duplo");
+		expect((await deleteAccount(twice, PASSWORD)).status).toBe(204);
+		expectProblem(await deleteAccount(twice, PASSWORD), 401, "UNAUTHORIZED");
 	});
 
 	test("refuses a platform admin", async () => {

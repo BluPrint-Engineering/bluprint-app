@@ -17,7 +17,6 @@ import { useFilesWorld } from "../../test/files-support";
 
 let signUps: SignUps | undefined;
 
-// registered before the world's own afterAll, which closes the pool this one still needs
 afterAll(async () => {
 	await signUps?.removeAll();
 });
@@ -46,6 +45,20 @@ describe("POST /api/me/deletion: the password limit", () => {
 		);
 
 		expect(await accountExists(world.db, person.userId)).toBe(true);
+	});
+
+	test("parallel wrong passwords get at most 5 answers of 400 and the rest 429", async () => {
+		const person = await signUps!.add("Chuta Em Paralelo");
+
+		const answers = await Promise.all(
+			Array.from({ length: 8 }, () =>
+				deleteAccount(person, "senha-errada-123"),
+			),
+		);
+
+		const statuses = answers.map((res) => res.status);
+		expect(statuses.filter((status) => status === 400)).toHaveLength(5);
+		expect(statuses.filter((status) => status === 429)).toHaveLength(3);
 	});
 
 	test("a wrong password changes nothing and the right one still works under the limit", async () => {
