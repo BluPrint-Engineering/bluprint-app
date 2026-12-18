@@ -44,12 +44,11 @@ describe("PhotoCrop", () => {
 		expect(screen.getByText("Arraste para posicionar")).toBeInTheDocument();
 	});
 
-	it("P4b: dragging moves the square opposite to the finger", () => {
+	it("P4b: dragging 20px over a 200px hole moves the square 60 image px opposite to the finger", () => {
 		const { area, onChange } = setup(1000, 600);
 
 		drag(area, 20, 0);
 
-		// 20 screen px over a 200px hole is 10% of the 600px square: 60 image px.
 		expect(last(onChange)).toEqual({ x: 140, y: 0, size: 600 });
 	});
 

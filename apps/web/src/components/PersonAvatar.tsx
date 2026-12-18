@@ -5,14 +5,12 @@ import { initialsOf } from "@/utils/initialsOf";
 export type PersonAvatarSize = "sm" | "default" | "lg" | "xl";
 
 interface PersonAvatarProps {
-	/** `null` is a person whose account was deleted. */
 	name: string | null;
 	image?: string | null | undefined;
 	size?: PersonAvatarSize;
 	className?: string;
 }
 
-/** Decorative: the caller puts the name beside it or labels the button that holds it. */
 export function PersonAvatar({
 	name,
 	image,

@@ -8,7 +8,6 @@ interface PhotoCircleProps {
 	onClick: () => void;
 }
 
-/** The profile photo as a button: adds a photo when there is none, opens change or remove when there is. */
 export function PhotoCircle({ name, image, onClick }: PhotoCircleProps) {
 	const [hovered, setHovered] = useState(false);
 	const [keyboardFocused, setKeyboardFocused] = useState(false);

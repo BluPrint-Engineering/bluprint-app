@@ -14,7 +14,6 @@ import { useCropDrag } from "./useCropDrag";
 
 interface PhotoCropProps {
 	src: string;
-	/** The chosen square, in pixels of the original image. Nothing is resized or sent here. */
 	onChange: (crop: Crop) => void;
 }
 

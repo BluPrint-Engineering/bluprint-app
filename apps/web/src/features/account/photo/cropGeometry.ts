@@ -15,7 +15,6 @@ export const MAX_ZOOM = 3;
 const clamp = (value: number, min: number, max: number) =>
 	Math.min(Math.max(value, min), max);
 
-/** At zoom 1 the square is the image's shorter side, so the hole is always covered. */
 export function cropSize(image: ImageSize, zoom: number): number {
 	return Math.min(image.width, image.height) / clamp(zoom, MIN_ZOOM, MAX_ZOOM);
 }
@@ -28,7 +27,6 @@ export function clampCrop(image: ImageSize, crop: Crop): Crop {
 	};
 }
 
-/** Zooming keeps the square's centre where it was. */
 export function zoomCrop(image: ImageSize, crop: Crop, zoom: number): Crop {
 	const size = cropSize(image, zoom);
 	const centreX = crop.x + crop.size / 2;
@@ -49,7 +47,6 @@ export function centredCrop(image: ImageSize): Crop {
 	};
 }
 
-/** Dragging right moves the photo right, so the square moves left over it. */
 export function panCrop(
 	image: ImageSize,
 	crop: Crop,
