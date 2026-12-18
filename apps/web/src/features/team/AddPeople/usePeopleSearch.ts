@@ -15,6 +15,7 @@ const NO_ACTIVE = -1;
 export interface PersonOption {
 	userId: string;
 	name: string;
+	image: string | null;
 	role: EffectiveRole | undefined;
 	off: string | undefined;
 }

@@ -1,10 +1,9 @@
 import type { DefaultRole, MyInvitation } from "@bluprint/shared";
 import { Building2, Check, HardHat, type LucideIcon } from "lucide-react";
 import type * as React from "react";
+import { PersonAvatar } from "@/components/PersonAvatar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { initialsOf } from "@/utils/initialsOf";
 
 const ROLE_LABEL: Record<DefaultRole, string> = {
 	admin: "Admin",
@@ -67,9 +66,11 @@ export function InvitationCard({
 	return (
 		<li className="grid gap-(--space-3) rounded-xl bg-card p-(--space-4) shadow-(--ring-hairline)">
 			<div className="flex min-w-0 items-center gap-(--space-3)">
-				<Avatar>
-					<AvatarFallback>{initialsOf(invitation.invitedBy)}</AvatarFallback>
-				</Avatar>
+				<PersonAvatar
+					name={invitation.invitedBy}
+					image={invitation.invitedByImage}
+					loading="lazy"
+				/>
 				<div className="grid min-w-0 gap-0.5">
 					<p className="text-base leading-snug text-pretty">
 						<strong className="font-semibold">{invitation.invitedBy}</strong>

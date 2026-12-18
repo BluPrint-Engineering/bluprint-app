@@ -1,8 +1,8 @@
 import { Building2, HardHat } from "lucide-react";
 import type { ReactNode } from "react";
+import { PersonAvatar } from "@/components/PersonAvatar";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ALL_PROJECTS, ROLE_LABELS } from "@/features/people/peopleText";
-import { initialsOf } from "@/utils/initialsOf";
 import type { OpenInvite } from "../api";
 
 function InviteChip({ children }: { children: ReactNode }) {
@@ -13,7 +13,11 @@ function InviteChip({ children }: { children: ReactNode }) {
 	);
 }
 
-export function InviteBand({ invitedBy, invitation }: OpenInvite) {
+export function InviteBand({
+	invitedBy,
+	invitedByImage,
+	invitation,
+}: OpenInvite) {
 	const { organizationName, role, projects } = invitation;
 	const projectNames =
 		role === "admin"
@@ -23,19 +27,25 @@ export function InviteBand({ invitedBy, invitation }: OpenInvite) {
 	return (
 		<div className="grid min-w-0 gap-4 min-[900px]:gap-5">
 			<div className="flex items-center gap-3 min-[900px]:flex-col min-[900px]:items-start min-[900px]:gap-5">
-				<Avatar
-					aria-hidden="true"
-					size="lg"
-					className="ring-2 ring-white/85 min-[900px]:size-16"
-				>
-					<AvatarFallback>
-						{invitedBy ? (
-							initialsOf(invitedBy)
-						) : (
+				{invitedBy ? (
+					<PersonAvatar
+						name={invitedBy}
+						image={invitedByImage}
+						size="lg"
+						loading="lazy"
+						className="ring-2 ring-white/85 min-[900px]:size-16"
+					/>
+				) : (
+					<Avatar
+						aria-hidden="true"
+						size="lg"
+						className="ring-2 ring-white/85 min-[900px]:size-16"
+					>
+						<AvatarFallback>
 							<Building2 className="size-5" />
-						)}
-					</AvatarFallback>
-				</Avatar>
+						</AvatarFallback>
+					</Avatar>
+				)}
 				<p className="text-lg/snug wrap-anywhere [text-shadow:0_1px_3px_rgb(0_0_0/45%)] min-[900px]:text-4xl/snug">
 					{invitedBy ? (
 						<>

@@ -204,7 +204,7 @@ describe("#495: comments on the pin detail", () => {
 		const rows = within(list).getAllByRole("listitem");
 		expect(rows.map((row) => row.textContent)).toEqual([
 			"Concluiu · Carla Mendes",
-			"Paula RochaA Wack vem na quinta.",
+			"PRPaula RochaA Wack vem na quinta.",
 		]);
 		const field = within(detail).getByRole("textbox", { name: "Comentário" });
 		const edit = within(detail).getByRole("button", { name: "Editar" });
@@ -263,7 +263,7 @@ describe("#495: comments on the pin detail", () => {
 		const detail = detailOf(pin.number);
 		expect(
 			await within(detail).findByRole("list", { name: "Histórico" }),
-		).toHaveTextContent("Concluiu · Conta removida");
+		).toHaveTextContent("Concluiu · Ex-integrante");
 		expect(
 			within(detail).queryByRole("textbox", { name: "Comentário" }),
 		).toBeNull();

@@ -9,7 +9,7 @@ import {
 	Undo2,
 } from "lucide-react";
 
-export const REMOVED_ACCOUNT = "Conta removida";
+export const REMOVED_ACCOUNT = "Ex-integrante";
 
 const ACTIONS = {
 	completed: { label: "Concluiu", icon: Check },

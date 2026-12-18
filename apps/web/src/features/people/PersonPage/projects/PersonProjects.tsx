@@ -67,6 +67,7 @@ export function PersonProjects({ person }: { person: Person }) {
 					userId={person.userId}
 					name={person.name}
 					role={person.role}
+					image={person.image}
 				/>
 			)}
 		</section>
