@@ -45,6 +45,24 @@ export class StoredFilesService {
 		return distinct.map((id) => found.get(id)!);
 	}
 
+	async readUrls(
+		projectId: string,
+		fileIds: readonly string[],
+	): Promise<Map<string, string>> {
+		if (fileIds.length === 0) return new Map();
+		const files = await this.files.storageKeys(projectId, [
+			...new Set(fileIds),
+		]);
+		return new Map(
+			await Promise.all(
+				files.map(
+					async ({ id, storageKey }) =>
+						[id, await this.storage.createReadUrl(storageKey)] as const,
+				),
+			),
+		);
+	}
+
 	@Transactional(Propagation.Mandatory)
 	async markUsedByPin(
 		projectId: string,

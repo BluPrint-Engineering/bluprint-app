@@ -1,12 +1,13 @@
-import type { Plan } from "@bluprint/shared";
-import { FIXTURES } from "../../test/fixtures/files-fixtures";
-import { useFilesWorld } from "../../test/files-support";
+import type { Plan, PlanList } from "@bluprint/shared";
+import { FIXTURES, fixtureBytes } from "../../test/fixtures/files-fixtures";
+import { bytesBehind, useFilesWorld } from "../../test/files-support";
 import {
 	contentMarks,
 	createSite,
 	LONG_AGO,
 	lastActivity,
 	locationPlansPath,
+	type PlanFields,
 	planFile,
 	planRows,
 	plansAt,
@@ -14,6 +15,7 @@ import {
 	save,
 	saved,
 	setActivityLongAgo,
+	withoutLink,
 } from "../../test/plans-support";
 
 const world = useFilesWorld();
@@ -268,6 +270,34 @@ describe("GET /api/projects/:id/locations/:locationId/plans", () => {
 		]);
 	});
 
+	test("#622: hands each plan the link the file route redirects to, which opens the image", async () => {
+		const site = await createSite(world);
+		const fileId = await planFile(world, site.projectId);
+		await saved(world.manager, site.projectId, {
+			fileId,
+			name: "Planta R00",
+			disciplineId: site.geral,
+			locationIds: [site.unit901],
+		});
+		const linkListed = async () => {
+			const res = await world.assistant.agent.get(
+				locationPlansPath(site.projectId, site.unit901),
+			);
+			expect(res.status).toBe(200);
+			return (res.body as PlanList).items[0]!.imageUrl;
+		};
+
+		const before = await linkListed();
+		const redirect = await world.assistant.agent.get(`/api/files/${fileId}`);
+		const after = await linkListed();
+
+		expect(redirect.status).toBe(302);
+		expect([before, after]).toContain(redirect.headers.location);
+		expect(await bytesBehind(before)).toEqual(
+			fixtureBytes(FIXTURES.planPng.name),
+		);
+	});
+
 	test("answers an empty list for a tower and for a location without plans", async () => {
 		const site = await createSite(world);
 
@@ -293,7 +323,7 @@ describe("GET /api/projects/:id/locations/:locationId/plans", () => {
 });
 
 describe("PATCH /api/projects/:id/plans/:planId", () => {
-	async function onePlan(): Promise<{ projectId: string; plan: Plan }> {
+	async function onePlan(): Promise<{ projectId: string; plan: PlanFields }> {
 		const site = await createSite(world);
 		const fileId = await planFile(world, site.projectId);
 		const [plan] = await saved(world.manager, site.projectId, {
@@ -312,7 +342,7 @@ describe("PATCH /api/projects/:id/plans/:planId", () => {
 		const res = await rename(world.assistant, projectId, plan.id, "  Térreo  ");
 
 		expect(res.status).toBe(200);
-		expect(res.body).toEqual({ ...plan, name: "Térreo" });
+		expect(withoutLink(res.body as Plan)).toEqual({ ...plan, name: "Térreo" });
 		expect(await plansAt(world.manager, projectId, plan.locationId)).toEqual([
 			{ ...plan, name: "Térreo" },
 		]);

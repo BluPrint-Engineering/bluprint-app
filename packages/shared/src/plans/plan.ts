@@ -32,6 +32,10 @@ export const planSchema = z.object({
 		description:
 			"The plan's image, a confirmed `plan` file of the project; `GET /api/files/{fileId}` opens it. Plans saved together at several locations share it.",
 	}),
+	imageUrl: z.url().meta({
+		description:
+			"A signed link that opens the plan's image straight from storage: the one `GET /api/files/{fileId}` redirects to. It keeps one address until the hour turns, so a browser reuses the image it already downloaded, and it opens the image until 5 minutes past that turn; reading the plans again gives a fresh one.",
+	}),
 	width: z.int().positive().meta({
 		description:
 			"The image's width in pixels, as a browser shows it; a pin's horizontal position is a fraction of it.",

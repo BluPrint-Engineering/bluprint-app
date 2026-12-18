@@ -131,6 +131,7 @@ export function PlanWithPins({
 					ref={planSection}
 					key={plan.id}
 					plan={plan}
+					projectId={projectId}
 					color={planColor}
 					markers={markers}
 					selectedId={selectedId}

@@ -27,12 +27,13 @@ import {
 	PlansRepository,
 } from "./plans.repository";
 
-function toPlan(row: PlanRow, pendingPins: number): Plan {
+function toPlan(row: PlanRow, pendingPins: number, imageUrl: string): Plan {
 	return {
 		id: row.id,
 		locationId: row.locationId,
 		disciplineId: row.disciplineId,
 		fileId: row.fileId,
+		imageUrl,
 		width: row.width,
 		height: row.height,
 		name: row.name,
@@ -106,10 +107,7 @@ export class PlansService {
 			[...kept, ...saved].map((row) => [row.locationId, row]),
 		);
 		const rows = locationIds.map((id) => byLocation.get(id)!);
-		const pending = await this.pendingOf(projectId, rows);
-		return {
-			items: rows.map((row) => toPlan(row, pending.get(row.id) ?? 0)),
-		};
+		return { items: await this.present(projectId, rows) };
 	}
 
 	async list(
@@ -122,10 +120,7 @@ export class PlansService {
 		if (!found) throw locationNotFound();
 
 		const rows = await this.plans.listAt(projectId, locationId);
-		const pending = await this.pendingOf(projectId, rows);
-		return {
-			items: rows.map((row) => toPlan(row, pending.get(row.id) ?? 0)),
-		};
+		return { items: await this.present(projectId, rows) };
 	}
 
 	@Transactional()
@@ -141,14 +136,24 @@ export class PlansService {
 		const renamed = await this.plans.rename(projectId, planId, name);
 		if (!renamed) throw planNotFound();
 
-		const pending = await this.pendingOf(projectId, [renamed]);
-		return toPlan(renamed, pending.get(renamed.id) ?? 0);
+		const [plan] = await this.present(projectId, [renamed]);
+		return plan!;
 	}
 
-	private pendingOf(projectId: string, rows: readonly PlanRow[]) {
-		return this.counts.byPlan(
+	private async present(
+		projectId: string,
+		rows: readonly PlanRow[],
+	): Promise<Plan[]> {
+		const pending = await this.counts.byPlan(
 			projectId,
 			rows.map(({ id }) => id),
+		);
+		const imageUrls = await this.files.readUrls(
+			projectId,
+			rows.map(({ fileId }) => fileId),
+		);
+		return rows.map((row) =>
+			toPlan(row, pending.get(row.id) ?? 0, imageUrls.get(row.fileId)!),
 		);
 	}
 

@@ -120,24 +120,31 @@ export const rename = (
 export const removePlan = (person: Person, projectId: string, planId: string) =>
 	person.agent.delete(plansPath(projectId, `/${planId}`));
 
+export type PlanFields = Omit<Plan, "imageUrl">;
+
+export function withoutLink(plan: Plan): PlanFields {
+	const { imageUrl, ...fields } = plan;
+	return fields;
+}
+
 export async function saved(
 	person: Person,
 	projectId: string,
 	body: CreatePlan,
-): Promise<Plan[]> {
+): Promise<PlanFields[]> {
 	const res = await save(person, projectId, body);
 	expect(res.status).toBe(201);
-	return (res.body as { items: Plan[] }).items;
+	return (res.body as { items: Plan[] }).items.map(withoutLink);
 }
 
 export async function plansAt(
 	person: Person,
 	projectId: string,
 	locationId: string,
-): Promise<Plan[]> {
+): Promise<PlanFields[]> {
 	const res = await person.agent.get(locationPlansPath(projectId, locationId));
 	expect(res.status).toBe(200);
-	return (res.body as { items: Plan[] }).items;
+	return (res.body as { items: Plan[] }).items.map(withoutLink);
 }
 
 export async function planRows(world: FilesWorld, projectId: string) {

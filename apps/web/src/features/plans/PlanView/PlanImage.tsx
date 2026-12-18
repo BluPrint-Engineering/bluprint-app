@@ -1,12 +1,14 @@
 import type { Plan } from "@bluprint/shared";
-import { type CSSProperties, type ReactNode, type Ref, useState } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 import { DisciplineDot } from "@/components/DisciplineDot";
 import { LoadFailure } from "@/components/LoadFailure";
 import { cn } from "@/lib/utils";
 import type { Fraction, PlanMarker } from "../PlanCanvas/geometry";
 import { PlanCanvas } from "../PlanCanvas/PlanCanvas";
+import { usePlanImageRetry } from "./usePlanImageRetry";
 
 export function PlanImage({
+	projectId,
 	plan,
 	color,
 	markers,
@@ -20,6 +22,7 @@ export function PlanImage({
 	hint,
 	ref,
 }: {
+	projectId: string;
 	plan: Plan;
 	color: string | null;
 	markers: readonly PlanMarker[];
@@ -33,13 +36,13 @@ export function PlanImage({
 	hint?: ReactNode;
 	ref?: Ref<HTMLElement>;
 }) {
-	const [failed, setFailed] = useState(false);
-	if (failed) {
+	const image = usePlanImageRetry(projectId, plan.locationId);
+	if (image.phase === "failed") {
 		return (
 			<LoadFailure
 				state="failed"
 				title="Não foi possível abrir a imagem da planta"
-				onRetry={() => setFailed(false)}
+				onRetry={image.retry}
 			/>
 		);
 	}
@@ -57,10 +60,12 @@ export function PlanImage({
 			style={{ "--plan-side": side } as CSSProperties}
 		>
 			<PlanCanvas
-				imageUrl={`/api/files/${plan.fileId}`}
+				key={image.attempt}
+				imageUrl={plan.imageUrl}
 				imageAlt={`Planta: ${plan.name}`}
 				imageSize={plan}
-				onImageError={() => setFailed(true)}
+				onImageError={image.onImageError}
+				onImageLoad={image.onImageLoad}
 				markers={markers}
 				selectedId={selectedId}
 				{...(onMarkerSelect && { onMarkerSelect })}
@@ -71,7 +76,10 @@ export function PlanImage({
 						? `var(--space-2) ${sides}`
 						: `var(--space-12) ${sides} calc(var(--space-12) + var(--space-2))`
 				}
-				className="bg-field-surface"
+				className={cn(
+					"bg-field-surface",
+					image.phase === "rereading" && "[&_img]:invisible",
+				)}
 			/>
 			{!short && hint}
 			{!short && (

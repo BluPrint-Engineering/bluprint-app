@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { rememberFailedSubmission } from "@/features/auth";
 import { api, ninth, OBRA, pathOf, several } from "@/test/locationPage";
 import { nth } from "@/test/nth";
+import { planFile } from "@/test/planImageLink";
 import { json, renderAt, signedIn, stubApi } from "@/test/renderApp";
 import { combine } from "@/test/structureApi/combine";
 import { catalogDiscipline } from "@/test/structureApi/disciplines";
@@ -26,7 +27,7 @@ const plan: Plan = {
 	id: nextId(),
 	locationId: unit.id,
 	disciplineId: general.id,
-	fileId: nextId(),
+	...planFile(),
 	width: 800,
 	height: 600,
 	name: "Planta baixa 901",

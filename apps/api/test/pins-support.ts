@@ -2,14 +2,19 @@ import {
 	type Contractor,
 	type CreatePin,
 	type MovePin,
-	type Plan,
 	pinSchema,
 	type UpdatePin,
 } from "@bluprint/shared";
 import type { Person } from "./auth-support";
 import { type FilesWorld, newFileId, uploadConfirmed } from "./files-support";
 import { FIXTURES } from "./fixtures/files-fixtures";
-import { createSite, planFile, saved, type Site } from "./plans-support";
+import {
+	createSite,
+	type PlanFields,
+	planFile,
+	saved,
+	type Site,
+} from "./plans-support";
 
 export const pinsPath = (projectId: string) =>
 	`/api/projects/${projectId}/pins`;
@@ -47,7 +52,7 @@ export async function savePinPlan(
 	locationId: string,
 	disciplineId: string,
 	name = "Planta R00",
-): Promise<Plan> {
+): Promise<PlanFields> {
 	const [plan] = await saved(world.manager, site.projectId, {
 		fileId: await planFile(world, site.projectId),
 		name,

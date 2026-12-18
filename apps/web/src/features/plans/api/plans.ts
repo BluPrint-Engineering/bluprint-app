@@ -1,5 +1,5 @@
 import { planListSchema } from "@bluprint/shared";
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
 
 export function locationPlansQueryOptions(
@@ -15,4 +15,15 @@ export function locationPlansQueryOptions(
 				{ signal },
 			),
 	});
+}
+
+export function useRereadLocationPlans(projectId: string, locationId: string) {
+	const queryClient = useQueryClient();
+	return () =>
+		queryClient.fetchQuery({
+			...locationPlansQueryOptions(projectId, locationId),
+			retry: false,
+			// TanStack Query holds an offline read until the connection returns; the image retry must not wait on it
+			networkMode: "always",
+		});
 }

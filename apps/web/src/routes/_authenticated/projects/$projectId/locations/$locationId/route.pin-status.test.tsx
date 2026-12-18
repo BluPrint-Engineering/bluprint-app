@@ -12,6 +12,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { api, ninth, OBRA, pathOf, several } from "@/test/locationPage";
 import { nth } from "@/test/nth";
+import { planFile } from "@/test/planImageLink";
 import { project } from "@/test/projectsApi";
 import {
 	type ApiHandler,
@@ -42,7 +43,7 @@ const plan: Plan = {
 	id: nextId(),
 	locationId: unit.id,
 	disciplineId: general.id,
-	fileId: nextId(),
+	...planFile(),
 	width: 800,
 	height: 600,
 	name: "Planta baixa 901",

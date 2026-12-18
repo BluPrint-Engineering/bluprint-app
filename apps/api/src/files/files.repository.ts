@@ -87,6 +87,21 @@ export class FilesRepository {
 			);
 	}
 
+	storageKeys(
+		projectId: string,
+		fileIds: string[],
+	): Promise<Pick<StoredFileRow, "id" | "storageKey">[]> {
+		return this.txHost.tx
+			.select({ id: storedFile.id, storageKey: storedFile.storageKey })
+			.from(storedFile)
+			.where(
+				and(
+					eq(storedFile.projectId, projectId),
+					inArray(storedFile.id, fileIds),
+				),
+			);
+	}
+
 	async markReady(
 		fileId: string,
 		measured: { size: number; width: number; height: number },

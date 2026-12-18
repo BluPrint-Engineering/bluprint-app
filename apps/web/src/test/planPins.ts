@@ -19,6 +19,7 @@ import {
 import { combine } from "@/test/structureApi/combine";
 import { catalogDiscipline } from "@/test/structureApi/disciplines";
 import { nextId } from "@/test/structureApi/ids";
+import { planFile } from "./planImageLink";
 
 export const general = catalogDiscipline("Geral", { type: "general" });
 export const plumbing = {
@@ -64,7 +65,7 @@ export function plan(name: string, disciplineId: string): Plan {
 		id: nextId(),
 		locationId: unit.id,
 		disciplineId,
-		fileId: nextId(),
+		...planFile(),
 		width: 1600,
 		height: 1131,
 		name,
