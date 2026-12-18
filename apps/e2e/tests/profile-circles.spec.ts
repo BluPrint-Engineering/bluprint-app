@@ -23,12 +23,16 @@ async function expectLoadedPhoto(
 	const img = scope.locator(`img[src="${src}"]`);
 	await expect
 		.poll(() =>
-			img.evaluate(
-				(element) =>
-					element instanceof HTMLImageElement &&
-					element.naturalWidth > 0 &&
-					!element.classList.contains("opacity-0"),
-			),
+			img.evaluate((element) => {
+				const image = element as {
+					naturalWidth?: number;
+					classList: { contains(token: string): boolean };
+				};
+				return (
+					(image.naturalWidth ?? 0) > 0 &&
+					!image.classList.contains("opacity-0")
+				);
+			}),
 		)
 		.toBe(true);
 	await expect(scope.getByText(initials, { exact: true })).toHaveCount(0);
