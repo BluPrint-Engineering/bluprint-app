@@ -5,8 +5,8 @@ import type {
 	ProjectSummary,
 	Room,
 } from "@bluprint/shared";
-import { fireEvent, screen, within } from "@testing-library/react";
-import { vi } from "vitest";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { expect, vi } from "vitest";
 import { api, ninth, OBRA, pathOf, several } from "@/test/locationPage";
 import { nth } from "@/test/nth";
 import {
@@ -181,12 +181,22 @@ export function openPlanScreen(screen: PlanScreen, path = pathOf(unit.id)) {
 export const planRegion = (name: string) =>
 	screen.findByRole("region", { name: `Planta: ${name}` });
 
+export const pinsReadIn = () =>
+	waitFor(() =>
+		expect(
+			screen.queryByRole("radiogroup", { name: "Mostrar" }) ??
+				screen.queryByRole("form", { name: "Pin novo" }) ??
+				screen.queryByRole("heading", { name: /^Mover pin \d+$/ }),
+		).toBeInTheDocument(),
+	);
+
 const RECT = { left: 0, top: 0, width: 1000, height: 707 };
 
 export async function tapPlan(name: string, x: number, y: number) {
 	const drawing = within(await planRegion(name)).getByRole("img", {
 		name: `Planta: ${name}`,
 	});
+	await pinsReadIn();
 	const box = drawing.parentElement;
 	if (!box) throw new Error("The plan image has no box");
 	vi.spyOn(box, "getBoundingClientRect").mockReturnValue({

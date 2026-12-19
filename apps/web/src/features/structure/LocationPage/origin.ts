@@ -1,4 +1,8 @@
-import { locationParamsSchema, planParamsSchema } from "@bluprint/shared";
+import {
+	type LocationDetail,
+	locationParamsSchema,
+	planParamsSchema,
+} from "@bluprint/shared";
 
 export const PROJECT_ORIGIN = "project";
 
@@ -8,6 +12,18 @@ export interface LocationSearch {
 	from?: string;
 	tab?: LocationTab;
 	plan?: string;
+}
+
+export function isLocationId(id: string) {
+	return locationParamsSchema.shape.locationId.safeParse(id).success;
+}
+
+export function shownTab(
+	type: LocationDetail["type"],
+	search: LocationSearch,
+): LocationTab | undefined {
+	if (type === "tower") return undefined;
+	return search.tab ?? (type === "floor" ? "local" : "plan");
 }
 
 export function readLocationSearch(

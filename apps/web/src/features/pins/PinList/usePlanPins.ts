@@ -2,6 +2,7 @@ import type { Contractor, Discipline } from "@bluprint/shared";
 import { useQuery } from "@tanstack/react-query";
 import { contractorsQueryOptions } from "@/features/contractors/api";
 import { disciplinesQueryOptions } from "@/features/structure/api/reads";
+import { refetchUnlessJustRead } from "@/lib/api";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { type PinListItem, planPinsQueryOptions } from "../api/pins";
 
@@ -22,7 +23,10 @@ export type PlanPinsRead =
 export function usePlanPins(projectId: string, planId: string): PlanPinsRead {
 	const pins = useQuery(planPinsQueryOptions(projectId, planId));
 	const contractors = useQuery(contractorsQueryOptions(projectId));
-	const disciplines = useQuery(disciplinesQueryOptions(projectId));
+	const disciplines = useQuery({
+		...disciplinesQueryOptions(projectId),
+		refetchOnMount: refetchUnlessJustRead,
+	});
 	if (pins.data && contractors.data && disciplines.data) {
 		return {
 			data: {

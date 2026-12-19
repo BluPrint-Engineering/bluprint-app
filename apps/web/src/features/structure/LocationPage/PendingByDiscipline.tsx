@@ -6,6 +6,7 @@ import { HelpTip } from "@/components/HelpTip";
 import { SectionFailure, SectionSkeleton } from "@/components/SectionLoad";
 import { Skeleton } from "@/components/ui/skeleton";
 import { locationPendingPinsQueryOptions } from "@/features/pins";
+import { refetchUnlessJustRead } from "@/lib/api";
 import { firstLoadState } from "@/lib/firstLoadState";
 import { disciplinesQueryOptions } from "../api/disciplines";
 
@@ -52,7 +53,10 @@ function PendingTiles({
 	const counts = useQuery(
 		locationPendingPinsQueryOptions(projectId, location.id),
 	);
-	const catalog = useQuery(disciplinesQueryOptions(projectId));
+	const catalog = useQuery({
+		...disciplinesQueryOptions(projectId),
+		refetchOnMount: refetchUnlessJustRead,
+	});
 	const loaded = counts.data;
 	const shown = location.disciplines.filter(
 		({ id, applies }) => applies || (loaded?.get(id) ?? 0) > 0,

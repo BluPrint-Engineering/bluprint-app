@@ -16,7 +16,7 @@ import {
 import { apiFetch } from "@/lib/api";
 import { isNotFound } from "./errors";
 
-function retryUnlessNotFound(failures: number, error: unknown) {
+export function retryUnlessNotFound(failures: number, error: unknown) {
 	return !isNotFound(error) && failures < 3;
 }
 

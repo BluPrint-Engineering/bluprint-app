@@ -13,6 +13,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useClearSessionDraft, useSessionDraft } from "@/features/auth";
+import { refetchUnlessJustRead } from "@/lib/api";
 import {
 	disciplinesQueryOptions,
 	useSetLocationDisciplineMutation,
@@ -108,7 +109,10 @@ function NewDisciplineEntry({
 	location: LocationDetail;
 	card: RefObject<HTMLElement | null>;
 }) {
-	const catalog = useQuery(disciplinesQueryOptions(projectId));
+	const catalog = useQuery({
+		...disciplinesQueryOptions(projectId),
+		refetchOnMount: refetchUnlessJustRead,
+	});
 	const restored = useSessionDraft(
 		"create-discipline",
 		(variables) => createDisciplineSchema.safeParse(variables).data,
