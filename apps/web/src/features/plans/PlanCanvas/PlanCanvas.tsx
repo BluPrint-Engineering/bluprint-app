@@ -20,6 +20,7 @@ interface PlanCanvasProps {
 	imageAlt: string;
 	imageSize?: { width: number; height: number };
 	onImageError?: () => void;
+	onImageLoad?: () => void;
 	className?: string;
 	markers: readonly PlanMarker[];
 	draft?: PlanMarker | undefined;
@@ -66,6 +67,7 @@ export function PlanCanvas({
 	imageAlt,
 	imageSize,
 	onImageError,
+	onImageLoad,
 	className,
 	markers,
 	draft,
@@ -119,6 +121,7 @@ export function PlanCanvas({
 										width={imageSize?.width}
 										height={imageSize?.height}
 										onError={onImageError}
+										onLoad={onImageLoad}
 										draggable={false}
 										className="block h-auto w-full select-none"
 									/>

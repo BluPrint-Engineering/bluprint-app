@@ -124,7 +124,12 @@ export class PlansService {
 		const rows = await this.plans.listAt(projectId, locationId);
 		const pending = await this.pendingOf(projectId, rows);
 		return {
-			items: rows.map((row) => toPlan(row, pending.get(row.id) ?? 0)),
+			items: await Promise.all(
+				rows.map(async (row) => ({
+					...toPlan(row, pending.get(row.id) ?? 0),
+					imageUrl: await this.files.readUrl(row.storageKey),
+				})),
+			),
 		};
 	}
 

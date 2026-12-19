@@ -1,8 +1,10 @@
 import type { MovePin, Pin } from "@bluprint/shared";
-import { screen, waitFor, within } from "@testing-library/react";
+import { defaultScheduler, notifyManager } from "@tanstack/react-query";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { OBRA, pathOf } from "@/test/locationPage";
+import { planImageLink } from "@/test/planImageLink";
 import {
 	general,
 	geral,
@@ -33,6 +35,7 @@ const oldGeral = {
 afterEach(() => {
 	resetStubsAndToasts();
 	vi.restoreAllMocks();
+	notifyManager.setScheduler(defaultScheduler);
 });
 
 function fullPin(item: PinItem): Pin {
@@ -52,6 +55,7 @@ function screenWith(
 	pins: PinItem[],
 	plans = [geral, oldGeral, water],
 	summary = OBRA,
+	readPlans: () => Promise<Response> | undefined = () => undefined,
 ) {
 	const moves: { pinId: string; body: MovePin }[] = [];
 	openPlanScreen(
@@ -61,6 +65,9 @@ function screenWith(
 			summary,
 			writes: (url, init) => {
 				const method = init?.method ?? "GET";
+				if (url.pathname.endsWith(`/locations/${unit.id}/plans`)) {
+					return readPlans();
+				}
 				const pinId = /\/pins\/([^/]+)(\/move)?$/.exec(url.pathname)?.[1];
 				const found = pins.find(({ id }) => id === pinId);
 				if (method === "GET") return found && json(fullPin(found));
@@ -367,5 +374,116 @@ describe("#494: the previous revision and Mover", () => {
 				`Pin ${onGeneral.number} movido para ${water.name}.`,
 			),
 		).toBeVisible();
+	});
+});
+
+describe("#622: the image of the plan a pin moves to", () => {
+	const onGeneral = () =>
+		pin(geral, {
+			title: "Registro pingando",
+			disciplineId: plumbing.id,
+			roomId: kitchen.id,
+			contractorId: null,
+		});
+	const drawingOf = (plan: { name: string }) =>
+		screen.getByRole("img", { name: `Planta: ${plan.name}` });
+
+	async function moveToWater(moving: PinItem) {
+		await user.click(
+			await screen.findByRole("button", { name: /Registro pingando/ }),
+		);
+		await user.click(
+			await screen.findByRole("button", {
+				name: `Ações do pin ${moving.number}`,
+			}),
+		);
+		await user.click(
+			await screen.findByRole("menuitem", { name: `Mover para ${water.name}` }),
+		);
+		await planRegion(water.name);
+		return drawingOf(water);
+	}
+
+	async function redrawn(previous: HTMLElement) {
+		return waitFor(() => {
+			const drawing = drawingOf(water);
+			expect(drawing).not.toBe(previous);
+			return drawing;
+		});
+	}
+
+	it("draws it again from the link the plans read again hand out, before the screen hears of that read, and still moves the pin there", async () => {
+		const moving = onGeneral();
+		const plans = [geral, oldGeral, water];
+		const moves = screenWith([moving], plans);
+		const first = await moveToWater(moving);
+		expect(first).toHaveAttribute("src", water.imageUrl);
+
+		const renewed = {
+			...water,
+			imageUrl: planImageLink(water.fileId, "20261214T180000Z"),
+		};
+		plans[2] = renewed;
+		notifyManager.setScheduler((notify) => setTimeout(notify, 200));
+		fireEvent.error(first);
+		const second = await redrawn(first);
+		expect(second).toHaveAttribute("src", renewed.imageUrl);
+
+		fireEvent.load(second);
+		await tapPlan(water.name, 0.6, 0.4);
+		await waitFor(() =>
+			expect(moves).toEqual([
+				{ pinId: moving.id, body: { planId: water.id, x: 0.6, y: 0.4 } },
+			]),
+		);
+	});
+
+	it("ends the move with the notice when the plans read again no longer hold its plan", async () => {
+		const moving = onGeneral();
+		const plans = [geral, oldGeral, water];
+		const moves = screenWith([moving], plans);
+		const first = await moveToWater(moving);
+
+		plans.splice(2, 1);
+		fireEvent.error(first);
+
+		expect(
+			await screen.findByText(
+				"Este pin ou esta planta não está mais no local.",
+			),
+		).toBeVisible();
+		expect(
+			screen.queryByRole("heading", { name: `Mover pin ${moving.number}` }),
+		).not.toBeInTheDocument();
+		await tapPlan(geral.name, 0.6, 0.4);
+		expect(moves).toEqual([]);
+	});
+
+	it("takes no tap as the pin's new point until the image is drawn again", async () => {
+		const moving = onGeneral();
+		let release = () => {};
+		let hold = false;
+		const moves = screenWith([moving], undefined, OBRA, () => {
+			if (!hold) return undefined;
+			return new Promise((settle) => {
+				release = () => settle(json({ items: [geral, oldGeral, water] }));
+			});
+		});
+		const first = await moveToWater(moving);
+
+		hold = true;
+		fireEvent.error(first);
+		await tapPlan(water.name, 0.1, 0.1);
+		release();
+		const second = await redrawn(first);
+		await tapPlan(water.name, 0.2, 0.2);
+		fireEvent.load(second);
+		await tapPlan(water.name, 0.6, 0.4);
+
+		await waitFor(() =>
+			expect(moves).toEqual([
+				{ pinId: moving.id, body: { planId: water.id, x: 0.6, y: 0.4 } },
+			]),
+		);
 	});
 });

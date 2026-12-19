@@ -31,6 +31,7 @@ export interface MoveFlow {
 	error: string | null;
 	start: (pin: MovablePin, to: Plan) => void;
 	cancel: () => void;
+	lose: () => void;
 	place: (point: { x: number; y: number }) => void;
 }
 
@@ -76,6 +77,11 @@ export function useMoveFlow(
 		cancel() {
 			setError(null);
 			setMoving(null);
+		},
+		lose() {
+			setError(null);
+			setMoving(null);
+			toast.error(MOVE_GONE);
 		},
 		place({ x, y }) {
 			if (!moving || mutation.isPending) return;

@@ -1,13 +1,15 @@
-import type { Plan } from "@bluprint/shared";
-import { type CSSProperties, type ReactNode, type Ref, useState } from "react";
+import type { ListedPlan } from "@bluprint/shared";
+import type { CSSProperties, ReactNode, Ref } from "react";
 import { DisciplineDot } from "@/components/DisciplineDot";
 import { LoadFailure } from "@/components/LoadFailure";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type { Fraction, PlanMarker } from "../PlanCanvas/geometry";
 import { PlanCanvas } from "../PlanCanvas/PlanCanvas";
-import { planImageUrl } from "./shownPlan";
+import { usePlanImageRetry } from "./usePlanImageRetry";
 
 export function PlanImage({
+	projectId,
 	plan,
 	color,
 	markers,
@@ -21,7 +23,8 @@ export function PlanImage({
 	hint,
 	ref,
 }: {
-	plan: Plan;
+	projectId: string;
+	plan: ListedPlan;
 	color: string | null;
 	markers: readonly PlanMarker[];
 	selectedId?: string | null;
@@ -34,14 +37,21 @@ export function PlanImage({
 	hint?: ReactNode;
 	ref?: Ref<HTMLElement>;
 }) {
-	const [failed, setFailed] = useState(false);
-	if (failed) {
+	const image = usePlanImageRetry(projectId, plan);
+	if (image.phase === "failed") {
 		return (
 			<LoadFailure
 				state="failed"
 				title="Não foi possível abrir a imagem da planta"
-				onRetry={() => setFailed(false)}
+				onRetry={image.retry}
 			/>
+		);
+	}
+	if (image.phase === "retrying") {
+		return (
+			<div role="status" aria-busy="true" aria-label="Carregando a planta">
+				<Skeleton className="h-48 w-full max-w-2xl" />
+			</div>
 		);
 	}
 	const side = `max(0px, (100% - 60dvh * ${plan.width / plan.height}) / 2)`;
@@ -58,21 +68,26 @@ export function PlanImage({
 			style={{ "--plan-side": side } as CSSProperties}
 		>
 			<PlanCanvas
-				imageUrl={planImageUrl(plan)}
+				key={image.attempt}
+				imageUrl={image.src}
 				imageAlt={`Planta: ${plan.name}`}
 				imageSize={plan}
-				onImageError={() => setFailed(true)}
+				onImageError={image.onImageError}
+				onImageLoad={image.onImageLoad}
 				markers={markers}
 				selectedId={selectedId}
 				{...(onMarkerSelect && { onMarkerSelect })}
 				draft={draft}
-				{...(onPlanTap && { onPlanTap })}
+				{...(onPlanTap && image.drawn && { onPlanTap })}
 				padding={
 					short
 						? `var(--space-2) ${sides}`
 						: `var(--space-12) ${sides} calc(var(--space-12) + var(--space-2))`
 				}
-				className="bg-field-surface"
+				className={cn(
+					"bg-field-surface",
+					image.phase === "rereading" && "[&_img]:invisible",
+				)}
 			/>
 			{!short && hint}
 			{!short && (

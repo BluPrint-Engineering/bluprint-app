@@ -1,4 +1,4 @@
-import type { Plan } from "@bluprint/shared";
+import type { ListedPlan } from "@bluprint/shared";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Mock } from "vitest";
@@ -41,7 +41,7 @@ function held() {
 	return { response, answer };
 }
 
-function open(path: string, plans: Plan[], first?: ApiHandler) {
+function open(path: string, plans: ListedPlan[], first?: ApiHandler) {
 	const screenApi = planPinsApi({ plans, pins: [] });
 	const { fetchMock } = stubApi(signedIn, {
 		api: first ? combine(first, screenApi) : screenApi,
@@ -77,7 +77,7 @@ function watchPlanImages() {
 	return () =>
 		sources.mock.calls
 			.map(([source]) => String(source))
-			.filter((source) => source.startsWith("/api/files/"));
+			.filter((source) => source.includes("/files/"));
 }
 
 afterEach(() => {
@@ -108,9 +108,7 @@ describe("#620: the location route reads the plan before the screen asks", () =>
 			[geral, water],
 			(url) => (url.pathname === reads.project ? project.response : undefined),
 		);
-		await waitFor(() =>
-			expect(planImages()).toEqual([`/api/files/${water.fileId}`]),
-		);
+		await waitFor(() => expect(planImages()).toEqual([water.imageUrl]));
 		expect(
 			screen.getByRole("status", { name: "Carregando local" }),
 		).toBeVisible();
@@ -179,7 +177,7 @@ describe("#620: the location route reads the plan before the screen asks", () =>
 				)?.status,
 			).toBe("success"),
 		);
-		expect(planImages()).not.toContain(`/api/files/${geral.fileId}`);
+		expect(planImages()).not.toContain(geral.imageUrl);
 	});
 
 	it("asks for no image for a floor, which opens on Local", async () => {

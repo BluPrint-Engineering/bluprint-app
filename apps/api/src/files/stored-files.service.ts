@@ -45,6 +45,10 @@ export class StoredFilesService {
 		return distinct.map((id) => found.get(id)!);
 	}
 
+	readUrl(storageKey: string): Promise<string> {
+		return this.storage.createReadUrl(storageKey);
+	}
+
 	@Transactional(Propagation.Mandatory)
 	async markUsedByPin(
 		projectId: string,

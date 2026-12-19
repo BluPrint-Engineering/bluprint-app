@@ -1,4 +1,4 @@
-import type { LocationDetail, Plan } from "@bluprint/shared";
+import type { ListedPlan, LocationDetail, Plan } from "@bluprint/shared";
 import { type RefObject, useEffect, useRef } from "react";
 import {
 	isShown,
@@ -84,7 +84,7 @@ export function PlanWithPins({
 	move,
 }: {
 	projectId: string;
-	plan: Plan;
+	plan: ListedPlan;
 	location: Pick<LocationDetail, "disciplines" | "rooms">;
 	planColor: string | null;
 	filter: PinFilter;
@@ -131,6 +131,7 @@ export function PlanWithPins({
 					ref={planSection}
 					key={plan.id}
 					plan={plan}
+					projectId={projectId}
 					color={planColor}
 					markers={markers}
 					selectedId={selectedId}

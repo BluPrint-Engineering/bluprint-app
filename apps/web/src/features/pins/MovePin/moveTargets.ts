@@ -1,6 +1,6 @@
 import type { Discipline, Pin, Plan } from "@bluprint/shared";
 
-export function currentPlans(plans: readonly Plan[]): Plan[] {
+export function currentPlans<P extends Plan>(plans: readonly P[]): P[] {
 	return plans.filter(({ supersededAt }) => supersededAt === null);
 }
 

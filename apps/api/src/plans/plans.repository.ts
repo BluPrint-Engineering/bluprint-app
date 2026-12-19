@@ -22,6 +22,7 @@ import { location } from "../structure/location.entity";
 import { plan } from "./plan.entity";
 
 export type PlanRow = typeof plan.$inferSelect;
+export type ListedPlanRow = PlanRow & { storageKey: string };
 export type NewPlanRow = Omit<typeof plan.$inferInsert, "id" | "supersededAt">;
 
 export interface PlanDiscipline {
@@ -131,11 +132,12 @@ export class PlansRepository {
 			.returning();
 	}
 
-	listAt(projectId: string, locationId: string): Promise<PlanRow[]> {
+	listAt(projectId: string, locationId: string): Promise<ListedPlanRow[]> {
 		return this.txHost.tx
-			.select({ plan })
+			.select({ plan, storageKey: storedFile.storageKey })
 			.from(plan)
 			.innerJoin(discipline, eq(discipline.id, plan.disciplineId))
+			.innerJoin(storedFile, eq(storedFile.id, plan.fileId))
 			.where(
 				and(eq(plan.projectId, projectId), eq(plan.locationId, locationId)),
 			)
@@ -147,7 +149,9 @@ export class PlansRepository {
 				desc(plan.uploadedAt),
 				desc(plan.id),
 			)
-			.then((rows) => rows.map((row) => row.plan));
+			.then((rows) =>
+				rows.map((row) => ({ ...row.plan, storageKey: row.storageKey })),
+			);
 	}
 
 	async rename(

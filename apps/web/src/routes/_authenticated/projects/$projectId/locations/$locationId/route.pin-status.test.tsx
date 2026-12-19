@@ -1,8 +1,8 @@
 import {
+	type ListedPlan,
 	PIN_NOT_FOUND,
 	type Pin,
 	type PinEvent,
-	type Plan,
 	PROJECT_DELIVERED,
 	type ProjectAccessRole,
 	type Room,
@@ -12,6 +12,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { api, ninth, OBRA, pathOf, several } from "@/test/locationPage";
 import { nth } from "@/test/nth";
+import { planFile } from "@/test/planImageLink";
 import { project } from "@/test/projectsApi";
 import {
 	type ApiHandler,
@@ -38,11 +39,11 @@ const bathroom: Room = {
 	typologyRoomId: null,
 	renamed: false,
 };
-const plan: Plan = {
+const plan: ListedPlan = {
 	id: nextId(),
 	locationId: unit.id,
 	disciplineId: general.id,
-	fileId: nextId(),
+	...planFile(),
 	width: 800,
 	height: 600,
 	name: "Planta baixa 901",

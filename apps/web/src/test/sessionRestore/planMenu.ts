@@ -1,4 +1,4 @@
-import type { Plan } from "@bluprint/shared";
+import type { ListedPlan } from "@bluprint/shared";
 import { screen } from "@testing-library/react";
 import { OBRA, pathOf } from "@/test/locationPage";
 import { geral, planPinsApi, unit } from "@/test/planPins";
@@ -11,7 +11,7 @@ const MENU = `Ações da planta ${geral.name}`;
 
 export function planMenuPage(): Page {
 	const base = `/api/projects/${OBRA.id}`;
-	const plans: Plan[] = [{ ...geral }];
+	const plans: ListedPlan[] = [{ ...geral }];
 	const server = expiringServer(
 		planPinsApi({
 			plans,

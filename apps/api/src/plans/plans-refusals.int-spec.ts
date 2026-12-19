@@ -1,3 +1,4 @@
+import type { PlanList } from "@bluprint/shared";
 import request from "supertest";
 import type { Person } from "../../test/auth-support";
 import { FIXTURES } from "../../test/fixtures/files-fixtures";
@@ -13,6 +14,7 @@ import {
 	save,
 	saved,
 	type Site,
+	withoutLink,
 } from "../../test/plans-support";
 
 const world = useFilesWorld();
@@ -204,7 +206,7 @@ describe("a delivered project", () => {
 		expect(renaming.status).toBe(409);
 		expect(renaming.body).toMatchObject({ code: "PROJECT_DELIVERED" });
 		expect(listing.status).toBe(200);
-		expect(listing.body).toEqual({ items: [plan] });
+		expect((listing.body as PlanList).items.map(withoutLink)).toEqual([plan]);
 	});
 });
 

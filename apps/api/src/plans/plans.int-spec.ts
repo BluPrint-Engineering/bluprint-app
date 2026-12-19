@@ -1,6 +1,7 @@
-import type { Plan } from "@bluprint/shared";
-import { FIXTURES } from "../../test/fixtures/files-fixtures";
-import { useFilesWorld } from "../../test/files-support";
+import type { Plan, PlanList } from "@bluprint/shared";
+import { freezeDate } from "../../test/fake-date";
+import { FIXTURES, fixtureBytes } from "../../test/fixtures/files-fixtures";
+import { bytesBehind, useFilesWorld } from "../../test/files-support";
 import {
 	contentMarks,
 	createSite,
@@ -289,6 +290,68 @@ describe("GET /api/projects/:id/locations/:locationId/plans", () => {
 
 		expect(res.status).toBe(404);
 		expect(res.body).toMatchObject({ code: "LOCATION_NOT_FOUND" });
+	});
+
+	describe("#622: the signed link to each plan's image", () => {
+		const HOUR_MS = 60 * 60 * 1000;
+
+		afterEach(() => {
+			jest.useRealTimers();
+		});
+
+		async function onePlanListed() {
+			const site = await createSite(world);
+			const fileId = await planFile(world, site.projectId);
+			await saved(world.manager, site.projectId, {
+				fileId,
+				name: "Planta R00",
+				disciplineId: site.geral,
+				locationIds: [site.unit901],
+			});
+			return {
+				fileId,
+				link: async () => {
+					const res = await world.assistant.agent.get(
+						locationPlansPath(site.projectId, site.unit901),
+					);
+					expect(res.status).toBe(200);
+					return (res.body as PlanList).items[0]!.imageUrl;
+				},
+				redirect: async () => {
+					const res = await world.assistant.agent.get(`/api/files/${fileId}`);
+					expect(res.status).toBe(302);
+					return res.headers.location;
+				},
+			};
+		}
+
+		test("is the link the file route redirects to all through one hour, and it opens the image", async () => {
+			const listed = await onePlanListed();
+			const hour = Math.floor(Date.now() / HOUR_MS) * HOUR_MS;
+			freezeDate(hour + 1000);
+			const link = await listed.link();
+
+			jest.setSystemTime(hour + HOUR_MS - 1000);
+
+			expect(await listed.redirect()).toBe(link);
+			expect(await listed.link()).toBe(link);
+			expect(await bytesBehind(link)).toEqual(
+				fixtureBytes(FIXTURES.planPng.name),
+			);
+		});
+
+		test("is a new link once the hour turns, the one the file route then redirects to", async () => {
+			const listed = await onePlanListed();
+			const now = Date.now();
+			freezeDate(now);
+			const before = await listed.link();
+
+			jest.setSystemTime(Math.floor(now / HOUR_MS) * HOUR_MS + HOUR_MS);
+			const after = await listed.link();
+
+			expect(after).not.toBe(before);
+			expect(await listed.redirect()).toBe(after);
+		});
 	});
 });
 

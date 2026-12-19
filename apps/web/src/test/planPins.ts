@@ -1,7 +1,7 @@
 import type {
 	Contractor,
 	Discipline,
-	Plan,
+	ListedPlan,
 	ProjectSummary,
 	Room,
 } from "@bluprint/shared";
@@ -19,6 +19,7 @@ import {
 import { combine } from "@/test/structureApi/combine";
 import { catalogDiscipline } from "@/test/structureApi/disciplines";
 import { nextId } from "@/test/structureApi/ids";
+import { planFile } from "./planImageLink";
 
 export const general = catalogDiscipline("Geral", { type: "general" });
 export const plumbing = {
@@ -59,12 +60,12 @@ export function contractor(
 export const wack = contractor("Wack Hidráulica", plumbing.id);
 export const luz = contractor("Luz Forte Elétrica", electric.id);
 
-export function plan(name: string, disciplineId: string): Plan {
+export function plan(name: string, disciplineId: string): ListedPlan {
 	return {
 		id: nextId(),
 		locationId: unit.id,
 		disciplineId,
-		fileId: nextId(),
+		...planFile(),
 		width: 1600,
 		height: 1131,
 		name,
@@ -79,7 +80,7 @@ let pinNumber = 0;
 export const nextPinNumber = () => ++pinNumber;
 
 export function pin(
-	onPlan: Plan,
+	onPlan: ListedPlan,
 	fields: {
 		title: string;
 		disciplineId?: string;
@@ -116,7 +117,7 @@ export const power = plan("Elétrica 901", electric.id);
 export type Read = "pins" | "contractors";
 
 export interface PlanScreen {
-	plans: Plan[];
+	plans: ListedPlan[];
 	pins: PinItem[];
 	reads?: Partial<Record<Read, () => Promise<Response>>>;
 	contractors?: Contractor[];
